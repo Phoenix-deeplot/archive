@@ -492,6 +492,8 @@ body.in-reco #sort,body.in-reco #sortBtn,body.in-reco #viewBtn,body.in-reco #lan
 .cg-guide{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:42px;margin:0 0 10px;padding:0 14px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--rule));border-radius:12px;background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--accent);font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer}
 .cg-guide b{font-size:20px;line-height:1}
 .cg-prev{border:0;background:none;padding:6px 6px;font:inherit;font-size:13px;color:var(--muted);cursor:pointer;min-height:32px}.cg-prev:hover{color:var(--accent);text-decoration:underline}
+.rcp-like{flex:none;margin-left:auto;align-self:flex-start;width:42px;height:42px;border:1px solid var(--rule);border-radius:50%;background:var(--bg);color:var(--muted);font-size:21px;line-height:1;cursor:pointer}
+.rcp-like[aria-pressed="true"]{color:var(--heat);border-color:var(--heat)}
 .cg-sub.on{background:var(--bg);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 55%,var(--rule))}
 .cat-btn.cg-guide-btn{color:var(--accent);font-weight:600;background:color-mix(in srgb,var(--accent) 10%,transparent);border-radius:8px}
 #cgGuideList{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:14px}
@@ -2391,7 +2393,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
 </dialog>
 <dialog id="rcPrev" aria-labelledby="rcPrevTitle">
   <div class="dlg">
-    <div class="dlg-head"><div class="rcp-head"><span id="rcPrevHead"></span><div><h2 id="rcPrevTitle"></h2><p class="rcp-desc" id="rcPrevDesc"></p></div></div></div>
+    <div class="dlg-head"><div class="rcp-head"><span id="rcPrevHead"></span><div><h2 id="rcPrevTitle"></h2><p class="rcp-desc" id="rcPrevDesc"></p></div><button class="rcp-like" type="button" id="rcPrevLike" aria-pressed="false" hidden>♡</button></div></div>
     <div class="dlg-body"><p class="rcp-note" id="rcPrevNote" role="status"></p><ol class="rcp-list" id="rcPrevList"></ol></div>
     <div class="dlg-foot"><a class="btn" id="rcPrevOrig" target="_blank" rel="noopener noreferrer" hidden></a><button class="btn" type="button" id="rcPrevPlay" hidden></button><button class="btn" type="button" id="rcPrevClose"></button><button class="btn primary" type="button" id="rcPrevSub"></button></div>
   </div>
@@ -5590,6 +5592,7 @@ window.addEventListener('popstate',e=>{
    Functions and state here begin with "reco", "cg" (the catalogue), "pool" (a source's picture, its preview) or "pidx" (Podcast Index). */
 state.reco=undefined; state.recoSel={sub:new Set(),push:null}; state.recoSel.push=state.recoSel.sub; state.recoPushed=LS.get('recoPushed',{}); state.recoBusy=false; state.recoRights=false;          // (ONE selection: the two buttons of the bar act on it)
 state.cg={idx:undefined, items:undefined, busy:false, ready:null, rows:null, byId:new Map(), tab:'hot', tag:'', form:'', lang:LS.get('cgLang',''), fresh:false, src:'', multi:false, filters:false, shown:36, base:null};
+state.cgLikes=LS.get('cgLikes',{});                                                                  // (the sources this reader likes: kept here, counted anonymously there; they come a little higher on this reader's page)
 const CG_PAGE=36, CG_HOT_MIN=12, CG_TYPES=['article','podcast','video','gallery','chart'];
 const CG_TYPE_NAME={article:['文章','Articles'],podcast:['播客','Podcasts'],video:['视频','Videos'],gallery:['图集','Galleries'],chart:['榜单','Charts']};
 const OPS_INT={hot:'news',tech:'tech',study:'science',business:'finance',world:'news',books:'books'};
@@ -5621,9 +5624,9 @@ Object.assign(I18N.en,{
 });
 const CG_GUIDE=[['rsshub','RSSHub','https://docs.rsshub.app/'],['folo','Folo','https://app.folo.is/discover'],['awesome','awesome-rss-feeds','https://github.com/plenaryapp/awesome-rss-feeds'],['indi','中文独立博客 / indi.blog','https://github.com/timqian/chinese-independent-blogs'],['kagi','Kagi Small Web','https://kagi.com/smallweb'],['pidx','Podcast Index','https://podcastindex.org/']];
 Object.assign(I18N.zh,{ recoSub:n=>`共 ${n} 个订阅源`, cgFormAll:'全部', cgUnsubDo:'取消订阅', cgGuideBtn:'自己找订阅源', cgGuideBanner:'想自己找订阅源？RSSHub、Folo 等入口在这里', cgGuideTitle:'自己找订阅源',
-  cgGuideHow:'在这些地方找到订阅源的地址后，粘贴到“发现订阅”页上方的搜索框就能订阅；RSSHub 的路由写成 rsshub://… 即可。', cgGuidePaste:'去粘贴', cgSubs:n=>`${n} 人订阅` });
+  cgGuideHow:'在这些地方找到订阅源的地址后，粘贴到“发现订阅”页上方的搜索框就能订阅；RSSHub 的路由写成 rsshub://… 即可。', cgGuidePaste:'去粘贴', cgSubs:n=>`${n} 人订阅`, cgLike:'喜欢这个订阅源', cgLiked:'取消喜欢' });
 Object.assign(I18N.en,{ recoSub:n=>`${n} feeds`, cgFormAll:'All', cgUnsubDo:'Unsubscribe', cgGuideBtn:'Find feeds yourself', cgGuideBanner:'Want to find feeds yourself? RSSHub, Folo and more are here', cgGuideTitle:'Find feeds yourself',
-  cgGuideHow:'Once you find a feed address in these places, paste it into the search box at the top of “Discover” to subscribe; write a RSSHub route as rsshub://… .', cgGuidePaste:'Go and paste', cgSubs:n=>`${n} subscribers` });
+  cgGuideHow:'Once you find a feed address in these places, paste it into the search box at the top of “Discover” to subscribe; write a RSSHub route as rsshub://… .', cgGuidePaste:'Go and paste', cgSubs:n=>`${n} subscribers`, cgLike:'Like this feed', cgLiked:'Take the like back' });
 const poolStr = (v,n) => String(v==null?'':v).slice(0,n);
 const poolBase = () => state.dirCfg || dirBase();                                                          // (the catalogue is published next to directory.json: where the page reads that from)
 const cgUrl = f => { const b=poolBase(); try{ return b ? new URL('catalog/'+f, b).href : ''; }catch(e){ return ''; } };
@@ -5777,7 +5780,7 @@ function cgSelect(o){                                                           
   else test=r=>!r.off;
   const sub=recoDone(), now=c.base || new Set(), taste=cgTaste();
   let list=cgRows().filter(r=>r.feed && test(r) && (!o.form || r.t===o.form) && (!o.lang || r.lang===o.lang) && (!o.src || r.hub===o.src) && (!o.fresh || cgDays(r.d)<=7) && (!tk.length || tk.every(x=>r.kw.includes(x))));
-  const key=new Map(list.map(r=>{ const nameHit=tk.length && tk.some(x=>(r.name+' '+r.name_en).toLowerCase().includes(x)) ? 40 : 0, taste1=r.i && taste.get(r.i) ? 3*Math.min(3,taste.get(r.i)) : 0; return [r.id, r.h + 6*Math.log2(1+cgHeat(r)) + nameHit + taste1 - (r.off ? 60 : 0)]; }));
+  const key=new Map(list.map(r=>{ const nameHit=tk.length && tk.some(x=>(r.name+' '+r.name_en).toLowerCase().includes(x)) ? 40 : 0, taste1=r.i && taste.get(r.i) ? 3*Math.min(3,taste.get(r.i)) : 0; return [r.id, r.h + 6*Math.log2(1+cgHeat(r)) + nameHit + taste1 + (state.cgLikes[r.id] ? 8 : 0) - (r.off ? 60 : 0)]; }));
   list.sort((a,b)=>key.get(b.id)-key.get(a.id));
   const fresh=list.filter(r=>!now.has(cgKey(r))), seen=list.filter(r=>now.has(cgKey(r)));                       // (what the reader follows already goes to the end: the first screen is new)
   list=cgSpread(fresh,2).concat(seen);
@@ -5807,7 +5810,7 @@ function cgThumb(r){ return poolThumb(r); }
 function cgCard(r, st, multi){
   const s=st(r), nm=recoName(r), sel=state.recoSel.sub.has(r.id), canSub=!!feedApi(), heat=cgHeat(r), titles=(r.s||[]).slice(0,2), desc=recoDesc(r), id=esc(r.id);
   const lang=r.lang==='zh' ? t('langZh') : r.lang==='en' ? t('langEn') : String(r.lang||'').toUpperCase();
-  const hs=state.heat && state.heat.sources && state.heat.sources[r.id], meta=[lang, cgTypeName(r.t), cgAgo(r.d), hs && hs.u>=5 ? t('cgSubs',kfmt(hs.u)) : ''].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('');
+  const hs=state.heat && state.heat.sources && state.heat.sources[r.id], meta=[lang, cgTypeName(r.t), cgAgo(r.d), hs && hs.u>=5 ? t('cgSubs',kfmt(hs.u)) : '', hs && hs.l>=5 ? '♥ '+kfmt(hs.l) : ''].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('');
   const badge=(heat>=CG_HOT_MIN ? `<span class="cg-badge hot">${esc(t('cgHotTag'))}</span>` : r.ed && !r.off && state.cg.tab!=='pick' ? `<span class="cg-badge">${esc(t('cgPickTag'))}</span>` : '') + (r.via==='rsshub' ? '<span class="cg-badge soft">RSSHub</span>' : '');
   let side='';
   if(multi) side=s.sub ? `<span class="cg-done">✓ ${esc(t('recoSubbed'))}</span>` : `<span class="cg-chk${sel?' on':''}" aria-hidden="true"></span>`;
@@ -5888,6 +5891,17 @@ async function recoUnsub(id){                                                   
   toast(t('feedUnsubbed')); render();
 }
 const recoToggle = id => { const r=recoItems().find(x=>x.id===id); if(r && recoDone()(r).sub) recoUnsub(id); else recoSubscribe([id]); };
+function cgLikeSync(r){                                                                             // the heart of the preview: only for the sources of the catalogue, and when the counters are there
+  const b=$('#rcPrevLike'), on=!!(r && r.cg && r.hub!=='podcastindex' && statApi()); b.hidden=!on; if(!on) return;
+  const v=!!state.cgLikes[r.id]; b.textContent=v ? '♥' : '♡'; b.setAttribute('aria-pressed',String(v)); b.title=t(v?'cgLiked':'cgLike'); b.setAttribute('aria-label',t(v?'cgLiked':'cgLike'));
+}
+function cgLike(){                                                                                    // press again to take it back (the counters count one less, never below zero)
+  const id=poolPrevId, r=recoItems().find(x=>x.id===id); if(!r) return;
+  const v=!state.cgLikes[id]; if(v) state.cgLikes[id]=1; else delete state.cgLikes[id]; LS.set('cgLikes',state.cgLikes);
+  statQueue(v?'like':'unlike','src',id);
+  if(state.heat){ const m=state.heat.sources || (state.heat.sources={}), h=m[id] || (m[id]={o:0,s:0,u:0,l:0,d:0,h:0,f:0}); h.l=Math.max(0,(h.l||0)+(v?1:-1)); h.h=Math.max(0,(h.h||0)+(v?3:-3)); }          // (shown at once; the next reading of the numbers puts the real ones)
+  cgLikeSync(r);
+}
 function cgGuideOpen(){                                                                              // the places to look for feeds yourself (from the side list, the page's banner)
   $('#cgGuideTitle').textContent=t('cgGuideTitle'); $('#cgGuideHow').textContent=t('cgGuideHow');
   $('#cgGuideList').innerHTML=CG_GUIDE.map(([k,name,url])=>`<li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(name)}</a><span>${esc(t('cgGuide_'+k))}</span></li>`).join('');
@@ -6103,7 +6117,7 @@ async function poolPrevOpen(id){
   const orig=$('#rcPrevOrig'), link=httpUrl(r.home)||(r.via?'':httpUrl(r.feed)); orig.hidden=!link; if(link){ orig.href=link; orig.textContent=t('poolPrevOrig'); }
   $('#rcPrevClose').textContent=t('poolPrevClose');
   const sub=$('#rcPrevSub'); sub.textContent=st.sub?t('cgUnsubDo'):t('poolPrevSub'); sub.disabled=false; sub.hidden=!feedApi();
-  const pl=$('#rcPrevPlay'); pl.hidden=!(r.pod && feedApi()); pl.textContent=t('cgListen');
+  const pl=$('#rcPrevPlay'); pl.hidden=!(r.pod && feedApi()); pl.textContent=t('cgListen'); cgLikeSync(r);
   poolPrevItems(stored.map(x=>({title:x})), true);
   const note=$('#rcPrevNote'), kept=stored.length ? ' '+t('poolPrevKept') : ''; note.textContent=stored.length?t('poolPrevStored'):t('poolPrevLoading'); note.hidden=false;
   if(!dlgEl.open) dlgEl.showModal();
@@ -6149,6 +6163,7 @@ async function fsPoolSearch(raw){
   $('#cgGuideClose').addEventListener('click',()=>$('#cgGuide').close());
   $('#cgGuidePaste').addEventListener('click',()=>{ $('#cgGuide').close(); if(dirOn()) setSpace('mine'); state.cat='reco'; render(); window.scrollTo({top:0}); $('#q').focus(); });
   $('#rcPrevPlay').addEventListener('click',()=>{ const id=poolPrevId; $('#rcPrev').close(); recoPlay(id); });
+  $('#rcPrevLike').addEventListener('click',cgLike);
 })();
 
 /* ================= the "what is this" window (once, on the first visit) and the news of an update (once); the link in the footer brings the window back ================= */
