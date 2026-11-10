@@ -62,9 +62,16 @@
 ### claude
 
 - 2026-11-10 诊断完成，规划写好，排队。
+- 2026-11-10 **做完**（shelf-directory `claude/music-quality`、my-archive `claude/music-quality`）：
+  - 1 音质：`music_sources.py` 的 `BODIAN_BR`（low 128kmp3 / high 320kmp3 / lossless 2000kflac），`resolve` 接受 `q=`，错的值当 `high`，缓存 key 带音质；备用接口的音质没有接（没查它的文档，用它的默认）。页面：播放设置里“音质”三档，默认“高”，手机流量 + 省流量时用“标准”。
+  - 2 网易云榜单：`listen.py` 并发 24、预算 5 秒、单次 3 秒，只放验证过的、按榜单顺序。
+  - 3 耐心：`PL_STALL_MS` 15 秒（首包到了再多等半轮）、“正在缓冲…”（播放条；折叠后的小圆钮没做）、`PL_UP_MS` 6 秒、切整首的窗口 25 秒。
+  - 4 预找整首：列表里只有试听的歌，在屏幕上停够约 0.8 秒后悄悄找整首（一次最多 2 首、每首一次；手机流量且省流量时不做）。
+  - 测试：服务端 `test_music_sources`、`test_listen` 125 条；页面 `s_quality.js`（新）、`s_music_core`（多一行设置）、`s_player`/`s_player2`/`s_music_failover`/`s_music_modes`/`s_music_list`/`s_music_search`/`s_listen` 不新增失败（`s_player` 有 1 条主干原有的失败：卡片按钮是“收藏”而不是“加入列表”）。
+  - 没做：用真实音源再跑 `real_first_song.js`；网易云在线上（Vercel）的耗时，部署后看 `?diag=1`。
 
 ## 5. 合并记录
 
-- 合并顺序：
-- 合并后的测试结果：
-- 删除的分支和 worktree：
+- 合并顺序：shelf-directory 和 my-archive 各自在“订阅发现”之后合并（2026-11-10）。
+- 合并后的测试结果：见 `2026-11-10-discover-catalog.md`。
+- 删除的分支和 worktree：同上。
