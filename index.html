@@ -420,6 +420,106 @@ body:not(.in-dir) #grid:not(.list) .card[data-kind="video"] .cover{aspect-ratio:
 .rc-act .msg{flex:1 1 100%;margin:0;font-size:13px;color:var(--accent)}
 .rc-act .msg.bad{color:var(--danger)}
 .rc-empty{padding:20px 0;color:var(--muted)}
+/* ===== discover: the catalogue of subscription sources (a page of the shelf; a phone first) ===== */
+body.in-reco #sort,body.in-reco #sortBtn,body.in-reco #viewBtn,body.in-reco #langFilter,body.in-reco #lfBtn,body.in-reco #stTools,body.in-reco #flPanel,body.in-reco .vh-ctl{display:none!important}
+.cg{max-width:1180px}
+.cg-loading{margin:28px 0;color:var(--muted)}
+.cg-tabs{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 8px}
+@media (min-width:981px){.cg-tabs{flex-wrap:wrap;overflow:visible;row-gap:8px}.cg-lab{padding-left:10px}}
+.cg-tabs::-webkit-scrollbar,.cg-tags::-webkit-scrollbar,.cg-forms::-webkit-scrollbar{display:none}
+.cg-tab,.cg-tag,.cg-form{flex:none;border:1px solid var(--rule);background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;white-space:nowrap}
+.cg-tab{min-height:40px;padding:0 15px;border-radius:999px;font-size:14.5px}
+.cg-tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cg-lab{flex:none;padding:0 2px 0 12px;font-size:11.5px;letter-spacing:.06em;color:var(--muted)}
+.cg-tags{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 0 8px}
+.cg-tag{min-height:34px;padding:0 13px;border-radius:999px;font-size:13px;color:var(--muted)}
+.cg-tag[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--bg))}
+.cg-bar{display:flex;align-items:center;gap:8px;padding:2px 0 8px}
+.cg-forms{flex:1;min-width:0;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.cg-form{min-height:36px;padding:0 12px;border-color:transparent;border-radius:8px;background:none;font-size:14px;color:var(--muted)}
+.cg-form[aria-pressed="true"]{color:var(--ink);font-weight:700;background:color-mix(in srgb,var(--ink) 8%,var(--bg))}
+.cg-btns{flex:none;display:flex;gap:6px}
+.cg-fbtn,.cg-mbtn{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 14px;border:1px solid var(--rule);border-radius:999px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.cg-fbtn .n{min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--accent);color:var(--bg);font-size:11px;line-height:18px;text-align:center}
+.cg-fbtn[aria-expanded="true"],.cg-mbtn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cg-filters{display:none;flex-wrap:wrap;align-items:center;gap:10px 20px;margin:0 0 8px;padding:10px 12px;border:1px solid var(--rule);border-radius:12px;background:var(--surface)}
+.cg-filters.open{display:flex}
+.cg-fl{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted)}
+.cg-fl .seg button{min-height:36px;padding:0 13px;font-size:13.5px}
+.cg-fl select{min-height:38px;max-width:46vw}
+.cg-fl.chk{color:var(--ink);cursor:pointer}.cg-fl.chk input{width:20px;height:20px;margin:0}
+.cg-note{display:flex;align-items:baseline;gap:12px;margin:2px 0 10px;font-size:13px;line-height:1.5;color:var(--muted)}
+.cg-note .link-btn,.cg-multi .link-btn{margin-left:auto;border:0;background:none;padding:6px 0;font:inherit;font-size:13px;font-weight:600;color:var(--accent);text-decoration:underline;cursor:pointer;white-space:nowrap}
+.cg-multi{display:flex;flex-wrap:wrap;align-items:center;gap:2px 14px;margin:0 0 10px;padding:6px 12px;border-radius:10px;background:color-mix(in srgb,var(--accent) 8%,var(--surface));font-size:13px;line-height:1.5}
+.cg-multi span{flex:1 1 100%}.cg-multi .link-btn{margin-left:0}
+.cg-addr{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:12px 14px;border:1px solid color-mix(in srgb,var(--accent) 40%,var(--rule));border-radius:12px;background:color-mix(in srgb,var(--accent) 6%,var(--surface))}
+.cg-addr>div{flex:1;min-width:0}.cg-addr p{margin:2px 0 4px;font-size:13px;color:var(--muted)}.cg-addr code{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}
+.cg-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cg-div{grid-column:1 / -1;margin:8px 0 0;padding-top:12px;border-top:1px dashed var(--rule);font-size:12.5px;color:var(--muted)}
+.cg-card{position:relative;display:grid;grid-template-columns:48px minmax(0,1fr);align-items:start;gap:0 12px;min-width:0;padding:12px;background:var(--surface);border:1px solid var(--rule);border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cg-card:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--rule))}
+.cg-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cg-card.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
+.cg-card.done{opacity:.7}
+.cg-card.fp{cursor:default}
+.cg-main{min-width:0}
+.cg-name{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;margin:0;font-size:15.5px;line-height:1.4;font-weight:700;overflow-wrap:anywhere}
+.cg-badge{padding:1px 6px;border-radius:5px;font-size:11px;font-weight:600;line-height:1.5;color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--bg))}
+.cg-badge.hot{color:var(--heat);background:color-mix(in srgb,var(--heat) 12%,var(--bg))}
+.cg-badge.soft{color:var(--muted);background:var(--rule)}
+.cg-meta{display:flex;flex-wrap:wrap;margin:1px 0 3px;font-size:12px;color:var(--muted)}
+.cg-meta span+span::before{content:"·";margin:0 7px}
+.cg-desc{margin:0;font-size:13.5px;line-height:1.5;color:var(--ink);opacity:.85;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cg-news{list-style:none;margin:6px 0 0;padding:0;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.cg-news li{position:relative;padding-left:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cg-news li::before{content:"";position:absolute;left:1px;top:.68em;width:4px;height:4px;border-radius:50%;background:var(--muted);opacity:.6}
+.cg-side{grid-column:2;display:flex;flex-direction:row;justify-content:flex-end;align-items:center;gap:8px;margin-top:8px}
+.cg-sub{min-height:38px;padding:0 15px;font-size:14px;white-space:nowrap}
+.cg-play{min-height:32px;padding:0 10px;font-size:12.5px;white-space:nowrap}
+.cg-done{font-size:12.5px;color:var(--accent);white-space:nowrap}
+.cg-chk{width:26px;height:26px;border:2px solid var(--rule);border-radius:50%;display:grid;place-items:center;background:var(--bg)}
+.cg-chk.on{background:var(--accent);border-color:var(--accent)}.cg-chk.on::after{content:"✓";font-size:14px;line-height:1;color:var(--bg)}
+.cg-more{display:flex;justify-content:center;margin:14px 0 4px}.cg-more .btn{min-height:44px;padding:0 22px}
+.cg-live{margin:22px 0 0}
+.cg-lh{display:flex;align-items:baseline;gap:10px;margin:0 0 8px}.cg-lh h2{margin:0;font-family:var(--serif);font-size:18px}
+.cg-lh .link-btn{margin-left:auto;border:0;background:none;padding:6px 0;font:inherit;font-size:13px;font-weight:600;color:var(--accent);text-decoration:underline;cursor:pointer}
+.cg-find{margin:26px 0 0;padding-top:10px;border-top:1px solid var(--rule);font-size:13.5px}
+.cg-find summary{display:flex;align-items:center;min-height:40px;font-weight:600;cursor:pointer}
+.cg-find p{margin:2px 0 8px;color:var(--muted);line-height:1.6}
+.cg-find ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px 18px}
+.cg-find li{display:flex;flex-direction:column;gap:1px;line-height:1.5;color:var(--muted)}.cg-find li a{font-weight:600;color:var(--ink);text-underline-offset:3px}
+.cg-credit{margin:12px 0 4px;font-size:12px;line-height:1.8;color:var(--muted)}.cg-credit a{color:inherit;text-underline-offset:3px}
+.rc-act[hidden]{display:none}
+.cg-grid.hits{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
+@media (max-width:1100px){.cg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:981px){.cg-filters{display:flex}.cg-fbtn{display:none}}
+@media (max-width:700px){
+  .cg-grid,.cg-grid.hits{grid-template-columns:minmax(0,1fr);gap:0;border-top:1px solid var(--rule)}
+  .cg-card{grid-template-columns:44px minmax(0,1fr) auto;gap:0 11px;padding:11px 2px;border:0;border-bottom:1px solid var(--rule);border-radius:0;background:none}
+  .cg-side{grid-column:auto;flex-direction:column;align-items:flex-end;justify-content:flex-start;gap:6px;margin-top:0}
+  .cg-done{padding-top:8px}.cg-chk{margin-top:6px}
+  .cg-card:hover{border-color:var(--rule)}
+  .cg-card.sel{background:color-mix(in srgb,var(--accent) 9%,var(--bg))}
+  .cg-card .rc-img{width:44px;height:44px}
+  .cg-name{font-size:15px}
+  .cg-desc{-webkit-line-clamp:1}
+  .cg-news,.cg-play{display:none}
+  .cg-div{margin:0;padding:10px 2px 8px;border-top:0;border-bottom:1px solid var(--rule);background:none}
+  .cg-tab{min-height:42px}
+  .cg-fl select{max-width:100%}
+  .cg-addr{flex-wrap:wrap}.cg-addr .btn{width:100%;min-height:44px}
+  #rcPrev{width:100%;max-width:none;margin:auto 0 0;border:0;border-top:1px solid var(--rule);border-radius:16px 16px 0 0}
+  #rcPrev .dlg{max-height:88dvh}
+  #rcPrev .dlg-head{padding:16px 16px 4px}
+  #rcPrev .dlg-body{padding:6px 16px}
+  #rcPrev .dlg-foot{flex-wrap:wrap;justify-content:stretch;gap:8px;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px))}
+  #rcPrev .dlg-foot .btn{flex:1 1 28%;min-width:0;min-height:46px;justify-content:center;text-align:center}
+  #rcPrev #rcPrevSub{order:-1;flex:1 1 100%}
+}
+@media (max-width:980px){
+  body.sh-phone .rc-act{bottom:calc(var(--tb) + 8px)}
+  body.sh-phone.has-player .rc-act{bottom:calc(var(--pl-h) + var(--tb) + 34px)}
+}
 .fab{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:12;display:none;align-items:center;justify-content:center;width:54px;height:54px;border:0;border-radius:50%;background:var(--ink);color:var(--bg);box-shadow:0 6px 18px rgba(0,0,0,.28);cursor:pointer}
 .fab .icon{width:24px;height:24px}
 .noteed{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100%);z-index:35;display:flex;flex-direction:column;background:var(--bg);color:var(--ink)}
@@ -2273,7 +2373,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
   <div class="dlg">
     <div class="dlg-head"><div class="rcp-head"><span id="rcPrevHead"></span><div><h2 id="rcPrevTitle"></h2><p class="rcp-desc" id="rcPrevDesc"></p></div></div></div>
     <div class="dlg-body"><p class="rcp-note" id="rcPrevNote" role="status"></p><ol class="rcp-list" id="rcPrevList"></ol></div>
-    <div class="dlg-foot"><a class="btn" id="rcPrevOrig" target="_blank" rel="noopener noreferrer" hidden></a><button class="btn" type="button" id="rcPrevClose"></button><button class="btn primary" type="button" id="rcPrevSub"></button></div>
+    <div class="dlg-foot"><a class="btn" id="rcPrevOrig" target="_blank" rel="noopener noreferrer" hidden></a><button class="btn" type="button" id="rcPrevPlay" hidden></button><button class="btn" type="button" id="rcPrevClose"></button><button class="btn primary" type="button" id="rcPrevSub"></button></div>
   </div>
 </dialog>
 <dialog id="embedDlg" aria-labelledby="embedTitle">
@@ -4408,7 +4508,7 @@ function render(){
   $('#noteBtn').hidden=dirMode; $('#noteFab').hidden=dirMode && shellSel()!=='2';          // (the new shell writes a note from both spaces)
   const addTxt=t(dirMode?'submit':'add'); $('#addLbl').textContent=addTxt; $('#addBtn').title=addTxt; $('#addBtn').setAttribute('aria-label',addTxt);
   syncSubscribe();
-  if(dirMode){ $('#shelfTypeFilters').hidden=true; $('#colRow').hidden=true; $('#colNav').hidden=true; $('#recoPane').hidden=true; $('#recoBanner').hidden=true; renderDir(); updNoteSync(); renderPublicAd(); syncReader(); poolHitsSync(); return; }
+  if(dirMode){ document.body.classList.remove('in-reco'); $('#shelfTypeFilters').hidden=true; $('#colRow').hidden=true; $('#colNav').hidden=true; $('#recoPane').hidden=true; $('#recoBanner').hidden=true; renderDir(); updNoteSync(); renderPublicAd(); syncReader(); poolHitsSync(); return; }
   renderPublicAd(); document.documentElement.classList.remove('ptr');
   $('#moreRow').hidden=true; $('#dirLabel').textContent=t('dir'); $('#dirBar').hidden=true; document.body.classList.remove('dir-discover','dir-hot','dir-listen','dir-audio','dir-watch','dir-books'); $('#dirReco').hidden=true; $('#dirReco').innerHTML='';          // (the directory's home page is made again when it is shown: its cards must not linger behind the shelf)
 
@@ -4459,7 +4559,7 @@ function render(){
   const grid=$('#grid'), empty=$('#empty');
   grid.className='grid'+(state.view==='list'?' list':'');
   grid.innerHTML=reco?'':list.map(it=>cardHTML(it,tk,hv)).join('');
-  $('#recoPane').hidden=!reco; if(reco){ $('#colRow').hidden=true; renderReco(); }
+  $('#recoPane').hidden=!reco; document.body.classList.toggle('in-reco',reco); if(reco){ $('#colRow').hidden=true; renderReco(); }
   poolHitsSync();
   const bn=$('#recoBanner'), showBn=state.cat==='all' && !tk.length && state.loaded && recoAvailable() && !subCols().length && !LS.get('recoBannerOff',0);
   bn.hidden=!showBn; if(showBn) bn.innerHTML=`<span>${esc(t('recoBanner'))}</span><button class="btn" type="button" data-reco-open>${esc(t('recoOpen'))}</button><button class="ibtn" type="button" data-reco-off title="${esc(t('recoOff'))}" aria-label="${esc(t('recoOff'))}"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
@@ -5463,10 +5563,48 @@ window.addEventListener('popstate',e=>{
   else if(state.space==='dir'){ dirGoHome(); render(); }
 });
 
-/* ================= recommended sources: recommended.json (groups, each sorted by traffic), shown as a page of the shelf ================= */
-/* The owner's list of blogs and columns, by category. A reader ticks what to follow (one go: a collection each, as in "try these") and / or what to push to the public directory's review
-   (the same submission service as "Submit"). What is subscribed or in the directory already is shown as ticked. Nothing is sent anywhere but by those two buttons. */
-state.reco=undefined; state.recoSel={sub:new Set(),push:new Set()}; state.recoPushed=LS.get('recoPushed',{}); state.recoBusy=false;
+/* ================= discover: ONE catalogue of subscription sources, shown as a page of the shelf ================= */
+/* The catalogue (shelf-directory docs/catalog/, made by catalog.py every week) is the editor's picks and the four public hubs in one list, sorted by form (article, podcast, gallery ...), by scene and by interest
+   (with small tags). The hubs are only a filter ("source") and a line of credit at the foot. The owner's own recommended.json is the fallback when the catalogue is not there, and where the sources for the first
+   run (`starter`) come from. A reader looks at a source (a preview), subscribes to it, or switches on "multi-select" to subscribe to / push to the review of the public directory several at once.
+   Functions and state here begin with "reco", "cg" (the catalogue), "pool" (a source's picture, its preview) or "pidx" (Podcast Index). */
+state.reco=undefined; state.recoSel={sub:new Set(),push:null}; state.recoSel.push=state.recoSel.sub; state.recoPushed=LS.get('recoPushed',{}); state.recoBusy=false; state.recoRights=false;          // (ONE selection: the two buttons of the bar act on it)
+state.cg={idx:undefined, items:undefined, busy:false, ready:null, rows:null, byId:new Map(), tab:'hot', tag:'', form:'', lang:LS.get('cgLang',''), fresh:false, src:'', multi:false, filters:false, shown:36, base:null};
+const CG_PAGE=36, CG_HOT_MIN=12, CG_TYPES=['article','podcast','video','gallery','chart'];
+const CG_TYPE_NAME={article:['文章','Articles'],podcast:['播客','Podcasts'],video:['视频','Videos'],gallery:['图集','Galleries'],chart:['榜单','Charts']};
+const OPS_INT={hot:'news',tech:'tech',study:'science',business:'finance',world:'news',books:'books'};
+Object.assign(I18N.zh,{
+  reco:'发现订阅', recoTitle:'发现订阅', recoSub:n=>`共 ${n} 个订阅源：点一下看是什么内容，喜欢就订阅。`, qReco:'订阅源', qp_reco:'搜索订阅源，或粘贴网址 / RSS',
+  cgHot:'热门', cgPick:'精品', cgSceneLab:'场景', cgInterestLab:'兴趣', cgAllTags:'全部', cgOfficial:'官方动态', cgFormAll:'全部形式', cgLangLab:'语言', cgLangAll:'全部', cgFilters:'筛选', cgFresh:'7 天内更新', cgSrcLab:'来源', cgSrcAll:'全部来源',
+  cgMulti:'多选', cgMultiDone:'完成', cgMultiHint:'点卡片来选择，选好后用下面的按钮。', cgSelAll:'选择当前显示的', cgSelNone:'清除选择', cgPicked:n=>`已选 ${n} 个`,
+  cgCount:n=>`${n} 个`, cgFound:(n,q)=>`“${q}”找到 ${n} 个`, cgHotNote:'本周热门：按大家的订阅、预览和搜索排序。', cgHotNote0:'热门：先按编辑部的排序，订阅的人多起来后会按本周的热度重排。', cgPickNote:'精品：编辑部手选的。',
+  cgMore:n=>`显示更多（还有 ${n} 个）`, cgOther:'其他语言的订阅', cgToday:'今天更新', cgYesterday:'昨天更新', cgDaysAgo:n=>`${n} 天前更新`, cgMonthsAgo:n=>`${n} 个月前更新`,
+  cgReading:'正在读取订阅目录…', cgEmpty:'没有符合的订阅源。换个分类，或放宽筛选试试。', cgClear:'清除筛选', cgHotTag:'本周热门', cgPickTag:'精品', cgSub:'订阅', cgListen:'试听',
+  cgAddr:'这像是一个网址', cgAddrGo:'查找订阅', cgAddrHint:'按网址、RSS 或 rsshub:// 去查找（和“添加 → 订阅”一样）。',
+  cgFindTitle:'想自己找订阅源？', cgFindNote:'这些地方有很多订阅源。找到地址后，粘贴到上面的搜索框就能订阅。', cgCredit:'目录整理自',
+  cgGuide_rsshub:'几千个网站的订阅路由，没有 RSS 的网站也能订。找到路由后写成 rsshub://… 粘贴到搜索框。', cgGuide_folo:'按分类浏览订阅源，也能看别人订了什么。', cgGuide_awesome:'按主题整理的 RSS 源合集：摄影、历史、太空、旅行……',
+  cgGuide_indi:'中文独立博客合集，按标签整理。', cgGuide_kagi:'个人博客和小站的精选，四万多个。', cgGuide_pidx:'开放的播客索引：搜索、分类、趋势，每个节目带 RSS 地址。',
+  cgPodTitle:'播客索引 · 现在最火', cgPodSearch:'播客索引里的结果', cgPodCats:'分类', cgPodAll:'全部', cgPodMore:'更多分类 ›', cgPodLess:'收起 ‹'
+});
+Object.assign(I18N.en,{
+  reco:'Discover', recoTitle:'Discover feeds', recoSub:n=>`${n} feeds: press one to see what it is about, subscribe if you like it.`, qReco:'Feeds', qp_reco:'Search feeds, or paste an address / RSS',
+  cgHot:'Hot', cgPick:'Picks', cgSceneLab:'Scene', cgInterestLab:'Interest', cgAllTags:'All', cgOfficial:'Official news', cgFormAll:'All kinds', cgLangLab:'Language', cgLangAll:'All', cgFilters:'Filters', cgFresh:'Updated in 7 days', cgSrcLab:'Source', cgSrcAll:'All sources',
+  cgMulti:'Select', cgMultiDone:'Done', cgMultiHint:'Press the cards to choose; then use the buttons below.', cgSelAll:'Choose all shown', cgSelNone:'Clear', cgPicked:n=>`${n} chosen`,
+  cgCount:n=>`${n}`, cgFound:(n,q)=>`${n} for “${q}”`, cgHotNote:'Hot this week: by what people subscribe to, preview and search for.', cgHotNote0:'Hot: in the editors’ order for now; once more people subscribe it follows the heat of the week.', cgPickNote:'Picks: chosen by hand.',
+  cgMore:n=>`Show more (${n} left)`, cgOther:'In other languages', cgToday:'updated today', cgYesterday:'updated yesterday', cgDaysAgo:n=>`updated ${n} days ago`, cgMonthsAgo:n=>`updated ${n} months ago`,
+  cgReading:'Reading the catalogue…', cgEmpty:'Nothing matches. Try another category or loosen the filters.', cgClear:'Clear filters', cgHotTag:'Hot this week', cgPickTag:'Pick', cgSub:'Subscribe', cgListen:'Listen',
+  cgAddr:'This looks like an address', cgAddrGo:'Look it up', cgAddrHint:'Looks up an address, RSS or rsshub:// feed (as “Add → Subscribe” does).',
+  cgFindTitle:'Want to look for feeds yourself?', cgFindNote:'These places list many feeds. Paste an address you find into the search box above to subscribe.', cgCredit:'The catalogue is put together from',
+  cgGuide_rsshub:'Routes for thousands of sites, even those without RSS. Write a route as rsshub://… and paste it into the search box.', cgGuide_folo:'Browse feeds by category and see what others follow.', cgGuide_awesome:'RSS feeds sorted by topic: photography, history, space, travel ...',
+  cgGuide_indi:'Chinese independent blogs, sorted by tag.', cgGuide_kagi:'A choice of personal blogs and small sites, over 44 000 of them.', cgGuide_pidx:'An open podcast index: search, categories, trends; every show has its RSS address.',
+  cgPodTitle:'Podcast Index · hottest now', cgPodSearch:'Results from the Podcast Index', cgPodCats:'Category', cgPodAll:'All', cgPodMore:'More categories ›', cgPodLess:'Fewer ‹'
+});
+const CG_GUIDE=[['rsshub','RSSHub','https://docs.rsshub.app/'],['folo','Folo','https://app.folo.is/discover'],['awesome','awesome-rss-feeds','https://github.com/plenaryapp/awesome-rss-feeds'],['indi','中文独立博客 / indi.blog','https://github.com/timqian/chinese-independent-blogs'],['kagi','Kagi Small Web','https://kagi.com/smallweb'],['pidx','Podcast Index','https://podcastindex.org/']];
+const poolStr = (v,n) => String(v==null?'':v).slice(0,n);
+const poolBase = () => state.dirCfg || dirBase();                                                          // (the catalogue is published next to directory.json: where the page reads that from)
+const cgUrl = f => { const b=poolBase(); try{ return b ? new URL('catalog/'+f, b).href : ''; }catch(e){ return ''; } };
+
+/* ----- the owner's list (recommended.json), the fallback and the source of the first run's sources ----- */
 async function loadReco(){
   if(state.reco!==undefined) return; state.reco=null;
   try{
@@ -5478,28 +5616,30 @@ async function loadReco(){
       lang:i.lang==='en'?'en':'zh', tags:(Array.isArray(i.tags)?i.tags:[]).slice(0,4).map(x=>s(x,20)), tags_en:(Array.isArray(i.tags_en)?i.tags_en:(Array.isArray(i.tags)?i.tags:[])).slice(0,4).map(x=>s(x,24)), rank:+i.rank>0?Math.round(+i.rank):0, full:i.full===true, starter:i.starter===true, pod:g.podcast===true || i.podcast===true, img:/^https:\/\//.test(String(i.img||'')) ? s(i.img,500) : ''}))})).filter(g=>g.items.length);
     mergeOpsRecommendations();
   }catch(e){ state.reco=null; }
-  recoSync(); loadPool(); loadPidx();
+  cgDirty(); recoSync(); loadPidx();
   if(location.hash==='#recommend' && recoAvailable()){ state.cat='reco'; history.replaceState(null,'',location.pathname+location.search); }
   render();
 }
 addEventListener('hashchange',()=>{ if(location.hash==='#recommend' && recoAvailable()){ state.cat='reco'; history.replaceState(null,'',location.pathname+location.search); render(); window.scrollTo({top:0}); } });
-const recoAvailable = () => Array.isArray(state.reco) && state.reco.length>0 && !!(feedApi() || submitApi());
-const recoItems = pool => Array.isArray(state.reco) ? state.reco.flatMap(g=>g.hub ? (pool===false ? [] : (g.all||g.items)) : g.items).filter(r=>r.feed) : [];          // (the hubs of the pool only when asked: pool===false leaves them out)
+const recoLegacy = () => Array.isArray(state.reco) ? state.reco.flatMap(g=>g.items) : [];
+const recoAvailable = () => (recoLegacy().length>0 || (Array.isArray(state.cg.items) && state.cg.items.length>0)) && !!(feedApi() || submitApi());
+const recoItems = pool => pool===false ? recoLegacy().filter(r=>r.feed) : cgRows().concat(state.pidx.grp ? state.pidx.grp.all : []).filter(r=>r.feed);          // (the sources of the owner's list only when asked: pool===false)
 const OPS_RECO_GROUP={hot:['运营推荐 · 热榜与趋势','Ops picks · Trends'],tech:['运营推荐 · AI 与科技','Ops picks · AI & Tech'],study:['运营推荐 · 学习与研究','Ops picks · Learn & Research'],business:['运营推荐 · 财经与商业','Ops picks · Business'],world:['运营推荐 · 全球正在发生','Ops picks · World'],audio:['运营推荐 · 播客与创作者','Ops picks · Audio & Creators'],books:['运营推荐 · 读书与深度','Ops picks · Books & Depth'],other:['运营推荐 · 其他','Ops picks · Other']};
 function mergeOpsRecommendations(){
   if(!Array.isArray(state.reco)||!state.dirOps||!Array.isArray(state.dirOps.subscriptions)) return false;
-  const existing=new Set(recoItems(false).map(x=>urlKey(x.feed))), groups=new Map(state.reco.map(g=>[g.id,g])); let changed=false;
+  const existing=new Set(recoItems().map(x=>urlKey(x.feed))), groups=new Map(state.reco.map(g=>[g.id,g])); let changed=false;
   state.dirOps.subscriptions.forEach(s=>{
     const feed=httpUrl(s.feed); if(!feed||existing.has(urlKey(feed))) return;
     // The curated list represents hot feeds as `hot:github` until the
     // directory API is known.  Operations stores the same source as its real
     // HTTPS endpoint, so recognise it here instead of creating a duplicate.
-    try{ const u=new URL(feed), hot=u.pathname==='/api/hot'&&u.searchParams.get('p'); if(hot&&state.reco.some(g=>g.items.some(r=>r.hot===hot))) return; }catch(e){}
+    try{ const u=new URL(feed), hot=u.pathname==='/api/hot'&&u.searchParams.get('p'); if(hot&&recoLegacy().concat(state.cg.items||[]).some(r=>r.hot===hot)) return; }catch(e){}
     const cat=Object.prototype.hasOwnProperty.call(OPS_RECO_GROUP,s.category)?s.category:'other', id='ops-'+cat;
     let g=groups.get(id); if(!g){ const names=OPS_RECO_GROUP[cat]; g={id,zh:names[0],en:names[1],items:[]};state.reco.push(g);groups.set(id,g); }
     g.items.push({id:'ops-'+String(s.id).slice(0,36),name:String(s.name||'未命名订阅').slice(0,60),name_en:String(s.name_en||s.name||'Untitled').slice(0,60),zh:String(s.zh||'').slice(0,240),en:String(s.en||s.zh||'').slice(0,240),home:httpUrl(s.home)||feed,feed,hot:'',lang:s.lang==='en'?'en':'zh',tags:(Array.isArray(s.tags)?s.tags:[]).slice(0,4).map(x=>String(x).slice(0,20)),tags_en:(Array.isArray(s.tags)?s.tags:[]).slice(0,4).map(x=>String(x).slice(0,24)),rank:0,full:false,starter:false,pod:false});
     existing.add(urlKey(feed));changed=true;
   });
+  if(changed) cgDirty();
   return changed;
 }
 /* a hot list of the directory's own service (see shelf-directory/hotapi.py): the service says which lists it offers, an entry of a list it does not offer (or no service) is not shown */
@@ -5510,13 +5650,12 @@ async function loadHotIndex(base){
   recoSync(); render();
 }
 function recoSync(){
-  if(!Array.isArray(state.reco)) return;
-  const base=hotBase(), any=state.reco.some(g=>g.items.some(r=>r.hot));
+  const base=hotBase(), rows=recoLegacy().concat(Array.isArray(state.cg.items)?state.cg.items:[]), any=rows.some(r=>r.hot);
   if(any && base && !state.hotAsked){ state.hotAsked=true; loadHotIndex(base); }
-  state.reco.forEach(g=>g.items.forEach(r=>{ if(r.hot) r.feed = base && state.hotOn && state.hotOn.has(r.hot) ? base+'/api/hot?p='+encodeURIComponent(r.hot) : ''; }));
+  rows.forEach(r=>{ if(r.hot) r.feed = base && state.hotOn && state.hotOn.has(r.hot) ? base+'/api/hot?p='+encodeURIComponent(r.hot) : ''; });
 }
-const recoCount = () => recoItems(false).length;
-const recoName = r => state.lang==='en' ? r.name_en : r.name, recoDesc = r => state.lang==='en' ? r.en : r.zh, recoTags = r => state.lang==='en' ? r.tags_en : r.tags, recoGroupName = g => state.lang==='en' ? g.en : g.zh;
+const recoCount = () => cgRows().filter(r=>r.feed && !r.off).length;
+const recoName = r => state.lang==='en' ? r.name_en : r.name, recoDesc = r => state.lang==='en' ? r.en : r.zh, recoTags = r => state.lang==='en' ? r.tags_en : r.tags;
 function recoDone(){                                                                      // what is subscribed / in the directory / asked for already
   const subs=new Set(subCols().map(c=>urlKey(c.feed.url))), dir=new Set();
   if(state.dirData) state.dirData.shelves.forEach(s=>{
@@ -5527,71 +5666,204 @@ function recoDone(){                                                            
 }
 function recoBtn(){
   if(!recoAvailable()) return '';
-  const st=recoDone(), n=recoItems(false).filter(r=>!st(r).sub).length;
+  const st=recoDone(), n=cgRows().filter(r=>r.feed && !r.off && !st(r).sub).length;
   return `<button class="cat-btn" type="button" data-cat="reco" aria-current="${state.cat==='reco'}"><svg class="icon cicon" viewBox="0 0 24 24" style="width:16px;height:16px;margin:0 -3px"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg><span>${esc(t('reco'))}</span><span class="n">${n}</span></button>`;
 }
-const meter = r => { const k=!r?0:r<=1000?5:r<=10000?4:r<=100000?3:r<=500000?2:1; return k?'●'.repeat(k)+'○'.repeat(5-k):''; };
-let recoGroupSel='';
+
+/* ----- the catalogue: read when the page is opened (or a search needs it), checked here, and put together with the owner's list ----- */
+const cgDirty = () => { state.cg.rows=null; };
+const cgIdOk = v => /^[a-z0-9_-]{1,24}$/.test(String(v||'')) ? String(v) : '';
+function cgIndex(d){
+  const nm=x=>({id:cgIdOk(x && x.id), zh:poolStr(x && x.zh,24), en:poolStr((x && (x.en||x.zh)),32)}), arr=a=>(Array.isArray(a)?a:[]).slice(0,20).map(cgIdOk).filter(Boolean);
+  return {
+    types:(Array.isArray(d.types)?d.types:[]).slice(0,8).map(nm).filter(x=>x.id),
+    interests:(Array.isArray(d.interests)?d.interests:[]).slice(0,20).map(i=>({...nm(i), tags:(Array.isArray(i.tags)?i.tags:[]).slice(0,14).map(nm).filter(x=>x.id)})).filter(x=>x.id),
+    scenes:(Array.isArray(d.scenes)?d.scenes:[]).slice(0,10).map(c=>({...nm(c), rule:{interests:arr(c.rule && c.rule.interests), tags:arr(c.rule && c.rule.tags), types:arr(c.rule && c.rule.types)}})).filter(x=>x.id),
+    sources:(Array.isArray(d.sources)?d.sources:[]).slice(0,10).map(h=>({id:cgIdOk(h && h.id), zh:poolStr(h && (h.name||h.zh),60), en:poolStr(h && (h.name_en||h.en||h.name||h.zh),60), credit:poolStr(h && h.credit,120), home:httpUrl(h && h.home)||''})).filter(x=>x.id)
+  };
+}
+function cgParse(e){                                                                                         // one entry of catalog.json -> a row (what the file says is checked here)
+  if(!e || typeof e!=='object') return null;
+  const hot=/^hot:[a-z0-9]{2,20}$/.test(String(e.feed||'')) ? String(e.feed).slice(4) : '', via=e.via==='rsshub' ? 'rsshub' : '';
+  const feed=hot ? '' : via ? (/^rsshub:\/\/[A-Za-z0-9._~\-\/]{1,120}$/.test(String(e.feed||'')) ? String(e.feed) : '') : httpUrl(e.feed);
+  if(!feed && !hot) return null;
+  const s=(Array.isArray(e.s)?e.s:[]).slice(0,2).map(x=>poolStr(x,90)).filter(Boolean), name=poolStr(e.name,60)||hostOf(feed)||feed||hot, desc=poolStr(e.desc,160)||s.join(' · ');
+  const ty=CG_TYPES.includes(e.t) ? e.t : 'article';
+  return {id:poolStr(e.id,40)||('c-'+hashStr(feed||hot).toString(36)), name, name_en:poolStr(e.name_en,60)||name, zh:desc, en:poolStr(e.desc_en,160)||desc, home:httpUrl(e.home)||'', feed, hot, via, lang:/^[a-z]{2}$/.test(String(e.lang||'')) ? e.lang : 'en',
+    tags:[], tags_en:[], rank:0, full:false, starter:false, pod:ty==='podcast', cg:true, t:ty, i:cgIdOk(e.i), g:(Array.isArray(e.g)?e.g:[]).slice(0,3).map(x=>cgIdOk(x)).filter(Boolean), ed:e.ed===true, off:e.off===true,
+    hub:cgIdOk(e.hub), img:/^https:\/\//.test(String(e.img||'')) ? poolStr(e.img,500) : '', d:/^\d{4}-\d{2}-\d{2}$/.test(String(e.d||'')) ? e.d : '', sub:Math.max(0,Math.round(+e.sub)||0), h:Math.max(0,+e.h||0), s, read:e.v===true, pool:e.hub!=='curated'};
+}
+function cgEnsure(){                                                                                         // -> a promise: the catalogue is read once (the small index and the list together)
+  const c=state.cg; if(c.ready) return c.ready;
+  if(!poolBase()){ c.items=null; c.ready=Promise.resolve(); return c.ready; }
+  c.busy=true;
+  c.ready=(async()=>{
+    try{
+      const [ri,rc]=await Promise.all([fetch(cgUrl('index.json'),{cache:'no-cache',credentials:'omit'}), fetch(cgUrl('catalog.json'),{cache:'no-cache',credentials:'omit'})]);
+      if(!ri.ok || !rc.ok) throw new Error(ri.status+'/'+rc.status);
+      const idx=await ri.json(), d=await rc.json();
+      if(!idx || idx.v!==1 || !d || d.v!==1 || !Array.isArray(d.items)) throw new Error('format');
+      c.idx=cgIndex(idx); c.items=d.items.slice(0,4000).map(cgParse).filter(Boolean);
+    }catch(e){ c.items=null; c.idx=null; }
+    c.busy=false; cgDirty(); recoSync(); loadHeat(); render();
+  })();
+  return c.ready;
+}
+function cgAug(r,g){                                                                                         // a row of the owner's list gets the fields of the catalogue (once; the same object, so recoSync still reaches it)
+  if(r.cgA) return r; r.cgA=true; const ops=/^ops-/.test(g.id), k=ops ? g.id.slice(4) : '';
+  r.t=r.pod || k==='audio' ? 'podcast' : /^pics-/.test(g.id) ? 'gallery' : (r.hot || g.id==='hot') ? 'chart' : 'article'; r.pod=r.t==='podcast';
+  r.i=OPS_INT[k]||''; r.g=[]; r.ed=true; r.off=false; r.hub='curated'; r.d=''; r.sub=0; r.h=50; r.s=[]; r.via=''; r.read=false; r.pool=false; r.cg=false;
+  return r;
+}
+const cgKey = r => r.hot ? 'hot:'+r.hot : urlKey(r.feed||'');
+function cgRows(){                                                                                           // the whole list: the catalogue (or, without it, the owner's list), the picks of the operations, and what the sources of the first run are
+  const c=state.cg; if(c.rows) return c.rows;
+  const legacy=[]; (Array.isArray(state.reco)?state.reco:[]).forEach(g=>g.items.forEach(r=>legacy.push([cgAug(r,g),g])));
+  const rows=[], seen=new Map();
+  const add=r=>{ const k=cgKey(r); if(!k) return false; if(seen.has(k)){ const o=seen.get(k); o.starter=o.starter||r.starter; o.full=o.full||r.full; return false; } seen.set(k,r); rows.push(r); return true; };
+  if(Array.isArray(c.items) && c.items.length){
+    c.items.forEach(add);
+    legacy.forEach(([r,g])=>{ if(/^ops-/.test(g.id)) add(r); else { const o=seen.get(cgKey(r)); if(o){ o.starter=o.starter||r.starter; o.full=o.full||r.full; } } });          // (the catalogue has the owner's list minus what is dead: only the picks of the operations are added; the other rows only pass on their flags)
+  } else legacy.forEach(([r])=>add(r));
+  const idx=c.idx, words=r=>{ if(!idx || !r.i) return ''; const it=idx.interests.find(x=>x.id===r.i); return it ? it.zh+' '+it.en+' '+r.g.map(g=>{ const tg=it.tags.find(x=>x.id===g); return tg ? tg.zh+' '+tg.en : ''; }).join(' ') : ''; };
+  rows.forEach(r=>{ if(!r.kw) r.kw=(r.name+' '+r.name_en+' '+r.zh+' '+r.en+' '+hostOf(r.home||r.feed)+' '+(r.s||[]).join(' ')+' '+r.tags.join(' ')+' '+r.tags_en.join(' ')+' '+words(r)+' '+cgTypeName(r.t)).toLowerCase(); });
+  c.rows=rows; c.byId=new Map(rows.map(r=>[r.id,r]));
+  return rows;
+}
+/* ----- what is shown: the filters, the order ----- */
+const cgName = x => state.lang==='en' ? x.en : x.zh;
+const cgTypeName = id => (CG_TYPE_NAME[id]||[id,id])[state.lang==='en' ? 1 : 0];
+const cgDays = d => d ? Math.floor((Date.now()-Date.parse(d+'T12:00:00'))/86400000) : 9999;
+function cgAgo(d){ if(!d) return ''; const n=cgDays(d); return n<=0 ? t('cgToday') : n===1 ? t('cgYesterday') : n<30 ? t('cgDaysAgo',n) : t('cgMonthsAgo',Math.max(1,Math.round(n/30))); }
+const cgHeat = r => { const h=state.heat && state.heat.sources && state.heat.sources[r.id]; return h ? h.h : 0; };
+const cgSceneTest = (idx, id) => { const sc=idx && idx.scenes.find(x=>x.id===id); return r => !!sc && (sc.rule.types.includes(r.t) || sc.rule.interests.includes(r.i) || r.g.some(x=>sc.rule.tags.includes(x))); };
+function cgTaste(){                                                                                          // what the reader has subscribed to already (kept in this browser only): the interests, to put what is alike a little higher
+  const subs=new Set(subCols().map(c=>urlKey(c.feed.url))), m=new Map();
+  cgRows().forEach(r=>{ if(r.i && subs.has(cgKey(r))) m.set(r.i,(m.get(r.i)||0)+1); });
+  return m;
+}
+function cgSpread(list, cap){ const n=new Map(), keep=[], rest=[]; list.forEach(r=>{ const s=r.via==='rsshub' ? 'rsshub:'+String(r.feed).slice(9).split('/')[0] : hostOf(r.home||r.feed)||r.id, k=(n.get(s)||0); if(k<cap){ n.set(s,k+1); keep.push(r); } else rest.push(r); }); return keep.concat(rest); }
+function cgSelect(o){                                                                                        // -> {list, own}: the rows that pass the filters, in the order of the page
+  const c=state.cg, idx=c.idx, tk=o.tk, scene=idx && idx.scenes.some(s=>s.id===o.tab) ? cgSceneTest(idx,o.tab) : null, interest=idx && idx.interests.some(x=>x.id===o.tab);
+  let test;
+  if(tk.length) test=()=>true;                                                                               // a search looks through everything (the tab is not asked)
+  else if(o.tab==='pick') test=r=>r.ed && !r.off;
+  else if(scene) test=r=>!r.off && scene(r);
+  else if(interest) test=r=>r.i===o.tab && (o.tag==='_off' ? r.off : !r.off && (!o.tag || r.g.includes(o.tag)));
+  else test=r=>!r.off;
+  const sub=recoDone(), now=c.base || new Set(), taste=cgTaste();
+  let list=cgRows().filter(r=>r.feed && test(r) && (!o.form || r.t===o.form) && (!o.lang || r.lang===o.lang) && (!o.src || r.hub===o.src) && (!o.fresh || cgDays(r.d)<=7) && (!tk.length || tk.every(x=>r.kw.includes(x))));
+  const key=new Map(list.map(r=>{ const nameHit=tk.length && tk.some(x=>(r.name+' '+r.name_en).toLowerCase().includes(x)) ? 40 : 0, taste1=r.i && taste.get(r.i) ? 3*Math.min(3,taste.get(r.i)) : 0; return [r.id, r.h + 6*Math.log2(1+cgHeat(r)) + nameHit + taste1 - (r.off ? 60 : 0)]; }));
+  list.sort((a,b)=>key.get(b.id)-key.get(a.id));
+  const fresh=list.filter(r=>!now.has(cgKey(r))), seen=list.filter(r=>now.has(cgKey(r)));                       // (what the reader follows already goes to the end: the first screen is new)
+  list=cgSpread(fresh,2).concat(seen);
+  const mine=state.lang==='en' ? 'en' : 'zh';
+  if(!o.lang && !tk.length){ const own=list.filter(r=>r.lang===mine), other=list.filter(r=>r.lang!==mine); return {list:own.concat(other), own:own.length}; }          // (the language of the page first, the others after a line)
+  return {list, own:list.length};
+}
+function cgCounts(){                                                                                         // how many rows each tab / form has (the tabs with none are not shown)
+  const c=state.cg, by={form:{}, tab:{}, tag:{}, src:{}}, idx=c.idx, rows=cgRows().filter(r=>r.feed);
+  const scenes=idx ? idx.scenes.map(s=>[s.id,cgSceneTest(idx,s.id)]) : [];
+  rows.forEach(r=>{
+    by.form[r.t]=(by.form[r.t]||0)+1; by.src[r.hub]=(by.src[r.hub]||0)+1;
+    if(r.off){ if(r.i){ by.tag[r.i+'|_off']=(by.tag[r.i+'|_off']||0)+1; } return; }
+    by.tab.hot=(by.tab.hot||0)+1; if(r.ed) by.tab.pick=(by.tab.pick||0)+1;
+    scenes.forEach(([id,f])=>{ if(f(r)) by.tab[id]=(by.tab[id]||0)+1; });
+    if(r.i){ by.tab[r.i]=(by.tab[r.i]||0)+1; r.g.forEach(g=>{ by.tag[r.i+'|'+g]=(by.tag[r.i+'|'+g]||0)+1; }); }
+  });
+  return by;
+}
+function cgSearch(q, n){                                                                                     // the best n rows that have every word of the query (the catalogue must be read: cgEnsure)
+  const tk=String(q||'').toLowerCase().split(/\s+/).filter(Boolean); if(!tk.length || !Array.isArray(state.cg.items)) return [];
+  return cgSelect({tab:'hot',tag:'',form:'',lang:'',src:'',fresh:false,tk}).list.slice(0,n);
+}
+const cgIsAddr = raw => fsIsAddress(raw) || /^rsshub:\/\//i.test(raw);
+/* ----- the page ----- */
+function cgThumb(r){ return poolThumb(r); }
+function cgCard(r, st, multi){
+  const s=st(r), nm=recoName(r), sel=state.recoSel.sub.has(r.id), canSub=!!feedApi(), heat=cgHeat(r), titles=(r.s||[]).slice(0,2), desc=recoDesc(r);
+  const lang=r.lang==='zh' ? t('langZh') : r.lang==='en' ? t('langEn') : String(r.lang||'').toUpperCase();
+  const meta=[lang, cgTypeName(r.t), cgAgo(r.d)].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('');
+  const badge=(heat>=CG_HOT_MIN ? `<span class="cg-badge hot">${esc(t('cgHotTag'))}</span>` : r.ed && !r.off && state.cg.tab!=='pick' ? `<span class="cg-badge">${esc(t('cgPickTag'))}</span>` : '') + (r.via==='rsshub' ? '<span class="cg-badge soft">RSSHub</span>' : '');
+  const side=s.sub ? `<span class="cg-done">✓ ${esc(t('recoSubbed'))}</span>` : multi ? `<span class="cg-chk${sel?' on':''}" aria-hidden="true"></span>` : canSub ? `<button class="btn primary cg-sub" type="button" data-cg-sub="${esc(r.id)}">${esc(t('cgSub'))}</button>` : '';
+  const play=r.pod && canSub && !multi && !s.sub ? `<button class="btn cg-play" type="button" data-rplay="${esc(r.id)}" title="${esc(t('recoListenTip'))}">${ICON.play}<span>${esc(t('cgListen'))}</span></button>` : '';
+  const role=multi && !s.sub ? ` role="checkbox" aria-checked="${sel}"` : ' role="button"';
+  return `<article class="cg-card${sel?' sel':''}${s.sub?' done':''}" data-rid="${esc(r.id)}" tabindex="0"${role}>${cgThumb(r)}<div class="cg-main"><h3 class="cg-name">${esc(nm)}${badge}</h3><p class="cg-meta">${meta}</p>`
+    + (desc ? `<p class="cg-desc">${esc(desc)}</p>` : '') + (titles.length ? `<ul class="cg-news">${titles.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>` : '') + `</div><div class="cg-side">${side}${play}</div></article>`;
+}
+const cgLoading = () => !!state.cg.busy || state.cg.items===undefined;
 function renderReco(){
-  const pane=$('#recoPane'); if(!Array.isArray(state.reco)) { pane.innerHTML=''; return; }
-  const tk=tokens(), st=recoDone(), canSub=!!feedApi(), canPush=!!submitApi(), keep=new Set();
-  if(tk.length && state.reco.some(g=>g.hub && !g.live) && state.poolAll===undefined) poolLoadAll();
-  if(tk.length && state.reco.some(g=>g.live)) pidxSearch(tk.join(' '));                  // a search looks through the 300 of every hub, not only the hottest 10
-  const match=r=>(state.lf==='all'||r.lang===state.lf) && (!tk.length || tk.every(x=>(recoName(r)+' '+r.name+' '+r.name_en+' '+recoDesc(r)+' '+r.tags.join(' ')+' '+r.tags_en.join(' ')+' '+hostOf(r.feed)).toLowerCase().includes(x)));
-  const poolList=g=>{
-    if(g.live){                                                                                              // a live hub (Podcast Index): the index decides what matches and in which order
-      const src=tk.length ? (state.pidx.srch && state.pidx.srch.q===tk.join(' ') ? state.pidx.srch.items : []) : ((g.more && state.pidx.tr.get(g.cat||'')) || g.items);
-      return src.filter(r=>r.feed && (state.lf==='all'||r.lang===state.lf));
-    }
-    return ((tk.length || g.more) && g.all ? g.all : g.items).filter(r=>r.feed && match(r) && (!g.cat || r.cat.includes(g.cat))).sort((a,b)=>b.h-a.h);
-  };        // a hub: the hottest first
-  const rows=g=>{
-    if(!g.hub) return g.items.filter(r=>r.feed && match(r)).sort((a,b)=>(a.rank||1e12)-(b.rank||1e12));
-    const l=poolList(g); return tk.length ? l.slice(0,5) : g.more ? l.slice(0,g.shown) : l;                  // a search: the hottest 5 of the hub
-  };
-  const groups=state.reco.map(g=>({g,items:rows(g)})).filter(x=>x.items.length || (x.g.hub && x.g.more));
-  const pick=(r,kind,done,label,can)=>{
-    const sel=state.recoSel[kind].has(r.id);
-    if(done) return `<span class="rc-pick done" title="${esc(label)}">✓ ${esc(label)}</span>`;
-    return `<label class="rc-pick${can?'':' off'}"><input type="checkbox" data-r${kind}="${esc(r.id)}"${sel&&can?' checked':''}${can?'':' disabled'}><span>${esc(t(kind==='sub'?'recoColSub':'recoColPush'))}</span></label>`;
-  };
-  const rowHTML=r=>{
-    const s=st(r), nm=recoName(r), rank=meter(r.rank), link=httpUrl(r.home)||(r.via?'':httpUrl(r.feed));
-    return `<div class="rc-row" data-rid="${esc(r.id)}">${poolThumb(r)}<div class="rc-main"><div class="rc-name">${link?`<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${esc(nm)}</a>`:`<span>${esc(nm)}</span>`}<span class="where">${esc(r.lang==='zh'?t('langZh'):t('langEn'))}</span>${r.full?`<span class="where">${esc(t('recoFullFeed'))}</span>`:''}${r.hot?`<span class="where">${esc(t('recoHot'))}</span>`:''}</div>`
-      + `<p class="rc-desc">${esc(recoDesc(r))}</p><div class="rc-meta">${rank?`<span title="${esc(t('recoRank',r.rank.toLocaleString()))}">${esc(t('recoTraffic'))} <span class="rc-meter">${rank}</span></span>`:''}${poolMetaHTML(r)}${recoTags(r).length?`<span>${esc(recoTags(r).map(x=>'#'+x).join(' '))}</span>`:''}${s.dir?`<span class="where good">${esc(t('recoInDir'))}</span>`:''}</div></div>`
-      + `<div class="rc-picks">${r.pod && canSub?`<button class="btn rc-play" type="button" data-rplay="${esc(r.id)}" title="${esc(t('recoListenTip'))}">${ICON.play}<span>${esc(t('recoListen'))}</span></button>`:''}${canSub?`<button class="btn rc-prev" type="button" data-rprev="${esc(r.id)}">${esc(t('poolPreview'))}</button>`:''}${canSub?pick(r,'sub',s.sub,t('recoSubbed'),true):''}${canPush && !r.pool?pick(r,'push',s.dir||s.asked,t(s.dir?'recoInDir':'recoAsked'),true):''}</div></div>`;
-  };
-  const html=groups.map(({g,items})=>{
-    const free=items.filter(r=>!st(r).sub).length, name=recoGroupName(g);
-    let head, foot='';
-    if(g.hub){
-      const open=g.more && !tk.length, left=open ? Math.max(0,poolList(g).length-items.length) : 0;
-      head=(g.first?`<div class="rc-sec"><h2>${esc(t('poolHubs'))}</h2><p>${esc(t('poolHubsNote'))}</p></div>`:'')
-        + `<div class="rc-head"><h2>${esc(name)}</h2><span class="n">${g.count||items.length}</span>${tk.length?'':`<button class="link-btn" type="button" data-rmore="${esc(g.id)}">${esc(t(g.more?'poolLess':'poolMore'))}</button>`}</div>`
-        + `<p class="rc-hub">${esc(state.lang==='en'?g.desc_en:g.desc_zh)}${g.credit?`${(state.lang==='en'?g.desc_en:g.desc_zh)?' ':''}<a href="${esc(g.home)}" target="_blank" rel="noopener noreferrer">${esc(t('poolFrom',g.credit))}</a>`:''}</p>`
-        + (open && g.cats.length ? `<div class="rc-cats"><button type="button" data-rcat="${esc(g.id)}|" aria-pressed="${!g.cat}">${esc(t('poolAllCats'))}</button>${g.cats.map(c=>`<button type="button" data-rcat="${esc(g.id)}|${esc(c)}" aria-pressed="${g.cat===c}">${esc(c)}</button>`).join('')}</div>` : '');
-      if(left) foot=`<div class="rc-more"><button class="btn" type="button" data-rshow="${esc(g.id)}">${esc(t('poolShowMore',left))}</button></div>`;
-    } else head=`<div class="rc-head"><h2>${esc(name)}</h2><span class="n">${items.length}</span>${canSub&&free?`<button class="link-btn" type="button" data-rgroup="${esc(g.id)}">${esc(t('recoAllGroup'))}</button>`:''}</div>`;
-    return `<section class="rc-group" id="rc-${esc(g.id)}" data-rg="${esc(g.id)}">${head}<div class="rc-list">${items.map(rowHTML).join('')}</div>${foot}</section>`;
-  }).join('');
-  const jump=`<div class="rc-jump">${['',...groups.map(x=>x.g.id)].map(id=>`<button type="button" data-rjump="${esc(id)}" aria-pressed="${id===recoGroupSel}">${esc(id?recoGroupName(groups.find(x=>x.g.id===id).g):t('recoAll'))}</button>`).join('')}</div>`;
-  const bar=`<div class="rc-act" id="rcAct"><p class="sum" id="rcSum"></p>${canSub?`<button class="btn primary" type="button" id="rcSubGo" disabled></button>`:''}${canPush?`<button class="btn primary" type="button" id="rcPushGo" disabled></button>`:''}`
-    + (canPush?`<label class="rights"><input type="checkbox" id="rcRights"><span>${esc(t('recoRights'))}</span></label>`:'') + `<p class="msg" id="rcMsg" role="status" hidden></p></div>`;
-  pane.innerHTML = groups.length ? jump + html + bar : `<p class="rc-empty">${esc(t('recoNone'))}</p>`;
-  groups.forEach(({items})=>items.forEach(r=>keep.add(r.id)));
-  ['sub','push'].forEach(k=>state.recoSel[k].forEach(id=>{ const r=recoItems().find(x=>x.id===id); if(!r || !keep.has(id) || (k==='sub'?st(r).sub:(st(r).dir||st(r).asked))) state.recoSel[k].delete(id); }));
-  pane.querySelectorAll('[data-rsub]').forEach(i=>{ i.checked=state.recoSel.sub.has(i.dataset.rsub); });
-  pane.querySelectorAll('[data-rpush]').forEach(i=>{ i.checked=state.recoSel.push.has(i.dataset.rpush); });
+  const pane=$('#recoPane'); if(!recoAvailable()){ pane.innerHTML=''; return; }
+  const c=state.cg; cgEnsure();
+  if(cgLoading() && poolBase()){ pane.innerHTML=`<p class="cg-loading" role="status">${esc(t('cgReading'))}</p>`; return; }
+  const idx=c.idx, raw=state.q.trim(), addr=cgIsAddr(raw), tk=addr ? [] : tokens(), st=recoDone(), canSub=!!feedApi(), canPush=!!submitApi(), by=cgCounts();
+  if(!c.base) c.base=new Set(subCols().map(x=>urlKey(x.feed.url)));
+  if(tk.length && state.pidx.on===true) pidxSearch(tk.join(' '));
+  if(idx && c.tab!=='hot' && c.tab!=='pick' && !by.tab[c.tab]) { c.tab='hot'; c.tag=''; }
+  const o={tab:c.tab, tag:c.tag, form:c.form, lang:c.lang, src:c.src, fresh:c.fresh, tk}, {list, own}=cgSelect(o), shown=list.slice(0,c.shown);
+  /* the tabs: hot, picks | scenes | interests; under an interest its small tags; then the kinds, and the filters */
+  const tab=(id,label)=>`<button class="cg-tab" type="button" role="tab" data-cg-tab="${esc(id)}" aria-selected="${!tk.length && c.tab===id}">${esc(label)}</button>`;
+  let tabs=tab('hot',t('cgHot'))+tab('pick',t('cgPick'));
+  if(idx){
+    const sc=idx.scenes.filter(x=>by.tab[x.id]), it=idx.interests.filter(x=>by.tab[x.id]);
+    if(sc.length) tabs+=`<span class="cg-lab">${esc(t('cgSceneLab'))}</span>`+sc.map(x=>tab(x.id,cgName(x))).join('');
+    if(it.length) tabs+=`<span class="cg-lab">${esc(t('cgInterestLab'))}</span>`+it.map(x=>tab(x.id,cgName(x))).join('');
+  }
+  const cur=idx && idx.interests.find(x=>x.id===c.tab), tagBtn=(id,label)=>`<button class="cg-tag" type="button" data-cg-tag="${esc(id)}" aria-pressed="${!tk.length && c.tag===id}">${esc(label)}</button>`;
+  const tags=cur && !tk.length ? `<div class="cg-tags">${tagBtn('',t('cgAllTags'))}${cur.tags.filter(g=>by.tag[cur.id+'|'+g.id]).map(g=>tagBtn(g.id,cgName(g))).join('')}${by.tag[cur.id+'|_off']?tagBtn('_off',t('cgOfficial')):''}</div>` : '';
+  const forms=CG_TYPES.filter(x=>by.form[x]), formBtn=(id,label)=>`<button class="cg-form" type="button" data-cg-form="${esc(id)}" aria-pressed="${c.form===id}">${esc(label)}</button>`;
+  const nf=(c.lang?1:0)+(c.fresh?1:0)+(c.src?1:0);
+  const srcs=idx ? idx.sources.filter(h=>by.src[h.id]) : [];
+  const langBtn=(v,label)=>`<button type="button" data-cg-lang="${v}" aria-pressed="${c.lang===v}">${esc(label)}</button>`;
+  const filters=`<div class="cg-filters${c.filters?' open':''}" id="cgFilters"><div class="cg-fl"><span>${esc(t('cgLangLab'))}</span><span class="seg">${langBtn('',t('cgLangAll'))}${langBtn('zh',t('langZh'))}${langBtn('en',t('langEn'))}</span></div>`
+    + `<label class="cg-fl chk"><input type="checkbox" data-cg-fresh${c.fresh?' checked':''}><span>${esc(t('cgFresh'))}</span></label>`
+    + (srcs.length>1 ? `<label class="cg-fl"><span>${esc(t('cgSrcLab'))}</span><select data-cg-src><option value="">${esc(t('cgSrcAll'))}</option>${srcs.map(h=>`<option value="${esc(h.id)}"${c.src===h.id?' selected':''}>${esc(state.lang==='en' ? h.en : h.zh)}</option>`).join('')}</select></label>` : '') + `</div>`;
+  const bar=`<div class="cg-bar"><div class="cg-forms">${formBtn('',t('cgFormAll'))}${forms.map(x=>formBtn(x,cgTypeName(x))).join('')}</div><div class="cg-btns"><button class="cg-fbtn" type="button" data-cg-filters aria-expanded="${c.filters}">${esc(t('cgFilters'))}${nf?`<span class="n">${nf}</span>`:''}</button>`
+    + (canSub||canPush ? `<button class="cg-mbtn" type="button" data-cg-multi aria-pressed="${c.multi}">${esc(t(c.multi?'cgMultiDone':'cgMulti'))}</button>` : '') + `</div></div>`;
+  /* the line under the bar: what is shown, and why */
+  const heatAny=Object.values((state.heat && state.heat.sources) || {}).some(h=>h.h>=CG_HOT_MIN);
+  const note=tk.length ? t('cgFound',list.length,raw) : c.tab==='hot' && !c.tag ? t(heatAny ? 'cgHotNote' : 'cgHotNote0') : c.tab==='pick' ? t('cgPickNote') : t('cgCount',list.length);
+  const clear=nf||c.form ? `<button class="link-btn" type="button" data-cg-clear>${esc(t('cgClear'))}</button>` : '';
+  const multiLine=c.multi ? `<div class="cg-multi"><span>${esc(t('cgMultiHint'))}</span><button class="link-btn" type="button" data-cg-selall>${esc(t('cgSelAll'))}</button><button class="link-btn" type="button" data-cg-selnone>${esc(t('cgSelNone'))}</button></div>` : '';
+  const addrCard=addr ? `<div class="cg-addr"><div><b>${esc(t('cgAddr'))}</b><p>${esc(t('cgAddrHint'))}</p><code>${esc(cut(raw,120))}</code></div><button class="btn primary" type="button" data-cg-look>${esc(t('cgAddrGo'))}</button></div>` : '';
+  /* the cards (the other languages after a line) */
+  let cards='';
+  shown.forEach((r,i)=>{ if(i===own && own>0 && !o.lang && !tk.length) cards+=`<div class="cg-div">${esc(t('cgOther'))}</div>`; cards+=cgCard(r,st,c.multi); });
+  if(own===0 && shown.length && !o.lang && !tk.length) cards=`<div class="cg-div">${esc(t('cgOther'))}</div>`+cards;
+  const more=list.length>shown.length ? `<div class="cg-more"><button class="btn" type="button" data-cg-more>${esc(t('cgMore',list.length-shown.length))}</button></div>` : '';
+  const empty=!list.length && !addr ? `<p class="rc-empty">${esc(t('cgEmpty'))}</p>` : '';
+  /* Podcast Index (live, when the service has a key): the hottest shows under "podcast", the best five of a search */
+  let live='';
+  if(state.pidx.on===true){
+    const g=state.pidx.grp, wantTrend=!tk.length && c.tab==='hot' && c.form==='podcast' && !c.tag, wantSearch=tk.length && state.pidx.srch && state.pidx.srch.q===tk.join(' ');
+    if(wantTrend){
+      const items=((g.more && state.pidx.tr.get(g.cat||'')) || g.items).filter(r=>r.feed && (!c.lang || r.lang===c.lang)).slice(0,g.more?g.shown:10);
+      live=`<section class="cg-live"><div class="cg-lh"><h2>${esc(t('cgPodTitle'))}</h2><button class="link-btn" type="button" data-cg-pmore>${esc(t(g.more?'cgPodLess':'cgPodMore'))}</button></div>`
+        + (g.more && g.cats.length ? `<div class="cg-tags"><button class="cg-tag" type="button" data-cg-pcat="" aria-pressed="${!g.cat}">${esc(t('cgPodAll'))}</button>${g.cats.map(x=>`<button class="cg-tag" type="button" data-cg-pcat="${esc(x)}" aria-pressed="${g.cat===x}">${esc(x)}</button>`).join('')}</div>` : '')
+        + `<div class="cg-grid">${items.map(r=>cgCard(r,st,c.multi)).join('')}</div></section>`;
+    } else if(wantSearch && state.pidx.srch.items.length) live=`<section class="cg-live"><div class="cg-lh"><h2>${esc(t('cgPodSearch'))}</h2></div><div class="cg-grid">${state.pidx.srch.items.slice(0,5).map(r=>cgCard(r,st,c.multi)).join('')}</div></section>`;
+  }
+  /* the foot: places to look for feeds yourself, and the credits of the hubs */
+  const credits=idx ? idx.sources.filter(h=>h.credit && h.id!=='curated').map(h=>`<a href="${esc(h.home)}" target="_blank" rel="noopener noreferrer">${esc(h.credit)}</a>`) : [];
+  const guide=`<details class="cg-find"><summary>${esc(t('cgFindTitle'))}</summary><p>${esc(t('cgFindNote'))}</p><ul>${CG_GUIDE.map(([k,name,url])=>`<li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(name)}</a><span>${esc(t('cgGuide_'+k))}</span></li>`).join('')}</ul></details>`
+    + (credits.length ? `<p class="cg-credit">${esc(t('cgCredit'))}：${credits.join('；')}</p>` : '');
+  const actbar=`<div class="rc-act" id="rcAct" hidden><p class="sum" id="rcSum"></p>${canSub?`<button class="btn primary" type="button" id="rcSubGo" disabled></button>`:''}${canPush?`<button class="btn" type="button" id="rcPushGo" disabled></button>`:''}`
+    + (canPush?`<label class="rights"><input type="checkbox" id="rcRights"${state.recoRights?' checked':''}><span>${esc(t('recoRights'))}</span></label>`:'') + `<p class="msg" id="rcMsg" role="status" hidden></p></div>`;
+  pane.innerHTML=`<div class="cg"><div class="cg-tabs" role="tablist">${tabs}</div>${tags}${bar}${filters}<div class="cg-note"><span>${esc(note)}</span>${clear}</div>${multiLine}${addrCard}<div class="cg-grid">${cards}</div>${empty}${more}${live}${guide}${actbar}</div>`;
+  ['sub'].forEach(k=>state.recoSel[k].forEach(id=>{ const r=recoItems().find(x=>x.id===id); if(!r || st(r).sub) state.recoSel[k].delete(id); }));
   updateRecoBar();
   if(state.recoNote) recoMsg(state.recoNote.m, state.recoNote.bad);
+  const on=pane.querySelector('.cg-tab[aria-selected="true"]'), strip=pane.querySelector('.cg-tabs'); if(on && strip && SH_PHONE.matches && strip.scrollWidth>strip.clientWidth+2) strip.scrollLeft=Math.max(0,on.offsetLeft-strip.offsetLeft-(strip.clientWidth-on.offsetWidth)/2);          // (a phone: the tab that is on is brought to the middle of the strip)
 }
 function updateRecoBar(){
-  const s=state.recoSel.sub.size, p=state.recoSel.push.size, g=id=>document.getElementById(id); if(!g('rcAct')) return;
-  g('rcSum').textContent=t('recoPicked',s,p);
+  const s=state.recoSel.sub.size, g=id=>document.getElementById(id); if(!g('rcAct')) return;
+  g('rcAct').hidden=!s && !state.recoNote;
+  g('rcSum').textContent=s ? t('cgPicked',s) : '';
   if(g('rcSubGo')){ g('rcSubGo').textContent=t('recoSubGo',s); g('rcSubGo').disabled=!s || state.recoBusy; }
-  if(g('rcPushGo')){ g('rcPushGo').textContent=t('recoPushGo',p); g('rcPushGo').disabled=!p || !g('rcRights').checked || state.recoBusy; }
+  if(g('rcPushGo')){ g('rcPushGo').textContent=t('recoPushGo',recoPushable().length); g('rcPushGo').disabled=!recoPushable().length || !g('rcRights').checked || state.recoBusy; }
 }
-const recoMsg = (m,bad) => { state.recoNote=m ? {m,bad:!!bad} : null; const e=document.getElementById('rcMsg'); if(!e) return; e.textContent=m||''; e.hidden=!m; e.classList.toggle('bad',!!bad); };          // (kept in state: the page is drawn again when a subscription has been read, and the reason of a failure must not go with it)
+const recoPushable = () => { const st=recoDone(); return recoItems().filter(r=>state.recoSel.push.has(r.id) && !r.via && !st(r).dir && !st(r).asked); };
+const recoMsg = (m,bad) => { state.recoNote=m ? {m,bad:!!bad} : null; const e=document.getElementById('rcMsg'); if(!e) return; e.textContent=m||''; e.hidden=!m; e.classList.toggle('bad',!!bad); const a=document.getElementById('rcAct'); if(a) a.hidden=!state.recoSel.sub.size && !m; };          // (kept in state: the page is drawn again when a subscription has been read, and the reason of a failure must not go with it)
 async function recoPlay(id){                                                                       // the newest episode of a recommended podcast plays at once (a transient item: nothing is kept)
   const r=recoItems().find(x=>x.id===id); if(!r || !feedApi()) return;
   const b=document.querySelector(`[data-rplay="${CSS.escape(id)}"]`); if(b){ b.disabled=true; b.classList.add('busy'); }
@@ -5606,23 +5878,25 @@ async function recoPlay(id){                                                    
   }catch(err){ toast(t('recoListenFail',err.message||String(err))); }
   finally{ if(b){ b.disabled=false; b.classList.remove('busy'); } }
 }
-async function recoSubscribe(){
-  const room=MAX_SUBS-subCols().length, st=recoDone(), pick=recoItems().filter(r=>state.recoSel.sub.has(r.id) && !st(r).sub);
+const cgStat = (type, r) => { if(r && r.cg && r.hub!=='podcastindex') statSend(type,'src',r.id); };          // (anonymous: once a day per reader and source; only the sources of the catalogue)
+async function recoSubscribe(only){                                                                 // `only`: the ids of one source (its own button); without it the whole selection
+  const room=MAX_SUBS-subCols().length, st=recoDone(), all=recoItems(), pick=(Array.isArray(only) ? only.map(id=>all.find(x=>x.id===id)).filter(Boolean) : all.filter(r=>state.recoSel.sub.has(r.id))).filter(r=>!st(r).sub);
   if(!pick.length) return;
   if(pick.length>room){ recoMsg(t('recoMaxSubs',MAX_SUBS),true); return; }
-  let last='', done=0; const failed=[];
+  let last='', done=0; const failed=[], found=state.q.trim().length>0;
   for(const r of pick){                                                                      // (no await for an ordinary source: nothing waits, as before; a RSSHub route is resolved by the service first)
     let url=r.feed;
     if(r.via==='rsshub'){ try{ url=await recoResolve(r); }catch(e){ failed.push(recoName(r)+'：'+(e.message||String(e))); state.recoSel.sub.delete(r.id); continue; } }
     const id=addCollection(uniqueColName(cut(recoName(r),40))); colById(id).feed={url,home:r.home,etag:'',modified:'',checked:0,error:'',fails:0}; last=id; firstQueue.push(id); done++;
+    cgStat('sub',r); if(found) cgStat('find',r);
   }
-  saveCols(); state.recoSel.sub.clear(); render(); flushFirst();
+  saveCols(); pick.forEach(r=>state.recoSel.sub.delete(r.id)); render(); flushFirst();
   if(failed.length){ const m=t('poolRsshubSome',failed.length)+failed.join('；'); recoMsg(m,true); if(!document.getElementById('rcMsg')) toast(m); }
   if(done) toast(t('recoSubDone',done), t('recoView'), ()=>{ state.cat='all'; state.col=last; LS.set('col',last); render(); window.scrollTo({top:0}); });
 }
 async function recoPush(){
   const api=submitApi(); if(!api || state.recoBusy || !document.getElementById('rcRights').checked) return;
-  const st=recoDone(), pick=recoItems().filter(r=>state.recoSel.push.has(r.id) && !st(r).dir && !st(r).asked); if(!pick.length) return;
+  const pick=recoPushable(); if(!pick.length) return;
   state.recoBusy=true; updateRecoBar(); let ok=0, dup=0, stop='', bad=0;
   const mark=r=>{ state.recoPushed[urlKey(r.feed)]=Date.now(); LS.set('recoPushed',state.recoPushed); state.recoSel.push.delete(r.id); };
   for(let i=0;i<pick.length;i++){
@@ -5637,98 +5911,65 @@ async function recoPush(){
   if(stop) recoMsg((ok?t('recoPushed',ok,dup)+' ':'')+stop, true); else if(bad) recoMsg((ok?t('recoPushed',ok,dup)+' ':'')+t('submitNet'),true); else recoMsg('');
   if(!stop && !bad) toast(t('recoPushed',ok,dup));
 }
+function cgToggle(id){                                                                              // a card pressed in the multi-select mode
+  const r=recoItems().find(x=>x.id===id); if(!r || recoDone()(r).sub) return;
+  if(state.recoSel.sub.has(id)) state.recoSel.sub.delete(id);
+  else { if(state.recoSel.sub.size+1>MAX_SUBS-subCols().length){ recoMsg(t('recoMaxSubs',MAX_SUBS),true); return; } state.recoSel.sub.add(id); recoMsg(''); }
+  const el=document.querySelector(`.cg-card[data-rid="${CSS.escape(id)}"]`); if(el){ const on=state.recoSel.sub.has(id); el.classList.toggle('sel',on); el.setAttribute('aria-checked',String(on)); const ck=el.querySelector('.cg-chk'); if(ck) ck.classList.toggle('on',on); }
+  updateRecoBar();
+}
+function cgSet(patch){ Object.assign(state.cg,patch); state.cg.shown=CG_PAGE; state.cg.base=new Set(subCols().map(x=>urlKey(x.feed.url))); renderReco(); }
 (function(){
   const pane=$('#recoPane');
   pane.addEventListener('change',e=>{
-    const a=e.target.closest('[data-rsub]'), b=e.target.closest('[data-rpush]');
-    if(a){ if(a.checked){ if(state.recoSel.sub.size+1>MAX_SUBS-subCols().length){ a.checked=false; recoMsg(t('recoMaxSubs',MAX_SUBS),true); return; } state.recoSel.sub.add(a.dataset.rsub); } else state.recoSel.sub.delete(a.dataset.rsub); recoMsg(''); }
-    else if(b){ b.checked ? state.recoSel.push.add(b.dataset.rpush) : state.recoSel.push.delete(b.dataset.rpush); }
-    updateRecoBar();
+    if(e.target.id==='rcRights'){ state.recoRights=e.target.checked; updateRecoBar(); return; }
+    if(e.target.matches('[data-cg-fresh]')){ cgSet({fresh:e.target.checked}); return; }
+    if(e.target.matches('[data-cg-src]')){ cgSet({src:e.target.value}); }
   });
+  const clearSearch=()=>{ if(state.q){ state.q=''; $('#q').value=''; } };
   pane.addEventListener('click',e=>{
-    const rp=e.target.closest('[data-rplay]'); if(rp){ recoPlay(rp.dataset.rplay); return; }
-    if(e.target.closest('#rcSubGo')){ recoSubscribe(); return; }
-    if(e.target.closest('#rcPushGo')){ recoPush(); return; }
-    const j=e.target.closest('[data-rjump]');
-    if(j){ recoGroupSel=j.dataset.rjump; const t0=recoGroupSel?document.getElementById('rc-'+recoGroupSel):null; pane.querySelectorAll('[data-rjump]').forEach(b=>b.setAttribute('aria-pressed',String(b===j))); if(t0) t0.scrollIntoView({behavior:'smooth',block:'start'}); else window.scrollTo({top:0,behavior:'smooth'}); return; }
-    const gr=e.target.closest('[data-rgroup]');
-    if(gr){                                                                            // tick (or untick) every subscribable row of the group
-      const st=recoDone(), g=state.reco.find(x=>x.id===gr.dataset.rgroup); if(!g) return;
-      const rows=g.items.filter(r=>!st(r).sub && pane.querySelector(`[data-rsub="${CSS.escape(r.id)}"]`)), all=rows.every(r=>state.recoSel.sub.has(r.id));
-      const room=MAX_SUBS-subCols().length-(state.recoSel.sub.size-rows.filter(r=>state.recoSel.sub.has(r.id)).length);
-      if(all) rows.forEach(r=>state.recoSel.sub.delete(r.id)); else { rows.slice(0,Math.max(0,room)).forEach(r=>state.recoSel.sub.add(r.id)); if(rows.length>room) recoMsg(t('recoMaxSubs',MAX_SUBS),true); }
-      pane.querySelectorAll('[data-rsub]').forEach(i=>{ i.checked=state.recoSel.sub.has(i.dataset.rsub); }); updateRecoBar();
-    }
+    const q=s=>e.target.closest(s);
+    let b;
+    if((b=q('[data-rplay]'))){ recoPlay(b.dataset.rplay); return; }
+    if((b=q('[data-cg-sub]'))){ recoSubscribe([b.dataset.cgSub]); return; }
+    if(q('#rcSubGo')){ recoSubscribe(); return; }
+    if(q('#rcPushGo')){ recoPush(); return; }
+    if((b=q('[data-cg-tab]'))){ clearSearch(); cgSet({tab:b.dataset.cgTab, tag:''}); window.scrollTo({top:0}); return; }
+    if((b=q('[data-cg-tag]'))){ cgSet({tag:b.dataset.cgTag}); return; }
+    if((b=q('[data-cg-form]'))){ cgSet({form:b.dataset.cgForm}); return; }
+    if((b=q('[data-cg-lang]'))){ LS.set('cgLang',b.dataset.cgLang); cgSet({lang:b.dataset.cgLang}); return; }
+    if(q('[data-cg-filters]')){ state.cg.filters=!state.cg.filters; renderReco(); return; }
+    if(q('[data-cg-clear]')){ LS.set('cgLang',''); cgSet({lang:'', fresh:false, src:'', form:''}); return; }
+    if(q('[data-cg-multi]')){ state.cg.multi=!state.cg.multi; if(!state.cg.multi){ state.recoSel.sub.clear(); recoMsg(''); } renderReco(); return; }
+    if(q('[data-cg-selall]')){ const st=recoDone(), room=MAX_SUBS-subCols().length; pane.querySelectorAll('.cg-card').forEach(el=>{ const r=recoItems().find(x=>x.id===el.dataset.rid); if(r && !st(r).sub && !state.recoSel.sub.has(r.id) && state.recoSel.sub.size<room) state.recoSel.sub.add(r.id); }); renderReco(); return; }
+    if(q('[data-cg-selnone]')){ state.recoSel.sub.clear(); recoMsg(''); renderReco(); return; }
+    if(q('[data-cg-more]')){ state.cg.shown+=CG_PAGE; renderReco(); return; }
+    if(q('[data-cg-look]')){ const raw=state.q.trim(); openAdd(null,'sub'); $('#fsUrl').value=raw; fsFind(); return; }
+    if(q('[data-cg-pmore]')){ const g=state.pidx.grp; if(g){ g.more=!g.more; g.shown=30; g.cat=''; if(g.more) pidxMore(g); else renderReco(); } return; }
+    if((b=q('[data-cg-pcat]'))){ const g=state.pidx.grp; if(g){ g.cat=b.dataset.cgPcat||''; g.shown=30; pidxTrend(g); renderReco(); } return; }
+    const card=q('.cg-card');
+    if(card && !q('a,button,input,label,select')){ const id=card.dataset.rid; if(state.cg.multi) cgToggle(id); else poolPrevOpen(id); }
   });
+  pane.addEventListener('keydown',e=>{ if((e.key==='Enter' || e.key===' ') && e.target.classList && e.target.classList.contains('cg-card')){ e.preventDefault(); const id=e.target.dataset.rid; if(state.cg.multi) cgToggle(id); else poolPrevOpen(id); } });
   $('#recoBanner').addEventListener('click',e=>{
     if(e.target.closest('[data-reco-open]')){ state.cat='reco'; render(); window.scrollTo({top:0}); }
     else if(e.target.closest('[data-reco-off]')){ LS.set('recoBannerOff',1); render(); }
   });
-  pane.addEventListener('input',e=>{ if(e.target.id==='rcRights') updateRecoBar(); });
 })();
 
-/* ===== the pool of subscription sources (shelf-directory docs/pool/: the hottest 300 of four hubs, checked alive): the "订阅发现中心" on the recommended page (the hottest 10 of each hub, "more" for all of its 300),
-   the hits under a search (the hottest 5), the preview of a source, the hits for a name typed into "添加 → 订阅". Functions and state here begin with "pool". ===== */
+/* ===== a source's picture, its preview, the hits under a search, the hits for a name typed into "添加 → 订阅"; Podcast Index (live) ===== */
 Object.assign(I18N.zh,{
-  poolHubs:'订阅发现中心', poolHubsNote:'来自公开的订阅源合集，每个中心只收最火的 300 个；这里先列最火的 10 个，“更多”里是全部，搜索时只显示最火的 5 个。',
-  poolMore:'更多 ›', poolLess:'收起 ‹', poolAllCats:'全部', poolShowMore:n=>`显示更多（还有 ${n} 个）`, poolPreview:'预览', poolSubscribe:'订阅',
-  poolUpdated:d=>`${d} 更新`, poolSubs:n=>`${n} 人订阅`, poolFrom:c=>`来自 ${c}`, poolHits:'订阅源', poolHitsMore:'更多 ›',
+  poolPreview:'预览', poolSubscribe:'订阅', poolHits:'订阅源', poolHitsMore:'更多 ›',
   poolPrevLoading:'正在读取最近的内容…', poolPrevFail:m=>`没能读到最新内容：${m}`, poolPrevStored:'收录时的最近内容：', poolPrevNone:'没有读到条目。',
   poolPrevOrig:'去原站', poolPrevKept:'下面是收录时看到的最近内容。', poolPrevClose:'关闭', poolPrevSub:'订阅这个源', poolPrevDone:'已订阅', poolPrevTitle:'预览',
-  poolRsshubFail:'没能解析这个 RSSHub 路由', poolRsshubSome:n=>`有 ${n} 个没能订阅：`, poolNameHits:'找到这些订阅源，点一个看看：', poolNameLook:'查看', poolRead:'已验证能读', poolNotRead:'RSSHub 路由，订阅时才读取'
+  poolRsshubFail:'没能解析这个 RSSHub 路由', poolRsshubSome:n=>`有 ${n} 个没能订阅：`, poolNameHits:'找到这些订阅源，点一个看看：', poolNameLook:'查看'
 });
 Object.assign(I18N.en,{
-  poolHubs:'Discovery hubs', poolHubsNote:'From public collections of feeds. Each hub keeps its hottest 300; the hottest 10 are listed here, “More” shows all of them, and a search shows the hottest 5.',
-  poolMore:'More ›', poolLess:'Fewer ‹', poolAllCats:'All', poolShowMore:n=>`Show more (${n} left)`, poolPreview:'Preview', poolSubscribe:'Subscribe',
-  poolUpdated:d=>`updated ${d}`, poolSubs:n=>`${n} subscribers`, poolFrom:c=>`from ${c}`, poolHits:'Feeds', poolHitsMore:'More ›',
+  poolPreview:'Preview', poolSubscribe:'Subscribe', poolHits:'Feeds', poolHitsMore:'More ›',
   poolPrevLoading:'Reading the latest items…', poolPrevFail:m=>`Could not read the latest items: ${m}`, poolPrevStored:'The latest items when it was listed:', poolPrevNone:'No items were read.',
   poolPrevOrig:'Open the site', poolPrevKept:'Below is what it showed when it was listed.', poolPrevClose:'Close', poolPrevSub:'Subscribe to this feed', poolPrevDone:'Subscribed', poolPrevTitle:'Preview',
-  poolRsshubFail:'This RSSHub route could not be resolved', poolRsshubSome:n=>`${n} could not be subscribed: `, poolNameHits:'These feeds match, press one to look at it:', poolNameLook:'Look', poolRead:'Checked: it reads', poolNotRead:'A RSSHub route, read when you subscribe'
+  poolRsshubFail:'This RSSHub route could not be resolved', poolRsshubSome:n=>`${n} could not be subscribed: `, poolNameHits:'These feeds match, press one to look at it:', poolNameLook:'Look'
 });
-state.poolIdx=undefined; state.poolAll=undefined; state.poolBusy=false;
-const poolBase = () => state.dirCfg || dirBase();                                                          // (the pool is published next to directory.json: where the page reads that from)
-const poolUrl = f => { const b=poolBase(); try{ return b ? new URL('pool/'+f, b).href : ''; }catch(e){ return ''; } };
-const poolStr = (v,n) => String(v==null?'':v).slice(0,n);
-function poolItem(e, hub){                                                                               // one entry of a pool file -> a row like the ones of recommended.json (what the file says is checked here)
-  if(!e || typeof e!=='object') return null;
-  const via=e.via==='rsshub' ? 'rsshub' : '', feed=via ? (/^rsshub:\/\/[A-Za-z0-9._~\-\/]{1,120}$/.test(String(e.feed||'')) ? String(e.feed) : '') : httpUrl(e.feed);
-  if(!feed) return null;
-  const cat=(Array.isArray(e.cat)?e.cat:[]).slice(0,2).map(x=>poolStr(x,30)).filter(Boolean), tags=cat.concat((Array.isArray(e.tags)?e.tags:[]).slice(0,3).map(x=>poolStr(x,24))).slice(0,4);
-  const s=(Array.isArray(e.s)?e.s:[]).slice(0,3).map(x=>poolStr(x,90)).filter(Boolean), name=poolStr(e.name,60)||hostOf(feed)||feed, desc=poolStr(e.desc,160)||s.slice(0,2).join(' · ');
-  return {id:poolStr(e.id,40)||('pool-'+hashStr(feed).toString(36)), name, name_en:name, zh:desc, en:desc, home:httpUrl(e.home)||'', feed, hot:'', lang:e.lang==='zh'?'zh':'en', tags, tags_en:tags, rank:0, full:false, starter:false, pod:e.pod===true,
-    pool:true, hub:poolStr(e.hub||hub,20), via, cat, img:/^https:\/\//.test(String(e.img||'')) ? poolStr(e.img,500) : '', d:/^\d{4}-\d{2}-\d{2}$/.test(String(e.d||'')) ? e.d : '', sub:Math.max(0,Math.round(+e.sub)||0), h:Math.max(0,Math.round(+e.h)||0), s, read:e.v===true};
-}
-function poolGroups(idx){                                                                                // the index file -> one group of the recommended page per hub (its hottest 10; all = the 300, read when asked for)
-  return (Array.isArray(idx.hubs)?idx.hubs:[]).slice(0,8).filter(h=>h && /^[a-z0-9-]{1,20}$/.test(String(h.id||''))).map((h,i)=>({
-    id:'pool-'+h.id, hub:true, hubId:h.id, first:i===0, zh:poolStr(h.name,60), en:poolStr(h.name_en||h.name,60), desc_zh:poolStr(h.zh,200), desc_en:poolStr(h.en||h.zh,200),
-    credit:poolStr(h.credit,120), license:poolStr(h.license,30), home:httpUrl(h.home)||'', count:Math.max(0,Math.round(+h.count)||0), cats:(Array.isArray(h.cats)?h.cats:[]).slice(0,14).map(x=>poolStr(x,30)),
-    items:(Array.isArray(h.top)?h.top:[]).map(e=>poolItem(e,h.id)).filter(Boolean), all:null, more:false, cat:'', shown:30}));
-}
-async function loadPool(){                                                                               // the small index (the first screen reads only this)
-  if(state.poolIdx!==undefined || !poolBase()) return; state.poolIdx=null;
-  try{
-    const r=await fetch(poolUrl('index.json'),{cache:'no-cache',credentials:'omit'}); if(!r.ok) throw new Error(r.status);
-    const d=await r.json(); if(!d || d.v!==1 || !Array.isArray(d.hubs)) throw new Error('format');
-    const gs=poolGroups(d).filter(g=>g.items.length);
-    state.poolIdx=d;
-    if(gs.length){ if(!Array.isArray(state.reco)) state.reco=[]; state.reco=gs.concat(state.reco.filter(g=>g.live), state.reco.filter(g=>!g.hub)); }          // (the live hub may have come first)
-  }catch(e){ state.poolIdx=null; }
-  render();
-}
-async function poolLoadAll(){                                                                            // everything (about 1200 entries): for "more", for a search
-  if(state.poolAll!==undefined || state.poolBusy || !state.poolIdx) return; state.poolBusy=true;
-  try{
-    const r=await fetch(poolUrl('pool.json'),{cache:'no-cache',credentials:'omit'}); if(!r.ok) throw new Error(r.status);
-    const d=await r.json(); if(!d || d.v!==1 || !Array.isArray(d.items)) throw new Error('format');
-    const all=d.items.slice(0,4000).map(e=>poolItem(e)).filter(Boolean); state.poolAll=all;
-    (state.reco||[]).filter(g=>g.hub && !g.live).forEach(g=>{ g.all=all.filter(x=>x.hub===g.hubId); });
-  }catch(e){ state.poolAll=null; }
-  state.poolBusy=false; render();
-}
-function poolSearch(q, n){                                                                               // the hottest n entries that have every word of the query (the pool must be loaded)
-  const tk=String(q||'').toLowerCase().split(/\s+/).filter(Boolean); if(!tk.length || !Array.isArray(state.poolAll)) return [];
-  return state.poolAll.filter(r=>{ const text=(r.name+' '+r.zh+' '+r.tags.join(' ')+' '+hostOf(r.home||r.feed)+' '+r.s.join(' ')).toLowerCase(); return tk.every(x=>text.includes(x)); }).sort((a,b)=>b.h-a.h).slice(0,n);
-}
 const poolHue = s => { let h=0; for(const c of String(s)) h=(h*31+c.codePointAt(0))%360; return h; };
 function poolThumb(r){                                                                                   // the picture of a source, or a tile of one colour with its first letter (also when the picture does not load)
   const ini=(Array.from(String(recoName(r)||'?').trim())[0]||'?').toUpperCase(), hue=poolHue(r.name);
@@ -5738,17 +5979,22 @@ document.addEventListener('error',e=>{
   const im=e.target; if(!im || im.tagName!=='IMG' || !im.classList.contains('rc-img')) return;
   const s=document.createElement('span'); s.className='rc-img rc-ph'; s.style.setProperty('--hue',im.dataset.hue||'200'); s.setAttribute('aria-hidden','true'); s.textContent=im.dataset.ph||'?'; im.replaceWith(s);
 },true);
-const poolMetaHTML = r => (r.d?`<span>${esc(t('poolUpdated',r.d.slice(5)))}</span>`:'')+(r.sub?`<span>${esc(t('poolSubs',r.sub.toLocaleString()))}</span>`:'')+(r.via==='rsshub'?`<span class="where" title="${esc(t('poolNotRead'))}">RSSHub</span>`:'');
-const poolHubName = id => { const g=(state.reco||[]).find(x=>x.hub && x.hubId===id); return g ? recoGroupName(g) : ''; };
+function poolItem(e, hub){                                                                               // one show of the Podcast Index (the service says what it is; what it says is checked here)
+  if(!e || typeof e!=='object') return null;
+  const feed=httpUrl(e.feed); if(!feed) return null;
+  const desc=poolStr(e.desc,160), name=poolStr(e.name,60)||hostOf(feed)||feed;
+  return {id:poolStr(e.id,40)||('pool-'+hashStr(feed).toString(36)), name, name_en:name, zh:desc, en:desc, home:httpUrl(e.home)||'', feed, hot:'', lang:e.lang==='zh'?'zh':'en', tags:[], tags_en:[], rank:0, full:false, starter:false, pod:true,
+    cg:true, t:'podcast', i:'', g:[], ed:false, off:false, hub:poolStr(e.hub||hub,20), via:'', img:/^https:\/\//.test(String(e.img||'')) ? poolStr(e.img,500) : '', d:/^\d{4}-\d{2}-\d{2}$/.test(String(e.d||'')) ? e.d : '', sub:0, h:Math.max(0,Math.round(+e.h)||0), s:[], read:true, pool:true, kw:''};
+}
 async function recoResolve(r){                                                                           // a RSSHub route becomes the address of this site's RSSHub (the service does that); any other source is its own address
   if(r.via!=='rsshub') return r.feed;
   const d=await callFeed({action:'discover',url:r.feed});
   if(d && d.ok && httpUrl(d.feed)) return d.feed;
   throw new Error((d && ((state.lang==='zh'?d.message:d.message_en)||d.message)) || t('poolRsshubFail'));
 }
-/* Podcast Index (the directory's /api/listen?pidx=...: there only when the owner has given the service a key): what is trending, the categories, a search. One more hub on the page, a "live" one:
-   what it shows is asked from the service, not read from a file; what was asked is kept in state.pidx (and in the group's `all`, so that a show of any list can be previewed and subscribed to). */
-state.pidx={on:undefined, cats:[], tr:new Map(), srch:null, asked:''};
+/* Podcast Index (the directory's /api/listen?pidx=...: there only when the owner has given the service a key): what is trending, the categories, a search. Under "podcast" of the catalogue, a "live" block:
+   what it shows is asked from the service, not read from a file; what was asked is kept in state.pidx (and in grp.all, so that a show of any list can be previewed and subscribed to). */
+state.pidx={on:undefined, cats:[], tr:new Map(), srch:null, asked:'', grp:null};
 async function pidxGet(qs){
   const api=listenApi(); if(!api) throw new Error('no service');
   const r=await fetch(api+'?pidx='+qs,{credentials:'omit'}), d=await r.json().catch(()=>null);
@@ -5757,17 +6003,14 @@ async function pidxGet(qs){
 }
 const pidxLang = () => state.lang==='en' ? 'en' : 'zh';
 const pidxItems = d => (Array.isArray(d.items)?d.items:[]).slice(0,30).map(e=>poolItem(e,'podcastindex')).filter(Boolean);
-const pidxGroup = () => (state.reco||[]).find(g=>g.live);
-function pidxKeep(items){ const g=pidxGroup(); if(!g) return; const have=new Set(g.all.map(x=>x.id)); g.all=g.all.concat(items.filter(x=>!have.has(x.id))); }
+function pidxKeep(items){ const g=state.pidx.grp; if(!g) return; const have=new Set(g.all.map(x=>x.id)); g.all=g.all.concat(items.filter(x=>!have.has(x.id))); }
 async function loadPidx(){
   if(state.pidx.on!==undefined || !listenApi()) return; state.pidx.on=false;
   try{
     const st=await pidxGet('status'); if(!st.configured) return;
     const items=pidxItems(await pidxGet('trending&max=10&lang='+pidxLang())); if(!items.length) return;
-    state.pidx.on=true; state.pidx.tr.set('',items); if(!Array.isArray(state.reco)) state.reco=[];
-    const g={id:'pool-podcastindex', hub:true, live:true, hubId:'podcastindex', first:false, zh:'播客索引', en:'Podcast Index', desc_zh:'开放的、分好类的播客索引，每个节目都带订阅地址；先列现在最火的 10 个。', desc_en:'An open, categorised index of podcasts; every show comes with its feed address. The hottest 10 right now.',
-      credit:'Podcast Index (podcastindex.org)', license:'', home:'https://podcastindex.org/', count:0, cats:[], items, all:items.slice(), more:false, cat:'', shown:30};
-    state.reco.splice(state.reco.map(x=>!!x.hub).lastIndexOf(true)+1, 0, g);                        // (after the hubs of the pool, before the curated groups)
+    state.pidx.on=true; state.pidx.tr.set('',items);
+    state.pidx.grp={items, all:items.slice(), more:false, cat:'', cats:[], shown:30};
   }catch(e){ state.pidx.on=false; }
   render();
 }
@@ -5779,7 +6022,7 @@ async function pidxMore(g){                                                     
   }catch(e){}
   renderReco();
 }
-async function pidxTrend(g){                                                                         // a category of the live hub
+async function pidxTrend(g){                                                                         // a category of the live block
   const cat=g.cat; if(state.pidx.tr.has(cat)) return;
   try{ const it=pidxItems(await pidxGet('trending&max=30&lang='+pidxLang()+'&cat='+encodeURIComponent(cat))); state.pidx.tr.set(cat,it); pidxKeep(it); }catch(e){ state.pidx.tr.set(cat,[]); }
   renderReco();
@@ -5793,29 +6036,18 @@ function pidxSearch(q){                                                         
     if(state.cat==='reco') renderReco();
   },350);
 }
-/* the hits under a search: the hottest 5 sources that have the words (in "my shelf" and in the public space's "all" pages; the page of the recommendations shows its own) */
-function poolHitRow(r, done){
-  const link=httpUrl(r.home)||(r.via?'':httpUrl(r.feed));
-  return `<div class="rc-row" data-rid="${esc(r.id)}">${poolThumb(r)}<div class="rc-main"><div class="rc-name">${link?`<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${esc(recoName(r))}</a>`:`<span>${esc(recoName(r))}</span>`}<span class="where">${esc(poolHubName(r.hub))}</span></div>`
-    + `<p class="rc-desc">${esc(recoDesc(r))}</p><div class="rc-meta">${poolMetaHTML(r)}</div></div>`
-    + `<div class="rc-picks"><button class="btn rc-prev" type="button" data-rprev="${esc(r.id)}">${esc(t('poolPreview'))}</button>${done?`<span class="rc-pick done">✓ ${esc(t('recoSubbed'))}</span>`:`<button class="btn primary" type="button" data-ph-sub="${esc(r.id)}">${esc(t('poolSubscribe'))}</button>`}</div></div>`;
-}
+/* the hits under a search (in "my shelf" and in the public space's "all" pages; the page of discovery shows its own): the best 5 sources that have the words */
 function poolHitsSync(){
   const el=$('#poolHits'); if(!el) return;
-  const q=state.q.trim(), k=qKind(), on=q.length>=2 && (k==='all' || k==='mine') && state.cat!=='reco' && !!state.poolIdx && !!feedApi();
+  const q=state.q.trim(), k=qKind(), on=q.length>=2 && (k==='all' || k==='mine') && state.cat!=='reco' && !!poolBase() && !!feedApi() && !cgIsAddr(q);
   if(!on){ el.hidden=true; return; }
-  if(state.poolAll===undefined){ poolLoadAll(); el.hidden=true; return; }
-  const hits=poolSearch(q,5); if(!hits.length){ el.hidden=true; return; }
+  if(state.cg.items===undefined){ cgEnsure(); el.hidden=true; return; }
+  const hits=cgSearch(q,5); if(!hits.length){ el.hidden=true; return; }
   const st=recoDone();
-  el.innerHTML=`<div class="rc-head"><h2>${esc(t('poolHits'))}</h2><span class="n">${hits.length}</span><button class="link-btn" type="button" data-ph-more>${esc(t('poolHitsMore'))}</button></div><div class="rc-list">${hits.map(r=>poolHitRow(r,st(r).sub)).join('')}</div>`;
+  el.innerHTML=`<div class="rc-head"><h2>${esc(t('poolHits'))}</h2><span class="n">${hits.length}</span><button class="link-btn" type="button" data-ph-more>${esc(t('poolHitsMore'))}</button></div><div class="cg-grid hits">${hits.map(r=>cgCard(r,st,false)).join('')}</div>`;
   el.hidden=false;
 }
-function poolSubOne(id){
-  const r=recoItems().find(x=>x.id===id); if(!r) return;
-  if(subCols().length>=MAX_SUBS){ toast(t('recoMaxSubs',MAX_SUBS)); return; }
-  state.recoSel.sub.add(id); recoSubscribe();
-}
-/* the preview of a source: what the pool kept of it at once, the latest items from the service (the same "discover" as in 添加 → 订阅) a moment later */
+/* the preview of a source: what the catalogue kept of it at once, the latest items from the service (the same "discover" as in 添加 → 订阅) a moment later */
 let poolPrevSeq=0, poolPrevId='';
 function poolPrevItems(list, stored){
   const box=$('#rcPrevList');
@@ -5824,12 +6056,14 @@ function poolPrevItems(list, stored){
 }
 async function poolPrevOpen(id){
   const r=recoItems().find(x=>x.id===id); if(!r) return;
-  const dlgEl=$('#rcPrev'), seq=++poolPrevSeq, st=recoDone()(r), stored=Array.isArray(r.s) ? r.s : []; poolPrevId=id;          // (a row of recommended.json has no titles kept from the listing)
+  const dlgEl=$('#rcPrev'), seq=++poolPrevSeq, st=recoDone()(r), stored=Array.isArray(r.s) ? r.s : []; poolPrevId=id;
+  cgStat('open',r); if(state.q.trim()) cgStat('find',r);
   $('#rcPrevTitle').textContent=recoName(r); $('#rcPrevDesc').textContent=recoDesc(r);
   $('#rcPrevHead').innerHTML=poolThumb(r);
   const orig=$('#rcPrevOrig'), link=httpUrl(r.home)||(r.via?'':httpUrl(r.feed)); orig.hidden=!link; if(link){ orig.href=link; orig.textContent=t('poolPrevOrig'); }
   $('#rcPrevClose').textContent=t('poolPrevClose');
   const sub=$('#rcPrevSub'); sub.textContent=st.sub?t('poolPrevDone'):t('poolPrevSub'); sub.disabled=st.sub; sub.hidden=!feedApi();
+  const pl=$('#rcPrevPlay'); pl.hidden=!(r.pod && feedApi()); pl.textContent=t('cgListen');
   poolPrevItems(stored.map(x=>({title:x})), true);
   const note=$('#rcPrevNote'), kept=stored.length ? ' '+t('poolPrevKept') : ''; note.textContent=stored.length?t('poolPrevStored'):t('poolPrevLoading'); note.hidden=false;
   if(!dlgEl.open) dlgEl.showModal();
@@ -5841,41 +6075,36 @@ async function poolPrevOpen(id){
     else { note.textContent=(d && d.ok ? t('poolPrevNone') : t('poolPrevFail',(d && ((state.lang==='zh'?d.message:d.message_en)||d.message))||'?'))+kept; }
   }catch(e){ if(seq===poolPrevSeq && dlgEl.open) note.textContent=t('poolPrevFail',e.message||String(e))+kept; }
 }
-/* a name (not an address) typed into 添加 → 订阅: the hottest 5 sources of the pool that have it; pressing one looks it up the usual way */
+/* a name (not an address) typed into 添加 → 订阅: the best 5 sources of the catalogue that have it; pressing one looks it up the usual way */
 const fsIsAddress = raw => /^[a-z][a-z0-9+.-]*:\/\//i.test(raw) || (!/\s/.test(raw) && /\.[a-z]{2,}(\/|$|\?)/i.test(raw));
 async function fsPoolSearch(raw){
   const box=$('#fsPool'); if(!box) return false;
-  if(fsIsAddress(raw) || raw.length<2 || !state.poolIdx) { box.hidden=true; return false; }
-  if(state.poolAll===undefined) await poolLoadAll();
-  const hits=poolSearch(raw,5); if(!hits.length){ box.hidden=true; return false; }
+  if(fsIsAddress(raw) || raw.length<2 || !poolBase()) { box.hidden=true; return false; }
+  await cgEnsure();
+  const hits=cgSearch(raw,5); if(!hits.length){ box.hidden=true; return false; }
   fsMsg(''); fsFound=null; $('#fsResult').hidden=true; $('#fsGo').hidden=true; $('#fsPublicSubmit').hidden=true;
-  box.innerHTML=`<p class="fp-note">${esc(t('poolNameHits'))}</p>`+hits.map(r=>`<div class="rc-row" data-fp-row>${poolThumb(r)}<div class="rc-main"><div class="rc-name"><span>${esc(recoName(r))}</span><span class="where">${esc(poolHubName(r.hub))}</span></div><p class="rc-desc">${esc(recoDesc(r))}</p><div class="rc-meta">${poolMetaHTML(r)}</div></div><div class="rc-picks"><button class="btn" type="button" data-fp="${esc(r.id)}">${esc(t('poolNameLook'))}</button></div></div>`).join('');
+  box.innerHTML=`<p class="fp-note">${esc(t('poolNameHits'))}</p>`+hits.map(r=>`<div class="cg-card fp" data-fp-row>${poolThumb(r)}<div class="cg-main"><h3 class="cg-name">${esc(recoName(r))}</h3><p class="cg-meta"><span>${esc(r.lang==='zh'?t('langZh'):t('langEn'))}</span><span>${esc(cgTypeName(r.t))}</span></p><p class="cg-desc">${esc(recoDesc(r))}</p></div><div class="cg-side"><button class="btn" type="button" data-fp="${esc(r.id)}">${esc(t('poolNameLook'))}</button></div></div>`).join('');
   box.hidden=false; renderStarter(); return true;
 }
 (function(){
-  const pane=$('#recoPane'), hits=$('#poolHits'), box=$('#fsPool');
-  const prev=e=>{ const p=e.target.closest('[data-rprev]'); if(p){ poolPrevOpen(p.dataset.rprev); return true; } return false; };
-  pane.addEventListener('click',e=>{
-    if(prev(e)) return;
-    const m=e.target.closest('[data-rmore]'), c=e.target.closest('[data-rcat]'), s=e.target.closest('[data-rshow]');
-    if(m){ const g=state.reco.find(x=>x.id===m.dataset.rmore); if(g){ g.more=!g.more; g.shown=30; g.cat=''; if(g.more) g.live ? pidxMore(g) : poolLoadAll(); renderReco(); } return; }
-    if(c){ const [gid,cat]=c.dataset.rcat.split('|'), g=state.reco.find(x=>x.id===gid); if(g){ g.cat=cat||''; g.shown=30; if(g.live) pidxTrend(g); renderReco(); } return; }
-    if(s){ const g=state.reco.find(x=>x.id===s.dataset.rshow); if(g){ g.shown+=30; renderReco(); } }
-  });
+  const hits=$('#poolHits'), box=$('#fsPool');
   hits.addEventListener('click',e=>{
-    if(prev(e)) return;
-    const b=e.target.closest('[data-ph-sub]'); if(b){ poolSubOne(b.dataset.phSub); return; }
-    if(e.target.closest('[data-ph-more]')){ if(dirOn()) setSpace('mine'); state.cat='reco'; render(); window.scrollTo({top:0}); }
+    let b;
+    if((b=e.target.closest('[data-cg-sub]'))){ recoSubscribe([b.dataset.cgSub]); return; }
+    if((b=e.target.closest('[data-rplay]'))){ recoPlay(b.dataset.rplay); return; }
+    if(e.target.closest('[data-ph-more]')){ if(dirOn()) setSpace('mine'); state.cat='reco'; render(); window.scrollTo({top:0}); return; }
+    const card=e.target.closest('.cg-card'); if(card && !e.target.closest('a,button')) poolPrevOpen(card.dataset.rid);
   });
   box.addEventListener('click',e=>{
     const b=e.target.closest('[data-fp]'); if(!b) return;
     const r=recoItems().find(x=>x.id===b.dataset.fp); if(!r) return;
-    $('#fsUrl').value=r.feed; box.hidden=true; fsFind();
+    cgStat('find',r); $('#fsUrl').value=r.feed; box.hidden=true; fsFind();
   });
   $('#fsUrl').addEventListener('input',()=>{ box.hidden=true; });
   $('#rcPrevClose').addEventListener('click',()=>$('#rcPrev').close());
   $('#rcPrev').addEventListener('close',()=>{ poolPrevSeq++; });
-  $('#rcPrevSub').addEventListener('click',()=>{ const id=poolPrevId; $('#rcPrev').close(); poolSubOne(id); });
+  $('#rcPrevSub').addEventListener('click',()=>{ const id=poolPrevId; $('#rcPrev').close(); recoSubscribe([id]); });
+  $('#rcPrevPlay').addEventListener('click',()=>{ const id=poolPrevId; $('#rcPrev').close(); recoPlay(id); });
 })();
 
 /* ================= the "what is this" window (once, on the first visit) and the news of an update (once); the link in the footer brings the window back ================= */
@@ -7854,8 +8083,9 @@ function statVote(did, v){                                                      
 }
 function statFlush(){
   const api=statApi(); if(!api || !statQ.length) return;
-  const events=statQ.splice(0,20);
-  try{ fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({events}),keepalive:true,credentials:'omit'}).catch(()=>{}); }catch(e){}
+  const batch=statQ.splice(0,20);
+  [batch.filter(e=>e.k!=='src'), batch.filter(e=>e.k==='src')].forEach(events=>{ if(!events.length) return;
+    try{ fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({events}),keepalive:true,credentials:'omit'}).catch(()=>{}); }catch(e){} });          // (the events of the sources of the catalogue go in a request of their own: a service that does not know them yet refuses that one, and the others are not lost with it)
   if(statQ.length) statTimer=setTimeout(statFlush,1200);
 }
 addEventListener('pagehide',statFlush);
@@ -7865,9 +8095,9 @@ async function loadHeat(force){
   try{
     const r=await fetch(api,{credentials:'omit'}), d=await r.json();
     if(d && d.ok && d.configured!==false && d.items && d.shelves){
-      const same=!!state.heat && JSON.stringify(state.heat)===JSON.stringify({items:d.items,shelves:d.shelves});                // (the copy of the last visit was shown first: drawn again only when the numbers are others)
-      state.heat={items:d.items,shelves:d.shelves}; if(state.dirCfg) dirKeptPut(state.dirCfg,'heat',{heat:state.heat});
-      if(!same){ if(dirOn()) render(); if(!$('#reader').hidden) syncVote(); }
+      const same=!!state.heat && JSON.stringify(state.heat)===JSON.stringify({items:d.items,shelves:d.shelves,sources:d.sources||{}});                // (the copy of the last visit was shown first: drawn again only when the numbers are others)
+      state.heat={items:d.items,shelves:d.shelves,sources:d.sources||{}}; if(state.dirCfg) dirKeptPut(state.dirCfg,'heat',{heat:state.heat});
+      if(!same){ if(dirOn() || state.cat==='reco') render(); if(!$('#reader').hidden) syncVote(); }
     }
   }catch(e){ state.heatAt=0; }
 }
@@ -10810,7 +11040,7 @@ $('#cats').addEventListener('click',e=>{
   if(db){ e.preventDefault(); if(db.dataset.dbrowse==='1'){ dirGoHome(); state.dBrowse=true; history.pushState({},'','/'); } else { publicGo('discover'); return; } state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); document.body.classList.remove('drawer'); return; }
   const dt=e.target.closest('[data-dtype]');                         // public directory: a type
   if(dt){ if(publicRouteFromPath()) history.pushState({},'','/'); state.dType=dt.dataset.dtype; state.dLanding=''; state.dBrowse=true; state.dHot=false; state.dListen=false; state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); document.body.classList.remove('drawer'); return; }
-  const b=e.target.closest('[data-cat]'); if(!b) return; state.cat=b.dataset.cat; render(); window.scrollTo({top:0}); document.body.classList.remove('drawer');
+  const b=e.target.closest('[data-cat]'); if(!b) return; if((b.dataset.cat==='reco')!==(state.cat==='reco') && state.q){ state.q=''; $('#q').value=''; } state.cat=b.dataset.cat; render(); window.scrollTo({top:0}); document.body.classList.remove('drawer');
 });
 $('#shelfTypeFilters').addEventListener('click',e=>{
   const b=e.target.closest('[data-shelf-type]'); if(!b||b.disabled) return;
@@ -10903,9 +11133,9 @@ $('#empty').addEventListener('click',e=>{
   else if(clr){ state.q=''; state.lf='all'; state.dType='all'; state.dShelf=''; state.dPick.clear(); saveDirPick(); state.dPickT.clear(); saveDirPickT(); state.dLimit=DIR_PAGE; $('#q').value=''; render(); }
 });
 /* ===== search by section: the box at the top searches what the page is about (its label says what); only "all" and "discover" search the whole site ===== */
-const Q_LABEL={all:'qAll', music:'qMusic', podcast:'qPodcast', books:'qBooks', audiobooks:'qAudio', articles:'qArticles', video:'qVideo', hot:'qHot', mine:'qMine'};
+const Q_LABEL={reco:'qReco', all:'qAll', music:'qMusic', podcast:'qPodcast', books:'qBooks', audiobooks:'qAudio', articles:'qArticles', video:'qVideo', hot:'qHot', mine:'qMine'};
 function qKind(){
-  if(!dirOn()) return 'mine';
+  if(!dirOn()) return state.cat==='reco' ? 'reco' : 'mine';
   if(state.dHot && hotBase()) return 'hot';
   if(state.dListen && lpAvailable() && state.lp.v2) return lpPodMode() ? 'podcast' : 'music';
   if(state.dLanding==='books') return state.dGenre==='audio' ? 'audiobooks' : 'books';
