@@ -1,6 +1,6 @@
 {
  "version": 1,
- "updated": "2026-11-06",
+ "updated": "2026-11-10",
  "groups": [
   {
    "id": "hot",
@@ -468,7 +468,8 @@
       "community",
       "hot list"
      ],
-     "rank": 0
+     "rank": 0,
+     "img": "https://preview.redd.it/888fuxwjam0i1.jpeg?width=140&height=140&crop=1:1,smart&auto=webp&s=c21a63e998b19cbd57dec8a517858f96c6aafd0f"
     },
     {
      "id": "cnbc-top",
@@ -563,7 +564,8 @@
       "academic",
       "science"
      ],
-     "rank": 0
+     "rank": 0,
+     "img": "https://www.sciencedaily.com/images/scidaily-logo-rss.png"
     },
     {
      "id": "pitchfork",
@@ -580,7 +582,8 @@
      "tags_en": [
       "music"
      ],
-     "rank": 0
+     "rank": 0,
+     "img": "https://media.pitchfork.com/photos/6af2403451284555eff797c2/master/pass/unnamed%20-%202026-11-09T163335.973.jpg"
     },
     {
      "id": "bandcamp-daily",
@@ -626,7 +629,8 @@
      ],
      "rank": 0,
      "full": false,
-     "podcast": true
+     "podcast": true,
+     "img": "https://image.xyzcdn.net/FrYMqb37Wg_LA8aenDJJ8SFGsjea"
     },
     {
      "id": "pod-zh-stovol",
@@ -647,7 +651,8 @@
      ],
      "rank": 0,
      "full": false,
-     "podcast": true
+     "podcast": true,
+     "img": "https://cdn.fireside.fm/file/fireside-images-2024/podcasts/images/a/a05075d5-4f3a-45ac-afff-580f795c5d77/cover.jpg?v=1"
     },
     {
      "id": "pod-zh-yixi",
@@ -668,7 +673,8 @@
      ],
      "rank": 0,
      "full": false,
-     "podcast": true
+     "podcast": true,
+     "img": "https://image.xyzcdn.net/FrPLFKmYN-81FwGfhfqw-spbwlpQ.jpg"
     },
     {
      "id": "pod-zh-wenhua",
@@ -689,7 +695,8 @@
      ],
      "rank": 0,
      "full": false,
-     "podcast": true
+     "podcast": true,
+     "img": "https://fdfs.xmcdn.com/group86/M09/93/15/wKg5Jl7oVC7jwzOyAAKPBjf4fAA078.jpg"
     },
     {
      "id": "pod-zh-ritan",
@@ -710,7 +717,8 @@
      ],
      "rank": 0,
      "full": false,
-     "podcast": true
+     "podcast": true,
+     "img": "https://fdfs.xmcdn.com/group53/M08/04/7F/wKgLfFxFi1DyK_sOAAIVVH_yP2g776.jpg"
     },
     {
      "id": "pod-zh-storyfm",
@@ -729,7 +737,8 @@
      ],
      "rank": 0,
      "full": false,
-     "podcast": true
+     "podcast": true,
+     "img": "https://media-one.wavpub.com/covers/1ebcbf5d-9dd2-4b69-b681-b54c22541cf2/977035cf6ab63b6e.png"
     },
     {
      "id": "pod-zh-sv101",
@@ -750,7 +759,8 @@
      ],
      "rank": 0,
      "full": false,
-     "podcast": true
+     "podcast": true,
+     "img": "https://cdn.fireside.fm/file/fireside-images-2024/podcasts/images/f/f0f20376-8faf-4940-b920-84af6c734e2d/cover.jpg?v=6"
     },
     {
      "id": "pod-zh-whatsnext",
@@ -771,7 +781,8 @@
      ],
      "rank": 0,
      "full": false,
-     "podcast": true
+     "podcast": true,
+     "img": "https://cdn.fireside.fm/file/fireside-images-2024/podcasts/images/4/4931937e-0184-4c61-a658-6b03c254754d/cover.jpg?v=10"
     },
     {
      "id": "pod-zh-zaokafei",
@@ -790,7 +801,8 @@
      ],
      "rank": 0,
      "full": false,
-     "podcast": true
+     "podcast": true,
+     "img": "https://fdfs.xmcdn.com/storages/c5f1-audiofreehighqps/FF/82/GKwRIMAFhOt4AAf8mAD_eN-6.jpeg"
     },
     {
      "id": "pod-zh-mianji",
@@ -811,7 +823,8 @@
      ],
      "rank": 0,
      "full": false,
-     "podcast": true
+     "podcast": true,
+     "img": "https://image.xyzcdn.net/Ftol1VYmqtTUXqIxdMjkt0BcBuFX.png"
     },
     {
      "id": "pod-zh-banianti",
@@ -830,7 +843,8 @@
      ],
      "rank": 0,
      "full": false,
-     "podcast": true
+     "podcast": true,
+     "img": "https://fdfs.xmcdn.com/storages/ac27-audiofreehighqps/71/C8/GMCoOSIHcO5qAAE-OQHg-X-n.jpeg"
     },
     {
      "id": "pod-zh-fengtouquan",
@@ -851,7 +865,8 @@
      ],
      "rank": 0,
      "full": false,
-     "podcast": true
+     "podcast": true,
+     "img": "https://crazy.capital/assets/icon-square-normal-dark-cn@4x.png"
     },
     {
      "id": "pod-zh-shangye",
@@ -870,7 +885,8 @@
      ],
      "rank": 0,
      "full": false,
-     "podcast": true
+     "podcast": true,
+     "img": "https://fdfs.xmcdn.com/storages/2b5c-audiofreehighqps/22/03/GKwRIaIJ7ZTwAAPiRgLE4sXp.jpeg"
     },
     {
      "id": "pod-zh-zhangxiaojun",
@@ -891,7 +907,8 @@
      ],
      "rank": 0,
      "full": false,
-     "podcast": true
+     "podcast": true,
+     "img": "https://image.xyzcdn.net/Fnuyt9PQDQx0I0wlErG3ZHcW9Gpu.png"
     },
     {
      "id": "pod-zh-42zj",
@@ -912,7 +929,8 @@
      ],
      "rank": 0,
      "full": false,
-     "podcast": true
+     "podcast": true,
+     "img": "https://image.xyzcdn.net/FiZZKf2-OlC5ZFzM8VLLmtz4P0ie.png"
     },
     {
      "id": "pod-zh-zhixing",
@@ -933,7 +951,8 @@
      ],
      "rank": 0,
      "full": false,
-     "podcast": true
+     "podcast": true,
+     "img": "https://image.xyzcdn.net/Fso6ZPHSi62eZJOLhorcqpx8TEwv.jpg"
     }
    ]
   },
@@ -962,7 +981,8 @@
      ],
      "rank": 0,
      "full": false,
-     "podcast": true
+     "podcast": true,
+     "img": "https://fdfs.xmcdn.com/storages/f4de-audiofreehighqps/11/90/GKwRIJEJFluWABCv8QJ2Uo0h.jpeg"
     },
     {
      "id": "pod-st-haluo",
@@ -983,7 +1003,8 @@
      ],
      "rank": 0,
      "full": false,
-     "podcast": true
+     "podcast": true,
+     "img": "https://cdn.lizhi.fm/podcast_cover/2019/07/23/2750140757241998407.jpg"
     },
     {
      "id": "pod-st-ruye",
@@ -1004,7 +1025,8 @@
      ],
      "rank": 0,
      "full": false,
-     "podcast": true
+     "podcast": true,
+     "img": "https://image.xyzcdn.net/FrNHjOIqmz_BIQ-bPaWanPzrf7fM.jpg"
     },
     {
      "id": "pod-st-tsp",
@@ -1046,7 +1068,8 @@
      ],
      "rank": 0,
      "full": false,
-     "podcast": true
+     "podcast": true,
+     "img": "https://media-one.wavpub.com/covers/8496af2e-9cc0-49ce-bb1e-6847312d0fcc/7aa5332f9df4677d.jpg"
     },
     {
      "id": "pod-st-shengren",
@@ -1088,7 +1111,8 @@
      ],
      "rank": 0,
      "full": false,
-     "podcast": true
+     "podcast": true,
+     "img": "https://image.xyzcdn.net/Ft5NqGXYp-HSzxxtFjj41jIqvqkl.png"
     },
     {
      "id": "pod-st-buzhisheng",
@@ -1109,7 +1133,8 @@
      ],
      "rank": 0,
      "full": false,
-     "podcast": true
+     "podcast": true,
+     "img": "https://image.xyzcdn.net/Fs8HnPRvz9ie_zii7Yt-xDLTVGpS.jpg"
     },
     {
      "id": "pod-st-songshu",
@@ -1130,7 +1155,8 @@
      ],
      "rank": 0,
      "full": false,
-     "podcast": true
+     "podcast": true,
+     "img": "https://image.xyzcdn.net/FrS3tDQDclzJzKzovqcjEeU8dxy4.jpg"
     },
     {
      "id": "pod-st-yeshi",
@@ -1151,7 +1177,8 @@
      ],
      "rank": 0,
      "full": false,
-     "podcast": true
+     "podcast": true,
+     "img": "https://fdfs.xmcdn.com/storages/241f-audiofreehighqps/48/9E/GMCoOScGx_DkAAJ8HQGQL6OH.jpeg"
     },
     {
      "id": "pod-st-shuiqian",
@@ -1172,7 +1199,8 @@
      ],
      "rank": 0,
      "full": false,
-     "podcast": true
+     "podcast": true,
+     "img": "https://fdfs.xmcdn.com/storages/fabd-audiofreehighqps/15/D9/GMCoOSUHpaIuAAjVOAHwEPyJ.jpeg"
     },
     {
      "id": "pod-st-shuiqian2",
@@ -1193,7 +1221,8 @@
      ],
      "rank": 0,
      "full": false,
-     "podcast": true
+     "podcast": true,
+     "img": "https://fdfs.xmcdn.com/storages/28c9-audiofreehighqps/4D/1E/GKwRIJEJwKzGAALQ4wK0cMDR.jpeg"
     },
     {
      "id": "pod-st-heisha",
@@ -1277,7 +1306,8 @@
      ],
      "rank": 0,
      "full": false,
-     "podcast": true
+     "podcast": true,
+     "img": "https://fdfs.xmcdn.com/storages/5b7c-audiofreehighqps/02/E8/GMCoOSMGrD7zAAcfrAGCb-DD.jpeg"
     },
     {
      "id": "pod-st-duanzi",
@@ -1327,7 +1357,8 @@
       "ideas"
      ],
      "rank": 0,
-     "full": false
+     "full": false,
+     "img": "https://assets.pippa.io/shows/67587e77c705e441797aff96/show-cover.png"
     },
     {
      "id": "pod-bbc-6min",
@@ -1387,7 +1418,8 @@
       "English listening"
      ],
      "rank": 0,
-     "full": false
+     "full": false,
+     "img": "https://npr.brightspotcdn.com/dims3/default/strip/false/crop/3000x3000+0+0/resize/1400/quality/66/format/jpg/?url=http%3A%2F%2Fnpr-brightspot.s3.amazonaws.com%2Fe0%2F7a%2Ffe9d16a44fbf9dd2d9932ffe799b%2F510318.png"
     },
     {
      "id": "pod-npr-planetmoney",
@@ -1407,7 +1439,8 @@
       "business"
      ],
      "rank": 0,
-     "full": false
+     "full": false,
+     "img": "https://media.npr.org/assets/img/2022/10/24/pm_new_tile_2022_sq-e543deddd0a46a98be481b46e6a72efa6b52236f.jpg?s=1400&c=66&f=jpg"
     },
     {
      "id": "pod-npr-shortwave",
@@ -1425,7 +1458,8 @@
       "science"
      ],
      "rank": 0,
-     "full": false
+     "full": false,
+     "img": "https://media.npr.org/assets/img/2022/09/23/short-wave_tile_npr-network-01_sq-c268cdb6be92867b01c6ef7e65aed8d605525779.jpg?s=1400&c=66&f=jpg"
     },
     {
      "id": "pod-npr-tedradiohour",
@@ -1445,7 +1479,8 @@
       "ideas"
      ],
      "rank": 0,
-     "full": false
+     "full": false,
+     "img": "https://media.npr.org/assets/img/2022/09/23/ted-radio-hour_tile_npr-network-01_sq-3ca507bd2dfa5c26d7db5b41c2b981b24a8789fa.jpg?s=1400&c=66&f=jpg"
     },
     {
      "id": "pod-99pi",
@@ -1465,7 +1500,8 @@
       "culture"
      ],
      "rank": 0,
-     "full": false
+     "full": false,
+     "img": "https://image.simplecastcdn.com/images/8436e3c1-2479-4466-ac48-fa58259960bb/a6d5b177-ab5d-430d-b3f2-b393a09d8101/3000x3000/sxm-cover-99percentinvisible-r2025-3000x3000-final.jpg?aid=rss_feed"
     },
     {
      "id": "pod-nyt-daily",
@@ -1483,7 +1519,8 @@
       "news"
      ],
      "rank": 0,
-     "full": false
+     "full": false,
+     "img": "https://image.simplecastcdn.com/images/7f2f4c05-9c2f-4deb-82b7-b538062bc22d/73549bf1-94b3-40ff-8aeb-b4054848ec1b/3000x3000/the-daily-album-art-original.jpg?aid=rss_feed"
     },
     {
      "id": "pod-freakonomics",
@@ -1503,7 +1540,8 @@
       "ideas"
      ],
      "rank": 0,
-     "full": false
+     "full": false,
+     "img": "https://image.simplecastcdn.com/images/2be48404-a43c-4fa8-a32c-760a3216272e/fab1584e-8ea9-4efa-9650-5e595861b2cd/3000x3000/image.jpg?aid=rss_feed"
     },
     {
      "id": "pod-supplychainnow",
@@ -1525,7 +1563,8 @@
       "procurement"
      ],
      "rank": 0,
-     "full": false
+     "full": false,
+     "img": "https://image.simplecastcdn.com/images/47109b59-bc68-4ce1-bc8c-a4c24bf822b2/db7b75d7-f139-4dfa-88dc-9314ce9152dc/3000x3000/obeo-r23l6g7lghrwcufbrq.jpg?aid=rss_feed"
     },
     {
      "id": "pod-lexfridman",
@@ -1545,10 +1584,689 @@
       "conversation"
      ],
      "rank": 0,
-     "full": false
+     "full": false,
+     "img": "https://lexfridman.com/wordpress/wp-content/uploads/powerpress/lex_fridman_podcast_cover_3000.jpg"
     }
    ],
    "podcast": true
+  },
+  {
+   "id": "pics-nature",
+   "zh": "图集 · 风景、自然与太空",
+   "en": "Pictures · landscapes, nature & space",
+   "items": [
+    {
+     "id": "pic-nasa-iotd",
+     "name": "NASA 每日图",
+     "name_en": "NASA Image of the Day",
+     "zh": "NASA 每天挑一张图：太空、地球、航天任务；美国政府的作品通常可以自由使用。",
+     "en": "One picture a day from NASA: space, Earth and missions; works of the US government are usually free to use.",
+     "home": "https://www.nasa.gov/image-of-the-day/",
+     "feed": "https://www.nasa.gov/feeds/iotd-feed/",
+     "lang": "en",
+     "tags": [
+      "图集",
+      "太空",
+      "风景"
+     ],
+     "tags_en": [
+      "pictures",
+      "space",
+      "landscape"
+     ],
+     "rank": 400,
+     "full": false,
+     "img": "https://www.nasa.gov/wp-content/uploads/2026/11/20261106-artemiscelebrationgala-sl1-4202.jpg"
+    },
+    {
+     "id": "pic-apod",
+     "name": "每日天文图 APOD",
+     "name_en": "Astronomy Picture of the Day",
+     "zh": "星云、星系、天象，每天一张，配专业说明（apod.com 镜像）。",
+     "en": "Nebulae, galaxies and sky events, one a day, with an expert caption (the apod.com mirror).",
+     "home": "https://apod.nasa.gov/apod/astropix.html",
+     "feed": "https://apod.com/feed.rss",
+     "lang": "en",
+     "tags": [
+      "图集",
+      "太空",
+      "天文"
+     ],
+     "tags_en": [
+      "pictures",
+      "space",
+      "astronomy"
+     ],
+     "rank": 400,
+     "full": false,
+     "img": "https://apod.com/en/apod.gif"
+    },
+    {
+     "id": "pic-commons-potd",
+     "name": "维基共享资源每日图",
+     "name_en": "Wikimedia Commons Picture of the Day",
+     "zh": "每天一张精选图：风景、动植物、建筑混合；每张图的许可不同，用之前先看图的页面。",
+     "en": "A featured picture every day: landscapes, wildlife, architecture; each picture has its own licence, check its page before using it.",
+     "home": "https://commons.wikimedia.org/wiki/Commons:Picture_of_the_day",
+     "feed": "https://commons.wikimedia.org/w/api.php?action=featuredfeed&feed=potd&feedformat=atom&language=zh",
+     "lang": "zh",
+     "tags": [
+      "图集",
+      "风景",
+      "自然"
+     ],
+     "tags_en": [
+      "pictures",
+      "landscape",
+      "nature"
+     ],
+     "rank": 220,
+     "full": false
+    },
+    {
+     "id": "pic-atlasobscura",
+     "name": "Atlas Obscura",
+     "name_en": "Atlas Obscura",
+     "zh": "奇特的地点、旅行与小众风景，图很多。",
+     "en": "Odd places, travel and little-known sights, with many pictures.",
+     "home": "https://www.atlasobscura.com/",
+     "feed": "https://www.atlasobscura.com/feeds/latest",
+     "lang": "en",
+     "tags": [
+      "图集",
+      "旅行",
+      "风景"
+     ],
+     "tags_en": [
+      "pictures",
+      "travel",
+      "landscape"
+     ],
+     "rank": 4976,
+     "full": false
+    },
+    {
+     "id": "pic-mymodernmet",
+     "name": "My Modern Met",
+     "name_en": "My Modern Met",
+     "zh": "摄影、艺术与设计的综合图集。",
+     "en": "A mix of photography, art and design.",
+     "home": "https://mymodernmet.com/",
+     "feed": "https://mymodernmet.com/feed/",
+     "lang": "en",
+     "tags": [
+      "图集",
+      "摄影",
+      "艺术"
+     ],
+     "tags_en": [
+      "pictures",
+      "photography",
+      "art"
+     ],
+     "rank": 17220,
+     "full": false
+    }
+   ]
+  },
+  {
+   "id": "pics-photo",
+   "zh": "图集 · 摄影",
+   "en": "Pictures · photography",
+   "items": [
+    {
+     "id": "pic-500px-iso",
+     "name": "500px ISO",
+     "name_en": "500px ISO",
+     "zh": "500px 的摄影师专题和作品故事。",
+     "en": "Photographer features and the stories behind pictures, from 500px.",
+     "home": "https://iso.500px.com/",
+     "feed": "https://iso.500px.com/feed/",
+     "lang": "en",
+     "tags": [
+      "图集",
+      "摄影"
+     ],
+     "tags_en": [
+      "pictures",
+      "photography"
+     ],
+     "rank": 3859,
+     "full": false
+    },
+    {
+     "id": "pic-kosmofoto",
+     "name": "Kosmo Foto",
+     "name_en": "Kosmo Foto",
+     "zh": "胶片、街拍、纪实，偏文艺的摄影杂志。",
+     "en": "Film, street and documentary photography, a magazine on the artistic side.",
+     "home": "https://kosmofoto.com/",
+     "feed": "https://kosmofoto.com/feed/",
+     "lang": "en",
+     "tags": [
+      "图集",
+      "摄影",
+      "胶片"
+     ],
+     "tags_en": [
+      "pictures",
+      "photography",
+      "film"
+     ],
+     "rank": 955835,
+     "full": false
+    },
+    {
+     "id": "pic-aperture",
+     "name": "Aperture",
+     "name_en": "Aperture",
+     "zh": "摄影集与当代摄影。",
+     "en": "Photobooks and contemporary photography.",
+     "home": "https://aperture.org/",
+     "feed": "https://aperture.org/feed/",
+     "lang": "en",
+     "tags": [
+      "图集",
+      "摄影"
+     ],
+     "tags_en": [
+      "pictures",
+      "photography"
+     ],
+     "rank": 100264,
+     "full": false
+    },
+    {
+     "id": "pic-1854",
+     "name": "1854 Photography",
+     "name_en": "1854 Photography",
+     "zh": "原 British Journal of Photography：纪实与艺术摄影新闻。",
+     "en": "Formerly the British Journal of Photography: documentary and fine-art photography news.",
+     "home": "https://www.1854.photography/",
+     "feed": "https://www.1854.photography/feed/",
+     "lang": "en",
+     "tags": [
+      "图集",
+      "摄影",
+      "纪实"
+     ],
+     "tags_en": [
+      "pictures",
+      "photography",
+      "documentary"
+     ],
+     "rank": 289125,
+     "full": false,
+     "img": "https://www.1854.photography/wp-content/uploads/2022/12/cropped-BJP_social_icon_square-1-90x90.png"
+    },
+    {
+     "id": "pic-picjumbo",
+     "name": "picjumbo",
+     "name_en": "picjumbo",
+     "zh": "免费图库，每天有新图，适合做素材或壁纸（用之前看它网站上的许可）。",
+     "en": "A free stock photo site with new pictures every day, for material or wallpapers (see the licence on its site first).",
+     "home": "https://picjumbo.com/",
+     "feed": "https://picjumbo.com/feed/",
+     "lang": "en",
+     "tags": [
+      "图集",
+      "图库",
+      "摄影"
+     ],
+     "tags_en": [
+      "pictures",
+      "stock",
+      "photography"
+     ],
+     "rank": 42884,
+     "full": false,
+     "img": "https://picjumbo.com/wp-content/uploads/senior-man-smiling-while-using-laptop-at-home-free-image-1080x720.jpg"
+    }
+   ]
+  },
+  {
+   "id": "pics-art",
+   "zh": "图集 · 艺术与设计",
+   "en": "Pictures · art & design",
+   "items": [
+    {
+     "id": "pic-colossal",
+     "name": "This Is Colossal",
+     "name_en": "This Is Colossal",
+     "zh": "当代艺术、装置、雕塑与插画。",
+     "en": "Contemporary art, installations, sculpture and illustration.",
+     "home": "https://www.thisiscolossal.com/",
+     "feed": "https://www.thisiscolossal.com/feed/",
+     "lang": "en",
+     "tags": [
+      "图集",
+      "艺术",
+      "插画"
+     ],
+     "tags_en": [
+      "pictures",
+      "art",
+      "illustration"
+     ],
+     "rank": 24654,
+     "full": false,
+     "img": "https://www.thisiscolossal.com/wp-content/uploads/2024/08/icon-crow-150x150.png"
+    },
+    {
+     "id": "pic-booooooom",
+     "name": "Booooooom",
+     "name_en": "Booooooom",
+     "zh": "年轻艺术家、插画与摄影。",
+     "en": "Young artists, illustration and photography.",
+     "home": "https://www.booooooom.com/",
+     "feed": "https://www.booooooom.com/feed/",
+     "lang": "en",
+     "tags": [
+      "图集",
+      "艺术",
+      "插画"
+     ],
+     "tags_en": [
+      "pictures",
+      "art",
+      "illustration"
+     ],
+     "rank": 136163,
+     "full": false
+    },
+    {
+     "id": "pic-hyperallergic",
+     "name": "Hyperallergic",
+     "name_en": "Hyperallergic",
+     "zh": "艺术评论与展览。",
+     "en": "Art criticism and exhibitions.",
+     "home": "https://hyperallergic.com/",
+     "feed": "https://hyperallergic.com/feed/",
+     "lang": "en",
+     "tags": [
+      "图集",
+      "艺术",
+      "展览"
+     ],
+     "tags_en": [
+      "pictures",
+      "art",
+      "exhibitions"
+     ],
+     "rank": 18288,
+     "full": false
+    },
+    {
+     "id": "pic-artsy",
+     "name": "Artsy 资讯",
+     "name_en": "Artsy editorial",
+     "zh": "画廊、拍卖与艺术家。",
+     "en": "Galleries, auctions and artists.",
+     "home": "https://www.artsy.net/",
+     "feed": "https://www.artsy.net/rss/news",
+     "lang": "en",
+     "tags": [
+      "图集",
+      "艺术",
+      "画廊"
+     ],
+     "tags_en": [
+      "pictures",
+      "art",
+      "galleries"
+     ],
+     "rank": 9519,
+     "full": false,
+     "img": "https://artsy-media-uploads.s3.amazonaws.com/FgoafzlBNHd1-G_H9h2XUw%2FAnya+Taylor-Joy%2C+photo+by+Neil+Rasmus+BFA.com.jpg"
+    },
+    {
+     "id": "pic-behance",
+     "name": "Behance 精选项目",
+     "name_en": "Behance featured projects",
+     "zh": "设计、插画、摄影、品牌的精选作品，质量高；图在 Behance 自己的服务器上。",
+     "en": "Featured design, illustration, photography and branding projects; the pictures are on Behance's own servers.",
+     "home": "https://www.behance.net/",
+     "feed": "https://www.behance.net/feeds/projects",
+     "lang": "en",
+     "tags": [
+      "图集",
+      "设计",
+      "插画"
+     ],
+     "tags_en": [
+      "pictures",
+      "design",
+      "illustration"
+     ],
+     "rank": 533,
+     "full": false
+    },
+    {
+     "id": "pic-designboom",
+     "name": "designboom",
+     "name_en": "designboom",
+     "zh": "设计、建筑与艺术。",
+     "en": "Design, architecture and art.",
+     "home": "https://www.designboom.com/",
+     "feed": "https://www.designboom.com/feed/",
+     "lang": "en",
+     "tags": [
+      "图集",
+      "设计",
+      "建筑"
+     ],
+     "tags_en": [
+      "pictures",
+      "design",
+      "architecture"
+     ],
+     "rank": 11188,
+     "full": false,
+     "img": "https://www.designboom.com/wp-content/uploads/2026/11/nests-model-posthuman-architecture-designboom-700-500x400-22b08q85r405.jpg"
+    },
+    {
+     "id": "pic-dezeen",
+     "name": "Dezeen",
+     "name_en": "Dezeen",
+     "zh": "建筑与设计，图非常多。",
+     "en": "Architecture and design, with a great many pictures.",
+     "home": "https://www.dezeen.com/",
+     "feed": "https://www.dezeen.com/feed/",
+     "lang": "en",
+     "tags": [
+      "图集",
+      "建筑",
+      "设计"
+     ],
+     "tags_en": [
+      "pictures",
+      "architecture",
+      "design"
+     ],
+     "rank": 6052,
+     "full": false,
+     "img": "https://static-2026.dezeen.com/uploads/2026/11/dezeen-awards-2026-trophy-cork-amorim-corticeira_dezeen_2364_col_4-1024x1024.jpg"
+    }
+   ]
+  },
+  {
+   "id": "pics-poster",
+   "zh": "图集 · 海报与平面设计",
+   "en": "Pictures · posters & graphic design",
+   "items": [
+    {
+     "id": "pic-firstshowing",
+     "name": "First Showing",
+     "name_en": "First Showing",
+     "zh": "电影新闻，常配新海报和预告片。",
+     "en": "Film news, often with new posters and trailers.",
+     "home": "https://www.firstshowing.net/",
+     "feed": "https://www.firstshowing.net/feed/",
+     "lang": "en",
+     "tags": [
+      "图集",
+      "海报",
+      "电影"
+     ],
+     "tags_en": [
+      "pictures",
+      "posters",
+      "film"
+     ],
+     "rank": 61399,
+     "full": false
+    },
+    {
+     "id": "pic-abduzeedo",
+     "name": "Abduzeedo",
+     "name_en": "Abduzeedo",
+     "zh": "平面、海报与品牌设计的灵感。",
+     "en": "Inspiration for graphic, poster and brand design.",
+     "home": "https://abduzeedo.com/",
+     "feed": "https://abduzeedo.com/rss.xml",
+     "lang": "en",
+     "tags": [
+      "图集",
+      "海报",
+      "平面设计"
+     ],
+     "tags_en": [
+      "pictures",
+      "posters",
+      "graphic design"
+     ],
+     "rank": 78209,
+     "full": false,
+     "img": "https://cms.abduzeedo.com/sites/default/files/originals/hero_world-s-best-typography-typography-47-slanted.jpg"
+    }
+   ]
+  },
+  {
+   "id": "pics-history",
+   "zh": "图集 · 历史影像",
+   "en": "Pictures · historical images",
+   "items": [
+    {
+     "id": "pic-pdr",
+     "name": "The Public Domain Review",
+     "name_en": "The Public Domain Review",
+     "zh": "公版的古画、版画、老照片，配文章。",
+     "en": "Public-domain paintings, prints and old photographs, with essays.",
+     "home": "https://publicdomainreview.org/",
+     "feed": "https://publicdomainreview.org/rss.xml",
+     "lang": "en",
+     "tags": [
+      "图集",
+      "历史",
+      "古画"
+     ],
+     "tags_en": [
+      "pictures",
+      "history",
+      "old art"
+     ],
+     "rank": 39133,
+     "full": false
+    },
+    {
+     "id": "pic-loc-picturethis",
+     "name": "美国国会图书馆 Picture This",
+     "name_en": "Library of Congress: Picture This",
+     "zh": "馆藏的老照片、地图和海报。",
+     "en": "Old photographs, maps and posters from the collections.",
+     "home": "https://blogs.loc.gov/picturethis/",
+     "feed": "https://blogs.loc.gov/picturethis/feed/",
+     "lang": "en",
+     "tags": [
+      "图集",
+      "历史",
+      "老照片"
+     ],
+     "tags_en": [
+      "pictures",
+      "history",
+      "old photos"
+     ],
+     "rank": 668,
+     "full": false
+    },
+    {
+     "id": "pic-loc-flickr",
+     "name": "美国国会图书馆 Flickr",
+     "name_en": "Library of Congress on Flickr",
+     "zh": "馆藏历史照片，最新上传的在前。",
+     "en": "Historical photographs from the collections, the newest uploads first.",
+     "home": "https://www.flickr.com/photos/library_of_congress/",
+     "feed": "https://www.flickr.com/services/feeds/photos_public.gne?id=8623220@N02&format=rss2",
+     "lang": "en",
+     "tags": [
+      "图集",
+      "历史",
+      "老照片"
+     ],
+     "tags_en": [
+      "pictures",
+      "history",
+      "old photos"
+     ],
+     "rank": 182,
+     "full": false,
+     "img": "https://farm66.staticflickr.com/65535/buddyicons/8623220@N02.jpg?1737061632"
+    },
+    {
+     "id": "pic-smithsonian-history",
+     "name": "Smithsonian 历史",
+     "name_en": "Smithsonian history",
+     "zh": "史料与老照片（它的网页不让程序读取，文章要去原站看）。",
+     "en": "History and old photographs (its pages cannot be read by a program: articles open on the original site).",
+     "home": "https://www.smithsonianmag.com/history/",
+     "feed": "https://www.smithsonianmag.com/rss/history/",
+     "lang": "en",
+     "tags": [
+      "图集",
+      "历史"
+     ],
+     "tags_en": [
+      "pictures",
+      "history"
+     ],
+     "rank": 2734,
+     "full": false,
+     "img": "https://th-thumbnailer.cdn-si-edu.com/0rH-sy1dgMUpI_6eVIwJluYmvyE=/420x240/filters:focal(750x500:751x501)/https://tf-cmsv2-smithsonianmag-media.s3.amazonaws.com/filer_public/21/03/2103412e-31dd-49e9-9c62-13c4b49fb81b/kimpa-vita2.png"
+    }
+   ]
+  },
+  {
+   "id": "pics-concept",
+   "zh": "图集 · 游戏概念与数字绘画",
+   "en": "Pictures · concept art & digital painting",
+   "items": [
+    {
+     "id": "pic-da-concept",
+     "name": "DeviantArt：概念设定",
+     "name_en": "DeviantArt: concept art",
+     "zh": "关键词“concept art”的热门作品：概念设定、场景、角色。作品是用户上传的，质量不一；这个搜索结果没有成熟内容标记。",
+     "en": "Popular works for the words \"concept art\": concept designs, scenes, characters. Uploaded by users, so quality varies; this search carries no mature-content flags.",
+     "home": "https://www.deviantart.com/search?q=concept+art",
+     "feed": "https://backend.deviantart.com/rss.xml?type=deviation&q=boost%3Apopular+concept+art",
+     "lang": "en",
+     "tags": [
+      "图集",
+      "概念设定",
+      "数字绘画"
+     ],
+     "tags_en": [
+      "pictures",
+      "concept art",
+      "digital painting"
+     ],
+     "rank": 0,
+     "full": false
+    }
+   ]
+  },
+  {
+   "id": "pics-wall",
+   "zh": "图集 · 屏幕壁纸",
+   "en": "Pictures · wallpapers",
+   "items": [
+    {
+     "id": "pic-smashing-wall",
+     "name": "Smashing Magazine 每月壁纸",
+     "name_en": "Smashing Magazine monthly wallpapers",
+     "zh": "设计师每月做的桌面壁纸合集，有日历版和无日历版，个人使用免费。",
+     "en": "Desktop wallpapers made by designers every month, with and without a calendar, free for personal use.",
+     "home": "https://www.smashingmagazine.com/category/wallpapers/",
+     "feed": "https://www.smashingmagazine.com/category/wallpapers/index.xml",
+     "lang": "en",
+     "tags": [
+      "图集",
+      "壁纸",
+      "设计"
+     ],
+     "tags_en": [
+      "pictures",
+      "wallpapers",
+      "design"
+     ],
+     "rank": 5835,
+     "full": false
+    },
+    {
+     "id": "pic-idb-wall",
+     "name": "iDownloadBlog 壁纸",
+     "name_en": "iDownloadBlog wallpapers",
+     "zh": "iPhone 和 iPad 壁纸。",
+     "en": "Wallpapers for iPhone and iPad.",
+     "home": "https://www.idownloadblog.com/category/wallpapers/",
+     "feed": "https://www.idownloadblog.com/category/wallpapers/feed/",
+     "lang": "en",
+     "tags": [
+      "图集",
+      "壁纸",
+      "手机"
+     ],
+     "tags_en": [
+      "pictures",
+      "wallpapers",
+      "phone"
+     ],
+     "rank": 46064,
+     "full": false
+    }
+   ]
+  },
+  {
+   "id": "pics-people",
+   "zh": "图集 · 人像与时尚",
+   "en": "Pictures · portraits & fashion",
+   "items": [
+    {
+     "id": "pic-vogue",
+     "name": "Vogue",
+     "name_en": "Vogue",
+     "zh": "时尚大片与人物。",
+     "en": "Fashion editorials and people.",
+     "home": "https://www.vogue.com/",
+     "feed": "https://www.vogue.com/feed/rss",
+     "lang": "en",
+     "tags": [
+      "图集",
+      "时尚",
+      "人像"
+     ],
+     "tags_en": [
+      "pictures",
+      "fashion",
+      "portraits"
+     ],
+     "rank": 3037,
+     "full": false,
+     "img": "https://assets.vogue.com/photos/6af1e0d5fc6a8ccc4d369281/master/pass/Possible%20Love_still_R23_AAA08990_RT1.jpg"
+    },
+    {
+     "id": "pic-fashionista",
+     "name": "Fashionista",
+     "name_en": "Fashionista",
+     "zh": "时装周与街拍。",
+     "en": "Fashion weeks and street style.",
+     "home": "https://fashionista.com/",
+     "feed": "https://fashionista.com/.rss/full/",
+     "lang": "en",
+     "tags": [
+      "图集",
+      "时尚",
+      "街拍"
+     ],
+     "tags_en": [
+      "pictures",
+      "fashion",
+      "street style"
+     ],
+     "rank": 34657,
+     "full": false
+    }
+   ]
   },
   {
    "id": "zh-tech",
@@ -1635,7 +2353,8 @@
       "industry"
      ],
      "rank": 55089,
-     "full": true
+     "full": true,
+     "img": "https://www.leiphone.com/resWeb/images/common/lp_logo.png"
     },
     {
      "id": "ifanr",
@@ -1805,7 +2524,8 @@
      ],
      "rank": 68170,
      "full": true,
-     "starter": true
+     "starter": true,
+     "img": "https://image.woshipm.com/wp-files/2024/11/MbtEc6Z3dCX41DLY4alz.png"
     }
    ]
   },
@@ -1939,7 +2659,8 @@
       "travel"
      ],
      "rank": 2384254,
-     "full": true
+     "full": true,
+     "img": "https://luolei.org/logo.jpg"
     },
     {
      "id": "mactalk",
@@ -1979,7 +2700,8 @@
       "engineering"
      ],
      "rank": 0,
-     "full": true
+     "full": true,
+     "img": "https://s3.meituan.net/static-prod01/com.sankuai.friday.longcat.next2p/assets/chat-image-D95MTdam.png"
     }
    ]
   },
@@ -2026,7 +2748,8 @@
       "operations"
      ],
      "rank": 37175,
-     "full": false
+     "full": false,
+     "img": "https://img.industryweek.com/files/base/ebm/industryweek/image/2026/11/6af232bf9afa03eecbb561ee-hoshinkanridreamstime_jj_146401958.png"
     },
     {
      "id": "ttnews",
@@ -2064,7 +2787,8 @@
       "supply chain"
      ],
      "rank": 70969,
-     "full": false
+     "full": false,
+     "img": "https://img.supplychainbrain.com/mindful/keller/workspaces/default/static/logos/scb_logo.svg"
     },
     {
      "id": "leanpost",
@@ -2104,7 +2828,8 @@
       "markets"
      ],
      "rank": 114804,
-     "full": true
+     "full": true,
+     "img": "https://www.freightos.com/wp-content/uploads/2023/08/Freightos-icon.svg"
     },
     {
      "id": "loadstar",
@@ -2165,7 +2890,8 @@
      ],
      "rank": 139990,
      "full": true,
-     "starter": true
+     "starter": true,
+     "img": "https://scg-scmr.s3.amazonaws.com/images/site/scmr_default.jpg"
     },
     {
      "id": "dcvelocity",
@@ -2185,7 +2911,8 @@
       "logistics"
      ],
      "rank": 172563,
-     "full": true
+     "full": true,
+     "img": "https://www.dcvelocity.com/media-library/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpbWFnZSI6Imh0dHBzOi8vYXNzZXRzLnJibC5tcy81MzA3MTEzNS9vcmlnaW4ucG5nIiwiZXhwaXJlc19hdCI6MTgzMjYzMzI4Mn0.V3iPg9MOWucaAKpd8B9ueNaRNCadsmRBb77P5WxCMh8/image.png?width=210"
     },
     {
      "id": "hackett",
@@ -2225,7 +2952,8 @@
       "material handling"
      ],
      "rank": 275636,
-     "full": false
+     "full": false,
+     "img": "https://img.mhlnews.com/files/base/ebm/mhlnews/image/2026/11/6aeb9c5947533ceff121a11c-logistics_general__105863390__jirapatch_iamkate.png"
     },
     {
      "id": "logisticsviewpoints",
@@ -2266,7 +2994,8 @@
       "planning"
      ],
      "rank": 0,
-     "full": true
+     "full": true,
+     "img": "https://www.supplychainshaman.com/wp-content/uploads/2014/12/testlogo2-150x150.png"
     },
     {
      "id": "mitsmr",
@@ -2313,7 +3042,8 @@
       "restaurants"
      ],
      "rank": 6653,
-     "full": true
+     "full": true,
+     "img": "https://platform.eater.com/wp-content/uploads/sites/2/2025/06/images.png?w=150&h=150&crop=1"
     },
     {
      "id": "nrn",
@@ -2333,7 +3063,8 @@
       "chains"
      ],
      "rank": 40241,
-     "full": false
+     "full": false,
+     "img": "https://eu-images.contentstack.com/v3/assets/bltea7aee2fca050a19/bltf51a72a4ca1b702d/67e1751bffbcf7150bf7fb85/mcd_sign.jpg?width=720&quality=80&disable=upscale"
     },
     {
      "id": "restaurantbusiness",
@@ -2400,7 +3131,8 @@
       "news"
      ],
      "rank": 194,
-     "full": true
+     "full": true,
+     "img": "https://assets.guim.co.uk/images/guardian-logo-rss.c45beb1bafa34b347ac333af2e6fe23f.png"
     },
     {
      "id": "owid",
@@ -2457,7 +3189,8 @@
       "economics"
      ],
      "rank": 118702,
-     "full": true
+     "full": true,
+     "img": "https://substackcdn.com/image/fetch/$s_!l14h!,w_256,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fbucketeer-e05bbc84-baa3-437e-9518-adb32be77984.s3.amazonaws.com%2Fpublic%2Fimages%2F04281755-2cd6-42e5-a496-e69153abebb2_281x281.png"
     },
     {
      "id": "wip",
@@ -2502,7 +3235,8 @@
      ],
      "rank": 226859,
      "full": true,
-     "starter": true
+     "starter": true,
+     "img": "https://substackcdn.com/image/fetch/$s_!pMIM!,w_256,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F2c663799-8d26-4456-8c14-8283b618f705_590x590.png"
     }
    ]
   },
@@ -2529,7 +3263,8 @@
       "explainers"
      ],
      "rank": 2383,
-     "full": true
+     "full": true,
+     "img": "https://platform.vox.com/wp-content/uploads/sites/2/2024/08/vox_logo_rss_light_mode.png?w=150&h=100&crop=1"
     },
     {
      "id": "slate",
@@ -2549,7 +3284,8 @@
       "culture"
      ],
      "rank": 2515,
-     "full": false
+     "full": false,
+     "img": "https://compote.slate.com/images/dafd6295-9ec8-45e4-8a43-edb8c98dc1ac.jpeg?crop=1560%2C1040%2Cx0%2Cy0"
     },
     {
      "id": "lifehacker",
@@ -2569,7 +3305,8 @@
       "life"
      ],
      "rank": 3394,
-     "full": true
+     "full": true,
+     "img": "https://lifehacker.com/imagery/articles/01K6182WX6ZDMX6P1Y4STAJQJ2/hero-image.jpg"
     },
     {
      "id": "kottke",
@@ -2610,7 +3347,8 @@
      ],
      "rank": 32016,
      "full": true,
-     "starter": true
+     "starter": true,
+     "img": "https://fs.blog/wp-content/uploads/2015/06/cropped-farnamstreet-80x80.png"
     },
     {
      "id": "knowledgeproject",
@@ -2630,7 +3368,8 @@
       "thinking"
      ],
      "rank": 32016,
-     "full": true
+     "full": true,
+     "img": "https://megaphone.imgix.net/podcasts/9c0d00ea-df1d-11ef-9477-2b8336fcd8e9/image/3855100ababcb5d382acf59787f97a6b.png?ixlib=rails-4.3.1&max-w=3000&max-h=3000&fit=crop&auto=format,compress"
     },
     {
      "id": "timferriss",
@@ -2750,7 +3489,8 @@
       "humanities"
      ],
      "rank": 52370,
-     "full": false
+     "full": false,
+     "img": "https://psyche.co/icon-512.png"
     },
     {
      "id": "sivers",
@@ -2830,7 +3570,8 @@
       "work"
      ],
      "rank": 97290,
-     "full": true
+     "full": true,
+     "img": "https://substackcdn.com/image/fetch/$s_!hyZZ!,w_256,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fbucketeer-e05bbc84-baa3-437e-9518-adb32be77984.s3.amazonaws.com%2Fpublic%2Fimages%2Fcd2ee4f7-3e71-42f0-92eb-4d3018127e08_1024x1024.png"
     },
     {
      "id": "acx",
@@ -2850,7 +3591,8 @@
       "science"
      ],
      "rank": 114431,
-     "full": true
+     "full": true,
+     "img": "https://substackcdn.com/image/fetch/$s_!bGN2!,w_256,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fbucketeer-e05bbc84-baa3-437e-9518-adb32be77984.s3.amazonaws.com%2Fpublic%2Fimages%2F430241cb-ade5-4316-b1c9-6e3fe6e63e5e_256x256.png"
     },
     {
      "id": "nesslabs",
@@ -2915,7 +3657,8 @@
       "humanities"
      ],
      "rank": 1312,
-     "full": true
+     "full": true,
+     "img": "https://daily.jstor.org/wp-content/uploads/2016/05/JSTOR_Daily_logo_square-copy-300x300.jpg"
     },
     {
      "id": "openculture",
@@ -3052,7 +3795,8 @@
       "picks"
      ],
      "rank": 48788,
-     "full": true
+     "full": true,
+     "img": "https://longreads.com/wp-content/uploads/2017/01/longreads-logo-sm-rgb-150x150.png"
     },
     {
      "id": "standardebooks",
@@ -3073,7 +3817,8 @@
      ],
      "rank": 70431,
      "full": true,
-     "starter": true
+     "starter": true,
+     "img": "https://standardebooks.org/images/logo.png"
     },
     {
      "id": "electricliterature",
@@ -3160,7 +3905,8 @@
       "society"
      ],
      "rank": 559,
-     "full": false
+     "full": false,
+     "img": "https://media.wired.com/photos/6af20d5c5d3e4adc0dc34622/master/pass/What-Jensen-Huangs-Spy-Scandal-Means-For-AI-Industry-Business-2219673294.jpg"
     },
     {
      "id": "techcrunch",
@@ -3200,7 +3946,8 @@
       "gadgets"
      ],
      "rank": 863,
-     "full": true
+     "full": true,
+     "img": "https://platform.theverge.com/wp-content/uploads/sites/2/2025/01/verge-rss-large_80b47e.png?w=150&h=150&crop=1"
     },
     {
      "id": "arstechnica",
@@ -3220,7 +3967,8 @@
       "in-depth"
      ],
      "rank": 1849,
-     "full": true
+     "full": true,
+     "img": "https://cdn.arstechnica.net/wp-content/uploads/2016/10/cropped-ars-logo-512_480-60x60.png"
     },
     {
      "id": "hackernews",
@@ -3300,7 +4048,8 @@
       "CSS"
      ],
      "rank": 10642,
-     "full": false
+     "full": false,
+     "img": "https://css-tricks.com/wp-content/uploads/2021/07/star-100x100.png"
     },
     {
      "id": "simonwillison",
@@ -3380,7 +4129,8 @@
       "engineering"
      ],
      "rank": 43346,
-     "full": true
+     "full": true,
+     "img": "https://cdn-images-1.medium.com/proxy/1*TGH72Nnw24QL3iV9IOm4VA.png"
     },
     {
      "id": "jvns",
@@ -3440,7 +4190,8 @@
       "programming"
      ],
      "rank": 174776,
-     "full": false
+     "full": false,
+     "img": "https://github.com/gaearon.png"
     },
     {
      "id": "martinfowler",
@@ -3527,7 +4278,8 @@
       "news"
      ],
      "rank": 1874,
-     "full": false
+     "full": false,
+     "img": "https://www.sciencedaily.com/images/scidaily-logo-rss.png"
     },
     {
      "id": "sciam",
@@ -3565,7 +4317,8 @@
       "news"
      ],
      "rank": 2810,
-     "full": true
+     "full": true,
+     "img": "https://www.newscientist.com/wp-content/uploads/2026/11/SEI_320083089.jpg"
     },
     {
      "id": "physorg",
@@ -3585,7 +4338,8 @@
       "science"
      ],
      "rank": 2938,
-     "full": false
+     "full": false,
+     "img": "https://scx1.b-cdn.net/csz/news/tmb/2023/mathematics.jpg"
     },
     {
      "id": "quanta",
@@ -3605,7 +4359,8 @@
       "mathematics"
      ],
      "rank": 14551,
-     "full": false
+     "full": false,
+     "img": "https://www.quantamagazine.org/wp-content/uploads/2026/11/RNA-World-cr.Mark-Belan-Default.webp"
     }
    ]
   }
