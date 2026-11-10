@@ -98,10 +98,17 @@
 
 ### claude
 
+- 2026-11-10 **做完**（shelf-directory `claude/sub-hubs-sd`、my-archive `claude/sub-hubs`）：
+  - 目录后端：`catalog.py` + `registry/catalog_taxonomy.json`（3 种形式以外 5 种形式、6 个场景、11 个兴趣、53 个小标签）+ `registry/curated.json`（202 条）+ `registry/catalog_keep.json`（每个来源只带最热的：awesome 100、kagi 50、rsshub 80、indi 260，分不进兴趣的不带）；`docs/catalog/`：692 条，中文 338、英文 353，压缩后约 99 KB；精选每周重新验活；每周的 Action 先建池子再建目录，并读我们自己的热度（`STAT_URL`）。
+  - 统计服务：`k:"src"`（订阅、预览、搜索后点中 `find`、喜欢），回答多一个 `sources`。
+  - 页面：发现订阅页重写（形式 / 场景 / 兴趣标签、小标签、只显示这一类有的形式、界面语言排序、卡片、订阅再点取消订阅、预览抽屉带 ♥、多选 + 推送审核、搜索 / 地址识别、“想自己找订阅源”的入口、Podcast Index 实时块、本周热门）。用户 11-10 的反馈已改：手机上去掉筛选、去掉场景 / 兴趣标签说明、去掉语言 / 来源切换、入口放在分类标签下面。
+  - 测试：`s_catalog.js` 48 项取代 `s_reco`、`s_pool`、`s_pidx`；`s_starter` 19、`s_search_scope` 20 过。
+  - 审核页（`E:\Ztree\my-archive-export\目录审核.html`）用户没有否决，改为“按热度只带最热的、英文少一些”（`catalog_keep.json`）。
+
 - 2026-11-10 规划写好，等用户确认分类和三个小决定。
 
 ## 6. 合并记录
 
-- 合并顺序：
-- 合并后的测试结果：
-- 删除的分支和 worktree：
+- 合并顺序：shelf-directory 先 `claude/sub-hubs-sd`、再 `claude/music-quality`；my-archive 先 `claude/sub-hubs`、再 `claude/music-quality`（2026-11-10）。
+- 合并后的测试结果：见最后一次汇总（shelf-directory 全套 1004 条，只有已知的 7 个失败）。
+- 删除的分支和 worktree：shelf-directory 两支和它们的 worktree 已删。
