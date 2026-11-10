@@ -96,6 +96,9 @@ const CUR = { version: 1, updated: '2026-11-10', groups: [{ id: 'g1', zh: '中�
   await J(`document.querySelector('[data-rprev="awesome-1"]').click()`); await settle(600);
   ok('an already subscribed source says so in the preview', await J(`document.querySelector('#rcPrevSub').disabled && document.querySelector('#rcPrevSub').textContent==='已订阅'`));
   await J(`document.querySelector('#rcPrevClose').click()`); await sleep(300);
+  await J(`document.querySelector('[data-rprev="zA"]').click()`); await settle(2500);
+  ok('a row of recommended.json (no titles kept from a listing) opens a preview with the latest items too', await J(`document.querySelector('#rcPrev').open && document.querySelector('#rcPrevTitle').textContent==='甲博客' && document.querySelectorAll('#rcPrevList .rcp-it').length>=1 && document.querySelector('#rcPrevNote').hidden`));
+  await J(`document.querySelector('#rcPrevClose').click()`); await sleep(300);
   await J(`document.querySelector('[data-rprev="rsshub-down"]').click()`); await settle(2500);
   ok('a source that cannot be read: the preview says why and keeps what is known', await J(`/没有配置 RSSHub|没能读到/.test(document.querySelector('#rcPrevNote').textContent)`));
   await J(`document.querySelector('#rcPrevClose').click()`); await sleep(300);

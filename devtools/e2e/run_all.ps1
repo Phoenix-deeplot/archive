@@ -1,4 +1,4 @@
-﻿# Run the browser tests, one after the other, on a fresh rig; write the result to .rig/all.out (every line says how long the test took). The whole list takes about 25-40 minutes: start it detached
+# Run the browser tests, one after the other, on a fresh rig; write the result to .rig/all.out (every line says how long the test took). The whole list takes about 25-40 minutes: start it detached
 # (Start-Process powershell -ArgumentList '-NoProfile -File devtools/e2e/run_all.ps1' -WindowStyle Hidden) and read .rig/all.out when it says "done".
 #   -Quick          the short list for every day (about 5 minutes): what a change of the page can break, without the tests that restart the rig, change the made-up directory or are known to fail
 #   -Only a,b       just these          -Skip a,b       the list (all, or the quick one) without these

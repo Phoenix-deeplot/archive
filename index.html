@@ -413,7 +413,6 @@ body:not(.in-dir) #grid:not(.list) .card[data-kind="video"] .cover{aspect-ratio:
 #rcPrev .rcp-t:hover{text-decoration:underline;text-underline-offset:3px}
 #rcPrev .rcp-d{margin-left:8px;font-size:12px;color:var(--muted)}
 #rcPrev .rcp-it p{margin:2px 0 0;font-size:13px;line-height:1.5;color:var(--muted)}
-#rcPrev .dlg{width:min(560px,94vw)}
 .rc-act{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:6px;padding:10px 12px;background:var(--surface);border:1px solid var(--rule);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.14)}
 .rc-act .sum{flex:1 1 180px;margin:0;font-size:13px;color:var(--muted);display:block}
 .rc-act label.rights{flex:1 1 100%;display:flex;align-items:flex-start;gap:8px;margin:0;font-size:12.5px;line-height:1.5;color:var(--muted)}
@@ -5569,7 +5568,7 @@ function renderReco(){
       const open=g.more && !tk.length, left=open ? Math.max(0,poolList(g).length-items.length) : 0;
       head=(g.first?`<div class="rc-sec"><h2>${esc(t('poolHubs'))}</h2><p>${esc(t('poolHubsNote'))}</p></div>`:'')
         + `<div class="rc-head"><h2>${esc(name)}</h2><span class="n">${g.count||items.length}</span>${tk.length?'':`<button class="link-btn" type="button" data-rmore="${esc(g.id)}">${esc(t(g.more?'poolLess':'poolMore'))}</button>`}</div>`
-        + `<p class="rc-hub">${esc(state.lang==='en'?g.desc_en:g.desc_zh)}${g.credit?` · <a href="${esc(g.home)}" target="_blank" rel="noopener noreferrer">${esc(t('poolFrom',g.credit))}</a>`:''}</p>`
+        + `<p class="rc-hub">${esc(state.lang==='en'?g.desc_en:g.desc_zh)}${g.credit?`${(state.lang==='en'?g.desc_en:g.desc_zh)?' ':''}<a href="${esc(g.home)}" target="_blank" rel="noopener noreferrer">${esc(t('poolFrom',g.credit))}</a>`:''}</p>`
         + (open && g.cats.length ? `<div class="rc-cats"><button type="button" data-rcat="${esc(g.id)}|" aria-pressed="${!g.cat}">${esc(t('poolAllCats'))}</button>${g.cats.map(c=>`<button type="button" data-rcat="${esc(g.id)}|${esc(c)}" aria-pressed="${g.cat===c}">${esc(c)}</button>`).join('')}</div>` : '');
       if(left) foot=`<div class="rc-more"><button class="btn" type="button" data-rshow="${esc(g.id)}">${esc(t('poolShowMore',left))}</button></div>`;
     } else head=`<div class="rc-head"><h2>${esc(name)}</h2><span class="n">${items.length}</span>${canSub&&free?`<button class="link-btn" type="button" data-rgroup="${esc(g.id)}">${esc(t('recoAllGroup'))}</button>`:''}</div>`;
@@ -5675,7 +5674,7 @@ Object.assign(I18N.zh,{
   poolMore:'更多 ›', poolLess:'收起 ‹', poolAllCats:'全部', poolShowMore:n=>`显示更多（还有 ${n} 个）`, poolPreview:'预览', poolSubscribe:'订阅',
   poolUpdated:d=>`${d} 更新`, poolSubs:n=>`${n} 人订阅`, poolFrom:c=>`来自 ${c}`, poolHits:'订阅源', poolHitsMore:'更多 ›',
   poolPrevLoading:'正在读取最近的内容…', poolPrevFail:m=>`没能读到最新内容：${m}`, poolPrevStored:'收录时的最近内容：', poolPrevNone:'没有读到条目。',
-  poolPrevOrig:'去原站', poolPrevClose:'关闭', poolPrevSub:'订阅这个源', poolPrevDone:'已订阅', poolPrevTitle:'预览',
+  poolPrevOrig:'去原站', poolPrevKept:'下面是收录时看到的最近内容。', poolPrevClose:'关闭', poolPrevSub:'订阅这个源', poolPrevDone:'已订阅', poolPrevTitle:'预览',
   poolRsshubFail:'没能解析这个 RSSHub 路由', poolRsshubSome:n=>`有 ${n} 个没能订阅：`, poolNameHits:'找到这些订阅源，点一个看看：', poolNameLook:'查看', poolRead:'已验证能读', poolNotRead:'RSSHub 路由，订阅时才读取'
 });
 Object.assign(I18N.en,{
@@ -5683,7 +5682,7 @@ Object.assign(I18N.en,{
   poolMore:'More ›', poolLess:'Fewer ‹', poolAllCats:'All', poolShowMore:n=>`Show more (${n} left)`, poolPreview:'Preview', poolSubscribe:'Subscribe',
   poolUpdated:d=>`updated ${d}`, poolSubs:n=>`${n} subscribers`, poolFrom:c=>`from ${c}`, poolHits:'Feeds', poolHitsMore:'More ›',
   poolPrevLoading:'Reading the latest items…', poolPrevFail:m=>`Could not read the latest items: ${m}`, poolPrevStored:'The latest items when it was listed:', poolPrevNone:'No items were read.',
-  poolPrevOrig:'Open the site', poolPrevClose:'Close', poolPrevSub:'Subscribe to this feed', poolPrevDone:'Subscribed', poolPrevTitle:'Preview',
+  poolPrevOrig:'Open the site', poolPrevKept:'Below is what it showed when it was listed.', poolPrevClose:'Close', poolPrevSub:'Subscribe to this feed', poolPrevDone:'Subscribed', poolPrevTitle:'Preview',
   poolRsshubFail:'This RSSHub route could not be resolved', poolRsshubSome:n=>`${n} could not be subscribed: `, poolNameHits:'These feeds match, press one to look at it:', poolNameLook:'Look', poolRead:'Checked: it reads', poolNotRead:'A RSSHub route, read when you subscribe'
 });
 state.poolIdx=undefined; state.poolAll=undefined; state.poolBusy=false;
@@ -5820,27 +5819,27 @@ function poolSubOne(id){
 let poolPrevSeq=0, poolPrevId='';
 function poolPrevItems(list, stored){
   const box=$('#rcPrevList');
-  box.innerHTML=list.map(i=>`<li class="rcp-it">${i.image?`<img src="${esc(i.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" width="64" height="64">`:''}<div><a class="rcp-t" href="${esc(i.url||'#')}" target="_blank" rel="noopener noreferrer">${esc(i.title)}</a>${i.date?`<span class="rcp-d">${esc(i.date)}</span>`:''}${i.summary?`<p>${esc(i.summary)}</p>`:''}</div></li>`).join('');
+  box.innerHTML=list.map(i=>`<li class="rcp-it">${i.image?`<img src="${esc(i.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" width="64" height="64">`:''}<div>${i.url?`<a class="rcp-t" href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">${esc(i.title)}</a>`:`<span class="rcp-t">${esc(i.title)}</span>`}${i.date?`<span class="rcp-d">${esc(i.date)}</span>`:''}${i.summary?`<p>${esc(i.summary)}</p>`:''}</div></li>`).join('');
   box.classList.toggle('stored',!!stored);
 }
 async function poolPrevOpen(id){
   const r=recoItems().find(x=>x.id===id); if(!r) return;
-  const dlgEl=$('#rcPrev'), seq=++poolPrevSeq, st=recoDone()(r); poolPrevId=id;
+  const dlgEl=$('#rcPrev'), seq=++poolPrevSeq, st=recoDone()(r), stored=Array.isArray(r.s) ? r.s : []; poolPrevId=id;          // (a row of recommended.json has no titles kept from the listing)
   $('#rcPrevTitle').textContent=recoName(r); $('#rcPrevDesc').textContent=recoDesc(r);
   $('#rcPrevHead').innerHTML=poolThumb(r);
   const orig=$('#rcPrevOrig'), link=httpUrl(r.home)||(r.via?'':httpUrl(r.feed)); orig.hidden=!link; if(link){ orig.href=link; orig.textContent=t('poolPrevOrig'); }
   $('#rcPrevClose').textContent=t('poolPrevClose');
   const sub=$('#rcPrevSub'); sub.textContent=st.sub?t('poolPrevDone'):t('poolPrevSub'); sub.disabled=st.sub; sub.hidden=!feedApi();
-  poolPrevItems(r.s.map(x=>({title:x})), true);
-  const note=$('#rcPrevNote'); note.textContent=r.s.length?t('poolPrevStored'):t('poolPrevLoading'); note.hidden=false;
+  poolPrevItems(stored.map(x=>({title:x})), true);
+  const note=$('#rcPrevNote'), kept=stored.length ? ' '+t('poolPrevKept') : ''; note.textContent=stored.length?t('poolPrevStored'):t('poolPrevLoading'); note.hidden=false;
   if(!dlgEl.open) dlgEl.showModal();
   try{
     const d=await callFeed({action:'discover',url:r.feed});
     if(seq!==poolPrevSeq || !dlgEl.open) return;
     const items=((d && d.items)||[]).slice(0,5).map(i=>({title:cut(i.title,120)||hostOf(i.url), url:httpUrl(i.url), image:String(i.image||'').startsWith('https://')?i.image:'', date:/^\d{4}-\d{2}-\d{2}/.test(i.date||'')?String(i.date).slice(0,10):'', summary:cut(i.summary,120)}));
     if(d && d.ok && items.length){ poolPrevItems(items,false); note.hidden=true; }
-    else { note.textContent=d && d.ok ? t('poolPrevNone') : t('poolPrevFail',(d && ((state.lang==='zh'?d.message:d.message_en)||d.message))||'?'); }
-  }catch(e){ if(seq===poolPrevSeq && dlgEl.open) note.textContent=t('poolPrevFail',e.message||String(e)); }
+    else { note.textContent=(d && d.ok ? t('poolPrevNone') : t('poolPrevFail',(d && ((state.lang==='zh'?d.message:d.message_en)||d.message))||'?'))+kept; }
+  }catch(e){ if(seq===poolPrevSeq && dlgEl.open) note.textContent=t('poolPrevFail',e.message||String(e))+kept; }
 }
 /* a name (not an address) typed into 添加 → 订阅: the hottest 5 sources of the pool that have it; pressing one looks it up the usual way */
 const fsIsAddress = raw => /^[a-z][a-z0-9+.-]*:\/\//i.test(raw) || (!/\s/.test(raw) && /\.[a-z]{2,}(\/|$|\?)/i.test(raw));
