@@ -648,6 +648,22 @@ body.dir-listen #sort,body.dir-listen #viewBtn,body.dir-listen #langFilter,body.
 .lp-nc .icon{width:46%;height:46%;stroke-width:1.7}
 .lp-gct{font-size:13.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .lp-gg{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px 10px}
+.lp-style-row{margin:20px 0 24px;min-width:0}
+.lp-style-track{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.lp-style-track::-webkit-scrollbar{display:none}
+.lp-style-card{position:relative;flex:0 0 clamp(190px,24vw,248px);aspect-ratio:1.65/1;overflow:hidden;border:1px solid var(--rule);border-radius:14px;padding:0;background:var(--surface);color:#fff;text-align:left;cursor:pointer;scroll-snap-align:start;isolation:isolate}
+.lp-style-card:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.lp-style-art,.lp-style-art img,.lp-style-poster{position:absolute;inset:0;width:100%;height:100%}
+.lp-style-art img{object-fit:cover;transition:transform .35s ease}
+.lp-style-card:hover .lp-style-art img{transform:scale(1.04)}
+.lp-style-poster{display:grid;place-items:center;overflow:hidden;background:linear-gradient(135deg,var(--c1),var(--c2));color:#fff7e9}
+.lp-style-poster .deco{position:absolute;inset:0;width:100%;height:100%;opacity:.9}
+.lp-style-poster .icon{position:relative;width:34%;height:34%;stroke-width:1.45;filter:drop-shadow(0 2px 5px #0005)}
+.lp-style-shade{position:absolute;z-index:1;inset:25% 0 0;background:linear-gradient(transparent,rgba(0,0,0,.72))}
+.lp-style-name{position:absolute;z-index:2;left:14px;right:12px;bottom:12px;font-size:16px;font-weight:650;line-height:1.2;text-shadow:0 1px 4px #0008;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lp-style-kind{position:absolute;z-index:2;top:10px;left:10px;padding:4px 8px;border-radius:999px;background:#1118;color:#fff;font-size:11px;line-height:1.1;backdrop-filter:blur(8px)}
+@media(max-width:620px){.lp-style-row{margin:16px 0 20px}.lp-style-track{gap:10px;margin-right:-16px;padding-right:16px}.lp-style-card{flex-basis:min(68vw,230px);aspect-ratio:1.48/1}.lp-style-name{left:12px;bottom:10px;font-size:15px}}
+@media(prefers-reduced-motion:reduce){.lp-style-art img{transition:none}}
 .lp-moreb2{margin:10px 0 0;min-height:44px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:999px;padding:0 18px;font:inherit;font-size:14px;cursor:pointer}
 .lp-back{margin-left:-10px}
 .lp-rows{grid-template-columns:minmax(0,1fr);max-width:820px}
@@ -3163,8 +3179,8 @@ Object.assign(I18N.zh,{trMenuScreen:'翻译本屏', trMenuAll:'翻译本章', tr
 Object.assign(I18N.en,{trMenuScreen:'Translate this screen', trMenuAll:'Translate this chapter', trMenuToc:'Translate the contents', trMenuCycle:x=>`Showing: ${x} (click to switch)`, trLeft:n=>`About ${n} characters left to translate today`, trAllDone:'This page is translated already', trTocNone:'There are no contents to translate here', trTocDone:'The contents are translated', bookTrBtn:'Translate the summary'});
 Object.assign(I18N.zh,{pinTip:'固定在左边', unpinTip:'取消固定', eyeLbl:'护眼', eye_follow:'跟随系统', eye_sepia:'米黄', eye_green:'护眼绿', eye_dark:'深色', eyeTip:x=>`护眼：现在是“${x}”，点一下换下一种`, eyeNow:x=>`护眼：${x}`, fsNow:n=>`字号 ${n}%`, pgPrev:'上一页', pgNext:'下一页', fsSmaller:'缩小字号', fsBigger:'放大字号', rbarTip:'字号和页码'});
 Object.assign(I18N.en,{pinTip:'Pin at the left', unpinTip:'Unpin', eyeLbl:'Eye care', eye_follow:'Follow system', eye_sepia:'Sepia', eye_green:'Green', eye_dark:'Dark', eyeTip:x=>`Eye care: now "${x}", click for the next`, eyeNow:x=>`Eye care: ${x}`, fsNow:n=>`Text size ${n}%`, pgPrev:'Previous page', pgNext:'Next page', fsSmaller:'Smaller text', fsBigger:'Bigger text', rbarTip:'Text size and page'});
-Object.assign(I18N.zh,{lpTab_rec:'推荐', lpTab_chart:'榜单', lpTab_disc:'发现', lpRegionCn:'国内', lpRegionGlobal:'国际', lpRegionTip:'国内 / 国际：先推荐哪里的歌', lpRadio:'今日电台', lpRadioPlay:'播放', lpRadioN:n=>`${n} 首`, lpBatch:'换一批', lpShelf:'精选歌单', lpForYou:'为你推荐', lpMyLikes:'我喜欢的', lpMyRecent:'最近播放', lpMyLists:'我的歌单', lpStyles:'风格', lpScenes:'场景', lpMoreStyles:n=>`更多风格（${n}）`, lpLessStyles:'收起', lpBack:'返回', lpR_cn:'中国', lpR_west:'欧美', 'lpR_jp-kr':'日韩', lpR_global:'全球', lpChartPick:'换一个榜单', lsLike:'喜欢', lsLiked:'取消喜欢', lsMore:'更多', lsmNext:'下一首播放', lsmAdd:'加入歌单', lsmLike:'喜欢', lsmUnlike:'取消喜欢', lsmNo:'不想听这类', lsmNextDone:s=>`下一首播放：${s}`, lsmNoDone:'已隐藏这首，以后少推荐类似的', lsmLikedDone:'已加入“我喜欢的”', lsmUnlikedDone:'已取消喜欢', lsmAdded:n=>`已加入“${n}”`, lsmHave:'歌单里已经有这首了', lsmNewList:'新建歌单', lsmNewPh:'新歌单的名字', lsmCreate:'新建并加入', lsmListN:n=>`${n} 首`, lpListDef:n=>`歌单 ${n}`, lpNoLists:'还没有歌单。在歌曲的 ⋯ 里点“加入歌单”就会建一个。', lpEmptyList:'这里还没有歌曲', lpListRename:'重命名', lpListDelete:'删除', lpListDelAsk:n=>`删除歌单“${n}”？`, lpListNewBtn:'新建歌单', lpListName:'歌单的名字'});
-Object.assign(I18N.en,{lpTab_rec:'For you', lpTab_chart:'Charts', lpTab_disc:'Discover', lpRegionCn:'China', lpRegionGlobal:'World', lpRegionTip:'China / World: whose songs to suggest first', lpRadio:'Today’s radio', lpRadioPlay:'Play', lpRadioN:n=>`${n} songs`, lpBatch:'Next batch', lpShelf:'Play lists', lpForYou:'For you', lpMyLikes:'Liked songs', lpMyRecent:'Recently played', lpMyLists:'My play lists', lpStyles:'Styles', lpScenes:'Scenes', lpMoreStyles:n=>`More styles (${n})`, lpLessStyles:'Fewer', lpBack:'Back', lpR_cn:'China', lpR_west:'West', 'lpR_jp-kr':'Japan · Korea', lpR_global:'World', lpChartPick:'Another chart', lsLike:'Like', lsLiked:'Unlike', lsMore:'More', lsmNext:'Play next', lsmAdd:'Add to a play list', lsmLike:'Like', lsmUnlike:'Unlike', lsmNo:'Not this kind', lsmNextDone:s=>`Plays next: ${s}`, lsmNoDone:'Hidden, and fewer like it from now on', lsmLikedDone:'Added to “Liked songs”', lsmUnlikedDone:'Unliked', lsmAdded:n=>`Added to “${n}”`, lsmHave:'It is in the play list already', lsmNewList:'New play list', lsmNewPh:'Name of the new play list', lsmCreate:'Create and add', lsmListN:n=>`${n} songs`, lpListDef:n=>`Play list ${n}`, lpNoLists:'No play lists yet. “Add to a play list” in the ⋯ of a song makes one.', lpEmptyList:'No songs here yet', lpListRename:'Rename', lpListDelete:'Delete', lpListDelAsk:n=>`Delete the play list “${n}”?`, lpListNewBtn:'New play list', lpListName:'Name of the play list'});
+Object.assign(I18N.zh,{lpTab_rec:'推荐', lpTab_chart:'榜单', lpRegionCn:'国内', lpRegionGlobal:'国际', lpRegionTip:'国内 / 国际：先推荐哪里的歌', lpRadio:'今日电台', lpRadioPlay:'播放', lpRadioN:n=>`${n} 首`, lpBatch:'换一批', lpShelf:'精选歌单', lpForYou:'为你推荐', lpMyLikes:'我喜欢的', lpMyRecent:'最近播放', lpMyLists:'我的歌单', lpStyles:'风格与场景', lpScenes:'场景', lpMoreStyles:n=>`更多风格（${n}）`, lpLessStyles:'收起', lpBack:'返回', lpR_cn:'中国', lpR_west:'欧美', 'lpR_jp-kr':'日韩', lpR_global:'全球', lpChartPick:'换一个榜单', lsLike:'喜欢', lsLiked:'取消喜欢', lsMore:'更多', lsmNext:'下一首播放', lsmAdd:'加入歌单', lsmLike:'喜欢', lsmUnlike:'取消喜欢', lsmNo:'不想听这类', lsmNextDone:s=>`下一首播放：${s}`, lsmNoDone:'已隐藏这首，以后少推荐类似的', lsmLikedDone:'已加入“我喜欢的”', lsmUnlikedDone:'已取消喜欢', lsmAdded:n=>`已加入“${n}”`, lsmHave:'歌单里已经有这首了', lsmNewList:'新建歌单', lsmNewPh:'新歌单的名字', lsmCreate:'新建并加入', lsmListN:n=>`${n} 首`, lpListDef:n=>`歌单 ${n}`, lpNoLists:'还没有歌单。在歌曲的 ⋯ 里点“加入歌单”就会建一个。', lpEmptyList:'这里还没有歌曲', lpListRename:'重命名', lpListDelete:'删除', lpListDelAsk:n=>`删除歌单“${n}”？`, lpListNewBtn:'新建歌单', lpListName:'歌单的名字'});
+Object.assign(I18N.en,{lpTab_rec:'For you', lpTab_chart:'Charts', lpRegionCn:'China', lpRegionGlobal:'World', lpRegionTip:'China / World: whose songs to suggest first', lpRadio:'Today’s radio', lpRadioPlay:'Play', lpRadioN:n=>`${n} songs`, lpBatch:'Next batch', lpShelf:'Play lists', lpForYou:'For you', lpMyLikes:'Liked songs', lpMyRecent:'Recently played', lpMyLists:'My play lists', lpStyles:'Styles & moods', lpScenes:'Scenes', lpMoreStyles:n=>`More styles (${n})`, lpLessStyles:'Fewer', lpBack:'Back', lpR_cn:'China', lpR_west:'West', 'lpR_jp-kr':'Japan · Korea', lpR_global:'World', lpChartPick:'Another chart', lsLike:'Like', lsLiked:'Unlike', lsMore:'More', lsmNext:'Play next', lsmAdd:'Add to a play list', lsmLike:'Like', lsmUnlike:'Unlike', lsmNo:'Not this kind', lsmNextDone:s=>`Plays next: ${s}`, lsmNoDone:'Hidden, and fewer like it from now on', lsmLikedDone:'Added to “Liked songs”', lsmUnlikedDone:'Unliked', lsmAdded:n=>`Added to “${n}”`, lsmHave:'It is in the play list already', lsmNewList:'New play list', lsmNewPh:'Name of the new play list', lsmCreate:'Create and add', lsmListN:n=>`${n} songs`, lpListDef:n=>`Play list ${n}`, lpNoLists:'No play lists yet. “Add to a play list” in the ⋯ of a song makes one.', lpEmptyList:'No songs here yet', lpListRename:'Rename', lpListDelete:'Delete', lpListDelAsk:n=>`Delete the play list “${n}”?`, lpListNewBtn:'New play list', lpListName:'Name of the play list'});
 Object.assign(I18N.zh,{plCollapse:'收起', plSetTip:'播放设置', plSetT:'播放设置', plSetClose:'关闭设置', plSrcL:'音源', plSrcD:'VIP 歌曲只有很大的整首文件：前两项都会放整首，“只用免费合规源”不放，只有 30 秒试听', plSrc_whole:'整首优先', plSrc_speed:'速度优先', plSrc_free:'只用免费合规源', plDataL:'手机流量下省流量', plDataD:'不自动播放大文件（无损约 30–50 MB）', plClearS:'清空', plQnSongs:n=>`${n} 首`, plQnEps:n=>`${n} 集`, plFocusL:'专注模式 ›', plWipe:'清除这台设备上的听歌记录', plWiped:'听歌记录已清除', plCleared:'已清空', plUndo:'撤销'});
 Object.assign(I18N.en,{plCollapse:'Fold', plSetTip:'Player settings', plSetT:'Player settings', plSetClose:'Close settings', plSrcL:'Source', plSrcD:'A VIP song only has a big whole file: the first two play it, “Free sources only” does not (30-second previews only)', plSrc_whole:'Whole songs first', plSrc_speed:'Fastest first', plSrc_free:'Free sources only', plDataL:'Spare mobile data', plDataD:'Big files (lossless, 30–50 MB) are not played by themselves', plClearS:'Clear', plQnSongs:n=>`${n} songs`, plQnEps:n=>`${n} episodes`, plFocusL:'Focus mode ›', plWipe:'Clear what this device remembers of listening', plWiped:'Listening history cleared', plCleared:'Cleared', plUndo:'Undo'});
 Object.assign(I18N.zh,{plMode_list:'列表循环', plMode_one:'单曲循环', plMode_shuffle:'随机播放', plMode_order:'顺序播放', plSlow:'这个音源加载有点慢，再等一下', plBigAsk:mb=>`这首歌的文件很大（约 ${mb} MB），现在是手机流量`, plBigGo:'仍然播放'});
@@ -7469,7 +7485,7 @@ state.ls={scene:String(LS.get('lsScene','')||'')};
 state.ab={idx:null, busy:false, p:null, at:0, style:'', open:'', books:new Map()};          // the audiobooks: idx = what the service lists (null: not asked, false: it has none), the style chosen, the book that is open, the chapters of the books that were asked for
 state.lp={idx:null, idxAt:0, busy:false, err:'', data:new Map(), pending:new Map(), g:String(LS.get('lpG','daily')||'daily'), mode:'music', g_music:String(LS.get('lpG_music','daily')||'daily'), g_podcast:String(LS.get('lpG_podcast','pod-hot')||'pod-hot'), show:'', shown:30, more:false, pods:null, podsKey:'', io:null,
   sort:(k=>['rank','new','dur','title','artist'].includes(k)?k:'rank')(LS.get('lpSort','rank')),
-  tab:(k=>['rec','chart','disc'].includes(k)?k:'rec')(LS.get('lpTab','rec')), open:false, cr:String(LS.get('lpCR','')||''), batch:0, styles:false,
+  tab:(k=>['rec','chart'].includes(k)?k:'rec')(LS.get('lpTab','rec')), open:false, cr:String(LS.get('lpCR','')||''), batch:0, stylePaused:false,
   v2:false, rev:0, recSnap:null, rsDone:new Set(), rs:new Map(), search:false, sq:'', sres:null, sbusy:false, shist:null, pool:null, poolBusy:false};          // v2: the service can find a sound (resolve), search and give a pool (it said its region); rs: what resolve said (a moment); search: the search page is on; pool: the songs of the charts of the reader's side          // the music side has three tabs (for you / charts / discover); open: a list that was opened from the first or the third (a back arrow leaves it); cr: the region of the charts
 state.dListen=false;                    // today's listening: what the service said, when it was asked, the scene that is shown
 state.dHot=false; state.hot={idx:null, err:'', busy:false, data:new Map(), view:LS.get('hotView','mix')==='boards'?'boards':'mix', openId:null, visible:{}, mixBusy:false, mixRows:[], mixRun:0, period:LS.get('hotPeriod','day')==='week'?'week':'day', events:[], eventsAt:0, eventsBusy:false, eventsErr:'', eventsRun:0, region:(r=>/^[A-Za-z]{2}$/.test(r)||r==='auto' ? String(r).toUpperCase().replace('AUTO','auto') : 'auto')(LS.get('hotRegion','auto')), sel:(()=>{ const s=LS.get('hotSel',{}); return s && typeof s==='object' && !Array.isArray(s) ? s : {}; })()};
@@ -8454,6 +8470,39 @@ function lpPoster(g){                                                           
 }
 function lpMyPoster(id, n){ const m=LP_MINE[id]; return `<span class="lp-poster lp-mypost" data-theme-icon="${m[3]}" style="--c1:${m[0]};--c2:${m[1]}"><svg class="deco" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${LP_DECO[m[2]]}</svg>${lpIcon(m[3])}<b class="big">${n}</b></span>`; }
 function lpGcCard(g){ const h=Math.abs(hashStr(g.id))%360; return `<button class="lp-gc" type="button" data-lp-g="${esc(g.id)}" style="--h:${h}"><span class="lp-gcv">${g.cover ? `<img src="${esc(g.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : lpPoster(g)}</span><span class="lp-gct">${esc(lpName(g))}</span></button>`; }
+const LP_STYLE_PICK=['pop','hiphop','rock','electronic','acg','chill','focus','sleep','workout','study'];
+function lpStyleCarouselHTML(all){
+  const music=all.filter(g=>g.type==='music' && (g.kind==='style' || lpIsScene(g))), byId=new Map(music.map(g=>[g.id,g]));
+  const picks=LP_STYLE_PICK.map(id=>byId.get(id)).filter(Boolean), used=new Set(picks.map(g=>g.id));
+  for(const g of music){ if(picks.length>=10) break; if(!used.has(g.id)){ picks.push(g); used.add(g.id); } }
+  if(!picks.length) return '';
+  const cards=picks.slice(0,10).map(g=>{
+    const th=lpTheme(g), kind=lpIsScene(g)?t('lpScenes'):t('lpStyles');
+    const art=g.cover ? `<img src="${esc(g.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="lp-style-poster" style="--c1:${th.c[0]};--c2:${th.c[1]}"><svg class="deco" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${LP_DECO[th.deco]}</svg>${lpIcon(th.icon)}</span>`;
+    return `<button class="lp-style-card" type="button" data-lp-g="${esc(g.id)}" aria-label="${esc(lpName(g))}"><span class="lp-style-art">${art}</span><span class="lp-style-shade" aria-hidden="true"></span><span class="lp-style-kind">${esc(kind)}</span><span class="lp-style-name">${esc(lpName(g))}</span></button>`;
+  }).join('');
+  return `<section class="lp-style-row" aria-label="${esc(t('lpStyles'))}"><div class="lp-secbar"><h3 class="lp-h">${esc(t('lpStyles'))}</h3></div><div class="lp-style-track" id="lpStyleTrack" tabindex="0">${cards}</div></section>`;
+}
+let lpStyleCarouselTimer=0;
+function lpStyleCarouselStop(){
+  state.lp.stylePaused=true;
+  if(lpStyleCarouselTimer){ clearInterval(lpStyleCarouselTimer); lpStyleCarouselTimer=0; }
+}
+function lpStyleCarouselStart(){
+  if(lpStyleCarouselTimer){ clearInterval(lpStyleCarouselTimer); lpStyleCarouselTimer=0; }
+  const track=$('#lpStyleTrack'), L=state.lp;
+  if(!track || L.tab!=='rec' || L.open || L.stylePaused || reducedMotion() || track.scrollWidth<=track.clientWidth+8) return;
+  const stop=()=>lpStyleCarouselStop();
+  ['pointerenter','pointerdown','touchstart','wheel','focusin','click'].forEach(ev=>track.addEventListener(ev,stop,{once:true,passive:ev==='touchstart'||ev==='wheel'}));
+  lpStyleCarouselTimer=setInterval(()=>{
+    if(!track.isConnected){ clearInterval(lpStyleCarouselTimer); lpStyleCarouselTimer=0; return; }
+    if(document.hidden) return;
+    const card=track.querySelector('.lp-style-card'); if(!card) return;
+    const gap=parseFloat(getComputedStyle(track).gap)||0, step=card.getBoundingClientRect().width+gap;
+    const atEnd=track.scrollLeft+track.clientWidth>=track.scrollWidth-step*.55;
+    track.scrollTo({left:atEnd?0:track.scrollLeft+step,behavior:'smooth'});
+  },3600);
+}
 const LP_CLOCK='<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
 function lpRecHTML(all){                                                                             // the play lists in a row (it begins with my three squares: liked, recent, my lists, each with its number), then the songs for you as rows: thirty, more when the end is reached; an icon plays them, one brings another batch
   const d=all.find(g=>g.type==='music' && g.kind==='daily'), info=d ? lpGroupItems(d.id,'') : {state:'none', items:[]}, now=plPlaying() && pl.i>=0 ? pl.q[pl.i] : '', L=state.lp;
@@ -8465,7 +8514,7 @@ function lpRecHTML(all){                                                        
   const mine=sq('my:likes',ICON.heart,lpLikes().length)+sq('my:recent',LP_CLOCK,lpRecent().length)+sq('my:lists',ICON.list,lpLists().length);
   const lists=all.filter(g=>g.type==='music' && g.kind==='list' && !lpIsChart(g)).slice(0,20);
   const shelf=`<div class="lp-secbar"><h3 class="lp-h">${esc(t('lpShelf'))}</h3></div><div class="lp-shelf">${mine}${lists.map(lpGcCard).join('')}</div>`;
-  return shelf+lpAskHTML()+songs;
+  return shelf+lpStyleCarouselHTML(all)+lpAskHTML()+songs;
 }
 const LP_ASK=[['pop','askPop'],['rock','askRock'],['hiphop','askHiphop'],['electronic','askElec'],['jazz','askJazz'],['classical','askClassic'],['folk','askFolk'],['@cn','askCn'],['@jp-kr','askJpKr'],['@west','askWest']];
 function lpAskHTML(){                                                                                  // once, the first time: a few kinds of music to start the recommendation with (kept on this device only); "no thanks" is kept too
@@ -8478,11 +8527,6 @@ function lpAskDone(use){
   const L=state.lp, A=L.ask||new Set(), o=lpTaste(), now=Date.now();
   if(use && A.size){ A.forEach(k=>{ if(k[0]==='@') o.m[k.slice(1)]=[2.5,now]; else o.g[k]=[2.5,now]; }); o.n++; LS.set('lpTaste',o); }
   LS.set('lpAsked',1); L.ask=null; L.batch=0; lpRecReset(); lpPaint();
-}
-function lpDiscHTML(all){
-  const L=state.lp, music=all.filter(g=>g.type==='music'), scenes=music.filter(lpIsScene), styles=music.filter(g=>g.kind==='style' && !lpIsScene(g)), shown=L.styles ? styles : styles.slice(0,8);
-  const grid=a=>`<div class="lp-gg">${a.map(lpGcCard).join('')}</div>`;
-  return `<h3 class="lp-h">${esc(t('lpStyles'))}</h3>${grid(shown)}${styles.length>8 ? `<button class="lp-moreb2" type="button" data-lp-styles aria-expanded="${L.styles}">${esc(L.styles ? t('lpLessStyles') : t('lpMoreStyles',styles.length-8))}</button>` : ''}${scenes.length ? `<h3 class="lp-h">${esc(t('lpScenes'))}</h3>${grid(scenes)}` : ''}`;
 }
 function lpChartHTML(all){
   const c=lpChartCur(), L=state.lp; if(!c.g) return `<p class="hot-state">${esc(L.err||t('lpLoading'))}</p>`;
@@ -8636,7 +8680,7 @@ function lpMusicHTML(all){
   const modes=hasPod ? `<div class="lp-modes seg" role="tablist" aria-label="${esc(t('lsTitle'))}">${['music','podcast'].map(m=>`<button type="button" role="tab" aria-selected="${m==='music'}" data-lp-mode="${m}">${esc(t('lpMode_'+m))}</button>`).join('')}</div>` : '';
   const tabs=LP_TABS.map(k=>`<button class="lp-tab" type="button" role="tab" aria-selected="${k===L.tab}" data-lp-tab="${k}">${esc(t('lpTab_'+k))}</button>`).join('') ;
   if(L.v2 && L.search) return `<div class="lp lp-sp">${lpSearchHTML()}</div>`;
-  const body=L.tab==='chart' ? lpChartHTML(all) : L.open ? (L.g==='my:lists' ? lpListsHTML() : lpSongsHTML(L.g, all)) : L.tab==='disc' ? lpDiscHTML(all) : lpRecHTML(all);
+  const body=L.tab==='chart' ? lpChartHTML(all) : L.open ? (L.g==='my:lists' ? lpListsHTML() : lpSongsHTML(L.g, all)) : lpRecHTML(all);
   return `<div class="lp"><div class="lp-bar">${modes}<nav class="lp-tabs" role="tablist" aria-label="${esc(t('lsTitle'))}">${tabs}</nav></div>${body}</div>`;
 }
 function lpHTML(){
@@ -8684,6 +8728,7 @@ function lpPaint(){
     const st=p.querySelector('.lp-strip'), on=st && st.querySelector('[aria-pressed="true"]');
     if(st && st.scrollWidth>st.clientWidth+2) st.scrollLeft = was!==null && wasCur===p.dataset.cur ? was : on ? Math.max(0, on.offsetLeft-(st.clientWidth-on.offsetWidth)/2) : 0;          // (a phone: the list that is on shows in the middle of the strip; a repaint does not move a strip somebody has scrolled)
   }
+  lpStyleCarouselStart();
   if(att){ const root=p || b, el=root && (att[1]==='' ? root.querySelector(`[${att[0]}]`) : root.querySelector(`[${att[0]}="${CSS.escape(att[1])}"]`)); if(el) el.focus({preventScroll:true}); }          // (a chip keeps the keyboard focus it had)
   listenMark(); lpWatch();
 }
@@ -8716,7 +8761,7 @@ function lpPick(id){
 function lpOpen(id){ lpPick(id); dirGoHome(); state.dListen=true; state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); }
 function lpToTop(){ const bar=$('#lpRoot .lp-bar'); if(!bar) return; const y=bar.getBoundingClientRect().top+window.scrollY-72; if(window.scrollY>y+8) window.scrollTo({top:Math.max(0,y)}); }          // (a list chosen from far down the page starts at its top, under the bar)
 function lpSelect(id){ lpPick(id); lpPaint(); lpEnsure(); lpToTop(); }
-const LP_TABS=['rec','chart','disc'];
+const LP_TABS=['rec','chart'];
 function lpTab(k){ const L=state.lp; if(!LP_TABS.includes(k)) return; if(k==='rec') lpRecReset(); L.tab=k; L.open=false; L.mode='music'; L.shown=LP_PAGE; LS.set('lpTab',k); lpPaint(); lpEnsure(); lpToTop(); }
 function lpStep(d){                                                                                  // a swipe on a phone: on the music side the next / the previous tab, on the podcast side the next / the previous list of the strip
   const L=state.lp;
@@ -8976,7 +9021,6 @@ function listenClick(e){
   if(q('[data-lp-back]')){ const L=state.lp; L.open=false; L.shown=LP_PAGE; lpPaint(); lpToTop(); return true; }
   if(q('[data-lp-batch]')){ state.lp.batch++; state.lp.shown=LP_PAGE; lpPaint(); return true; }
   if(q('[data-lp-radio]')){ const items=lpRecItems(); if(items.length) listenGo(items[0].id, items); return true; }
-  if(q('[data-lp-styles]')){ state.lp.styles=!state.lp.styles; lpPaint(); return true; }
   if((b=q('[data-lp-my]'))){ lpGoMy(b.dataset.lpMy); return true; }
   if(q('[data-lp-newlist]')){ const n=prompt(t('lpListName'),''); if(n!==null){ lpListNew(n); lpPaint(); } return true; }
   if((b=q('[data-lp-lrename]'))){ const id=b.dataset.lpLrename.slice(5), a=lpLists(), l=a.find(y=>y.id===id); if(l){ const n=prompt(t('lpListName'),l.name); if(n!==null && n.trim()){ l.name=cut(n.trim(),30); lpListsSave(a); lpPaint(); } } return true; }
@@ -9687,12 +9731,11 @@ function renderDir(){
   const bkNotes = curList ? new Map(curList.books.map(b=>[b.id,bkText(b.why)])) : null;
   if(curList){ const ord=new Map(curList.books.map((b,i)=>[b.id,i])); list.sort((a,b)=>ord.get(a.id)-ord.get(b.id)); }          // (a book list is read in the order that its maker gave)
   const spanKind = !bkp && !curList && !tk.length && !state.dShelf ? (state.dLanding==='articles' ? 'article' : state.dLanding==='watch' ? 'video' : !state.dLanding && state.dBrowse && state.dType==='all' ? 'all' : '') : '';
-  let spanHTML='', spanNote='', spanTip='';
+  let spanHTML='';
   if(spanKind){                                                                                    // the time span of the page: what the reader chose (or the page's own), widened by one step while it holds fewer than 12
     const want=DIR_SPANS.includes(state.dSpans[spanKind]) ? state.dSpans[spanKind] : DIR_SPAN_DEFAULT[spanKind], within=n=>n==='all' ? list : list.filter(it=>{ const a=dirAge(it); return a!==null && a<DIR_SPAN_AGE[n]; });
     let i=DIR_SPANS.indexOf(want), cur=within(want); const wantN=cur.length;
     while(cur.length<DIR_SPAN_MIN && i<DIR_SPANS.length-1){ i++; cur=within(DIR_SPANS[i]); }
-    if(DIR_SPANS[i]!==want && wantN<DIR_SPAN_MIN){ spanNote=t('spanWidenShort'); spanTip=t('spanWiden',wantN,t('span_'+want)); }
     list=cur; state.dSpanNow=DIR_SPANS[i];
     spanHTML=`<span class="dspans" role="group" aria-label="${esc(t('spanLabel'))}">`+DIR_SPANS.map(k=>`<button type="button" data-dspan="${k}" data-dspan-kind="${spanKind}" aria-pressed="${k===want}">${esc(t('span_'+k))}</button>`).join('')+`</span>`;
   }
@@ -9702,7 +9745,7 @@ function renderDir(){
   let sub = tk.length ? t('matchCount',list.length,state.q.trim()) : curList ? bkText(curList.blurb) : '';                                // (no count of the whole directory: the page does not need it)
   if(sh && sh.description) sub = sh.description + (state.lang==='zh'?'。':'. ') + sub;
   let html = esc(sub);
-  if(spanHTML) html += (html ? ' ' : '') + spanHTML + (spanNote ? ` <span class="upd" title="${esc(spanTip)}" aria-label="${esc(spanTip)}">${esc(spanNote)}</span>` : '');
+  if(spanHTML) html += (html ? ' ' : '') + spanHTML;
   if(spanKind && newest && oldDays>DIR_FRESH_DAYS){ const updateTip=t('lastUpd',newest.slice(5),oldDays); html += (html ? ' ' : '') + `<span class="upd stale" title="${esc(updateTip)}" aria-label="${esc(updateTip)}">${esc(t('lastUpdShort',newest.slice(5)))}</span>`; } // full detail remains available without a long explanatory sentence.
   if(sh && sh.home) html += ` <a href="${esc(sh.home)}" target="_blank" rel="nofollow ugc noopener noreferrer">${esc(t('visitSite'))} ↗</a>`;
   const clr=(k,label)=>`<button class="chip" type="button" data-clear="${k}" title="${esc(t('clearTag'))}"><b>${esc(label)}</b><em>✕</em></button>`;
