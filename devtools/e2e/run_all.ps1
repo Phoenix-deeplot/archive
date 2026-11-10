@@ -1,4 +1,4 @@
-# Run the browser tests, one after the other, on a fresh rig; write the result to .rig/all.out (every line says how long the test took). The whole list takes about 25-40 minutes: start it detached
+﻿# Run the browser tests, one after the other, on a fresh rig; write the result to .rig/all.out (every line says how long the test took). The whole list takes about 25-40 minutes: start it detached
 # (Start-Process powershell -ArgumentList '-NoProfile -File devtools/e2e/run_all.ps1' -WindowStyle Hidden) and read .rig/all.out when it says "done".
 #   -Quick          the short list for every day (about 5 minutes): what a change of the page can break, without the tests that restart the rig, change the made-up directory or are known to fail
 #   -Only a,b       just these          -Skip a,b       the list (all, or the quick one) without these
@@ -21,7 +21,7 @@ function Rig {                                                          # (the b
 $known = @(
     @{ test = 's_mobile'; match = 'publication date';              why = 'a counter of the fake stat service left by a test before it (it passes on a fresh rig, or after /__stat_reset?off=0)' }
 )
-$all = 's_read', 's_lang', 's_starter', 's_mobile', 's_reco', 's_pool', 's_readerui', 's_backup', 's_text', 's_sync', 's_notes', 's_notes_doc', 's_first', 's_dir', 's_fresh', 's_hot', 's_hotpage', 's_rich', 's_tips', 's_player', 's_player2', 's_listen', 's_focus', 's_more', 's_books', 's_bookcache', 's_bookreader', 's_bookcards', 's_booktrans', 's_bookpaged', 's_bookpage', 's_public_bar', 's_feedback', 's_group', 's_dirkeep', 's_music_core', 's_music_failover', 's_music_modes', 's_music_list', 's_music_search', 's_artist', 's_search_scope', 's_music_lyrics', 's_music_data', 's_music_reco', 's_stories', 's_audiobook', 's_swkeep'
+$all = 's_read', 's_lang', 's_starter', 's_mobile', 's_reco', 's_pool', 's_pidx', 's_readerui', 's_backup', 's_text', 's_sync', 's_notes', 's_notes_doc', 's_first', 's_dir', 's_fresh', 's_hot', 's_hotpage', 's_rich', 's_tips', 's_player', 's_player2', 's_listen', 's_focus', 's_more', 's_books', 's_bookcache', 's_bookreader', 's_bookcards', 's_booktrans', 's_bookpaged', 's_bookpage', 's_public_bar', 's_feedback', 's_group', 's_dirkeep', 's_music_core', 's_music_failover', 's_music_modes', 's_music_list', 's_music_search', 's_artist', 's_search_scope', 's_music_lyrics', 's_music_data', 's_music_reco', 's_stories', 's_audiobook', 's_swkeep'
 $quickList = 's_mobile', 's_lang', 's_first', 's_readerui', 's_text', 's_dir', 's_shell', 's_hot', 's_dirkeep', 's_bookpaged', 's_bookpage', 's_public_bar', 's_feedback', 's_group'          # (s_mobile first: it wants a rig that nothing has counted on yet)
 $list = if ($Only.Count) { $Only } elseif ($Quick) { $quickList } else { $all }
 $list = @($list | ForEach-Object { $_ -split ',' } | Where-Object { $_ })                       # ("-File ... -Only a,b" gives one string "a,b")

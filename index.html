@@ -5479,7 +5479,7 @@ async function loadReco(){
       lang:i.lang==='en'?'en':'zh', tags:(Array.isArray(i.tags)?i.tags:[]).slice(0,4).map(x=>s(x,20)), tags_en:(Array.isArray(i.tags_en)?i.tags_en:(Array.isArray(i.tags)?i.tags:[])).slice(0,4).map(x=>s(x,24)), rank:+i.rank>0?Math.round(+i.rank):0, full:i.full===true, starter:i.starter===true, pod:g.podcast===true || i.podcast===true, img:/^https:\/\//.test(String(i.img||'')) ? s(i.img,500) : ''}))})).filter(g=>g.items.length);
     mergeOpsRecommendations();
   }catch(e){ state.reco=null; }
-  recoSync(); loadPool();
+  recoSync(); loadPool(); loadPidx();
   if(location.hash==='#recommend' && recoAvailable()){ state.cat='reco'; history.replaceState(null,'',location.pathname+location.search); }
   render();
 }
@@ -5536,9 +5536,16 @@ let recoGroupSel='';
 function renderReco(){
   const pane=$('#recoPane'); if(!Array.isArray(state.reco)) { pane.innerHTML=''; return; }
   const tk=tokens(), st=recoDone(), canSub=!!feedApi(), canPush=!!submitApi(), keep=new Set();
-  if(tk.length && state.reco.some(g=>g.hub) && state.poolAll===undefined) poolLoadAll();                  // a search looks through the 300 of every hub, not only the hottest 10
+  if(tk.length && state.reco.some(g=>g.hub && !g.live) && state.poolAll===undefined) poolLoadAll();
+  if(tk.length && state.reco.some(g=>g.live)) pidxSearch(tk.join(' '));                  // a search looks through the 300 of every hub, not only the hottest 10
   const match=r=>(state.lf==='all'||r.lang===state.lf) && (!tk.length || tk.every(x=>(recoName(r)+' '+r.name+' '+r.name_en+' '+recoDesc(r)+' '+r.tags.join(' ')+' '+r.tags_en.join(' ')+' '+hostOf(r.feed)).toLowerCase().includes(x)));
-  const poolList=g=>((tk.length || g.more) && g.all ? g.all : g.items).filter(r=>r.feed && match(r) && (!g.cat || r.cat.includes(g.cat))).sort((a,b)=>b.h-a.h);        // a hub: the hottest first
+  const poolList=g=>{
+    if(g.live){                                                                                              // a live hub (Podcast Index): the index decides what matches and in which order
+      const src=tk.length ? (state.pidx.srch && state.pidx.srch.q===tk.join(' ') ? state.pidx.srch.items : []) : ((g.more && state.pidx.tr.get(g.cat||'')) || g.items);
+      return src.filter(r=>r.feed && (state.lf==='all'||r.lang===state.lf));
+    }
+    return ((tk.length || g.more) && g.all ? g.all : g.items).filter(r=>r.feed && match(r) && (!g.cat || r.cat.includes(g.cat))).sort((a,b)=>b.h-a.h);
+  };        // a hub: the hottest first
   const rows=g=>{
     if(!g.hub) return g.items.filter(r=>r.feed && match(r)).sort((a,b)=>(a.rank||1e12)-(b.rank||1e12));
     const l=poolList(g); return tk.length ? l.slice(0,5) : g.more ? l.slice(0,g.shown) : l;                  // a search: the hottest 5 of the hub
@@ -5689,7 +5696,7 @@ function poolItem(e, hub){                                                      
   if(!feed) return null;
   const cat=(Array.isArray(e.cat)?e.cat:[]).slice(0,2).map(x=>poolStr(x,30)).filter(Boolean), tags=cat.concat((Array.isArray(e.tags)?e.tags:[]).slice(0,3).map(x=>poolStr(x,24))).slice(0,4);
   const s=(Array.isArray(e.s)?e.s:[]).slice(0,3).map(x=>poolStr(x,90)).filter(Boolean), name=poolStr(e.name,60)||hostOf(feed)||feed, desc=poolStr(e.desc,160)||s.slice(0,2).join(' · ');
-  return {id:poolStr(e.id,40)||('pool-'+hashStr(feed).toString(36)), name, name_en:name, zh:desc, en:desc, home:httpUrl(e.home)||'', feed, hot:'', lang:e.lang==='zh'?'zh':'en', tags, tags_en:tags, rank:0, full:false, starter:false, pod:false,
+  return {id:poolStr(e.id,40)||('pool-'+hashStr(feed).toString(36)), name, name_en:name, zh:desc, en:desc, home:httpUrl(e.home)||'', feed, hot:'', lang:e.lang==='zh'?'zh':'en', tags, tags_en:tags, rank:0, full:false, starter:false, pod:e.pod===true,
     pool:true, hub:poolStr(e.hub||hub,20), via, cat, img:/^https:\/\//.test(String(e.img||'')) ? poolStr(e.img,500) : '', d:/^\d{4}-\d{2}-\d{2}$/.test(String(e.d||'')) ? e.d : '', sub:Math.max(0,Math.round(+e.sub)||0), h:Math.max(0,Math.round(+e.h)||0), s, read:e.v===true};
 }
 function poolGroups(idx){                                                                                // the index file -> one group of the recommended page per hub (its hottest 10; all = the 300, read when asked for)
@@ -5705,7 +5712,7 @@ async function loadPool(){                                                      
     const d=await r.json(); if(!d || d.v!==1 || !Array.isArray(d.hubs)) throw new Error('format');
     const gs=poolGroups(d).filter(g=>g.items.length);
     state.poolIdx=d;
-    if(gs.length){ if(!Array.isArray(state.reco)) state.reco=[]; state.reco=gs.concat(state.reco.filter(g=>!g.hub)); }
+    if(gs.length){ if(!Array.isArray(state.reco)) state.reco=[]; state.reco=gs.concat(state.reco.filter(g=>g.live), state.reco.filter(g=>!g.hub)); }          // (the live hub may have come first)
   }catch(e){ state.poolIdx=null; }
   render();
 }
@@ -5715,7 +5722,7 @@ async function poolLoadAll(){                                                   
     const r=await fetch(poolUrl('pool.json'),{cache:'no-cache',credentials:'omit'}); if(!r.ok) throw new Error(r.status);
     const d=await r.json(); if(!d || d.v!==1 || !Array.isArray(d.items)) throw new Error('format');
     const all=d.items.slice(0,4000).map(e=>poolItem(e)).filter(Boolean); state.poolAll=all;
-    (state.reco||[]).filter(g=>g.hub).forEach(g=>{ g.all=all.filter(x=>x.hub===g.hubId); });
+    (state.reco||[]).filter(g=>g.hub && !g.live).forEach(g=>{ g.all=all.filter(x=>x.hub===g.hubId); });
   }catch(e){ state.poolAll=null; }
   state.poolBusy=false; render();
 }
@@ -5739,6 +5746,53 @@ async function recoResolve(r){                                                  
   const d=await callFeed({action:'discover',url:r.feed});
   if(d && d.ok && httpUrl(d.feed)) return d.feed;
   throw new Error((d && ((state.lang==='zh'?d.message:d.message_en)||d.message)) || t('poolRsshubFail'));
+}
+/* Podcast Index (the directory's /api/listen?pidx=...: there only when the owner has given the service a key): what is trending, the categories, a search. One more hub on the page, a "live" one:
+   what it shows is asked from the service, not read from a file; what was asked is kept in state.pidx (and in the group's `all`, so that a show of any list can be previewed and subscribed to). */
+state.pidx={on:undefined, cats:[], tr:new Map(), srch:null, asked:''};
+async function pidxGet(qs){
+  const api=listenApi(); if(!api) throw new Error('no service');
+  const r=await fetch(api+'?pidx='+qs,{credentials:'omit'}), d=await r.json().catch(()=>null);
+  if(!d || d.ok!==true) throw new Error((d && d.message) || ('HTTP '+r.status));
+  return d;
+}
+const pidxLang = () => state.lang==='en' ? 'en' : 'zh';
+const pidxItems = d => (Array.isArray(d.items)?d.items:[]).slice(0,30).map(e=>poolItem(e,'podcastindex')).filter(Boolean);
+const pidxGroup = () => (state.reco||[]).find(g=>g.live);
+function pidxKeep(items){ const g=pidxGroup(); if(!g) return; const have=new Set(g.all.map(x=>x.id)); g.all=g.all.concat(items.filter(x=>!have.has(x.id))); }
+async function loadPidx(){
+  if(state.pidx.on!==undefined || !listenApi()) return; state.pidx.on=false;
+  try{
+    const st=await pidxGet('status'); if(!st.configured) return;
+    const items=pidxItems(await pidxGet('trending&max=10&lang='+pidxLang())); if(!items.length) return;
+    state.pidx.on=true; state.pidx.tr.set('',items); if(!Array.isArray(state.reco)) state.reco=[];
+    const g={id:'pool-podcastindex', hub:true, live:true, hubId:'podcastindex', first:false, zh:'播客索引', en:'Podcast Index', desc_zh:'开放的、分好类的播客索引，每个节目都带订阅地址；先列现在最火的 10 个。', desc_en:'An open, categorised index of podcasts; every show comes with its feed address. The hottest 10 right now.',
+      credit:'Podcast Index (podcastindex.org)', license:'', home:'https://podcastindex.org/', count:0, cats:[], items, all:items.slice(), more:false, cat:'', shown:30};
+    state.reco.splice(state.reco.map(x=>!!x.hub).lastIndexOf(true)+1, 0, g);                        // (after the hubs of the pool, before the curated groups)
+  }catch(e){ state.pidx.on=false; }
+  render();
+}
+async function pidxMore(g){                                                                          // "more": the categories, and the hottest 30
+  try{
+    if(!state.pidx.cats.length){ const d=await pidxGet('categories'); state.pidx.cats=(Array.isArray(d.cats)?d.cats:[]).map(c=>poolStr(c.name,40)).filter(Boolean); }
+    g.cats=state.pidx.cats.slice(0,40);
+    if((state.pidx.tr.get('')||[]).length<=10){ const it=pidxItems(await pidxGet('trending&max=30&lang='+pidxLang())); if(it.length){ state.pidx.tr.set('',it); pidxKeep(it); } }
+  }catch(e){}
+  renderReco();
+}
+async function pidxTrend(g){                                                                         // a category of the live hub
+  const cat=g.cat; if(state.pidx.tr.has(cat)) return;
+  try{ const it=pidxItems(await pidxGet('trending&max=30&lang='+pidxLang()+'&cat='+encodeURIComponent(cat))); state.pidx.tr.set(cat,it); pidxKeep(it); }catch(e){ state.pidx.tr.set(cat,[]); }
+  renderReco();
+}
+let pidxT=0;
+function pidxSearch(q){                                                                              // the words typed in the box at the top: the hottest 5 of the index (a third of a second after the last key)
+  if(state.pidx.on!==true || state.pidx.asked===q) return; state.pidx.asked=q; clearTimeout(pidxT);
+  pidxT=setTimeout(async()=>{
+    let it=[]; try{ it=pidxItems(await pidxGet('search&max=5&q='+encodeURIComponent(q))); pidxKeep(it); }catch(e){}
+    if(state.pidx.asked!==q) return; state.pidx.srch={q,items:it};
+    if(state.cat==='reco') renderReco();
+  },350);
 }
 /* the hits under a search: the hottest 5 sources that have the words (in "my shelf" and in the public space's "all" pages; the page of the recommendations shows its own) */
 function poolHitRow(r, done){
@@ -5805,8 +5859,8 @@ async function fsPoolSearch(raw){
   pane.addEventListener('click',e=>{
     if(prev(e)) return;
     const m=e.target.closest('[data-rmore]'), c=e.target.closest('[data-rcat]'), s=e.target.closest('[data-rshow]');
-    if(m){ const g=state.reco.find(x=>x.id===m.dataset.rmore); if(g){ g.more=!g.more; g.shown=30; g.cat=''; if(g.more) poolLoadAll(); renderReco(); } return; }
-    if(c){ const [gid,cat]=c.dataset.rcat.split('|'), g=state.reco.find(x=>x.id===gid); if(g){ g.cat=cat||''; g.shown=30; renderReco(); } return; }
+    if(m){ const g=state.reco.find(x=>x.id===m.dataset.rmore); if(g){ g.more=!g.more; g.shown=30; g.cat=''; if(g.more) g.live ? pidxMore(g) : poolLoadAll(); renderReco(); } return; }
+    if(c){ const [gid,cat]=c.dataset.rcat.split('|'), g=state.reco.find(x=>x.id===gid); if(g){ g.cat=cat||''; g.shown=30; if(g.live) pidxTrend(g); renderReco(); } return; }
     if(s){ const g=state.reco.find(x=>x.id===s.dataset.rshow); if(g){ g.shown+=30; renderReco(); } }
   });
   hits.addEventListener('click',e=>{

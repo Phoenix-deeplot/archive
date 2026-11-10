@@ -65,6 +65,34 @@ if bookapi and not os.environ.get('E2E_REAL_BOOKS'):                    # (E2E_R
     bookapi.chapter_url = lambda ch, name: 'http://%s/wiki/%s' % (ch['s'], __import__('urllib.parse').parse.quote((ch['p'] + name).replace(' ', '_'), safe="/:()',;!*~"))
 STAT_STORE = syncapi.MemoryStore()                                      # the anonymous counters (a store of their own: /__peek only knows the sync keys)
 LISTEN = {'mode': 'ok', 'asked': 0, 'log': [], 'delay': 0, 'fail': set(), 'extra': False, 'v2': False, 'rs': 'ok', 'search': 'ok', 'pool': 'ok', 'ab': 'ok', 'log2': []}      # extra: one more list, "fo-test", whose songs have several sounds each (/__listen?extra=1)
+
+# ---- Podcast Index (podcastindex.py of shelf-directory): the real handler on a made-up index; /__pidx?on=1 gives the service a key, /__pidx?on=0 takes it away (default: no key, the page has no "播客索引")
+PIDX = {'env': {}, 'calls': []}
+try:
+    import podcastindex
+    import urllib.error as _ue
+
+    class _PidxResp:
+        def __init__(self, obj): self.body = json.dumps(obj).encode('utf-8')
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def read(self, n=-1): return self.body
+
+    def _pidx_open(req, timeout=None):
+        PIDX['calls'].append(req.full_url)
+        p = urlsplit(req.full_url); q = parse_qs(p.query)
+        def show(i, name, **kw): return dict({'id': i, 'title': name, 'url': 'https://127.0.0.1:9/pi%d.xml' % i, 'link': 'https://show%d.example/' % i, 'description': 'A show about ' + name, 'language': 'zh-CN' if (q.get('lang') or [''])[0] == 'zh' else 'en', 'categories': {'55': 'News'}, 'trendScore': 900 - i, 'newestItemPublishTime': 1794000000, 'episodeCount': 30}, **kw)
+        if p.path.endswith('/categories/list'): return _PidxResp({'status': 'true', 'feeds': [{'id': 55, 'name': 'News'}, {'id': 102, 'name': 'Technology'}, {'id': 77, 'name': 'Arts'}]})
+        if p.path.endswith('/podcasts/trending'):
+            cat = (q.get('cat') or [''])[0]; n = int((q.get('max') or ['10'])[0]); tag = (cat or 'Top')
+            return _PidxResp({'status': 'true', 'feeds': [show(100 + i, '%s Show %d' % (tag, i)) for i in range(1, n + 1)]})
+        if p.path.endswith('/search/byterm'):
+            term = (q.get('q') or [''])[0]; n = int((q.get('max') or ['20'])[0])
+            return _PidxResp({'status': 'true', 'feeds': [show(200 + i, '%s Result %d' % (term, i)) for i in range(1, n + 1)]})
+        raise _ue.HTTPError(req.full_url, 500, 'boom', {}, io.BytesIO(b''))
+    podcastindex.OPEN = _pidx_open
+except ImportError:                                                       # (a directory without podcastindex.py: no such questions)
+    podcastindex = None
 POD = 'http://127.0.0.1:' + os.environ.get('E2E_POD_PORT', '8843')
 WORDS = ['Delta', 'Alpha', 'Echo', 'Charlie', 'Bravo', 'Foxtrot', 'Hotel', 'Golf', 'India', 'Juliet', 'Kilo', 'Lima', 'Mike', 'November', 'Oscar', 'Papa', 'Quebec', 'Romeo', 'Sierra', 'Tango', 'Uniform', 'Victor', 'Whiskey', 'Xray', 'Yankee', 'Zulu']
 
@@ -431,6 +459,16 @@ class H(BaseHTTPRequestHandler):
             if q.get('mode'):
                 FEEDBACK['mode'] = q['mode'][0]
             return self.json({'on': FEEDBACK['on'], 'mode': FEEDBACK['mode'], 'log': FEEDBACK['log']})
+        if p.path == '/__pidx':
+            q = parse_qs(p.query)
+            if (q.get('on') or [''])[0] == '1': PIDX['env'] = {'PODCASTINDEX_KEY': 'fake-key', 'PODCASTINDEX_SECRET': 'fake-secret'}
+            elif (q.get('on') or [''])[0] == '0': PIDX['env'] = {}
+            if q.get('reset'): PIDX['calls'].clear(); import music_cache; music_cache.MEM.clear()
+            return self.json({'ok': True, 'on': bool(PIDX['env']), 'calls': PIDX['calls']})
+        if p.path == '/api/listen' and (parse_qs(p.query).get('pidx') or [''])[0]:
+            status, ctype, body, cache = listen.handle(parse_qs(p.query), dict(PIDX['env']))
+            self.send_response(status); self.send_header('Content-Type', ctype); self.cors(); self.send_header('Content-Length', str(len(body))); self.end_headers(); self.wfile.write(body)
+            return
         if p.path == '/api/listen':                                           # today's listening: /__listen?mode=ok|down|junk|empty&delay=ms&fail=ID
             q = parse_qs(p.query)
             gid = (q.get('g') or [''])[0]
