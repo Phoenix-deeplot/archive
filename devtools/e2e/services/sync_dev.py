@@ -1,6 +1,7 @@
 """The services the demo page talks to, on 127.0.0.1:8840: /api/feed (the update service) and /api/sync (the sync service over an in-memory store).
 GET /__peek  -> what the sync store holds (keys, sizes) and how many requests came; POST /__quota?n=  -> the vault quota (characters); POST /__reset -> forget everything;
 POST /__expire -> forget the vaults (as if they had expired) but keep the poll."""
+import io
 import json
 import os
 import sys
@@ -357,6 +358,16 @@ class H(BaseHTTPRequestHandler):
             return self.json({'ok': True, 'enabled': ANALYTICS['enabled']})
         if p.path == '/__analytics_events': return self.json(ANALYTICS['events'])
         if p.path == '/api/feed':
+            if method == 'POST':                                             # a stand-in for the RSSHub of the directory: rsshub://fake/ok answers like the made-up blog's feed, rsshub://fake/down says RSSHub is not set up
+                n = int(self.headers.get('Content-Length') or 0); raw_body = self.rfile.read(n) if n else b''
+                try: body = json.loads(raw_body or b'{}')
+                except ValueError: body = {}
+                u = str(body.get('url') or '') if isinstance(body, dict) else ''
+                if isinstance(body, dict) and body.get('action') == 'discover' and u.startswith('rsshub://fake/'):
+                    if u.endswith('/down'): return self.reply(200, {'ok': False, 'error': 'rsshub_config', 'message': '这个站点没有配置 RSSHub', 'message_en': 'RSSHub is not set up on this site'})
+                    d = feedapi.discover('http://127.0.0.1:8841/blog/feed.xml?r=rsshub', ENV)
+                    return self.reply(200, dict({'ok': True}, **d))
+                self.rfile = io.BytesIO(raw_body)                            # (the real handler reads the body itself)
             return feedapi.respond(self, ENV, method)
         if p.path == '/api/submit':                                          # a stand-in for the submission service: addresses with "listed" / "pending" in them are answered like the real one
             if method == 'OPTIONS':
