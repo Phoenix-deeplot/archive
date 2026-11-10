@@ -1666,6 +1666,9 @@ body.has-player.pl-folded{--pl-h:0px}
 .hero-cover.kind-video .play.ro .icon,.hero-cover.kind-audio .play.ro .icon,.tc-thumb.kind-video .play.ro .icon,.tc-thumb.kind-audio .play.ro .icon{width:20px;height:20px}
 .row-thumb.kind-video .play.ro,.row-thumb.kind-audio .play.ro{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);width:36px;height:36px;border:1px solid rgba(255,255,255,.62);background:rgba(20,28,34,.8)}
 .row-thumb.kind-video .play.ro .icon,.row-thumb.kind-audio .play.ro .icon{width:18px;height:18px}
+.today .hero-cover.kind-video .play.ro,.today .tc-thumb.kind-video .play.ro{left:auto;top:auto;right:8px;bottom:8px;transform:none;width:32px;height:32px;border:1px solid rgba(255,255,255,.72);background:rgba(20,28,34,.88);box-shadow:0 2px 8px rgba(0,0,0,.38)}
+.today .hero-cover.kind-video .play.ro .icon,.today .tc-thumb.kind-video .play.ro .icon{width:15px;height:15px}
+@media(max-width:640px){.today .hero-cover.kind-video .play.ro,.today .tc-thumb.kind-video .play.ro{right:6px;bottom:6px;width:28px;height:28px}.today .hero-cover.kind-video .play.ro .icon,.today .tc-thumb.kind-video .play.ro .icon{width:14px;height:14px}}
 .pl-hero{display:flex;gap:14px;align-items:center;margin:0 0 8px}
 .pl-hero img,.pl-hero .pl-letter{width:84px;height:84px;border-radius:12px;object-fit:cover;background:var(--rule);flex:none;display:grid;place-items:center}
 .pl-hero-t{min-width:0;display:grid;gap:3px}.pl-hero-t b{font-size:16px;line-height:1.35}.pl-hero-t span{color:var(--muted);font-size:13px}
@@ -3189,9 +3192,9 @@ Object.assign(I18N.en,{sortBy:v=>`Sort: ${v}`, sortBooks:'Picks'});
     Object.assign(I18N.zh,{abTab:'有声书', abTitle:'有声书', abIntro:'有头有尾的书，一章一章往后听，记住听到哪里。这里只收公版和电台自己的节目。', abNone:'有声书暂时看不了', abChapters:n=>`${n} 章`, abHours:h=>`${h} 小时`, abMins:m=>`${m} 分钟`, abGoLast:n=>`接着听 · 第 ${n} 章`, abGoStart:'从头听', abAt:n=>`听到第 ${n} 章`, abResume:(b,n)=>`接着听《${b}》第 ${n} 章`, abHot:'热门', abErr:'这本书现在读不到', abStale:'这本书现在读不到最新的，先用上次读到的。', abRtP:'公版：文字已进入公共领域', abRtB:'电台自己的节目', abFrom:v=>`声音来自 ${v}`, abGlobal:'海外', abGlobalTip:'声音在国外的服务器上，在中国大陆可能很慢', abChFail:v=>`《${v}》这一章放不了`, abRetry:'重试'});
     Object.assign(I18N.en,{abTab:'Audiobooks', abTitle:'Audiobooks', abIntro:'Books with a beginning and an end, heard chapter after chapter, picking up where you left. Only public domain and a broadcaster\'s own programmes.', abNone:'Audiobooks are not available right now', abChapters:n=>`${n} chapters`, abHours:h=>`${h} h`, abMins:m=>`${m} min`, abGoLast:n=>`Carry on · chapter ${n}`, abGoStart:'From the start', abAt:n=>`at chapter ${n}`, abResume:(b,n)=>`Carry on with ${b}, chapter ${n}`, abHot:'Popular', abErr:'This book cannot be read right now', abStale:'The newest cannot be read right now; what was read last time is used.', abRtP:'Public domain: the text belongs to everybody', abRtB:'The broadcaster\'s own programme', abFrom:v=>`Sound from ${v}`, abGlobal:'Overseas', abGlobalTip:'The sound is on a server abroad and may be slow in mainland China', abChFail:v=>`“${v}” does not play`, abRetry:'Try again'});
     Object.assign(I18N.zh,{lfTip:(a,b)=>`内容语言：${a}（点一下换成 ${b}）`, lfToast:a=>`内容语言：${a}`, sortMix:'综合', span_day:'今天', span_week:'本周', span_month:'本月', span_all:'全部', spanLabel:'时间范围', newTag:'新',
-      spanWiden:(n,w)=>`${w}只有 ${n} 条，已补上更早的`, lastUpd:(d,n)=>`内容最近更新于 ${d}（${n} 天前）`});
+      spanWiden:(n,w)=>`${w}只有 ${n} 条，已补上更早的内容`, spanWidenShort:'已扩展', lastUpd:(d,n)=>`内容最近更新于 ${d}（${n} 天前）`, lastUpdShort:d=>`更新 ${d}`});
     Object.assign(I18N.en,{lfTip:(a,b)=>`Content language: ${a} (tap for ${b})`, lfToast:a=>`Content language: ${a}`, sortMix:'Hot & new', span_day:'Today', span_week:'This week', span_month:'This month', span_all:'All', spanLabel:'Time span', newTag:'New',
-      spanWiden:(n,w)=>`Only ${n} ${w.toLowerCase()}; older ones are added`, lastUpd:(d,n)=>`Last update ${d} (${n} days ago)`});
+      spanWiden:(n,w)=>`Only ${n} ${w.toLowerCase()}; older items have been added`, spanWidenShort:'Expanded', lastUpd:(d,n)=>`Last updated ${d} (${n} days ago)`, lastUpdShort:d=>`Updated ${d}`});
 const t = (k,...a) => { const v=(I18N[state.lang]||I18N.zh)[k]; return typeof v==='function'?v(...a):(v==null?k:v); };
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const catName = c => (['all','featured','books','tools','notes','hidden'].includes(c)? t(c) : c);
@@ -7367,9 +7370,10 @@ async function purgeItem(id){
    Read-only data from a shelf-directory repo (directory.json, written by its aggregate.py). Everything in it comes from other
    people's sites, so it is only ever shown as escaped text, as http(s) links with rel="nofollow ugc", or as https pictures
    loaded without a referrer. "Save to my shelf" keeps a link in this browser's own storage; nothing is sent anywhere. */
-const DIR_TYPES=['article','note','video','audio','pdf','tool','book'], DIR_PAGE=60, DIR_SHELVES=12, HOME_PAGE=24;
+const DIR_TYPES=['article','note','video','audio','tool','book'], DIR_PAGE=60, DIR_SHELVES=12, HOME_PAGE=24;
 const TYPE_COLOR={article:'notes',note:'notes',video:'featured',audio:'featured',pdf:'books',tool:'tools',book:'books'};
-const dirTypeOf = it => it.type==='note' ? 'article' : it.type;                                  // (a note of the public space is filed under the articles: no row of its own)
+const dirPdfIsBook = it => it && it.type==='pdf' && (it.kind==='book'||it.is_book===true||it.category==='book'||it.category==='books'||it.format==='book');
+const dirTypeOf = it => it.type==='note'||(it.type==='pdf'&&!dirPdfIsBook(it)) ? 'article' : it.type==='pdf' ? 'book' : it.type; // PDFs are articles by default; explicit book metadata keeps them with books.
 const dirOn = () => state.space==='dir' && !!state.dirCfg;
 const AD_RAIL_MEDIA='(min-width: 1900px)';
 const adRailWide = () => window.matchMedia(AD_RAIL_MEDIA).matches;
@@ -9683,12 +9687,12 @@ function renderDir(){
   const bkNotes = curList ? new Map(curList.books.map(b=>[b.id,bkText(b.why)])) : null;
   if(curList){ const ord=new Map(curList.books.map((b,i)=>[b.id,i])); list.sort((a,b)=>ord.get(a.id)-ord.get(b.id)); }          // (a book list is read in the order that its maker gave)
   const spanKind = !bkp && !curList && !tk.length && !state.dShelf ? (state.dLanding==='articles' ? 'article' : state.dLanding==='watch' ? 'video' : !state.dLanding && state.dBrowse && state.dType==='all' ? 'all' : '') : '';
-  let spanHTML='', spanNote='';
+  let spanHTML='', spanNote='', spanTip='';
   if(spanKind){                                                                                    // the time span of the page: what the reader chose (or the page's own), widened by one step while it holds fewer than 12
     const want=DIR_SPANS.includes(state.dSpans[spanKind]) ? state.dSpans[spanKind] : DIR_SPAN_DEFAULT[spanKind], within=n=>n==='all' ? list : list.filter(it=>{ const a=dirAge(it); return a!==null && a<DIR_SPAN_AGE[n]; });
     let i=DIR_SPANS.indexOf(want), cur=within(want); const wantN=cur.length;
     while(cur.length<DIR_SPAN_MIN && i<DIR_SPANS.length-1){ i++; cur=within(DIR_SPANS[i]); }
-    if(DIR_SPANS[i]!==want && wantN<DIR_SPAN_MIN) spanNote=t('spanWiden',wantN,t('span_'+want));
+    if(DIR_SPANS[i]!==want && wantN<DIR_SPAN_MIN){ spanNote=t('spanWidenShort'); spanTip=t('spanWiden',wantN,t('span_'+want)); }
     list=cur; state.dSpanNow=DIR_SPANS[i];
     spanHTML=`<span class="dspans" role="group" aria-label="${esc(t('spanLabel'))}">`+DIR_SPANS.map(k=>`<button type="button" data-dspan="${k}" data-dspan-kind="${spanKind}" aria-pressed="${k===want}">${esc(t('span_'+k))}</button>`).join('')+`</span>`;
   }
@@ -9698,8 +9702,8 @@ function renderDir(){
   let sub = tk.length ? t('matchCount',list.length,state.q.trim()) : curList ? bkText(curList.blurb) : '';                                // (no count of the whole directory: the page does not need it)
   if(sh && sh.description) sub = sh.description + (state.lang==='zh'?'。':'. ') + sub;
   let html = esc(sub);
-  if(spanHTML) html += (html ? ' ' : '') + spanHTML + (spanNote ? ` <span class="upd">${esc(spanNote)}</span>` : '');
-  if(spanKind && newest && oldDays>DIR_FRESH_DAYS) html += (html ? ' ' : '') + `<span class="upd stale">${esc(t('lastUpd',newest.slice(5),oldDays))}</span>`;          // (a page that has not had news for days says so: it does not look new)
+  if(spanHTML) html += (html ? ' ' : '') + spanHTML + (spanNote ? ` <span class="upd" title="${esc(spanTip)}" aria-label="${esc(spanTip)}">${esc(spanNote)}</span>` : '');
+  if(spanKind && newest && oldDays>DIR_FRESH_DAYS){ const updateTip=t('lastUpd',newest.slice(5),oldDays); html += (html ? ' ' : '') + `<span class="upd stale" title="${esc(updateTip)}" aria-label="${esc(updateTip)}">${esc(t('lastUpdShort',newest.slice(5)))}</span>`; } // full detail remains available without a long explanatory sentence.
   if(sh && sh.home) html += ` <a href="${esc(sh.home)}" target="_blank" rel="nofollow ugc noopener noreferrer">${esc(t('visitSite'))} ↗</a>`;
   const clr=(k,label)=>`<button class="chip" type="button" data-clear="${k}" title="${esc(t('clearTag'))}"><b>${esc(label)}</b><em>✕</em></button>`;
   const cl=[], colL=state.dTab.startsWith('col:') ? colName(state.dTab.slice(4)) : '', pltL=state.dTab.startsWith('plat:') ? platName(state.dTab.slice(5)) : '';
