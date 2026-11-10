@@ -1061,6 +1061,7 @@ body.in-dir #sort,#langFilter[hidden],#sort[hidden],#sortBtn[hidden],#ctlBox[hid
 #dirBar .dir-tabs{flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);padding-right:24px}
 #dirBar .dir-tabs::-webkit-scrollbar{display:none}
 #dirBar .dir-tabs button{flex:none}
+#dTabs button[data-dplatmore]{border-style:dashed;color:var(--accent);font-weight:600}
 @media(min-width:981px){#dirBar .dir-tabs{flex-wrap:wrap;overflow:visible;mask-image:none;-webkit-mask-image:none;padding-right:0}}
 .dir-line label{margin:0;font-size:13px;font-weight:700;color:var(--muted)}
 .dir-line select{font:inherit;font-size:14.5px;color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:7px 10px;min-width:0;max-width:100%}
@@ -1271,6 +1272,8 @@ body.dir-books #grid.dir-rows .drow[data-card-kind="book"] .row-thumb{width:108p
 .shelf-gallery-stage{position:relative;display:grid;grid-template-columns:56px minmax(0,1fr) 56px;align-items:center;justify-items:center;gap:8px;flex:1;min-height:0;padding:12px;background:#090d0f;touch-action:pan-y}
 .shelf-gallery-stage img{display:block;max-width:100%;max-height:100%;object-fit:contain}
 .shelf-gallery-stage img[hidden],.gallery-fallback[hidden]{display:none}
+.shelf-gallery-caption{flex:none;min-height:44px;max-height:120px;margin:0;padding:12px 18px;overflow:auto;border-top:1px solid var(--rule);font-size:14px;line-height:1.65;white-space:pre-wrap}
+.shelf-gallery-caption:empty{display:none}
 .gallery-fallback{color:#fff;font-size:14px}
 .gallery-nav{z-index:1;width:44px;height:52px;border:1px solid rgba(255,255,255,.25);border-radius:12px;background:rgba(20,28,32,.72);color:#fff;font-size:34px;line-height:1;cursor:pointer}
 .gallery-nav:disabled{opacity:.38;cursor:default}
@@ -1314,6 +1317,7 @@ body.dir-books #grid.dir-rows .drow[data-card-kind="book"] .row-thumb{width:108p
   .shelf-gallery-dialog{width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0}
   .shelf-gallery-head,.shelf-gallery-foot{padding:10px 14px}
   .shelf-gallery-stage{grid-template-columns:42px minmax(0,1fr) 42px;gap:4px;padding:8px}
+  .shelf-gallery-caption{min-height:42px;max-height:136px;padding:10px 16px;font-size:13.5px}
   .gallery-nav{width:38px;height:46px}
 }
 
@@ -3578,7 +3582,7 @@ function shelfDemoItems(){
   const make=(id,extra,order)=>({id:'preview:'+id,source:'preview',category:'notes',lang:'zh',date:today(),added:Math.floor((Date.now()-order*60000)/1000),...extra});
   return [
     make('photo-story',{type:'link',title:'城市醒来之前：一组清晨街景',url:'https://example.com/preview/photo-story',image:photos[0],from:'知树样例',summary:'以图文卡片展示一篇有封面、有摘要的摄影文章。点开封面即可快速判断内容。',keywords:['摄影','城市']},0),
-    make('photo-gallery',{type:'link',title:'山野周末：四张照片记录一次徒步',url:'https://example.com/preview/gallery',images:photos.slice(1,5),from:'知树样例',summary:'图集直接露出多张图片，卡片上标明图片数量，点击后可左右浏览。',keywords:['旅行','图集']},1),
+    make('photo-gallery',{type:'link',title:'山野周末：四张照片记录一次徒步',url:'https://example.com/preview/gallery',images:photos.slice(1,5),captions:['天刚亮，我们沿着山路向湖边走。','绕过松林后，山谷里的云雾慢慢散开。','在溪流边休息时，阳光落到了石头上。','返程前回望来路，远处的山脊已经放晴。'],from:'知树样例',summary:'图集直接露出多张图片，卡片上标明图片数量；打开后图片在上、逐张说明在下，可左右切换。',keywords:['旅行','图集']},1),
     make('photo-blog',{type:'link',title:'沿着海岸线走：照片之外的旅行记录',url:'https://example.com/preview/photo-blog',image:photos[0],images:photos.slice(1,4),content:`<article><h2>清晨从海边出发</h2><p>天还没有完全亮，我们沿着潮湿的石阶往海湾走。风从松林间穿过，带着海水和泥土的气味。第一束阳光落在远处的山脊上，整个海面慢慢亮起来。</p><figure><img src="${photos[1]}" alt="海边山路"><figcaption>从山路转弯处看见的海湾。</figcaption></figure><p>走到礁石边时，潮水刚好退去。我们停下来拍照，也记录了沿途的小店、路牌和几段不太好走的坡道。图片和文字一起保留了这趟行程的细节。</p><figure><img src="${photos[2]}" alt="沿途风景"></figure><p>如果只看照片，很难知道这些景色之间隔着多远。下面这段记录按行程顺序整理了交通、步行时间和适合停留的地点，方便之后再来，也方便其他人照着走一遍。</p></article>`,from:'知树样例',summary:'这是多张图片与连续正文交错的网页文章，应该保留文章阅读体验，而不是改成单纯图集。',keywords:['旅行','图文'],date:today()},2),
     make('video',{type:'link',title:'五分钟看懂一座城市如何运转',url:'https://example.com/preview/video',video:'https://example.com/preview/video.mp4',image:photos[2],from:'知树样例',summary:'视频封面突出画面与播放标记，标题和摘要保持简洁。',keywords:['视频','城市']},3),
     make('podcast',{type:'link',title:'慢一点听：雨声与林间电台',url:'https://example.com/preview/audio',audio:{url:'https://example.com/preview/audio.mp3',dur:418},image:photos[3],from:'知树样例',summary:'播客卡片突出封面、时长和播放入口。此模拟项目不会真的播放音频。',keywords:['播客','放松']},4),
@@ -4323,7 +4327,7 @@ function shelfGalleryDialog(){
   let dlg=$('#shelfGalleryDlg');
   if(dlg) return dlg;
   dlg=document.createElement('dialog'); dlg.id='shelfGalleryDlg'; dlg.className='shelf-gallery-dialog';
-  dlg.innerHTML='<div class="shelf-gallery-shell"><header class="shelf-gallery-head"><div class="shelf-gallery-heading"><strong data-gallery-title></strong><small data-gallery-source></small></div><button class="ibtn" type="button" data-gallery-act="close" aria-label="Close">×</button></header><div class="shelf-gallery-stage"><button class="gallery-nav prev" type="button" data-gallery-act="prev" aria-label="Previous image">‹</button><img data-gallery-image alt=""><span class="gallery-fallback" hidden></span><button class="gallery-nav next" type="button" data-gallery-act="next" aria-label="Next image">›</button></div><footer class="shelf-gallery-foot"><span data-gallery-count></span><a data-gallery-origin target="_blank" rel="noopener noreferrer"></a></footer></div>';
+  dlg.innerHTML='<div class="shelf-gallery-shell"><header class="shelf-gallery-head"><div class="shelf-gallery-heading"><strong data-gallery-title></strong><small data-gallery-source></small></div><button class="ibtn" type="button" data-gallery-act="close" aria-label="Close">×</button></header><div class="shelf-gallery-stage"><button class="gallery-nav prev" type="button" data-gallery-act="prev" aria-label="Previous image">‹</button><img data-gallery-image alt=""><span class="gallery-fallback" hidden></span><button class="gallery-nav next" type="button" data-gallery-act="next" aria-label="Next image">›</button></div><p class="shelf-gallery-caption" data-gallery-caption aria-live="polite"></p><footer class="shelf-gallery-foot"><span data-gallery-count></span><a data-gallery-origin target="_blank" rel="noopener noreferrer"></a></footer></div>';
   document.body.append(dlg);
   dlg.addEventListener('click',e=>{
     if(e.target===dlg){ dlg.close(); return; }
@@ -4363,10 +4367,35 @@ function paintShelfGallery(){
   dlg.querySelector('.gallery-fallback').hidden=true;
   dlg.querySelector('[data-gallery-image]').src=src;
   dlg.querySelector('[data-gallery-image]').alt=it.title||'';
+  dlg.querySelector('[data-gallery-caption]').textContent=shelfGalleryCaption(it,g.index,src);
   dlg.querySelector('[data-gallery-count]').textContent=`${g.index+1} / ${g.images.length}`;
   const origin=dlg.querySelector('[data-gallery-origin]'); origin.href=it.source==='preview'?'#':httpUrl(it.url)||'#'; origin.textContent=it.source==='preview'?(state.lang==='zh'?'模拟内容':'Demo item'):(state.lang==='zh'?'打开原文':'Open original');
   dlg.querySelector('[data-gallery-act="prev"]').disabled=g.images.length<2;
   dlg.querySelector('[data-gallery-act="next"]').disabled=g.images.length<2;
+}
+function shelfGalleryCaption(it,index,src){
+  const read=value=>typeof value==='string'?value.trim():value&&typeof value==='object'?String(value.caption||value.description||value.alt||value.title||'').trim():'';
+  const explicit=it&&[it.captions,it.imageCaptions,it.image_captions,it.descriptions].find(Array.isArray);
+  const direct=explicit&&read(explicit[index]); if(direct) return direct;
+  const base=httpUrl(it&&it.url)||location.href, groups=[it&&it.images,it&&it.gallery,it&&it.photos,it&&it.media&&it.media.images];
+  for(const group of groups){
+    if(!Array.isArray(group)) continue;
+    const match=group.find(value=>shelfHttpsImage(value,base)===src), caption=read(match);
+    if(caption) return caption;
+  }
+  if(typeof (it&&it.content)==='string'){
+    try{
+      const doc=new DOMParser().parseFromString(it.content,'text/html');
+      for(const image of doc.querySelectorAll('img')){
+        const url=shelfHttpsImage(image.getAttribute('src')||image.getAttribute('data-src')||image.getAttribute('data-original'),base);
+        if(url!==src) continue;
+        const figure=image.closest('figure'), caption=String(figure&&figure.querySelector('figcaption')&&figure.querySelector('figcaption').textContent||'').trim();
+        if(caption) return caption;
+        const alt=String(image.getAttribute('alt')||image.getAttribute('title')||'').trim(); if(alt) return alt;
+      }
+    }catch(e){}
+  }
+  return String(it&&it.summary||'').trim();
 }
 function moveShelfGallery(step){
   const g=shelfGalleryState; if(!g||g.images.length<2) return;
@@ -7521,14 +7550,13 @@ const platformOf = it => {
 const platName = k => { if(String(k).startsWith('site:')){ const s=state.shelfMap && state.shelfMap.get(String(k).slice(5)); return s ? s.name : t('platOther'); } const p=PLATFORMS_OF.find(x=>x[0]===k); return p ? p[2] : t(k==='podcast'?'platPodcast':k==='video'?'platVideo':'platBlog'); };
 const platRank = k => PLAT_LAST.includes(k) ? 1 : 0;
 const isFixedPlat = k => PLATFORMS_OF.some(p=>p[0]===k);                                          // the big platforms and the hot lists: always there, the busiest first
-function platTabs(base, counts){                                                                  // fixed ones, then the five dynamic ones that are busiest now / read here, the rest behind "更多"
+function platTabs(base, counts){                                                                  // fixed platforms first; the desktop row folds overflow after two lines
   const heat=new Map(), mine=new Map();
   base.forEach(it=>{ heat.set(it.plat,(heat.get(it.plat)||0)+heatOf(it)); });
   Object.keys(state.dirRead).forEach(id=>{ const it=state.dirData.items.find(x=>x.id===id); if(it && it.plat) mine.set(it.plat,(mine.get(it.plat)||0)+1); });
   const ent=[...counts.entries()], fixed=ent.filter(([k])=>isFixedPlat(k)).sort((a,b)=>b[1]-a[1]);
   const dyn=ent.filter(([k])=>!isFixedPlat(k)).map(([k,n])=>[k,n,Math.log2(1+(heat.get(k)||0)) + .4*Math.log2(1+n) + 1.5*Math.log2(1+(mine.get(k)||0))]).sort((a,b)=>b[2]-a[2]);
-  const keep=state.dPlatMore ? dyn : dyn.slice(0,5); state.dPlatRest=dyn.length-5>0 ? dyn.length-5 : 0;
-  return fixed.concat(keep).map(([k,n])=>['plat:'+k, k==='blog' ? t('platOther') : platName(k), n]);
+  return fixed.concat(dyn).map(([k,n])=>['plat:'+k, k==='blog' ? t('platOther') : platName(k), n]);
 }
 const wordRe=new Map();
 function topicHits(text, tp){                                                                // how many of a domain's words the text holds (a Chinese word anywhere, an English one as a whole word)
@@ -7652,7 +7680,7 @@ const short7 = s => { const a=[...String(s)]; return a.length>7 ? a.slice(0,6).j
 const LF_NEXT = {all:'zh', zh:'en', en:'all'};                                              // (the language button: all (mixed) -> 中 -> EN -> all)
 const langOnPage = () => booksPage() || state.dLanding==='articles' || (!state.dLanding && state.dBrowse && state.dType==='all');
 const dirLf = () => langOnPage() ? state.lf : 'all';
-function renderDirBar(){                                                                          // the one row of a content page: a switch (columns | platforms), the tabs of it in ONE line that slides sideways, and at the right end the language (where it is offered), the sort and the cards / rows
+function renderDirBar(){                                                                          // desktop platform tabs fold after two rows; mobile keeps the horizontal strip
   $('#dirBar').hidden=false;
   const bkp=booksPage(); $('#dTabsMode').hidden=bkp;
   if(bkp){                                                                                         // the picked books: the genres are the tabs
@@ -7665,17 +7693,40 @@ function renderDirBar(){                                                        
   }
   document.querySelectorAll('[data-dtabs]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dtabs===state.dTabs)));
   if(state.dTab && (state.dTabs==='topic')!==state.dTab.startsWith('col:')) state.dTab='';
-  state.dPlatMore=true;                                                                            // (all the platforms are in the row: it slides, nothing is folded behind "more")
   const base=dirList('tab'), counts=new Map();
   base.forEach(it=>{ dirMeta(it); if(state.dTabs==='topic'){ if(it.col) counts.set(it.col,(counts.get(it.col)||0)+1); } else counts.set(it.plat,(counts.get(it.plat)||0)+1); });
   const tabs = state.dTabs==='topic' ? DIR_COLS.filter(c=>counts.get(c.id)).map(c=>['col:'+c.id, colName(c.id), counts.get(c.id)])
                                       : platTabs(base, counts);
   if(state.dTab && !tabs.some(x=>x[0]===state.dTab)) state.dTab='';
   $('#dTabs').innerHTML=`<button type="button" role="tab" data-dtab="" aria-selected="${!state.dTab}">${esc(t('dtAll'))}<span class="n">${base.length}</span></button>`
-    + tabs.map(([k,l,n])=>`<button type="button" role="tab" data-dtab="${esc(k)}" title="${esc(l)}" aria-selected="${k===state.dTab}">${esc(state.dTabs==='plat' ? short7(l) : l)}<span class="n">${n}</span></button>`).join('');       // (a platform's name is cut to 7 characters; a domain's name is a word of its own)
+    + tabs.map(([k,l,n])=>`<button type="button" role="tab" data-dtab="${esc(k)}" title="${esc(l)}" aria-selected="${k===state.dTab}">${esc(state.dTabs==='plat' ? short7(l) : l)}<span class="n">${n}</span></button>`).join('')
+    + (state.dTabs==='plat'?`<button type="button" data-dplatmore hidden></button>`:'');       // (the platform list keeps its full order; desktop exposes at most two rows by default)
+  fitDesktopDirTabs();
   renderSubs();
   const on=$('#dTabs [aria-selected="true"]'), row=$('#dTabs'); if(on && row.scrollWidth>row.clientWidth+2) row.scrollLeft=Math.max(0,on.offsetLeft-(row.clientWidth-on.offsetWidth)/2);          // (the chosen one is in view)
 }
+function fitDesktopDirTabs(){
+  const row=$('#dTabs'); if(!row) return;
+  const more=row.querySelector('[data-dplatmore]'), tabs=[...row.querySelectorAll('[data-dtab]')];
+  if(!more) return;
+  tabs.forEach(button=>button.hidden=false); more.hidden=true;
+  if(!matchMedia('(min-width:981px)').matches) return;
+  const rows=[...new Set(tabs.map(button=>button.offsetTop))].sort((a,b)=>a-b);
+  if(rows.length<=2){ state.dPlatMore=false; return; }
+  if(state.dPlatMore){ more.hidden=false; more.textContent=state.lang==='en'?'Show less':'收起'; return; }
+  const secondTop=rows[1], active=tabs.find(button=>button.getAttribute('aria-selected')==='true');
+  tabs.forEach(button=>{ if(button.offsetTop>secondTop) button.hidden=true; });
+  if(active&&active.hidden){ state.dPlatMore=true; tabs.forEach(button=>button.hidden=false); more.hidden=false; more.textContent=state.lang==='en'?'Show less':'收起'; return; }
+  more.hidden=false; more.textContent=state.lang==='en'?`More ${tabs.length}`:`更多 ${tabs.length}`;
+  let guard=tabs.length;
+  while(more.offsetTop>secondTop&&guard-->0){
+    const candidates=tabs.filter(button=>!button.hidden&&button.offsetTop===secondTop&&button.dataset.dtab!==''&&button!==active);
+    const last=candidates[candidates.length-1]; if(!last) break; last.hidden=true;
+  }
+  const hidden=tabs.filter(button=>button.hidden).length;
+  more.textContent=state.lang==='en'?`More ${hidden}`:`更多 ${hidden}`;
+}
+window.addEventListener('resize',fitDesktopDirTabs,{passive:true});
 function renderSubs(){                                                                          // inside a column: its domains (科技 / 编程 ...), when there is more than one
   const box=$('#dSubs'); let html='';
   const col=state.dTabs==='topic' && state.dTab.startsWith('col:') ? DIR_COLS.find(c=>c.id===state.dTab.slice(4)) : null;
