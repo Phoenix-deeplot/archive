@@ -78,7 +78,7 @@
 ### 风险和要避开的冲突点
 
 - `index.html` 是一个大函数：新函数加 `pool` 前缀，改完跑重名检查。
-- Codex 的公共订阅提交界面已合并，改的是“添加 → 订阅”对话框；我改的推荐订阅页、全局搜索结果、预览小窗基本不重叠，只有 B-4 要进那个对话框，做之前先读合并后的代码。shelf-directory 那边 `codex/public-subscription-api` 是否已合并我还没核对，A 部分不碰 `submission.py`、`opsapi.py`，不受影响。
+- Codex 的公共订阅提交界面已合并，改的是“添加 → 订阅”对话框；我改的推荐订阅页、全局搜索结果、预览小窗基本不重叠，只有 B-4 要进那个对话框，做之前先读合并后的代码。shelf-directory 那边 `codex/public-subscription-api` 也已在 2026-11-09 合并；Codex 现在在 shelf-directory 做 RSSHub（分支 `codex/rsshub-route-reliability`，11-10 的规划 “RSSHub Radar link discovery”），所以 A 部分不碰 `submission.py`、`opsapi.py`、`feedresolver.py` 和任何 RSSHub 相关文件；“RSSHub 路由目录”留给下一轮，和 Codex 的 Radar 规划一起定。
 - 池子是第三方清单的元数据，不是我们审核过的内容：页面上的措辞是“来自 XXX 的收录”，不写“推荐”；公共目录审核按钮不出现在中心区的行里（默认只有预览和订阅）。
 - 工作流只在推送到 GitHub 后才会运行；池子第一次出现要用户推送后手动跑一次 `pool.yml`。
 - Kagi 的源很多是个人小站，验活用诚实的 User-Agent，遵守 robots 之外的礼貌限速（每个域名一次、总并发 ≤16）。
