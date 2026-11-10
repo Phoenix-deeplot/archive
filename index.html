@@ -390,6 +390,30 @@ body:not(.in-dir) #grid:not(.list) .card[data-kind="video"] .cover{aspect-ratio:
 .rc-pick input{margin:0}
 .rc-pick.done{cursor:default;color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,var(--rule));background:color-mix(in srgb,var(--accent) 7%,var(--bg))}
 .rc-pick.off{opacity:.45;cursor:not-allowed}
+.rc-img{flex:none;width:48px;height:48px;border-radius:9px;object-fit:cover;background:var(--rule);align-self:flex-start}
+.rc-ph{display:flex;align-items:center;justify-content:center;background:hsl(var(--hue,200) 38% 36%);color:#fff;font:700 20px/1 var(--serif)}
+.rc-sec{margin:6px 0 16px}.rc-sec h2{margin:0 0 4px;font-family:var(--serif);font-size:22px}.rc-sec p{margin:0;font-size:13.5px;line-height:1.55;color:var(--muted)}
+.rc-hub{margin:-2px 0 9px;font-size:12.5px;line-height:1.5;color:var(--muted)}.rc-hub a{color:inherit;text-underline-offset:3px}
+.rc-cats{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.rc-cats button{min-height:32px;padding:3px 11px;border:1px solid var(--rule);border-radius:999px;background:var(--bg);color:var(--ink);font:inherit;font-size:12.5px;cursor:pointer}
+.rc-cats button[aria-pressed=true]{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--bg))}
+.rc-more{display:flex;justify-content:center;margin:12px 0 0}
+.rc-picks .rc-prev{min-height:32px;padding:3px 12px;font-size:12.5px}
+.pool-hits{margin:0 0 22px}
+.fs-pool{margin:10px 0 0}.fs-pool .fp-note{margin:0 0 8px;font-size:13px;color:var(--muted)}.fs-pool .rc-row{margin-bottom:8px}
+#rcPrev .rcp-head{display:flex;gap:12px;align-items:center}#rcPrev .rcp-head .rc-img{width:56px;height:56px}
+#rcPrev .rcp-desc{margin:2px 0 0;font-size:13.5px;line-height:1.55;color:var(--muted)}
+#rcPrev .rcp-note{margin:8px 0;font-size:13px;color:var(--muted)}
+#rcPrev .rcp-list{list-style:none;margin:0 0 6px;padding:0;display:grid;gap:12px}
+#rcPrev .rcp-list.stored{opacity:.7}
+#rcPrev .rcp-it{display:flex;gap:10px;min-width:0}
+#rcPrev .rcp-it img{flex:none;width:64px;height:64px;object-fit:cover;border-radius:8px;background:var(--rule)}
+#rcPrev .rcp-it>div{min-width:0}
+#rcPrev .rcp-t{font-weight:700;font-size:14.5px;line-height:1.4;color:var(--ink);text-decoration:none}
+#rcPrev .rcp-t:hover{text-decoration:underline;text-underline-offset:3px}
+#rcPrev .rcp-d{margin-left:8px;font-size:12px;color:var(--muted)}
+#rcPrev .rcp-it p{margin:2px 0 0;font-size:13px;line-height:1.5;color:var(--muted)}
+#rcPrev .dlg{width:min(560px,94vw)}
 .rc-act{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:6px;padding:10px 12px;background:var(--surface);border:1px solid var(--rule);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.14)}
 .rc-act .sum{flex:1 1 180px;margin:0;font-size:13px;color:var(--muted);display:block}
 .rc-act label.rights{flex:1 1 100%;display:flex;align-items:flex-start;gap:8px;margin:0;font-size:12.5px;line-height:1.5;color:var(--muted)}
@@ -2104,6 +2128,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
     <div class="continue" id="continue" hidden></div>
     <section class="dir-reco" id="dirReco" hidden></section>
     <section class="reco" id="recoPane" hidden></section>
+    <section class="pool-hits" id="poolHits" hidden></section>
     <div class="grid" id="grid"></div>
     <aside class="ad-rail" id="publicAdRail" aria-label="Advertisement" hidden></aside>
     <button class="fab" type="button" id="noteFab" data-i-aria="noteNew"><svg class="icon" viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19zM14.5 6.5l3 3"/></svg><span class="fab-lbl" data-i="plusNote">写笔记</span></button>
@@ -2245,6 +2270,13 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
   </div>
 </dialog>
 
+<dialog id="rcPrev" aria-labelledby="rcPrevTitle">
+  <div class="dlg">
+    <div class="dlg-head"><div class="rcp-head"><span id="rcPrevHead"></span><div><h2 id="rcPrevTitle"></h2><p class="rcp-desc" id="rcPrevDesc"></p></div></div></div>
+    <div class="dlg-body"><p class="rcp-note" id="rcPrevNote" role="status"></p><ol class="rcp-list" id="rcPrevList"></ol></div>
+    <div class="dlg-foot"><a class="btn" id="rcPrevOrig" target="_blank" rel="noopener noreferrer" hidden></a><button class="btn" type="button" id="rcPrevClose"></button><button class="btn primary" type="button" id="rcPrevSub"></button></div>
+  </div>
+</dialog>
 <dialog id="embedDlg" aria-labelledby="embedTitle">
   <div class="dlg">
     <div class="dlg-head"><h2 id="embedTitle"></h2><p class="emb-sub" id="embedSub"></p></div>
@@ -2595,6 +2627,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
         <div class="fs-row"><input type="url" id="fsUrl" autocomplete="off" spellcheck="false" data-i-ph="fsUrlPh" placeholder="博客首页、订阅源，或一篇文章的网址"><button class="btn" type="button" id="fsFind">查找</button></div>
         <p class="warn" id="fsMsg" role="status" hidden></p>
         <div id="fsResult" hidden></div>
+        <div class="fs-pool" id="fsPool" hidden></div>
         <section class="st-box" id="fsStarter" hidden>
           <h3 data-i="stTitle">试试这些</h3>
           <p class="sub-hint" data-i="stHint">站长挑的几个值得订阅的源，点一下就订阅，随时可以在“管理”里取消。</p>
@@ -4376,7 +4409,7 @@ function render(){
   $('#noteBtn').hidden=dirMode; $('#noteFab').hidden=dirMode && shellSel()!=='2';          // (the new shell writes a note from both spaces)
   const addTxt=t(dirMode?'submit':'add'); $('#addLbl').textContent=addTxt; $('#addBtn').title=addTxt; $('#addBtn').setAttribute('aria-label',addTxt);
   syncSubscribe();
-  if(dirMode){ $('#shelfTypeFilters').hidden=true; $('#colRow').hidden=true; $('#colNav').hidden=true; $('#recoPane').hidden=true; $('#recoBanner').hidden=true; renderDir(); updNoteSync(); renderPublicAd(); syncReader(); return; }
+  if(dirMode){ $('#shelfTypeFilters').hidden=true; $('#colRow').hidden=true; $('#colNav').hidden=true; $('#recoPane').hidden=true; $('#recoBanner').hidden=true; renderDir(); updNoteSync(); renderPublicAd(); syncReader(); poolHitsSync(); return; }
   renderPublicAd(); document.documentElement.classList.remove('ptr');
   $('#moreRow').hidden=true; $('#dirLabel').textContent=t('dir'); $('#dirBar').hidden=true; document.body.classList.remove('dir-discover','dir-hot','dir-listen','dir-audio','dir-watch','dir-books'); $('#dirReco').hidden=true; $('#dirReco').innerHTML='';          // (the directory's home page is made again when it is shown: its cards must not linger behind the shelf)
 
@@ -4428,6 +4461,7 @@ function render(){
   grid.className='grid'+(state.view==='list'?' list':'');
   grid.innerHTML=reco?'':list.map(it=>cardHTML(it,tk,hv)).join('');
   $('#recoPane').hidden=!reco; if(reco){ $('#colRow').hidden=true; renderReco(); }
+  poolHitsSync();
   const bn=$('#recoBanner'), showBn=state.cat==='all' && !tk.length && state.loaded && recoAvailable() && !subCols().length && !LS.get('recoBannerOff',0);
   bn.hidden=!showBn; if(showBn) bn.innerHTML=`<span>${esc(t('recoBanner'))}</span><button class="btn" type="button" data-reco-open>${esc(t('recoOpen'))}</button><button class="ibtn" type="button" data-reco-off title="${esc(t('recoOff'))}" aria-label="${esc(t('recoOff'))}"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
   if(list.length || !state.loaded || reco) empty.hidden=true;
@@ -5442,20 +5476,20 @@ async function loadReco(){
     let n=0; const s=(v,m)=>String(v==null?'':v).slice(0,m);
     state.reco=d.groups.slice(0,30).map(g=>({id:s(g.id,30), zh:s(g.zh,60), en:s(g.en||g.zh,60), items:(Array.isArray(g.items)?g.items:[]).filter(i=>i && typeof i==='object' && (httpUrl(i.feed) || /^hot:[a-z0-9]{2,20}$/.test(String(i.feed||''))) && n++<300).map(i=>({
       id:s(i.id,40)||hashStr(String(i.feed)).toString(36), name:s(i.name,60), name_en:s(i.name_en||i.name,60), zh:s(i.zh,240), en:s(i.en||i.zh,240), home:httpUrl(i.home)||'', feed:httpUrl(i.feed), hot:/^hot:/.test(String(i.feed||'')) ? String(i.feed).slice(4) : '',
-      lang:i.lang==='en'?'en':'zh', tags:(Array.isArray(i.tags)?i.tags:[]).slice(0,4).map(x=>s(x,20)), tags_en:(Array.isArray(i.tags_en)?i.tags_en:(Array.isArray(i.tags)?i.tags:[])).slice(0,4).map(x=>s(x,24)), rank:+i.rank>0?Math.round(+i.rank):0, full:i.full===true, starter:i.starter===true, pod:g.podcast===true || i.podcast===true}))})).filter(g=>g.items.length);
+      lang:i.lang==='en'?'en':'zh', tags:(Array.isArray(i.tags)?i.tags:[]).slice(0,4).map(x=>s(x,20)), tags_en:(Array.isArray(i.tags_en)?i.tags_en:(Array.isArray(i.tags)?i.tags:[])).slice(0,4).map(x=>s(x,24)), rank:+i.rank>0?Math.round(+i.rank):0, full:i.full===true, starter:i.starter===true, pod:g.podcast===true || i.podcast===true, img:/^https:\/\//.test(String(i.img||'')) ? s(i.img,500) : ''}))})).filter(g=>g.items.length);
     mergeOpsRecommendations();
   }catch(e){ state.reco=null; }
-  recoSync();
+  recoSync(); loadPool();
   if(location.hash==='#recommend' && recoAvailable()){ state.cat='reco'; history.replaceState(null,'',location.pathname+location.search); }
   render();
 }
 addEventListener('hashchange',()=>{ if(location.hash==='#recommend' && recoAvailable()){ state.cat='reco'; history.replaceState(null,'',location.pathname+location.search); render(); window.scrollTo({top:0}); } });
 const recoAvailable = () => Array.isArray(state.reco) && state.reco.length>0 && !!(feedApi() || submitApi());
-const recoItems = () => Array.isArray(state.reco) ? state.reco.flatMap(g=>g.items).filter(r=>r.feed) : [];
+const recoItems = pool => Array.isArray(state.reco) ? state.reco.flatMap(g=>g.hub ? (pool===false ? [] : (g.all||g.items)) : g.items).filter(r=>r.feed) : [];          // (the hubs of the pool only when asked: pool===false leaves them out)
 const OPS_RECO_GROUP={hot:['运营推荐 · 热榜与趋势','Ops picks · Trends'],tech:['运营推荐 · AI 与科技','Ops picks · AI & Tech'],study:['运营推荐 · 学习与研究','Ops picks · Learn & Research'],business:['运营推荐 · 财经与商业','Ops picks · Business'],world:['运营推荐 · 全球正在发生','Ops picks · World'],audio:['运营推荐 · 播客与创作者','Ops picks · Audio & Creators'],books:['运营推荐 · 读书与深度','Ops picks · Books & Depth'],other:['运营推荐 · 其他','Ops picks · Other']};
 function mergeOpsRecommendations(){
   if(!Array.isArray(state.reco)||!state.dirOps||!Array.isArray(state.dirOps.subscriptions)) return false;
-  const existing=new Set(recoItems().map(x=>urlKey(x.feed))), groups=new Map(state.reco.map(g=>[g.id,g])); let changed=false;
+  const existing=new Set(recoItems(false).map(x=>urlKey(x.feed))), groups=new Map(state.reco.map(g=>[g.id,g])); let changed=false;
   state.dirOps.subscriptions.forEach(s=>{
     const feed=httpUrl(s.feed); if(!feed||existing.has(urlKey(feed))) return;
     // The curated list represents hot feeds as `hot:github` until the
@@ -5482,7 +5516,7 @@ function recoSync(){
   if(any && base && !state.hotAsked){ state.hotAsked=true; loadHotIndex(base); }
   state.reco.forEach(g=>g.items.forEach(r=>{ if(r.hot) r.feed = base && state.hotOn && state.hotOn.has(r.hot) ? base+'/api/hot?p='+encodeURIComponent(r.hot) : ''; }));
 }
-const recoCount = () => recoItems().length;
+const recoCount = () => recoItems(false).length;
 const recoName = r => state.lang==='en' ? r.name_en : r.name, recoDesc = r => state.lang==='en' ? r.en : r.zh, recoTags = r => state.lang==='en' ? r.tags_en : r.tags, recoGroupName = g => state.lang==='en' ? g.en : g.zh;
 function recoDone(){                                                                      // what is subscribed / in the directory / asked for already
   const subs=new Set(subCols().map(c=>urlKey(c.feed.url))), dir=new Set();
@@ -5494,7 +5528,7 @@ function recoDone(){                                                            
 }
 function recoBtn(){
   if(!recoAvailable()) return '';
-  const st=recoDone(), n=recoItems().filter(r=>!st(r).sub).length;
+  const st=recoDone(), n=recoItems(false).filter(r=>!st(r).sub).length;
   return `<button class="cat-btn" type="button" data-cat="reco" aria-current="${state.cat==='reco'}"><svg class="icon cicon" viewBox="0 0 24 24" style="width:16px;height:16px;margin:0 -3px"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg><span>${esc(t('reco'))}</span><span class="n">${n}</span></button>`;
 }
 const meter = r => { const k=!r?0:r<=1000?5:r<=10000?4:r<=100000?3:r<=500000?2:1; return k?'●'.repeat(k)+'○'.repeat(5-k):''; };
@@ -5502,22 +5536,37 @@ let recoGroupSel='';
 function renderReco(){
   const pane=$('#recoPane'); if(!Array.isArray(state.reco)) { pane.innerHTML=''; return; }
   const tk=tokens(), st=recoDone(), canSub=!!feedApi(), canPush=!!submitApi(), keep=new Set();
-  const rows=g=>g.items.filter(r=>r.feed && (state.lf==='all'||r.lang===state.lf) && (!tk.length || tk.every(x=>(recoName(r)+' '+r.name+' '+r.name_en+' '+recoDesc(r)+' '+r.tags.join(' ')+' '+r.tags_en.join(' ')+' '+hostOf(r.feed)).toLowerCase().includes(x)))).sort((a,b)=>(a.rank||1e12)-(b.rank||1e12));
-  const groups=state.reco.map(g=>({g,items:rows(g)})).filter(x=>x.items.length);
-  const chip=(on,txt)=>on?`<span class="where good">${esc(txt)}</span>`:'';
+  if(tk.length && state.reco.some(g=>g.hub) && state.poolAll===undefined) poolLoadAll();                  // a search looks through the 300 of every hub, not only the hottest 10
+  const match=r=>(state.lf==='all'||r.lang===state.lf) && (!tk.length || tk.every(x=>(recoName(r)+' '+r.name+' '+r.name_en+' '+recoDesc(r)+' '+r.tags.join(' ')+' '+r.tags_en.join(' ')+' '+hostOf(r.feed)).toLowerCase().includes(x)));
+  const poolList=g=>((tk.length || g.more) && g.all ? g.all : g.items).filter(r=>r.feed && match(r) && (!g.cat || r.cat.includes(g.cat))).sort((a,b)=>b.h-a.h);        // a hub: the hottest first
+  const rows=g=>{
+    if(!g.hub) return g.items.filter(r=>r.feed && match(r)).sort((a,b)=>(a.rank||1e12)-(b.rank||1e12));
+    const l=poolList(g); return tk.length ? l.slice(0,5) : g.more ? l.slice(0,g.shown) : l;                  // a search: the hottest 5 of the hub
+  };
+  const groups=state.reco.map(g=>({g,items:rows(g)})).filter(x=>x.items.length || (x.g.hub && x.g.more));
   const pick=(r,kind,done,label,can)=>{
     const sel=state.recoSel[kind].has(r.id);
     if(done) return `<span class="rc-pick done" title="${esc(label)}">✓ ${esc(label)}</span>`;
     return `<label class="rc-pick${can?'':' off'}"><input type="checkbox" data-r${kind}="${esc(r.id)}"${sel&&can?' checked':''}${can?'':' disabled'}><span>${esc(t(kind==='sub'?'recoColSub':'recoColPush'))}</span></label>`;
   };
+  const rowHTML=r=>{
+    const s=st(r), nm=recoName(r), rank=meter(r.rank), link=httpUrl(r.home)||(r.via?'':httpUrl(r.feed));
+    return `<div class="rc-row" data-rid="${esc(r.id)}">${poolThumb(r)}<div class="rc-main"><div class="rc-name">${link?`<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${esc(nm)}</a>`:`<span>${esc(nm)}</span>`}<span class="where">${esc(r.lang==='zh'?t('langZh'):t('langEn'))}</span>${r.full?`<span class="where">${esc(t('recoFullFeed'))}</span>`:''}${r.hot?`<span class="where">${esc(t('recoHot'))}</span>`:''}</div>`
+      + `<p class="rc-desc">${esc(recoDesc(r))}</p><div class="rc-meta">${rank?`<span title="${esc(t('recoRank',r.rank.toLocaleString()))}">${esc(t('recoTraffic'))} <span class="rc-meter">${rank}</span></span>`:''}${poolMetaHTML(r)}${recoTags(r).length?`<span>${esc(recoTags(r).map(x=>'#'+x).join(' '))}</span>`:''}${s.dir?`<span class="where good">${esc(t('recoInDir'))}</span>`:''}</div></div>`
+      + `<div class="rc-picks">${r.pod && canSub?`<button class="btn rc-play" type="button" data-rplay="${esc(r.id)}" title="${esc(t('recoListenTip'))}">${ICON.play}<span>${esc(t('recoListen'))}</span></button>`:''}${canSub?`<button class="btn rc-prev" type="button" data-rprev="${esc(r.id)}">${esc(t('poolPreview'))}</button>`:''}${canSub?pick(r,'sub',s.sub,t('recoSubbed'),true):''}${canPush && !r.pool?pick(r,'push',s.dir||s.asked,t(s.dir?'recoInDir':'recoAsked'),true):''}</div></div>`;
+  };
   const html=groups.map(({g,items})=>{
-    const free=items.filter(r=>!st(r).sub).length;
-    return `<section class="rc-group" id="rc-${esc(g.id)}" data-rg="${esc(g.id)}"><div class="rc-head"><h2>${esc(recoGroupName(g))}</h2><span class="n">${items.length}</span>${canSub&&free?`<button class="link-btn" type="button" data-rgroup="${esc(g.id)}">${esc(t('recoAllGroup'))}</button>`:''}</div><div class="rc-list">${items.map(r=>{
-      const s=st(r), nm=recoName(r), rank=meter(r.rank);
-      return `<div class="rc-row" data-rid="${esc(r.id)}"><div class="rc-main"><div class="rc-name"><a href="${esc(r.home||r.feed)}" target="_blank" rel="noopener noreferrer">${esc(nm)}</a><span class="where">${esc(r.lang==='zh'?t('langZh'):t('langEn'))}</span>${r.full?`<span class="where">${esc(t('recoFullFeed'))}</span>`:''}${r.hot?`<span class="where">${esc(t('recoHot'))}</span>`:''}</div>`
-        + `<p class="rc-desc">${esc(recoDesc(r))}</p><div class="rc-meta">${rank?`<span title="${esc(t('recoRank',r.rank.toLocaleString()))}">${esc(t('recoTraffic'))} <span class="rc-meter">${rank}</span></span>`:''}${recoTags(r).length?`<span>${esc(recoTags(r).map(x=>'#'+x).join(' '))}</span>`:''}${s.dir?`<span class="where good">${esc(t('recoInDir'))}</span>`:''}</div></div>`
-        + `<div class="rc-picks">${r.pod && canSub?`<button class="btn rc-play" type="button" data-rplay="${esc(r.id)}" title="${esc(t('recoListenTip'))}">${ICON.play}<span>${esc(t('recoListen'))}</span></button>`:''}${canSub?pick(r,'sub',s.sub,t('recoSubbed'),true):''}${canPush?pick(r,'push',s.dir||s.asked,t(s.dir?'recoInDir':'recoAsked'),true):''}</div></div>`;
-    }).join('')}</div></section>`;
+    const free=items.filter(r=>!st(r).sub).length, name=recoGroupName(g);
+    let head, foot='';
+    if(g.hub){
+      const open=g.more && !tk.length, left=open ? Math.max(0,poolList(g).length-items.length) : 0;
+      head=(g.first?`<div class="rc-sec"><h2>${esc(t('poolHubs'))}</h2><p>${esc(t('poolHubsNote'))}</p></div>`:'')
+        + `<div class="rc-head"><h2>${esc(name)}</h2><span class="n">${g.count||items.length}</span>${tk.length?'':`<button class="link-btn" type="button" data-rmore="${esc(g.id)}">${esc(t(g.more?'poolLess':'poolMore'))}</button>`}</div>`
+        + `<p class="rc-hub">${esc(state.lang==='en'?g.desc_en:g.desc_zh)}${g.credit?` · <a href="${esc(g.home)}" target="_blank" rel="noopener noreferrer">${esc(t('poolFrom',g.credit))}</a>`:''}</p>`
+        + (open && g.cats.length ? `<div class="rc-cats"><button type="button" data-rcat="${esc(g.id)}|" aria-pressed="${!g.cat}">${esc(t('poolAllCats'))}</button>${g.cats.map(c=>`<button type="button" data-rcat="${esc(g.id)}|${esc(c)}" aria-pressed="${g.cat===c}">${esc(c)}</button>`).join('')}</div>` : '');
+      if(left) foot=`<div class="rc-more"><button class="btn" type="button" data-rshow="${esc(g.id)}">${esc(t('poolShowMore',left))}</button></div>`;
+    } else head=`<div class="rc-head"><h2>${esc(name)}</h2><span class="n">${items.length}</span>${canSub&&free?`<button class="link-btn" type="button" data-rgroup="${esc(g.id)}">${esc(t('recoAllGroup'))}</button>`:''}</div>`;
+    return `<section class="rc-group" id="rc-${esc(g.id)}" data-rg="${esc(g.id)}">${head}<div class="rc-list">${items.map(rowHTML).join('')}</div>${foot}</section>`;
   }).join('');
   const jump=`<div class="rc-jump">${['',...groups.map(x=>x.g.id)].map(id=>`<button type="button" data-rjump="${esc(id)}" aria-pressed="${id===recoGroupSel}">${esc(id?recoGroupName(groups.find(x=>x.g.id===id).g):t('recoAll'))}</button>`).join('')}</div>`;
   const bar=`<div class="rc-act" id="rcAct"><p class="sum" id="rcSum"></p>${canSub?`<button class="btn primary" type="button" id="rcSubGo" disabled></button>`:''}${canPush?`<button class="btn primary" type="button" id="rcPushGo" disabled></button>`:''}`
@@ -5550,14 +5599,19 @@ async function recoPlay(id){                                                    
   }catch(err){ toast(t('recoListenFail',err.message||String(err))); }
   finally{ if(b){ b.disabled=false; b.classList.remove('busy'); } }
 }
-function recoSubscribe(){
+async function recoSubscribe(){
   const room=MAX_SUBS-subCols().length, st=recoDone(), pick=recoItems().filter(r=>state.recoSel.sub.has(r.id) && !st(r).sub);
   if(!pick.length) return;
   if(pick.length>room){ recoMsg(t('recoMaxSubs',MAX_SUBS),true); return; }
-  let last='';
-  pick.forEach(r=>{ const id=addCollection(uniqueColName(cut(recoName(r),40))); colById(id).feed={url:r.feed,home:r.home,etag:'',modified:'',checked:0,error:'',fails:0}; last=id; firstQueue.push(id); });
+  let last='', done=0; const failed=[];
+  for(const r of pick){                                                                      // (no await for an ordinary source: nothing waits, as before; a RSSHub route is resolved by the service first)
+    let url=r.feed;
+    if(r.via==='rsshub'){ try{ url=await recoResolve(r); }catch(e){ failed.push(recoName(r)+'：'+(e.message||String(e))); state.recoSel.sub.delete(r.id); continue; } }
+    const id=addCollection(uniqueColName(cut(recoName(r),40))); colById(id).feed={url,home:r.home,etag:'',modified:'',checked:0,error:'',fails:0}; last=id; firstQueue.push(id); done++;
+  }
   saveCols(); state.recoSel.sub.clear(); render(); flushFirst();
-  toast(t('recoSubDone',pick.length), t('recoView'), ()=>{ state.cat='all'; state.col=last; LS.set('col',last); render(); window.scrollTo({top:0}); });
+  if(failed.length){ const m=t('poolRsshubSome',failed.length)+failed.join('；'); recoMsg(m,true); if(!document.getElementById('rcMsg')) toast(m); }
+  if(done) toast(t('recoSubDone',done), t('recoView'), ()=>{ state.cat='all'; state.col=last; LS.set('col',last); render(); window.scrollTo({top:0}); });
 }
 async function recoPush(){
   const api=submitApi(); if(!api || state.recoBusy || !document.getElementById('rcRights').checked) return;
@@ -5604,6 +5658,169 @@ async function recoPush(){
     else if(e.target.closest('[data-reco-off]')){ LS.set('recoBannerOff',1); render(); }
   });
   pane.addEventListener('input',e=>{ if(e.target.id==='rcRights') updateRecoBar(); });
+})();
+
+/* ===== the pool of subscription sources (shelf-directory docs/pool/: the hottest 300 of four hubs, checked alive): the "订阅发现中心" on the recommended page (the hottest 10 of each hub, "more" for all of its 300),
+   the hits under a search (the hottest 5), the preview of a source, the hits for a name typed into "添加 → 订阅". Functions and state here begin with "pool". ===== */
+Object.assign(I18N.zh,{
+  poolHubs:'订阅发现中心', poolHubsNote:'来自公开的订阅源合集，每个中心只收最火的 300 个；这里先列最火的 10 个，“更多”里是全部，搜索时只显示最火的 5 个。',
+  poolMore:'更多 ›', poolLess:'收起 ‹', poolAllCats:'全部', poolShowMore:n=>`显示更多（还有 ${n} 个）`, poolPreview:'预览', poolSubscribe:'订阅',
+  poolUpdated:d=>`${d} 更新`, poolSubs:n=>`${n} 人订阅`, poolFrom:c=>`来自 ${c}`, poolHits:'订阅源', poolHitsMore:'更多 ›',
+  poolPrevLoading:'正在读取最近的内容…', poolPrevFail:m=>`没能读到最新内容：${m}`, poolPrevStored:'收录时的最近内容：', poolPrevNone:'没有读到条目。',
+  poolPrevOrig:'去原站', poolPrevClose:'关闭', poolPrevSub:'订阅这个源', poolPrevDone:'已订阅', poolPrevTitle:'预览',
+  poolRsshubFail:'没能解析这个 RSSHub 路由', poolRsshubSome:n=>`有 ${n} 个没能订阅：`, poolNameHits:'找到这些订阅源，点一个看看：', poolNameLook:'查看', poolRead:'已验证能读', poolNotRead:'RSSHub 路由，订阅时才读取'
+});
+Object.assign(I18N.en,{
+  poolHubs:'Discovery hubs', poolHubsNote:'From public collections of feeds. Each hub keeps its hottest 300; the hottest 10 are listed here, “More” shows all of them, and a search shows the hottest 5.',
+  poolMore:'More ›', poolLess:'Fewer ‹', poolAllCats:'All', poolShowMore:n=>`Show more (${n} left)`, poolPreview:'Preview', poolSubscribe:'Subscribe',
+  poolUpdated:d=>`updated ${d}`, poolSubs:n=>`${n} subscribers`, poolFrom:c=>`from ${c}`, poolHits:'Feeds', poolHitsMore:'More ›',
+  poolPrevLoading:'Reading the latest items…', poolPrevFail:m=>`Could not read the latest items: ${m}`, poolPrevStored:'The latest items when it was listed:', poolPrevNone:'No items were read.',
+  poolPrevOrig:'Open the site', poolPrevClose:'Close', poolPrevSub:'Subscribe to this feed', poolPrevDone:'Subscribed', poolPrevTitle:'Preview',
+  poolRsshubFail:'This RSSHub route could not be resolved', poolRsshubSome:n=>`${n} could not be subscribed: `, poolNameHits:'These feeds match, press one to look at it:', poolNameLook:'Look', poolRead:'Checked: it reads', poolNotRead:'A RSSHub route, read when you subscribe'
+});
+state.poolIdx=undefined; state.poolAll=undefined; state.poolBusy=false;
+const poolUrl = f => { const b=dirBase(); try{ return b ? new URL('pool/'+f, b).href : ''; }catch(e){ return ''; } };
+const poolStr = (v,n) => String(v==null?'':v).slice(0,n);
+function poolItem(e, hub){                                                                               // one entry of a pool file -> a row like the ones of recommended.json (what the file says is checked here)
+  if(!e || typeof e!=='object') return null;
+  const via=e.via==='rsshub' ? 'rsshub' : '', feed=via ? (/^rsshub:\/\/[A-Za-z0-9._~\-\/]{1,120}$/.test(String(e.feed||'')) ? String(e.feed) : '') : httpUrl(e.feed);
+  if(!feed) return null;
+  const cat=(Array.isArray(e.cat)?e.cat:[]).slice(0,2).map(x=>poolStr(x,30)).filter(Boolean), tags=cat.concat((Array.isArray(e.tags)?e.tags:[]).slice(0,3).map(x=>poolStr(x,24))).slice(0,4);
+  const s=(Array.isArray(e.s)?e.s:[]).slice(0,3).map(x=>poolStr(x,90)).filter(Boolean), name=poolStr(e.name,60)||hostOf(feed)||feed, desc=poolStr(e.desc,160)||s.slice(0,2).join(' · ');
+  return {id:poolStr(e.id,40)||('pool-'+hashStr(feed).toString(36)), name, name_en:name, zh:desc, en:desc, home:httpUrl(e.home)||'', feed, hot:'', lang:e.lang==='zh'?'zh':'en', tags, tags_en:tags, rank:0, full:false, starter:false, pod:false,
+    pool:true, hub:poolStr(e.hub||hub,20), via, cat, img:/^https:\/\//.test(String(e.img||'')) ? poolStr(e.img,500) : '', d:/^\d{4}-\d{2}-\d{2}$/.test(String(e.d||'')) ? e.d : '', sub:Math.max(0,Math.round(+e.sub)||0), h:Math.max(0,Math.round(+e.h)||0), s, read:e.v===true};
+}
+function poolGroups(idx){                                                                                // the index file -> one group of the recommended page per hub (its hottest 10; all = the 300, read when asked for)
+  return (Array.isArray(idx.hubs)?idx.hubs:[]).slice(0,8).filter(h=>h && /^[a-z0-9-]{1,20}$/.test(String(h.id||''))).map((h,i)=>({
+    id:'pool-'+h.id, hub:true, hubId:h.id, first:i===0, zh:poolStr(h.name,60), en:poolStr(h.name_en||h.name,60), desc_zh:poolStr(h.zh,200), desc_en:poolStr(h.en||h.zh,200),
+    credit:poolStr(h.credit,120), license:poolStr(h.license,30), home:httpUrl(h.home)||'', count:Math.max(0,Math.round(+h.count)||0), cats:(Array.isArray(h.cats)?h.cats:[]).slice(0,14).map(x=>poolStr(x,30)),
+    items:(Array.isArray(h.top)?h.top:[]).map(e=>poolItem(e,h.id)).filter(Boolean), all:null, more:false, cat:'', shown:30}));
+}
+async function loadPool(){                                                                               // the small index (the first screen reads only this)
+  if(state.poolIdx!==undefined || !dirBase()) return; state.poolIdx=null;
+  try{
+    const r=await fetch(poolUrl('index.json'),{cache:'no-cache',credentials:'omit'}); if(!r.ok) throw new Error(r.status);
+    const d=await r.json(); if(!d || d.v!==1 || !Array.isArray(d.hubs)) throw new Error('format');
+    const gs=poolGroups(d).filter(g=>g.items.length);
+    state.poolIdx=d;
+    if(gs.length){ if(!Array.isArray(state.reco)) state.reco=[]; state.reco=gs.concat(state.reco.filter(g=>!g.hub)); }
+  }catch(e){ state.poolIdx=null; }
+  render();
+}
+async function poolLoadAll(){                                                                            // everything (about 1200 entries): for "more", for a search
+  if(state.poolAll!==undefined || state.poolBusy || !state.poolIdx) return; state.poolBusy=true;
+  try{
+    const r=await fetch(poolUrl('pool.json'),{cache:'no-cache',credentials:'omit'}); if(!r.ok) throw new Error(r.status);
+    const d=await r.json(); if(!d || d.v!==1 || !Array.isArray(d.items)) throw new Error('format');
+    const all=d.items.slice(0,4000).map(e=>poolItem(e)).filter(Boolean); state.poolAll=all;
+    (state.reco||[]).filter(g=>g.hub).forEach(g=>{ g.all=all.filter(x=>x.hub===g.hubId); });
+  }catch(e){ state.poolAll=null; }
+  state.poolBusy=false; render();
+}
+function poolSearch(q, n){                                                                               // the hottest n entries that have every word of the query (the pool must be loaded)
+  const tk=String(q||'').toLowerCase().split(/\s+/).filter(Boolean); if(!tk.length || !Array.isArray(state.poolAll)) return [];
+  return state.poolAll.filter(r=>{ const text=(r.name+' '+r.zh+' '+r.tags.join(' ')+' '+hostOf(r.home||r.feed)+' '+r.s.join(' ')).toLowerCase(); return tk.every(x=>text.includes(x)); }).sort((a,b)=>b.h-a.h).slice(0,n);
+}
+const poolHue = s => { let h=0; for(const c of String(s)) h=(h*31+c.codePointAt(0))%360; return h; };
+function poolThumb(r){                                                                                   // the picture of a source, or a tile of one colour with its first letter (also when the picture does not load)
+  const ini=(Array.from(String(recoName(r)||'?').trim())[0]||'?').toUpperCase(), hue=poolHue(r.name);
+  return r.img ? `<img class="rc-img" src="${esc(r.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="48" height="48" data-ph="${esc(ini)}" data-hue="${hue}">` : `<span class="rc-img rc-ph" style="--hue:${hue}" aria-hidden="true">${esc(ini)}</span>`;
+}
+document.addEventListener('error',e=>{
+  const im=e.target; if(!im || im.tagName!=='IMG' || !im.classList.contains('rc-img')) return;
+  const s=document.createElement('span'); s.className='rc-img rc-ph'; s.style.setProperty('--hue',im.dataset.hue||'200'); s.setAttribute('aria-hidden','true'); s.textContent=im.dataset.ph||'?'; im.replaceWith(s);
+},true);
+const poolMetaHTML = r => (r.d?`<span>${esc(t('poolUpdated',r.d.slice(5)))}</span>`:'')+(r.sub?`<span>${esc(t('poolSubs',r.sub.toLocaleString()))}</span>`:'')+(r.via==='rsshub'?`<span class="where" title="${esc(t('poolNotRead'))}">RSSHub</span>`:'');
+const poolHubName = id => { const g=(state.reco||[]).find(x=>x.hub && x.hubId===id); return g ? recoGroupName(g) : ''; };
+async function recoResolve(r){                                                                           // a RSSHub route becomes the address of this site's RSSHub (the service does that); any other source is its own address
+  if(r.via!=='rsshub') return r.feed;
+  const d=await callFeed({action:'discover',url:r.feed});
+  if(d && d.ok && httpUrl(d.feed)) return d.feed;
+  throw new Error((d && ((state.lang==='zh'?d.message:d.message_en)||d.message)) || t('poolRsshubFail'));
+}
+/* the hits under a search: the hottest 5 sources that have the words (in "my shelf" and in the public space's "all" pages; the page of the recommendations shows its own) */
+function poolHitRow(r, done){
+  const link=httpUrl(r.home)||(r.via?'':httpUrl(r.feed));
+  return `<div class="rc-row" data-rid="${esc(r.id)}">${poolThumb(r)}<div class="rc-main"><div class="rc-name">${link?`<a href="${esc(link)}" target="_blank" rel="noopener noreferrer">${esc(recoName(r))}</a>`:`<span>${esc(recoName(r))}</span>`}<span class="where">${esc(poolHubName(r.hub))}</span></div>`
+    + `<p class="rc-desc">${esc(recoDesc(r))}</p><div class="rc-meta">${poolMetaHTML(r)}</div></div>`
+    + `<div class="rc-picks"><button class="btn rc-prev" type="button" data-rprev="${esc(r.id)}">${esc(t('poolPreview'))}</button>${done?`<span class="rc-pick done">✓ ${esc(t('recoSubbed'))}</span>`:`<button class="btn primary" type="button" data-ph-sub="${esc(r.id)}">${esc(t('poolSubscribe'))}</button>`}</div></div>`;
+}
+function poolHitsSync(){
+  const el=$('#poolHits'); if(!el) return;
+  const q=state.q.trim(), k=qKind(), on=q.length>=2 && (k==='all' || k==='mine') && state.cat!=='reco' && !!state.poolIdx && !!feedApi();
+  if(!on){ el.hidden=true; return; }
+  if(state.poolAll===undefined){ poolLoadAll(); el.hidden=true; return; }
+  const hits=poolSearch(q,5); if(!hits.length){ el.hidden=true; return; }
+  const st=recoDone();
+  el.innerHTML=`<div class="rc-head"><h2>${esc(t('poolHits'))}</h2><span class="n">${hits.length}</span><button class="link-btn" type="button" data-ph-more>${esc(t('poolHitsMore'))}</button></div><div class="rc-list">${hits.map(r=>poolHitRow(r,st(r).sub)).join('')}</div>`;
+  el.hidden=false;
+}
+function poolSubOne(id){
+  const r=recoItems().find(x=>x.id===id); if(!r) return;
+  if(subCols().length>=MAX_SUBS){ toast(t('recoMaxSubs',MAX_SUBS)); return; }
+  state.recoSel.sub.add(id); recoSubscribe();
+}
+/* the preview of a source: what the pool kept of it at once, the latest items from the service (the same "discover" as in 添加 → 订阅) a moment later */
+let poolPrevSeq=0, poolPrevId='';
+function poolPrevItems(list, stored){
+  const box=$('#rcPrevList');
+  box.innerHTML=list.map(i=>`<li class="rcp-it">${i.image?`<img src="${esc(i.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" width="64" height="64">`:''}<div><a class="rcp-t" href="${esc(i.url||'#')}" target="_blank" rel="noopener noreferrer">${esc(i.title)}</a>${i.date?`<span class="rcp-d">${esc(i.date)}</span>`:''}${i.summary?`<p>${esc(i.summary)}</p>`:''}</div></li>`).join('');
+  box.classList.toggle('stored',!!stored);
+}
+async function poolPrevOpen(id){
+  const r=recoItems().find(x=>x.id===id); if(!r) return;
+  const dlgEl=$('#rcPrev'), seq=++poolPrevSeq, st=recoDone()(r); poolPrevId=id;
+  $('#rcPrevTitle').textContent=recoName(r); $('#rcPrevDesc').textContent=recoDesc(r);
+  $('#rcPrevHead').innerHTML=poolThumb(r);
+  const orig=$('#rcPrevOrig'), link=httpUrl(r.home)||(r.via?'':httpUrl(r.feed)); orig.hidden=!link; if(link){ orig.href=link; orig.textContent=t('poolPrevOrig'); }
+  $('#rcPrevClose').textContent=t('poolPrevClose');
+  const sub=$('#rcPrevSub'); sub.textContent=st.sub?t('poolPrevDone'):t('poolPrevSub'); sub.disabled=st.sub; sub.hidden=!feedApi();
+  poolPrevItems(r.s.map(x=>({title:x})), true);
+  const note=$('#rcPrevNote'); note.textContent=r.s.length?t('poolPrevStored'):t('poolPrevLoading'); note.hidden=false;
+  if(!dlgEl.open) dlgEl.showModal();
+  try{
+    const d=await callFeed({action:'discover',url:r.feed});
+    if(seq!==poolPrevSeq || !dlgEl.open) return;
+    const items=((d && d.items)||[]).slice(0,5).map(i=>({title:cut(i.title,120)||hostOf(i.url), url:httpUrl(i.url), image:String(i.image||'').startsWith('https://')?i.image:'', date:/^\d{4}-\d{2}-\d{2}/.test(i.date||'')?String(i.date).slice(0,10):'', summary:cut(i.summary,120)}));
+    if(d && d.ok && items.length){ poolPrevItems(items,false); note.hidden=true; }
+    else { note.textContent=d && d.ok ? t('poolPrevNone') : t('poolPrevFail',(d && ((state.lang==='zh'?d.message:d.message_en)||d.message))||'?'); }
+  }catch(e){ if(seq===poolPrevSeq && dlgEl.open) note.textContent=t('poolPrevFail',e.message||String(e)); }
+}
+/* a name (not an address) typed into 添加 → 订阅: the hottest 5 sources of the pool that have it; pressing one looks it up the usual way */
+const fsIsAddress = raw => /^[a-z][a-z0-9+.-]*:\/\//i.test(raw) || (!/\s/.test(raw) && /\.[a-z]{2,}(\/|$|\?)/i.test(raw));
+async function fsPoolSearch(raw){
+  const box=$('#fsPool'); if(!box) return false;
+  if(fsIsAddress(raw) || raw.length<2 || !state.poolIdx) { box.hidden=true; return false; }
+  if(state.poolAll===undefined) await poolLoadAll();
+  const hits=poolSearch(raw,5); if(!hits.length){ box.hidden=true; return false; }
+  fsMsg(''); fsFound=null; $('#fsResult').hidden=true; $('#fsGo').hidden=true; $('#fsPublicSubmit').hidden=true;
+  box.innerHTML=`<p class="fp-note">${esc(t('poolNameHits'))}</p>`+hits.map(r=>`<div class="rc-row" data-fp-row>${poolThumb(r)}<div class="rc-main"><div class="rc-name"><span>${esc(recoName(r))}</span><span class="where">${esc(poolHubName(r.hub))}</span></div><p class="rc-desc">${esc(recoDesc(r))}</p><div class="rc-meta">${poolMetaHTML(r)}</div></div><div class="rc-picks"><button class="btn" type="button" data-fp="${esc(r.id)}">${esc(t('poolNameLook'))}</button></div></div>`).join('');
+  box.hidden=false; renderStarter(); return true;
+}
+(function(){
+  const pane=$('#recoPane'), hits=$('#poolHits'), box=$('#fsPool');
+  const prev=e=>{ const p=e.target.closest('[data-rprev]'); if(p){ poolPrevOpen(p.dataset.rprev); return true; } return false; };
+  pane.addEventListener('click',e=>{
+    if(prev(e)) return;
+    const m=e.target.closest('[data-rmore]'), c=e.target.closest('[data-rcat]'), s=e.target.closest('[data-rshow]');
+    if(m){ const g=state.reco.find(x=>x.id===m.dataset.rmore); if(g){ g.more=!g.more; g.shown=30; g.cat=''; if(g.more) poolLoadAll(); renderReco(); } return; }
+    if(c){ const [gid,cat]=c.dataset.rcat.split('|'), g=state.reco.find(x=>x.id===gid); if(g){ g.cat=cat||''; g.shown=30; renderReco(); } return; }
+    if(s){ const g=state.reco.find(x=>x.id===s.dataset.rshow); if(g){ g.shown+=30; renderReco(); } }
+  });
+  hits.addEventListener('click',e=>{
+    if(prev(e)) return;
+    const b=e.target.closest('[data-ph-sub]'); if(b){ poolSubOne(b.dataset.phSub); return; }
+    if(e.target.closest('[data-ph-more]')){ if(dirOn()) setSpace('mine'); state.cat='reco'; render(); window.scrollTo({top:0}); }
+  });
+  box.addEventListener('click',e=>{
+    const b=e.target.closest('[data-fp]'); if(!b) return;
+    const r=recoItems().find(x=>x.id===b.dataset.fp); if(!r) return;
+    $('#fsUrl').value=r.feed; box.hidden=true; fsFind();
+  });
+  $('#fsUrl').addEventListener('input',()=>{ box.hidden=true; });
+  $('#rcPrevClose').addEventListener('click',()=>$('#rcPrev').close());
+  $('#rcPrev').addEventListener('close',()=>{ poolPrevSeq++; });
+  $('#rcPrevSub').addEventListener('click',()=>{ const id=poolPrevId; $('#rcPrev').close(); poolSubOne(id); });
 })();
 
 /* ================= the "what is this" window (once, on the first visit) and the news of an update (once); the link in the footer brings the window back ================= */
@@ -7048,6 +7265,7 @@ $('#sourceApplySubmit').addEventListener('click',async()=>{
 });
 async function fsFind(){
   const raw=$('#fsUrl').value.trim(); if(!raw){ $('#fsUrl').focus(); return; }
+  if(await fsPoolSearch(raw)) return;                                                   // a name, not an address: the hottest sources of the pool that have it
   const version=++fsLookupVersion;
   fsMsg(''); fsFound=null; $('#fsResult').hidden=true; $('#fsGo').disabled=true; $('#fsGo').hidden=true; $('#fsPublicSubmit').hidden=true; $('#fsFind').disabled=true; $('#fsFind').textContent=t('fsFinding');
   try{
