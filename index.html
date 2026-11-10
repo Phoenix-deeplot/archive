@@ -460,7 +460,6 @@ body.in-reco #sort,body.in-reco #sortBtn,body.in-reco #viewBtn,body.in-reco #lan
 .cg-card:hover{border-color:color-mix(in srgb,var(--accent) 45%,var(--rule))}
 .cg-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .cg-card.sel{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 7%,var(--surface))}
-.cg-card.done{opacity:.7}
 .cg-card.fp{cursor:default}
 .cg-main{min-width:0}
 .cg-name{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;margin:0;font-size:15.5px;line-height:1.4;font-weight:700;overflow-wrap:anywhere}
@@ -489,6 +488,17 @@ body.in-reco #sort,body.in-reco #sortBtn,body.in-reco #viewBtn,body.in-reco #lan
 .cg-find ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px 18px}
 .cg-find li{display:flex;flex-direction:column;gap:1px;line-height:1.5;color:var(--muted)}.cg-find li a{font-weight:600;color:var(--ink);text-underline-offset:3px}
 .cg-credit{margin:12px 0 4px;font-size:12px;line-height:1.8;color:var(--muted)}.cg-credit a{color:inherit;text-underline-offset:3px}
+.cg-sep{flex:none;width:1px;height:20px;margin:0 4px;background:var(--rule)}
+.cg-guide{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;margin:0 0 12px;padding:0 14px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--rule));border-radius:12px;background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--accent);font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer}
+.cg-guide b{font-size:20px;line-height:1}
+.cg-prev{border:0;background:none;padding:6px 6px;font:inherit;font-size:13px;color:var(--muted);cursor:pointer;min-height:32px}.cg-prev:hover{color:var(--accent);text-decoration:underline}
+.cg-sub.on{background:var(--bg);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 55%,var(--rule))}
+.cat-btn.cg-guide-btn{color:var(--accent);font-weight:600;background:color-mix(in srgb,var(--accent) 10%,transparent);border-radius:8px}
+#cgGuideList{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:14px}
+#cgGuideList li{display:flex;flex-direction:column;gap:2px;line-height:1.55;color:var(--muted);font-size:13.5px}
+#cgGuideList a{font-weight:700;font-size:15px;color:var(--ink);text-underline-offset:3px}
+#cgGuide .rcp-desc{margin:4px 0 0;font-size:13.5px;line-height:1.55;color:var(--muted)}
+body.in-reco.sh-phone .view-head{display:none}
 .rc-act[hidden]{display:none}
 .cg-grid.hits{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
 @media (max-width:1100px){.cg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -496,7 +506,7 @@ body.in-reco #sort,body.in-reco #sortBtn,body.in-reco #viewBtn,body.in-reco #lan
 @media (max-width:700px){
   .cg-grid,.cg-grid.hits{grid-template-columns:minmax(0,1fr);gap:0;border-top:1px solid var(--rule)}
   .cg-card{grid-template-columns:44px minmax(0,1fr) auto;gap:0 11px;padding:11px 2px;border:0;border-bottom:1px solid var(--rule);border-radius:0;background:none}
-  .cg-side{grid-column:auto;flex-direction:column;align-items:flex-end;justify-content:flex-start;gap:6px;margin-top:0}
+  .cg-side{grid-column:auto;flex-direction:column-reverse;align-items:flex-end;justify-content:flex-end;gap:2px;margin-top:0}
   .cg-done{padding-top:8px}.cg-chk{margin-top:6px}
   .cg-card:hover{border-color:var(--rule)}
   .cg-card.sel{background:color-mix(in srgb,var(--accent) 9%,var(--bg))}
@@ -505,7 +515,10 @@ body.in-reco #sort,body.in-reco #sortBtn,body.in-reco #viewBtn,body.in-reco #lan
   .cg-desc{-webkit-line-clamp:1}
   .cg-news,.cg-play{display:none}
   .cg-div{margin:0;padding:10px 2px 8px;border-top:0;border-bottom:1px solid var(--rule);background:none}
-  .cg-tab{min-height:42px}
+  .cg-tab{min-height:36px;padding:0 12px;font-size:14px}
+  #cgGuide{width:100%;max-width:none;margin:auto 0 0;border:0;border-top:1px solid var(--rule);border-radius:16px 16px 0 0}
+  #cgGuide .dlg{max-height:88dvh}#cgGuide .dlg-head{padding:16px 16px 4px}#cgGuide .dlg-body{padding:8px 16px}
+  #cgGuide .dlg-foot{gap:8px;padding:10px 16px calc(12px + env(safe-area-inset-bottom,0px))}#cgGuide .dlg-foot .btn{flex:1;min-height:46px;justify-content:center}
   .cg-fl select{max-width:100%}
   .cg-addr{flex-wrap:wrap}.cg-addr .btn{width:100%;min-height:44px}
   #rcPrev{width:100%;max-width:none;margin:auto 0 0;border:0;border-top:1px solid var(--rule);border-radius:16px 16px 0 0}
@@ -2369,6 +2382,13 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
   </div>
 </dialog>
 
+<dialog id="cgGuide" aria-labelledby="cgGuideTitle">
+  <div class="dlg">
+    <div class="dlg-head"><h2 id="cgGuideTitle"></h2><p class="rcp-desc" id="cgGuideHow"></p></div>
+    <div class="dlg-body"><ul id="cgGuideList"></ul></div>
+    <div class="dlg-foot"><button class="btn" type="button" id="cgGuideClose"></button><button class="btn primary" type="button" id="cgGuidePaste"></button></div>
+  </div>
+</dialog>
 <dialog id="rcPrev" aria-labelledby="rcPrevTitle">
   <div class="dlg">
     <div class="dlg-head"><div class="rcp-head"><span id="rcPrevHead"></span><div><h2 id="rcPrevTitle"></h2><p class="rcp-desc" id="rcPrevDesc"></p></div></div></div>
@@ -5600,6 +5620,10 @@ Object.assign(I18N.en,{
   cgPodTitle:'Podcast Index · hottest now', cgPodSearch:'Results from the Podcast Index', cgPodCats:'Category', cgPodAll:'All', cgPodMore:'More categories ›', cgPodLess:'Fewer ‹'
 });
 const CG_GUIDE=[['rsshub','RSSHub','https://docs.rsshub.app/'],['folo','Folo','https://app.folo.is/discover'],['awesome','awesome-rss-feeds','https://github.com/plenaryapp/awesome-rss-feeds'],['indi','中文独立博客 / indi.blog','https://github.com/timqian/chinese-independent-blogs'],['kagi','Kagi Small Web','https://kagi.com/smallweb'],['pidx','Podcast Index','https://podcastindex.org/']];
+Object.assign(I18N.zh,{ recoSub:n=>`共 ${n} 个订阅源`, cgFormAll:'全部', cgUnsubDo:'取消订阅', cgGuideBtn:'自己找订阅源', cgGuideBanner:'想自己找订阅源？RSSHub、Folo 等入口在这里', cgGuideTitle:'自己找订阅源',
+  cgGuideHow:'在这些地方找到订阅源的地址后，粘贴到“发现订阅”页上方的搜索框就能订阅；RSSHub 的路由写成 rsshub://… 即可。', cgGuidePaste:'去粘贴' });
+Object.assign(I18N.en,{ recoSub:n=>`${n} feeds`, cgFormAll:'All', cgUnsubDo:'Unsubscribe', cgGuideBtn:'Find feeds yourself', cgGuideBanner:'Want to find feeds yourself? RSSHub, Folo and more are here', cgGuideTitle:'Find feeds yourself',
+  cgGuideHow:'Once you find a feed address in these places, paste it into the search box at the top of “Discover” to subscribe; write a RSSHub route as rsshub://… .', cgGuidePaste:'Go and paste' });
 const poolStr = (v,n) => String(v==null?'':v).slice(0,n);
 const poolBase = () => state.dirCfg || dirBase();                                                          // (the catalogue is published next to directory.json: where the page reads that from)
 const cgUrl = f => { const b=poolBase(); try{ return b ? new URL('catalog/'+f, b).href : ''; }catch(e){ return ''; } };
@@ -5667,7 +5691,8 @@ function recoDone(){                                                            
 function recoBtn(){
   if(!recoAvailable()) return '';
   const st=recoDone(), n=cgRows().filter(r=>r.feed && !r.off && !st(r).sub).length;
-  return `<button class="cat-btn" type="button" data-cat="reco" aria-current="${state.cat==='reco'}"><svg class="icon cicon" viewBox="0 0 24 24" style="width:16px;height:16px;margin:0 -3px"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg><span>${esc(t('reco'))}</span><span class="n">${n}</span></button>`;
+  return `<button class="cat-btn" type="button" data-cat="reco" aria-current="${state.cat==='reco'}"><svg class="icon cicon" viewBox="0 0 24 24" style="width:16px;height:16px;margin:0 -3px"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg><span>${esc(t('reco'))}</span><span class="n">${n}</span></button>`
+    + `<button class="cat-btn cg-guide-btn" type="button" data-cg-guide><svg class="icon cicon" viewBox="0 0 24 24" style="width:16px;height:16px;margin:0 -3px"><circle cx="12" cy="12" r="8"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>${esc(t('cgGuideBtn'))}</span></button>`;
 }
 
 /* ----- the catalogue: read when the page is opened (or a search needs it), checked here, and put together with the owner's list ----- */
@@ -5781,15 +5806,20 @@ const cgIsAddr = raw => fsIsAddress(raw) || /^rsshub:\/\//i.test(raw);
 /* ----- the page ----- */
 function cgThumb(r){ return poolThumb(r); }
 function cgCard(r, st, multi){
-  const s=st(r), nm=recoName(r), sel=state.recoSel.sub.has(r.id), canSub=!!feedApi(), heat=cgHeat(r), titles=(r.s||[]).slice(0,2), desc=recoDesc(r);
+  const s=st(r), nm=recoName(r), sel=state.recoSel.sub.has(r.id), canSub=!!feedApi(), heat=cgHeat(r), titles=(r.s||[]).slice(0,2), desc=recoDesc(r), id=esc(r.id);
   const lang=r.lang==='zh' ? t('langZh') : r.lang==='en' ? t('langEn') : String(r.lang||'').toUpperCase();
   const meta=[lang, cgTypeName(r.t), cgAgo(r.d)].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('');
   const badge=(heat>=CG_HOT_MIN ? `<span class="cg-badge hot">${esc(t('cgHotTag'))}</span>` : r.ed && !r.off && state.cg.tab!=='pick' ? `<span class="cg-badge">${esc(t('cgPickTag'))}</span>` : '') + (r.via==='rsshub' ? '<span class="cg-badge soft">RSSHub</span>' : '');
-  const side=s.sub ? `<span class="cg-done">✓ ${esc(t('recoSubbed'))}</span>` : multi ? `<span class="cg-chk${sel?' on':''}" aria-hidden="true"></span>` : canSub ? `<button class="btn primary cg-sub" type="button" data-cg-sub="${esc(r.id)}">${esc(t('cgSub'))}</button>` : '';
-  const play=r.pod && canSub && !multi && !s.sub ? `<button class="btn cg-play" type="button" data-rplay="${esc(r.id)}" title="${esc(t('recoListenTip'))}">${ICON.play}<span>${esc(t('cgListen'))}</span></button>` : '';
+  let side='';
+  if(multi) side=s.sub ? `<span class="cg-done">✓ ${esc(t('recoSubbed'))}</span>` : `<span class="cg-chk${sel?' on':''}" aria-hidden="true"></span>`;
+  else {                                                                                                  // listen (a podcast) / preview / subscribe, and the same button again to unsubscribe
+    side=(r.pod && canSub && !s.sub ? `<button class="btn cg-play" type="button" data-rplay="${id}" title="${esc(t('recoListenTip'))}">${ICON.play}<span>${esc(t('cgListen'))}</span></button>` : '')
+      + `<button class="cg-prev" type="button" data-cg-prev="${id}">${esc(t('poolPreview'))}</button>`
+      + (canSub ? (s.sub ? `<button class="btn cg-sub on" type="button" data-cg-sub="${id}" aria-pressed="true" title="${esc(t('cgUnsubDo'))}">✓ ${esc(t('recoSubbed'))}</button>` : `<button class="btn primary cg-sub" type="button" data-cg-sub="${id}" aria-pressed="false">${esc(t('cgSub'))}</button>`) : '');
+  }
   const role=multi && !s.sub ? ` role="checkbox" aria-checked="${sel}"` : ' role="button"';
-  return `<article class="cg-card${sel?' sel':''}${s.sub?' done':''}" data-rid="${esc(r.id)}" tabindex="0"${role}>${cgThumb(r)}<div class="cg-main"><h3 class="cg-name">${esc(nm)}${badge}</h3><p class="cg-meta">${meta}</p>`
-    + (desc ? `<p class="cg-desc">${esc(desc)}</p>` : '') + (titles.length ? `<ul class="cg-news">${titles.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>` : '') + `</div><div class="cg-side">${side}${play}</div></article>`;
+  return `<article class="cg-card${sel?' sel':''}${s.sub?' done':''}" data-rid="${id}" tabindex="0"${role}>${cgThumb(r)}<div class="cg-main"><h3 class="cg-name">${esc(nm)}${badge}</h3><p class="cg-meta">${meta}</p>`
+    + (desc ? `<p class="cg-desc">${esc(desc)}</p>` : '') + (titles.length ? `<ul class="cg-news">${titles.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>` : '') + `</div><div class="cg-side">${side}</div></article>`;
 }
 const cgLoading = () => !!state.cg.busy || state.cg.items===undefined;
 function renderReco(){
@@ -5799,37 +5829,31 @@ function renderReco(){
   const idx=c.idx, raw=state.q.trim(), addr=cgIsAddr(raw), tk=addr ? [] : tokens(), st=recoDone(), canSub=!!feedApi(), canPush=!!submitApi(), by=cgCounts();
   if(!c.base) c.base=new Set(subCols().map(x=>urlKey(x.feed.url)));
   if(tk.length && state.pidx.on===true) pidxSearch(tk.join(' '));
-  if(idx && c.tab!=='hot' && c.tab!=='pick' && !by.tab[c.tab]) { c.tab='hot'; c.tag=''; }
-  const o={tab:c.tab, tag:c.tag, form:c.form, lang:c.lang, src:c.src, fresh:c.fresh, tk}, {list, own}=cgSelect(o), shown=list.slice(0,c.shown);
-  /* the tabs: hot, picks | scenes | interests; under an interest its small tags; then the kinds, and the filters */
+  if(idx && c.tab!=='hot' && c.tab!=='pick' && !by.tab[c.tab]){ c.tab='hot'; c.tag=''; }
+  const o={tab:c.tab, tag:c.tag, form:'', lang:'', src:'', fresh:false, tk}, all=cgSelect(o), forms=CG_TYPES.filter(x=>all.list.some(r=>r.t===x));          // (the language of the page decides the order, nothing to switch; only the kinds this category has are offered)
+  if(c.form && !forms.includes(c.form)) c.form='';
+  const sel=c.form ? cgSelect({...o,form:c.form}) : all, list=sel.list, own=sel.own, shown=list.slice(0,c.shown);
+  /* the tabs: hot, picks | scenes | interests; under an interest its small tags; then the kinds the category has */
   const tab=(id,label)=>`<button class="cg-tab" type="button" role="tab" data-cg-tab="${esc(id)}" aria-selected="${!tk.length && c.tab===id}">${esc(label)}</button>`;
   let tabs=tab('hot',t('cgHot'))+tab('pick',t('cgPick'));
   if(idx){
     const sc=idx.scenes.filter(x=>by.tab[x.id]), it=idx.interests.filter(x=>by.tab[x.id]);
-    if(sc.length) tabs+=`<span class="cg-lab">${esc(t('cgSceneLab'))}</span>`+sc.map(x=>tab(x.id,cgName(x))).join('');
-    if(it.length) tabs+=`<span class="cg-lab">${esc(t('cgInterestLab'))}</span>`+it.map(x=>tab(x.id,cgName(x))).join('');
+    if(sc.length) tabs+='<span class="cg-sep"></span>'+sc.map(x=>tab(x.id,cgName(x))).join('');
+    if(it.length) tabs+='<span class="cg-sep"></span>'+it.map(x=>tab(x.id,cgName(x))).join('');
   }
   const cur=idx && idx.interests.find(x=>x.id===c.tab), tagBtn=(id,label)=>`<button class="cg-tag" type="button" data-cg-tag="${esc(id)}" aria-pressed="${!tk.length && c.tag===id}">${esc(label)}</button>`;
   const tags=cur && !tk.length ? `<div class="cg-tags">${tagBtn('',t('cgAllTags'))}${cur.tags.filter(g=>by.tag[cur.id+'|'+g.id]).map(g=>tagBtn(g.id,cgName(g))).join('')}${by.tag[cur.id+'|_off']?tagBtn('_off',t('cgOfficial')):''}</div>` : '';
-  const forms=CG_TYPES.filter(x=>by.form[x]), formBtn=(id,label)=>`<button class="cg-form" type="button" data-cg-form="${esc(id)}" aria-pressed="${c.form===id}">${esc(label)}</button>`;
-  const nf=(c.lang?1:0)+(c.fresh?1:0)+(c.src?1:0);
-  const srcs=idx ? idx.sources.filter(h=>by.src[h.id]) : [];
-  const langBtn=(v,label)=>`<button type="button" data-cg-lang="${v}" aria-pressed="${c.lang===v}">${esc(label)}</button>`;
-  const filters=`<div class="cg-filters${c.filters?' open':''}" id="cgFilters"><div class="cg-fl"><span>${esc(t('cgLangLab'))}</span><span class="seg">${langBtn('',t('cgLangAll'))}${langBtn('zh',t('langZh'))}${langBtn('en',t('langEn'))}</span></div>`
-    + `<label class="cg-fl chk"><input type="checkbox" data-cg-fresh${c.fresh?' checked':''}><span>${esc(t('cgFresh'))}</span></label>`
-    + (srcs.length>1 ? `<label class="cg-fl"><span>${esc(t('cgSrcLab'))}</span><select data-cg-src><option value="">${esc(t('cgSrcAll'))}</option>${srcs.map(h=>`<option value="${esc(h.id)}"${c.src===h.id?' selected':''}>${esc(state.lang==='en' ? h.en : h.zh)}</option>`).join('')}</select></label>` : '') + `</div>`;
-  const bar=`<div class="cg-bar"><div class="cg-forms">${formBtn('',t('cgFormAll'))}${forms.map(x=>formBtn(x,cgTypeName(x))).join('')}</div><div class="cg-btns"><button class="cg-fbtn" type="button" data-cg-filters aria-expanded="${c.filters}">${esc(t('cgFilters'))}${nf?`<span class="n">${nf}</span>`:''}</button>`
-    + (canSub||canPush ? `<button class="cg-mbtn" type="button" data-cg-multi aria-pressed="${c.multi}">${esc(t(c.multi?'cgMultiDone':'cgMulti'))}</button>` : '') + `</div></div>`;
-  /* the line under the bar: what is shown, and why */
-  const heatAny=Object.values((state.heat && state.heat.sources) || {}).some(h=>h.h>=CG_HOT_MIN);
-  const note=tk.length ? t('cgFound',list.length,raw) : c.tab==='hot' && !c.tag ? t(heatAny ? 'cgHotNote' : 'cgHotNote0') : c.tab==='pick' ? t('cgPickNote') : t('cgCount',list.length);
-  const clear=nf||c.form ? `<button class="link-btn" type="button" data-cg-clear>${esc(t('cgClear'))}</button>` : '';
+  const formBtn=(id,label)=>`<button class="cg-form" type="button" data-cg-form="${esc(id)}" aria-pressed="${c.form===id}">${esc(label)}</button>`;
+  const bar=`<div class="cg-bar"><div class="cg-forms">${forms.length>1 ? formBtn('',t('cgFormAll'))+forms.map(x=>formBtn(x,cgTypeName(x))).join('') : ''}</div>`
+    + (canSub||canPush ? `<div class="cg-btns"><button class="cg-mbtn" type="button" data-cg-multi aria-pressed="${c.multi}">${esc(t(c.multi?'cgMultiDone':'cgMulti'))}</button></div>` : '') + `</div>`;
+  const note=tk.length ? `<div class="cg-note"><span>${esc(t('cgFound',list.length,raw))}</span></div>` : '';
   const multiLine=c.multi ? `<div class="cg-multi"><span>${esc(t('cgMultiHint'))}</span><button class="link-btn" type="button" data-cg-selall>${esc(t('cgSelAll'))}</button><button class="link-btn" type="button" data-cg-selnone>${esc(t('cgSelNone'))}</button></div>` : '';
   const addrCard=addr ? `<div class="cg-addr"><div><b>${esc(t('cgAddr'))}</b><p>${esc(t('cgAddrHint'))}</p><code>${esc(cut(raw,120))}</code></div><button class="btn primary" type="button" data-cg-look>${esc(t('cgAddrGo'))}</button></div>` : '';
+  const guide=`<button class="cg-guide" type="button" data-cg-guide><span>${esc(t('cgGuideBanner'))}</span><b>›</b></button>`;
   /* the cards (the other languages after a line) */
   let cards='';
-  shown.forEach((r,i)=>{ if(i===own && own>0 && !o.lang && !tk.length) cards+=`<div class="cg-div">${esc(t('cgOther'))}</div>`; cards+=cgCard(r,st,c.multi); });
-  if(own===0 && shown.length && !o.lang && !tk.length) cards=`<div class="cg-div">${esc(t('cgOther'))}</div>`+cards;
+  shown.forEach((r,i)=>{ if(i===own && own>0 && !tk.length) cards+=`<div class="cg-div">${esc(t('cgOther'))}</div>`; cards+=cgCard(r,st,c.multi); });
+  if(own===0 && shown.length && !tk.length) cards=`<div class="cg-div">${esc(t('cgOther'))}</div>`+cards;
   const more=list.length>shown.length ? `<div class="cg-more"><button class="btn" type="button" data-cg-more>${esc(t('cgMore',list.length-shown.length))}</button></div>` : '';
   const empty=!list.length && !addr ? `<p class="rc-empty">${esc(t('cgEmpty'))}</p>` : '';
   /* Podcast Index (live, when the service has a key): the hottest shows under "podcast", the best five of a search */
@@ -5837,23 +5861,39 @@ function renderReco(){
   if(state.pidx.on===true){
     const g=state.pidx.grp, wantTrend=!tk.length && c.tab==='hot' && c.form==='podcast' && !c.tag, wantSearch=tk.length && state.pidx.srch && state.pidx.srch.q===tk.join(' ');
     if(wantTrend){
-      const items=((g.more && state.pidx.tr.get(g.cat||'')) || g.items).filter(r=>r.feed && (!c.lang || r.lang===c.lang)).slice(0,g.more?g.shown:10);
+      const items=((g.more && state.pidx.tr.get(g.cat||'')) || g.items).filter(r=>r.feed).slice(0,g.more?g.shown:10);
       live=`<section class="cg-live"><div class="cg-lh"><h2>${esc(t('cgPodTitle'))}</h2><button class="link-btn" type="button" data-cg-pmore>${esc(t(g.more?'cgPodLess':'cgPodMore'))}</button></div>`
         + (g.more && g.cats.length ? `<div class="cg-tags"><button class="cg-tag" type="button" data-cg-pcat="" aria-pressed="${!g.cat}">${esc(t('cgPodAll'))}</button>${g.cats.map(x=>`<button class="cg-tag" type="button" data-cg-pcat="${esc(x)}" aria-pressed="${g.cat===x}">${esc(x)}</button>`).join('')}</div>` : '')
         + `<div class="cg-grid">${items.map(r=>cgCard(r,st,c.multi)).join('')}</div></section>`;
     } else if(wantSearch && state.pidx.srch.items.length) live=`<section class="cg-live"><div class="cg-lh"><h2>${esc(t('cgPodSearch'))}</h2></div><div class="cg-grid">${state.pidx.srch.items.slice(0,5).map(r=>cgCard(r,st,c.multi)).join('')}</div></section>`;
   }
-  /* the foot: places to look for feeds yourself, and the credits of the hubs */
+  /* the foot: the credits of the hubs the catalogue is put together from */
   const credits=idx ? idx.sources.filter(h=>h.credit && h.id!=='curated').map(h=>`<a href="${esc(h.home)}" target="_blank" rel="noopener noreferrer">${esc(h.credit)}</a>`) : [];
-  const guide=`<details class="cg-find"><summary>${esc(t('cgFindTitle'))}</summary><p>${esc(t('cgFindNote'))}</p><ul>${CG_GUIDE.map(([k,name,url])=>`<li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(name)}</a><span>${esc(t('cgGuide_'+k))}</span></li>`).join('')}</ul></details>`
-    + (credits.length ? `<p class="cg-credit">${esc(t('cgCredit'))}：${credits.join('；')}</p>` : '');
+  const foot=credits.length ? `<p class="cg-credit">${esc(t('cgCredit'))}：${credits.join('；')}</p>` : '';
   const actbar=`<div class="rc-act" id="rcAct" hidden><p class="sum" id="rcSum"></p>${canSub?`<button class="btn primary" type="button" id="rcSubGo" disabled></button>`:''}${canPush?`<button class="btn" type="button" id="rcPushGo" disabled></button>`:''}`
     + (canPush?`<label class="rights"><input type="checkbox" id="rcRights"${state.recoRights?' checked':''}><span>${esc(t('recoRights'))}</span></label>`:'') + `<p class="msg" id="rcMsg" role="status" hidden></p></div>`;
-  pane.innerHTML=`<div class="cg"><div class="cg-tabs" role="tablist">${tabs}</div>${tags}${bar}${filters}<div class="cg-note"><span>${esc(note)}</span>${clear}</div>${multiLine}${addrCard}<div class="cg-grid">${cards}</div>${empty}${more}${live}${guide}${actbar}</div>`;
-  ['sub'].forEach(k=>state.recoSel[k].forEach(id=>{ const r=recoItems().find(x=>x.id===id); if(!r || st(r).sub) state.recoSel[k].delete(id); }));
+  pane.innerHTML=`<div class="cg"><div class="cg-tabs" role="tablist">${tabs}</div>${tags}${bar}${note}${multiLine}${addrCard}${tk.length||c.tab!=='hot'?'':guide}<div class="cg-grid">${cards}</div>${empty}${more}${live}${foot}${actbar}</div>`;
+  state.recoSel.sub.forEach(id=>{ const r=recoItems().find(x=>x.id===id); if(!r || st(r).sub) state.recoSel.sub.delete(id); });
   updateRecoBar();
   if(state.recoNote) recoMsg(state.recoNote.m, state.recoNote.bad);
   const on=pane.querySelector('.cg-tab[aria-selected="true"]'), strip=pane.querySelector('.cg-tabs'); if(on && strip && SH_PHONE.matches && strip.scrollWidth>strip.clientWidth+2) strip.scrollLeft=Math.max(0,on.offsetLeft-strip.offsetLeft-(strip.clientWidth-on.offsetWidth)/2);          // (a phone: the tab that is on is brought to the middle of the strip)
+}
+async function recoUnsub(id){                                                                        // the same button again: unsubscribe (asked first, as in "合集 → 管理": the articles of the subscription go with it)
+  const r=recoItems().find(x=>x.id===id); if(!r) return;
+  const c=subCols().find(x=>urlKey(x.feed.url)===urlKey(r.feed)); if(!c) return;
+  const mine=state.items.filter(x=>x.source==='local' && x.collection===c.id);
+  if(!confirm(t('feedAsk',c.name,mine.length))) return;
+  try{ for(const it of mine) await idb.del(it.id); }catch(err){ toast(t('saveFail')+err.message); return; }
+  state.items=state.items.filter(x=>!mine.includes(x)); state.cols=state.cols.filter(x=>x.id!==c.id); saveCols();
+  if(state.col===c.id){ state.col='all'; LS.set('col','all'); }
+  toast(t('feedUnsubbed')); render();
+}
+const recoToggle = id => { const r=recoItems().find(x=>x.id===id); if(r && recoDone()(r).sub) recoUnsub(id); else recoSubscribe([id]); };
+function cgGuideOpen(){                                                                              // the places to look for feeds yourself (from the side list, the page's banner)
+  $('#cgGuideTitle').textContent=t('cgGuideTitle'); $('#cgGuideHow').textContent=t('cgGuideHow');
+  $('#cgGuideList').innerHTML=CG_GUIDE.map(([k,name,url])=>`<li><a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${esc(name)}</a><span>${esc(t('cgGuide_'+k))}</span></li>`).join('');
+  $('#cgGuideClose').textContent=t('poolPrevClose'); $('#cgGuidePaste').textContent=t('cgGuidePaste');
+  const d=$('#cgGuide'); if(!d.open) d.showModal();
 }
 function updateRecoBar(){
   const s=state.recoSel.sub.size, g=id=>document.getElementById(id); if(!g('rcAct')) return;
@@ -5931,7 +5971,8 @@ function cgSet(patch){ Object.assign(state.cg,patch); state.cg.shown=CG_PAGE; st
     const q=s=>e.target.closest(s);
     let b;
     if((b=q('[data-rplay]'))){ recoPlay(b.dataset.rplay); return; }
-    if((b=q('[data-cg-sub]'))){ recoSubscribe([b.dataset.cgSub]); return; }
+    if((b=q('[data-cg-sub]'))){ recoToggle(b.dataset.cgSub); return; }
+    if((b=q('[data-cg-prev]'))){ poolPrevOpen(b.dataset.cgPrev); return; }
     if(q('#rcSubGo')){ recoSubscribe(); return; }
     if(q('#rcPushGo')){ recoPush(); return; }
     if((b=q('[data-cg-tab]'))){ clearSearch(); cgSet({tab:b.dataset.cgTab, tag:''}); window.scrollTo({top:0}); return; }
@@ -6062,7 +6103,7 @@ async function poolPrevOpen(id){
   $('#rcPrevHead').innerHTML=poolThumb(r);
   const orig=$('#rcPrevOrig'), link=httpUrl(r.home)||(r.via?'':httpUrl(r.feed)); orig.hidden=!link; if(link){ orig.href=link; orig.textContent=t('poolPrevOrig'); }
   $('#rcPrevClose').textContent=t('poolPrevClose');
-  const sub=$('#rcPrevSub'); sub.textContent=st.sub?t('poolPrevDone'):t('poolPrevSub'); sub.disabled=st.sub; sub.hidden=!feedApi();
+  const sub=$('#rcPrevSub'); sub.textContent=st.sub?t('cgUnsubDo'):t('poolPrevSub'); sub.disabled=false; sub.hidden=!feedApi();
   const pl=$('#rcPrevPlay'); pl.hidden=!(r.pod && feedApi()); pl.textContent=t('cgListen');
   poolPrevItems(stored.map(x=>({title:x})), true);
   const note=$('#rcPrevNote'), kept=stored.length ? ' '+t('poolPrevKept') : ''; note.textContent=stored.length?t('poolPrevStored'):t('poolPrevLoading'); note.hidden=false;
@@ -6090,7 +6131,8 @@ async function fsPoolSearch(raw){
   const hits=$('#poolHits'), box=$('#fsPool');
   hits.addEventListener('click',e=>{
     let b;
-    if((b=e.target.closest('[data-cg-sub]'))){ recoSubscribe([b.dataset.cgSub]); return; }
+    if((b=e.target.closest('[data-cg-sub]'))){ recoToggle(b.dataset.cgSub); return; }
+    if((b=e.target.closest('[data-cg-prev]'))){ poolPrevOpen(b.dataset.cgPrev); return; }
     if((b=e.target.closest('[data-rplay]'))){ recoPlay(b.dataset.rplay); return; }
     if(e.target.closest('[data-ph-more]')){ if(dirOn()) setSpace('mine'); state.cat='reco'; render(); window.scrollTo({top:0}); return; }
     const card=e.target.closest('.cg-card'); if(card && !e.target.closest('a,button')) poolPrevOpen(card.dataset.rid);
@@ -6103,7 +6145,10 @@ async function fsPoolSearch(raw){
   $('#fsUrl').addEventListener('input',()=>{ box.hidden=true; });
   $('#rcPrevClose').addEventListener('click',()=>$('#rcPrev').close());
   $('#rcPrev').addEventListener('close',()=>{ poolPrevSeq++; });
-  $('#rcPrevSub').addEventListener('click',()=>{ const id=poolPrevId; $('#rcPrev').close(); recoSubscribe([id]); });
+  $('#rcPrevSub').addEventListener('click',()=>{ const id=poolPrevId; $('#rcPrev').close(); recoToggle(id); });
+  document.addEventListener('click',e=>{ if(e.target.closest('[data-cg-guide]')){ document.body.classList.remove('drawer'); cgGuideOpen(); } });
+  $('#cgGuideClose').addEventListener('click',()=>$('#cgGuide').close());
+  $('#cgGuidePaste').addEventListener('click',()=>{ $('#cgGuide').close(); if(dirOn()) setSpace('mine'); state.cat='reco'; render(); window.scrollTo({top:0}); $('#q').focus(); });
   $('#rcPrevPlay').addEventListener('click',()=>{ const id=poolPrevId; $('#rcPrev').close(); recoPlay(id); });
 })();
 
