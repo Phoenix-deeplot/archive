@@ -151,7 +151,9 @@ const get = p => fetch(SVC + p).then(r => r.json());
   await fresh('zh');
   await J(`state.tmp.set('tmp:t1',{id:'tmp:t1',source:'tmp',type:'link',url:'${POD}/notes/ep1',title:'A sound',summary:'',audio:{url:'${POD}/ep1.wav',type:'audio/wav',dur:12},keywords:[],lang:'en',date:'2026-10-27',category:'notes',from:'t'}); plPlay('tmp:t1')`);
   await settle(500);
-  await J(`document.querySelector('[data-cat="reco"]').click()`); await settle(1200);
+  await J(`document.querySelector('[data-cat="reco"]').click()`); await settle(3000);
+  await J(`document.querySelector('[data-cg-multi]').click()`); await settle(200);
+  await J(`document.querySelector('.cg-card').click()`); await settle(300);          // (the bar is there when something is chosen)
   const stk = await J(`(()=>{ const b=document.querySelector('#rcAct').getBoundingClientRect(), p=document.querySelector('#player').getBoundingClientRect(), m=document.elementFromPoint(b.left+b.width/2, b.top+b.height/2); return {bar:[Math.round(b.top),Math.round(b.bottom)], player:[Math.round(p.top),Math.round(p.bottom)], onTop:m && (m.closest('#rcAct')?'bar':m.closest('#player')?'player':m.tagName)}; })()`);
   ok('with the player open, the "selected / push" bar of the recommended page is on top of the page, above the player (desktop)', stk.onTop === 'bar' && stk.bar[1] <= stk.player[0], stk);
   await c.mobile(390, 844, 2); await settle(600);

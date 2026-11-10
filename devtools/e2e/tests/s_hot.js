@@ -23,7 +23,7 @@ const get = p => fetch(SVC + p).then(r => r.json());
   const settle = await require('../settle')(c);
   const J = expr => c.js(`(()=>{ const {state,idb,LS,render,refreshSubs}=window.__zt||{}; return eval(${JSON.stringify(expr)}); })()`);
   const fresh = async lang => { await c.goto('about:blank', 200); await c.clearSite('http://127.0.0.1:8820'); await c.goto(BASE, 0); await settle(1500); await J(`localStorage.setItem('archive.lang', JSON.stringify('${lang}')); localStorage.setItem('archive.intro','1'); localStorage.setItem('archive.ver', JSON.stringify('2026-10-22'))`); await c.goto(BASE, 0); await settle(2500); };
-  const rows = () => J(`[...document.querySelectorAll('#recoPane .rc-row')].map(r=>({id:r.dataset.rid, name:r.querySelector('.rc-name a').textContent, href:r.querySelector('.rc-name a').href, chips:[...r.querySelectorAll('.rc-name .where')].map(x=>x.textContent).join('|'), sub:!!r.querySelector('[data-rsub]'), push:!!r.querySelector('[data-rpush]')}))`);
+  const rows = () => J(`[...document.querySelectorAll('#recoPane .cg-card')].map(r=>({id:r.dataset.rid, name:r.querySelector('.cg-name').firstChild.textContent, meta:r.querySelector('.cg-meta').textContent, sub:!!r.querySelector('[data-cg-sub]')}))`);
   const openReco = async () => { await J(`document.querySelector('[data-cat="reco"]').click()`); await settle(700); };
   await c.desktop(1280, 900, 1);
 
@@ -33,19 +33,21 @@ const get = p => fetch(SVC + p).then(r => r.json());
   let r = await rows();
   ok('only the lists the service offers are shown (GitHub, Juejin and Weibo; "nothing" does not exist), plus the plain blog', r.map(x => x.id).sort().join() === 'hot-github,hot-juejin,hot-weibo,plain', r);
   const gh = r.find(x => x.id === 'hot-github');
-  ok('a hot list is marked, links to the platform’s own page, can be subscribed but not pushed to the directory', gh && /热榜/.test(gh.chips) && gh.href === 'https://example.org/hot-github' && gh.sub && !gh.push, gh);
-  ok('the plain blog can still be both', r.find(x => x.id === 'plain').sub && r.find(x => x.id === 'plain').push);
+  ok('a hot list is marked as a chart and can be subscribed', gh && /榜单/.test(gh.meta) && gh.sub, gh);
+  await J(`document.querySelector('[data-cg-multi]').click()`); await sleep(200);
+  await J(`document.querySelector('.cg-card[data-rid="hot-github"]').click(); document.querySelector('.cg-card[data-rid="plain"]').click()`); await sleep(200);
+  ok('a hot list is not pushed to the directory (it is in it already), the plain blog can be both', await J(`document.querySelector('#rcSubGo').textContent`) === '订阅所选（2）' && await J(`document.querySelector('#rcPushGo').textContent`) === '推送审核（1）');
+  await J(`document.querySelector('[data-cg-multi]').click()`); await sleep(200);
   ok('the button on the shelf counts what can be subscribed (4)', await J(`document.querySelector('[data-cat="reco"] .n').textContent`) === '4', await J(`document.querySelector('[data-cat="reco"] .n').textContent`));
 
   // ================================================ subscribe: the list is read as a feed
-  await J(`document.querySelector('[data-rsub="hot-github"]').click()`); await sleep(200);
-  await J(`document.querySelector('#rcSubGo').click()`);
+  await J(`document.querySelector('[data-cg-sub="hot-github"]').click()`);
   for (let t0 = Date.now(); Date.now() - t0 < 9000 && !(await J(`state.items.some(x=>x.id.startsWith('local:feed:')) || state.cols.some(x=>x.feed && x.feed.error)`)); ) await sleep(150);          // (the first reading of the list is on its way; the check below says what came)
   await settle(800);
   const sub = await J(`({cols:state.cols.filter(x=>x.feed).map(x=>x.name+'|'+x.feed.url), items:state.items.filter(x=>x.id.startsWith('local:feed:')).map(x=>x.title), err:state.cols.filter(x=>x.feed).map(x=>x.feed.error).filter(Boolean)})`);
   ok('the subscription points at the service’s list and its first reading came back (rank, title)', sub.cols.length === 1 && sub.cols[0] === 'GitHub 趋势|http://127.0.0.1:8840/api/hot?p=github' && sub.items.includes('项目 github 一') && sub.err.length === 0, sub);
   await openReco();
-  ok('the subscribed list is shown as done', await J(`!!document.querySelector('.rc-row[data-rid="hot-github"] .rc-pick.done')`));
+  ok('the subscribed list is shown as done (the same button, pressed)', await J(`!!document.querySelector('.cg-card[data-rid="hot-github"] .cg-sub.on')`));
 
   // ================================================ the owner turns a list off
   await get('/__hot?disable=weibo');
@@ -62,8 +64,8 @@ const get = p => fetch(SVC + p).then(r => r.json());
   // ================================================ English
   await get('/__hot?');
   await fresh('en'); await openReco();
-  const en = await J(`({chip:(document.querySelector('.rc-row[data-rid="hot-github"] .where')||{}).textContent, all:[...document.querySelectorAll('.rc-row[data-rid="hot-github"] .where')].map(x=>x.textContent).join('|')})`);
-  ok('English chip', /Hot list \(live\)/.test(en.all), en);
+  const en = await J(`({meta:(document.querySelector('.cg-card[data-rid="hot-github"] .cg-meta')||{}).textContent})`);
+  ok('English: the kind says Charts', /Charts/.test(en.meta), en);
   await c.shot(require('../paths').SHOTS + '/hot_reco_en.png');
   await get('/__hot?');
 

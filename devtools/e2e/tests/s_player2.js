@@ -26,12 +26,12 @@ const dir0 = JSON.parse(fs.readFileSync(DIRF, 'utf8'));
   await fetch(POD + '/__reset');
   await fresh();
   await J(`state.cat='reco'; render(); 1`); await sleep(600);
-  const rows = await J(`({listen:[...document.querySelectorAll('[data-rplay]')].map(b=>b.dataset.rplay), rows:document.querySelectorAll('.rc-row').length, label:(document.querySelector('[data-rplay] span')||{}).textContent})`);
-  ok('the recommended page: "试听" is on the rows of a podcast group only (the two podcasts, not the blog)', rows.listen.join() === 'pz1,pz2' && rows.rows === 3 && rows.label === '试听', rows);
+  const rows = await J(`({listen:[...document.querySelectorAll('[data-rplay]')].map(b=>b.dataset.rplay), rows:document.querySelectorAll('.cg-card').length, label:(document.querySelector('[data-rplay] span')||{}).textContent})`);
+  ok('the discover page (without a catalogue: the list of the owner): "试听" is on the cards of the podcasts only (the two podcasts, not the blog)', rows.listen.join() === 'pz1,pz2' && rows.rows === 3 && rows.label === '试听', rows);
   await J(`document.querySelector('[data-rplay="pz1"]').click()`);
   await waitFor(`!plAudio.paused && plAudio.currentTime>0.3`);
   const lis = await J(`({shown:!document.querySelector('#player').hidden, title:document.querySelector('#plTitle').textContent, show:(document.querySelector('#plSub .pl-show')||{}).textContent, cols:state.cols.length, items:state.items.filter(x=>x.id.startsWith('local:feed:')).length, src:plAudio.currentSrc,
-    subbed:[...document.querySelectorAll('[data-rsub="pz1"]')].map(i=>i.checked).join(), q:pl.q.join()})`);
+    subbed:[...document.querySelectorAll('[data-cg-sub="pz1"]')].map(i=>i.getAttribute('aria-pressed')).join(), q:pl.q.join()})`);
   ok('"试听" plays the newest episode at once, in the bar; nothing was subscribed or kept', lis.shown && /^Ep 3/.test(lis.title) && lis.show === 'English Show' && lis.cols === 0 && lis.items === 0 && lis.src === POD + '/ep3.wav' && lis.subbed === 'false' && /^tmp:pod:/.test(lis.q), lis);
   const lg = await podLog();
   ok('the sound came from the show’s server to the browser, not through the update service', lg.length >= 1 && lg.every(x => /Mozilla|Edg/.test(x.ua)), lg);

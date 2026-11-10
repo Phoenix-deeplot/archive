@@ -64,7 +64,7 @@ if bookapi and not os.environ.get('E2E_REAL_BOOKS'):                    # (E2E_R
     bookapi.catalog = lambda: BOOKS
     bookapi.chapter_url = lambda ch, name: 'http://%s/wiki/%s' % (ch['s'], __import__('urllib.parse').parse.quote((ch['p'] + name).replace(' ', '_'), safe="/:()',;!*~"))
 STAT_STORE = syncapi.MemoryStore()                                      # the anonymous counters (a store of their own: /__peek only knows the sync keys)
-LISTEN = {'mode': 'ok', 'asked': 0, 'log': [], 'delay': 0, 'fail': set(), 'extra': False, 'v2': False, 'rs': 'ok', 'search': 'ok', 'pool': 'ok', 'ab': 'ok', 'log2': []}      # extra: one more list, "fo-test", whose songs have several sounds each (/__listen?extra=1)
+LISTEN = {'mode': 'ok', 'asked': 0, 'log': [], 'delay': 0, 'fail': set(), 'extra': False, 'v2': False, 'rs': 'ok', 'search': 'ok', 'pool': 'ok', 'ab': 'ok', 'log2': [], 'qs': []}      # extra: one more list, "fo-test", whose songs have several sounds each (/__listen?extra=1)
 
 # ---- Podcast Index (podcastindex.py of shelf-directory): the real handler on a made-up index; /__pidx?on=1 gives the service a key, /__pidx?on=0 takes it away (default: no key, the page has no "播客索引")
 PIDX = {'env': {}, 'calls': []}
@@ -532,6 +532,7 @@ class H(BaseHTTPRequestHandler):
                 if (q.get('resolve') or [''])[0]:
                     title = (q.get('t') or [''])[0]
                     fresh = (q.get('fresh') or [''])[0] == '1'
+                    LISTEN['qs'].append('%s|%s' % (title, (q.get('q') or [''])[0]))
                     if UA:
                         LISTEN['log2'].append('resolve:' + title + (':fresh' if fresh else ''))
                     if LISTEN['rs'] == 'miss1' and not fresh:              # the first question comes back with a preview only (the source of whole songs was slow for a moment); the second (fresh=1) has the whole song
@@ -614,10 +615,12 @@ class H(BaseHTTPRequestHandler):
             if q.get('reset'):
                 LISTEN['asked'] = 0
                 LISTEN['log'].clear()
-                LISTEN['log2'].clear()
+                LISTEN['log2'].clear(); LISTEN['qs'].clear()
             return self.json({'ok': True})
         if p.path == '/__listen_log2':
             return self.json(LISTEN['log2'])
+        if p.path == '/__listen_qs':                                       # the quality (q=) of every resolve question the page asked
+            return self.json(LISTEN['qs'])
         if p.path == '/__listen_asked':
             return self.json(LISTEN['asked'])
         if p.path == '/__listen_log':
