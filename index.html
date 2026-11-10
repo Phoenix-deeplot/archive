@@ -489,7 +489,7 @@ body.in-reco #sort,body.in-reco #sortBtn,body.in-reco #viewBtn,body.in-reco #lan
 .cg-find li{display:flex;flex-direction:column;gap:1px;line-height:1.5;color:var(--muted)}.cg-find li a{font-weight:600;color:var(--ink);text-underline-offset:3px}
 .cg-credit{margin:12px 0 4px;font-size:12px;line-height:1.8;color:var(--muted)}.cg-credit a{color:inherit;text-underline-offset:3px}
 .cg-sep{flex:none;width:1px;height:20px;margin:0 4px;background:var(--rule)}
-.cg-guide{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:44px;margin:0 0 12px;padding:0 14px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--rule));border-radius:12px;background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--accent);font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer}
+.cg-guide{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:42px;margin:0 0 10px;padding:0 14px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--rule));border-radius:12px;background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--accent);font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer}
 .cg-guide b{font-size:20px;line-height:1}
 .cg-prev{border:0;background:none;padding:6px 6px;font:inherit;font-size:13px;color:var(--muted);cursor:pointer;min-height:32px}.cg-prev:hover{color:var(--accent);text-decoration:underline}
 .cg-sub.on{background:var(--bg);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 55%,var(--rule))}
@@ -5621,9 +5621,9 @@ Object.assign(I18N.en,{
 });
 const CG_GUIDE=[['rsshub','RSSHub','https://docs.rsshub.app/'],['folo','Folo','https://app.folo.is/discover'],['awesome','awesome-rss-feeds','https://github.com/plenaryapp/awesome-rss-feeds'],['indi','中文独立博客 / indi.blog','https://github.com/timqian/chinese-independent-blogs'],['kagi','Kagi Small Web','https://kagi.com/smallweb'],['pidx','Podcast Index','https://podcastindex.org/']];
 Object.assign(I18N.zh,{ recoSub:n=>`共 ${n} 个订阅源`, cgFormAll:'全部', cgUnsubDo:'取消订阅', cgGuideBtn:'自己找订阅源', cgGuideBanner:'想自己找订阅源？RSSHub、Folo 等入口在这里', cgGuideTitle:'自己找订阅源',
-  cgGuideHow:'在这些地方找到订阅源的地址后，粘贴到“发现订阅”页上方的搜索框就能订阅；RSSHub 的路由写成 rsshub://… 即可。', cgGuidePaste:'去粘贴' });
+  cgGuideHow:'在这些地方找到订阅源的地址后，粘贴到“发现订阅”页上方的搜索框就能订阅；RSSHub 的路由写成 rsshub://… 即可。', cgGuidePaste:'去粘贴', cgSubs:n=>`${n} 人订阅` });
 Object.assign(I18N.en,{ recoSub:n=>`${n} feeds`, cgFormAll:'All', cgUnsubDo:'Unsubscribe', cgGuideBtn:'Find feeds yourself', cgGuideBanner:'Want to find feeds yourself? RSSHub, Folo and more are here', cgGuideTitle:'Find feeds yourself',
-  cgGuideHow:'Once you find a feed address in these places, paste it into the search box at the top of “Discover” to subscribe; write a RSSHub route as rsshub://… .', cgGuidePaste:'Go and paste' });
+  cgGuideHow:'Once you find a feed address in these places, paste it into the search box at the top of “Discover” to subscribe; write a RSSHub route as rsshub://… .', cgGuidePaste:'Go and paste', cgSubs:n=>`${n} subscribers` });
 const poolStr = (v,n) => String(v==null?'':v).slice(0,n);
 const poolBase = () => state.dirCfg || dirBase();                                                          // (the catalogue is published next to directory.json: where the page reads that from)
 const cgUrl = f => { const b=poolBase(); try{ return b ? new URL('catalog/'+f, b).href : ''; }catch(e){ return ''; } };
@@ -5691,8 +5691,7 @@ function recoDone(){                                                            
 function recoBtn(){
   if(!recoAvailable()) return '';
   const st=recoDone(), n=cgRows().filter(r=>r.feed && !r.off && !st(r).sub).length;
-  return `<button class="cat-btn" type="button" data-cat="reco" aria-current="${state.cat==='reco'}"><svg class="icon cicon" viewBox="0 0 24 24" style="width:16px;height:16px;margin:0 -3px"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg><span>${esc(t('reco'))}</span><span class="n">${n}</span></button>`
-    + `<button class="cat-btn cg-guide-btn" type="button" data-cg-guide><svg class="icon cicon" viewBox="0 0 24 24" style="width:16px;height:16px;margin:0 -3px"><circle cx="12" cy="12" r="8"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span>${esc(t('cgGuideBtn'))}</span></button>`;
+  return `<button class="cat-btn" type="button" data-cat="reco" aria-current="${state.cat==='reco'}"><svg class="icon cicon" viewBox="0 0 24 24" style="width:16px;height:16px;margin:0 -3px"><path d="M12 3l1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM18.5 15l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z"/></svg><span>${esc(t('reco'))}</span><span class="n">${n}</span></button>`;
 }
 
 /* ----- the catalogue: read when the page is opened (or a search needs it), checked here, and put together with the owner's list ----- */
@@ -5808,7 +5807,7 @@ function cgThumb(r){ return poolThumb(r); }
 function cgCard(r, st, multi){
   const s=st(r), nm=recoName(r), sel=state.recoSel.sub.has(r.id), canSub=!!feedApi(), heat=cgHeat(r), titles=(r.s||[]).slice(0,2), desc=recoDesc(r), id=esc(r.id);
   const lang=r.lang==='zh' ? t('langZh') : r.lang==='en' ? t('langEn') : String(r.lang||'').toUpperCase();
-  const meta=[lang, cgTypeName(r.t), cgAgo(r.d)].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('');
+  const hs=state.heat && state.heat.sources && state.heat.sources[r.id], meta=[lang, cgTypeName(r.t), cgAgo(r.d), hs && hs.u>=5 ? t('cgSubs',kfmt(hs.u)) : ''].filter(Boolean).map(x=>`<span>${esc(x)}</span>`).join('');
   const badge=(heat>=CG_HOT_MIN ? `<span class="cg-badge hot">${esc(t('cgHotTag'))}</span>` : r.ed && !r.off && state.cg.tab!=='pick' ? `<span class="cg-badge">${esc(t('cgPickTag'))}</span>` : '') + (r.via==='rsshub' ? '<span class="cg-badge soft">RSSHub</span>' : '');
   let side='';
   if(multi) side=s.sub ? `<span class="cg-done">✓ ${esc(t('recoSubbed'))}</span>` : `<span class="cg-chk${sel?' on':''}" aria-hidden="true"></span>`;
@@ -5872,7 +5871,7 @@ function renderReco(){
   const foot=credits.length ? `<p class="cg-credit">${esc(t('cgCredit'))}：${credits.join('；')}</p>` : '';
   const actbar=`<div class="rc-act" id="rcAct" hidden><p class="sum" id="rcSum"></p>${canSub?`<button class="btn primary" type="button" id="rcSubGo" disabled></button>`:''}${canPush?`<button class="btn" type="button" id="rcPushGo" disabled></button>`:''}`
     + (canPush?`<label class="rights"><input type="checkbox" id="rcRights"${state.recoRights?' checked':''}><span>${esc(t('recoRights'))}</span></label>`:'') + `<p class="msg" id="rcMsg" role="status" hidden></p></div>`;
-  pane.innerHTML=`<div class="cg"><div class="cg-tabs" role="tablist">${tabs}</div>${tags}${bar}${note}${multiLine}${addrCard}${tk.length||c.tab!=='hot'?'':guide}<div class="cg-grid">${cards}</div>${empty}${more}${live}${foot}${actbar}</div>`;
+  pane.innerHTML=`<div class="cg"><div class="cg-tabs" role="tablist">${tabs}</div>${tags}${tk.length?'':guide}${bar}${note}${multiLine}${addrCard}<div class="cg-grid">${cards}</div>${empty}${more}${live}${foot}${actbar}</div>`;
   state.recoSel.sub.forEach(id=>{ const r=recoItems().find(x=>x.id===id); if(!r || st(r).sub) state.recoSel.sub.delete(id); });
   updateRecoBar();
   if(state.recoNote) recoMsg(state.recoNote.m, state.recoNote.bad);
