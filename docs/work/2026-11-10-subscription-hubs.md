@@ -103,9 +103,14 @@
 ### claude
 
 - 2026-11-10 规划写好并按用户答复修订。
+- 2026-11-10 **A 池子数据完成**（shelf-directory `claude/sub-hubs-sd`）：`pool.py`、`registry/pool_hubs.json`、`pool_block.json`、`pool_state.json`、`.github/workflows/pool.yml`、`docs/pool/`（第一版真实数据）、README B4d。真实构建结果：awesome 277（读过的 490 个候选里 277 个活，没凑满 300）、indi 300、kagi 300、rsshub 300，共 1177 条；`index.json` 19 KB（gzip 8 KB），`pool.json` 507 KB（**gzip 175 KB，比规划的 150 KB 大**：每条带 3 个标题和描述；要缩小可以只留 2 个标题）。第一遍真实构建发现并修了：共用主机和平台（amazonaws、cloudfront、YouTube、bsky 等）借了母站的流量排名，个人博客中心只认站点自己的域名，名字只是主机名的改用订阅源自己的标题，RSSHub 里要登录的个人路由（Notifications / Personal / Subscriptions…）和带通配符 `*` 的路由、官方标了 `nsfw` / `requireConfig` / `requirePuppeteer` 的路由都不收，封面不收图标和带过期签名的地址。测试 `tests/test_pool.py` 33 条；shelf-directory 全套和 master 上已知的 7 个失败一致（`test_records` ×2、`test_submission` ×2、`test_feedresolver` ×3），没有新增。
+- 2026-11-10 **B 页面完成**（my-archive `claude/sub-hubs`）：推荐订阅页最上面的“订阅发现中心”（四个中心，最火 10 个，“更多”= 全部 + 分类行 + 显示更多，搜索时每个中心只显示最火 5 个）、每行封面（或带首字的色块，图片加载失败也回退）、预览小窗、RSSHub 条目先解析再订阅（解析失败的写出服务给的原因，提示不会被随后的重绘清掉）、顶部搜索框下的“订阅源”（最火 5 个，“更多”带着搜索词去推荐订阅页）、“添加 → 订阅”里输入名字搜池子；`recommended.json` 新增 8 个图集分组（28 个源，每个今天都重读过）和封面（推荐订阅里 202 项中 89 项取得到合适的图片，其余用带首字的色块）。浏览器测试 `s_pool.js` 41 条，`s_reco` 36、`s_starter` 19、`s_search_scope` 20 全过。同一批测试里发现并修了：预览打开 `recommended.json` 里的行会静默失败（那些行没有收录时的标题）。
+- 2026-11-10 **C 播客索引完成（用假索引测过，真实索引要你设 key）**：shelf-directory `podcastindex.py`（`/api/listen?pidx=status|categories|trending|search`，按官方 OpenAPI 描述核对过认证头和字段；key 和 secret 只在环境变量 `PODCASTINDEX_KEY` / `PODCASTINDEX_SECRET`，不进地址、回答、错误信息），`tests/test_podcastindex.py` 9 条；页面里“播客索引”是一个“活”的中心（趋势 10 个、更多 = 分类行 + 30 个、搜索 5 个，不放封面图以外的东西），服务回答 `configured:false` 时这一块不显示；`s_pidx.js` 15 条（假服务 `/__pidx?on=1|0` 用真实的处理器回答一个编造的索引）。
+- 没有在这次验证到的：真实的 Podcast Index（没有 key）；真实的 RSSHub 实例（`rsshub://` 条目只测了假服务的解析成功 / 失败两条路）；手机真机；Feedly 公开接口以后会不会变（变了就只剩流量排名）；GitHub Actions 上跑 `pool.yml`（要推送后手动跑一次）。
+- 主干上本来就失败、不是这次造成的浏览器测试：`s_shell`（点筛选面板 `#flPanel`，master 上这个面板已经没有了，测试没跟着改）、`s_first`（崩溃）、`s_dir` 2 条、`s_mobile` 3 条（紧凑卡片 / 三个点 / 列表视图）加那条已知的“发布日期”计数串扰。我没有为这次在 master 上单独重跑，依据是合并记录里记下的同一批失败。
 
 ## 4. 合并记录
 
-- 合并顺序：
-- 合并后的测试结果：
-- 删除的分支和 worktree：
+- 合并顺序：和“订阅发现重设计”一起合并（2026-11-10）；其中页面部分已被重设计取代（订阅发现中心 → 一份目录），池子、Podcast Index、RSSHub 解析沿用。
+- 合并后的测试结果：见 `2026-11-10-discover-catalog.md`。
+- 删除的分支和 worktree：同上。

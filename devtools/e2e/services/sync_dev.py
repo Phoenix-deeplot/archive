@@ -1,6 +1,7 @@
 """The services the demo page talks to, on 127.0.0.1:8840: /api/feed (the update service) and /api/sync (the sync service over an in-memory store).
 GET /__peek  -> what the sync store holds (keys, sizes) and how many requests came; POST /__quota?n=  -> the vault quota (characters); POST /__reset -> forget everything;
 POST /__expire -> forget the vaults (as if they had expired) but keep the poll."""
+import io
 import json
 import os
 import sys
@@ -63,7 +64,35 @@ if bookapi and not os.environ.get('E2E_REAL_BOOKS'):                    # (E2E_R
     bookapi.catalog = lambda: BOOKS
     bookapi.chapter_url = lambda ch, name: 'http://%s/wiki/%s' % (ch['s'], __import__('urllib.parse').parse.quote((ch['p'] + name).replace(' ', '_'), safe="/:()',;!*~"))
 STAT_STORE = syncapi.MemoryStore()                                      # the anonymous counters (a store of their own: /__peek only knows the sync keys)
-LISTEN = {'mode': 'ok', 'asked': 0, 'log': [], 'delay': 0, 'fail': set(), 'extra': False, 'v2': False, 'rs': 'ok', 'search': 'ok', 'pool': 'ok', 'ab': 'ok', 'log2': []}      # extra: one more list, "fo-test", whose songs have several sounds each (/__listen?extra=1)
+LISTEN = {'mode': 'ok', 'asked': 0, 'log': [], 'delay': 0, 'fail': set(), 'extra': False, 'v2': False, 'rs': 'ok', 'search': 'ok', 'pool': 'ok', 'ab': 'ok', 'log2': [], 'qs': []}      # extra: one more list, "fo-test", whose songs have several sounds each (/__listen?extra=1)
+
+# ---- Podcast Index (podcastindex.py of shelf-directory): the real handler on a made-up index; /__pidx?on=1 gives the service a key, /__pidx?on=0 takes it away (default: no key, the page has no "播客索引")
+PIDX = {'env': {}, 'calls': []}
+try:
+    import podcastindex
+    import urllib.error as _ue
+
+    class _PidxResp:
+        def __init__(self, obj): self.body = json.dumps(obj).encode('utf-8')
+        def __enter__(self): return self
+        def __exit__(self, *a): return False
+        def read(self, n=-1): return self.body
+
+    def _pidx_open(req, timeout=None):
+        PIDX['calls'].append(req.full_url)
+        p = urlsplit(req.full_url); q = parse_qs(p.query)
+        def show(i, name, **kw): return dict({'id': i, 'title': name, 'url': 'https://127.0.0.1:9/pi%d.xml' % i, 'link': 'https://show%d.example/' % i, 'description': 'A show about ' + name, 'language': 'zh-CN' if (q.get('lang') or [''])[0] == 'zh' else 'en', 'categories': {'55': 'News'}, 'trendScore': 900 - i, 'newestItemPublishTime': 1794000000, 'episodeCount': 30}, **kw)
+        if p.path.endswith('/categories/list'): return _PidxResp({'status': 'true', 'feeds': [{'id': 55, 'name': 'News'}, {'id': 102, 'name': 'Technology'}, {'id': 77, 'name': 'Arts'}]})
+        if p.path.endswith('/podcasts/trending'):
+            cat = (q.get('cat') or [''])[0]; n = int((q.get('max') or ['10'])[0]); tag = (cat or 'Top')
+            return _PidxResp({'status': 'true', 'feeds': [show(100 + i, '%s Show %d' % (tag, i)) for i in range(1, n + 1)]})
+        if p.path.endswith('/search/byterm'):
+            term = (q.get('q') or [''])[0]; n = int((q.get('max') or ['20'])[0])
+            return _PidxResp({'status': 'true', 'feeds': [show(200 + i, '%s Result %d' % (term, i)) for i in range(1, n + 1)]})
+        raise _ue.HTTPError(req.full_url, 500, 'boom', {}, io.BytesIO(b''))
+    podcastindex.OPEN = _pidx_open
+except ImportError:                                                       # (a directory without podcastindex.py: no such questions)
+    podcastindex = None
 POD = 'http://127.0.0.1:' + os.environ.get('E2E_POD_PORT', '8843')
 WORDS = ['Delta', 'Alpha', 'Echo', 'Charlie', 'Bravo', 'Foxtrot', 'Hotel', 'Golf', 'India', 'Juliet', 'Kilo', 'Lima', 'Mike', 'November', 'Oscar', 'Papa', 'Quebec', 'Romeo', 'Sierra', 'Tango', 'Uniform', 'Victor', 'Whiskey', 'Xray', 'Yankee', 'Zulu']
 
@@ -357,6 +386,16 @@ class H(BaseHTTPRequestHandler):
             return self.json({'ok': True, 'enabled': ANALYTICS['enabled']})
         if p.path == '/__analytics_events': return self.json(ANALYTICS['events'])
         if p.path == '/api/feed':
+            if method == 'POST':                                             # a stand-in for the RSSHub of the directory: rsshub://fake/ok answers like the made-up blog's feed, rsshub://fake/down says RSSHub is not set up
+                n = int(self.headers.get('Content-Length') or 0); raw_body = self.rfile.read(n) if n else b''
+                try: body = json.loads(raw_body or b'{}')
+                except ValueError: body = {}
+                u = str(body.get('url') or '') if isinstance(body, dict) else ''
+                if isinstance(body, dict) and body.get('action') == 'discover' and u.startswith('rsshub://fake/'):
+                    if u.endswith('/down'): return self.reply(200, {'ok': False, 'error': 'rsshub_config', 'message': '这个站点没有配置 RSSHub', 'message_en': 'RSSHub is not set up on this site'})
+                    d = feedapi.discover('http://127.0.0.1:8841/blog/feed.xml?r=rsshub', ENV)
+                    return self.reply(200, dict({'ok': True}, **d))
+                self.rfile = io.BytesIO(raw_body)                            # (the real handler reads the body itself)
             return feedapi.respond(self, ENV, method)
         if p.path == '/api/submit':                                          # a stand-in for the submission service: addresses with "listed" / "pending" in them are answered like the real one
             if method == 'OPTIONS':
@@ -420,6 +459,16 @@ class H(BaseHTTPRequestHandler):
             if q.get('mode'):
                 FEEDBACK['mode'] = q['mode'][0]
             return self.json({'on': FEEDBACK['on'], 'mode': FEEDBACK['mode'], 'log': FEEDBACK['log']})
+        if p.path == '/__pidx':
+            q = parse_qs(p.query)
+            if (q.get('on') or [''])[0] == '1': PIDX['env'] = {'PODCASTINDEX_KEY': 'fake-key', 'PODCASTINDEX_SECRET': 'fake-secret'}
+            elif (q.get('on') or [''])[0] == '0': PIDX['env'] = {}
+            if q.get('reset'): PIDX['calls'].clear(); import music_cache; music_cache.MEM.clear()
+            return self.json({'ok': True, 'on': bool(PIDX['env']), 'calls': PIDX['calls']})
+        if p.path == '/api/listen' and (parse_qs(p.query).get('pidx') or [''])[0]:
+            status, ctype, body, cache = listen.handle(parse_qs(p.query), dict(PIDX['env']))
+            self.send_response(status); self.send_header('Content-Type', ctype); self.cors(); self.send_header('Content-Length', str(len(body))); self.end_headers(); self.wfile.write(body)
+            return
         if p.path == '/api/listen':                                           # today's listening: /__listen?mode=ok|down|junk|empty&delay=ms&fail=ID
             q = parse_qs(p.query)
             gid = (q.get('g') or [''])[0]
@@ -483,6 +532,7 @@ class H(BaseHTTPRequestHandler):
                 if (q.get('resolve') or [''])[0]:
                     title = (q.get('t') or [''])[0]
                     fresh = (q.get('fresh') or [''])[0] == '1'
+                    LISTEN['qs'].append('%s|%s' % (title, (q.get('q') or [''])[0]))
                     if UA:
                         LISTEN['log2'].append('resolve:' + title + (':fresh' if fresh else ''))
                     if LISTEN['rs'] == 'miss1' and not fresh:              # the first question comes back with a preview only (the source of whole songs was slow for a moment); the second (fresh=1) has the whole song
@@ -565,10 +615,12 @@ class H(BaseHTTPRequestHandler):
             if q.get('reset'):
                 LISTEN['asked'] = 0
                 LISTEN['log'].clear()
-                LISTEN['log2'].clear()
+                LISTEN['log2'].clear(); LISTEN['qs'].clear()
             return self.json({'ok': True})
         if p.path == '/__listen_log2':
             return self.json(LISTEN['log2'])
+        if p.path == '/__listen_qs':                                       # the quality (q=) of every resolve question the page asked
+            return self.json(LISTEN['qs'])
         if p.path == '/__listen_asked':
             return self.json(LISTEN['asked'])
         if p.path == '/__listen_log':
