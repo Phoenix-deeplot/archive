@@ -2360,6 +2360,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
     <div class="plp-set" id="plSetSheet" hidden>
       <div class="plp-set-h"><b data-i="plSetT">播放设置</b><button class="plp-ic" type="button" data-plp="setx" data-i-aria="plSetClose"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div class="plp-row"><div class="l" data-i="plSrcL">音源</div><div class="d" data-i="plSrcD">VIP 歌曲只有很大的整首文件：前两项都会放整首，“只用免费合规源”不放，只有 30 秒试听</div><div class="pl-chips" id="plSrcs"></div></div>
+      <div class="plp-row"><div class="l" data-i="plQL">音质</div><div class="d" data-i="plQD">一首歌：标准约 4 MB，高约 10 MB，无损约 30–50 MB；手机流量下打开“省流量”时一律用标准</div><div class="pl-chips" id="plQs"></div></div>
       <div class="plp-row plp-tg"><div><div class="l" data-i="plDataL">手机流量下小字提示</div><div class="d" data-i="plDataD">用手机流量放大文件（无损约 30–50 MB）时，播放条上写一句；这首歌有小文件的音源就先用它</div></div><button class="plp-sw" type="button" id="plDataSw" role="switch" data-i-aria="plDataL"></button></div>
       <div class="plp-row"><div class="l" data-i="plSleep">定时关闭</div><div class="pl-chips" id="plSleeps"></div></div>
       <div class="plp-row plp-tg" id="plLyrRow" hidden><div><div class="l" data-i="plLyrL">显示歌词</div><div class="d" data-i="plLyrD">有歌词的歌，在播放列表旁边多一格“歌词”</div></div><button class="plp-sw" type="button" id="plLyrSw" role="switch" data-i-aria="plLyrL"></button></div>
@@ -3165,8 +3166,8 @@ Object.assign(I18N.zh,{sortBy:v=>`排序：${v}`, sortBooks:'推荐'});
 Object.assign(I18N.en,{sortBy:v=>`Sort: ${v}`, sortBooks:'Picks'});
     Object.assign(I18N.zh,{lpPK_scene:'场景', lpPK_style:'风格', lpPK_list:'歌单'});
     Object.assign(I18N.en,{lpPK_scene:'SCENE', lpPK_style:'STYLE', lpPK_list:'PLAYLIST'});
-    Object.assign(I18N.zh,{plFinding:'正在找音源…', lsWholeS:'整首', lsmBigS:'约 30 MB', plLyrT:'歌词', plLyrL:'显示歌词', plLyrD:'有歌词的歌，在播放列表旁边多一格“歌词”', plLyrFrom:v=>`歌词来自 ${v}`, lpSearch:'搜索', lpSearchPh:'搜索歌曲或歌手', lpSearchHint:'输入歌名或歌手，至少两个字；每首会标出是整首还是试听', lpSearching:'搜索中…', lpSearchErr:'搜索暂时不可用', lpSearchNone:v=>`没有找到“${v}”`, lpSearchPartial:'有些来源没有及时回应，先给你看这些', lpSearchHist:'搜索历史', lpSearchClear:'清除', lsmWhole:'找整首', lsmSrc:'换音源', lsmFinding:'正在找整首…', lsmNoWhole:'没找到整首', lsmWholeDone:'已换成整首', lsmSrcDone:v=>`已换成 ${v}`, lsmNoSrc:'这首歌暂时只有一个音源', lsmFindMore:'再找找其他音源', lsmBusy:'正在找音源…', srcN_bodian:'波点音乐', srcN_netease:'网易云音乐', srcN_audius:'Audius', srcN_jamendo:'Jamendo', srcN_apple:'Apple Music', srcN_deezer:'Deezer', lpAskT:'你爱听什么？', lpAskD:'选几个，推荐会更准。只记在这台设备上。', lpAskGo:'好了', lpAskSkip:'先不用', askPop:'流行', askRock:'摇滚', askHiphop:'说唱', askElec:'电子', askJazz:'爵士', askClassic:'古典', askFolk:'民谣', askCn:'华语', askJpKr:'日韩', askWest:'欧美'});
-    Object.assign(I18N.en,{plFinding:'Finding a sound…', lsWholeS:'Full', lsmBigS:'about 30 MB', plLyrT:'Lyrics', plLyrL:'Show lyrics', plLyrD:'For songs that have lyrics, a “Lyrics” tab next to the queue', plLyrFrom:v=>`Lyrics from ${v}`, lpSearch:'Search', lpSearchPh:'Search songs or artists', lpSearchHint:'Type a song or an artist, two letters at least; each result says whether it is a full song or a preview', lpSearching:'Searching…', lpSearchErr:'Search is not available right now', lpSearchNone:v=>`Nothing found for “${v}”`, lpSearchPartial:'Some sources did not answer in time; here is what came in', lpSearchHist:'Recent searches', lpSearchClear:'Clear', lsmWhole:'Find the full song', lsmSrc:'Change source', lsmFinding:'Looking for the full song…', lsmNoWhole:'No full song found', lsmWholeDone:'Switched to the full song', lsmSrcDone:v=>`Switched to ${v}`, lsmNoSrc:'This song has only one source for now', lsmFindMore:'Look for other sources', lsmBusy:'Looking for sources…', srcN_bodian:'Bodian', srcN_netease:'NetEase Cloud Music', srcN_audius:'Audius', srcN_jamendo:'Jamendo', srcN_apple:'Apple Music', srcN_deezer:'Deezer', lpAskT:'What do you like to hear?', lpAskD:'Pick a few and the picks get better. Kept on this device only.', lpAskGo:'Done', lpAskSkip:'Not now', askPop:'Pop', askRock:'Rock', askHiphop:'Hip-hop', askElec:'Electronic', askJazz:'Jazz', askClassic:'Classical', askFolk:'Folk', askCn:'Chinese', askJpKr:'Japan & Korea', askWest:'Western'});
+    Object.assign(I18N.zh,{plBuffering:'正在缓冲…', plQL:'音质', plQD:'一首歌：标准约 4 MB，高约 10 MB，无损约 30–50 MB；手机流量下打开“省流量”时一律用标准', plQ_low:'标准 128k', plQ_high:'高 320k', plQ_lossless:'无损', plFinding:'正在找音源…', lsWholeS:'整首', lsmBigS:'约 30 MB', plLyrT:'歌词', plLyrL:'显示歌词', plLyrD:'有歌词的歌，在播放列表旁边多一格“歌词”', plLyrFrom:v=>`歌词来自 ${v}`, lpSearch:'搜索', lpSearchPh:'搜索歌曲或歌手', lpSearchHint:'输入歌名或歌手，至少两个字；每首会标出是整首还是试听', lpSearching:'搜索中…', lpSearchErr:'搜索暂时不可用', lpSearchNone:v=>`没有找到“${v}”`, lpSearchPartial:'有些来源没有及时回应，先给你看这些', lpSearchHist:'搜索历史', lpSearchClear:'清除', lsmWhole:'找整首', lsmSrc:'换音源', lsmFinding:'正在找整首…', lsmNoWhole:'没找到整首', lsmWholeDone:'已换成整首', lsmSrcDone:v=>`已换成 ${v}`, lsmNoSrc:'这首歌暂时只有一个音源', lsmFindMore:'再找找其他音源', lsmBusy:'正在找音源…', srcN_bodian:'波点音乐', srcN_netease:'网易云音乐', srcN_audius:'Audius', srcN_jamendo:'Jamendo', srcN_apple:'Apple Music', srcN_deezer:'Deezer', lpAskT:'你爱听什么？', lpAskD:'选几个，推荐会更准。只记在这台设备上。', lpAskGo:'好了', lpAskSkip:'先不用', askPop:'流行', askRock:'摇滚', askHiphop:'说唱', askElec:'电子', askJazz:'爵士', askClassic:'古典', askFolk:'民谣', askCn:'华语', askJpKr:'日韩', askWest:'欧美'});
+    Object.assign(I18N.en,{plBuffering:'Buffering…', plQL:'Quality', plQD:'Per song: standard about 4 MB, high about 10 MB, lossless 30–50 MB; on mobile data with “spare data” on, always standard', plQ_low:'Standard 128k', plQ_high:'High 320k', plQ_lossless:'Lossless', plFinding:'Finding a sound…', lsWholeS:'Full', lsmBigS:'about 30 MB', plLyrT:'Lyrics', plLyrL:'Show lyrics', plLyrD:'For songs that have lyrics, a “Lyrics” tab next to the queue', plLyrFrom:v=>`Lyrics from ${v}`, lpSearch:'Search', lpSearchPh:'Search songs or artists', lpSearchHint:'Type a song or an artist, two letters at least; each result says whether it is a full song or a preview', lpSearching:'Searching…', lpSearchErr:'Search is not available right now', lpSearchNone:v=>`Nothing found for “${v}”`, lpSearchPartial:'Some sources did not answer in time; here is what came in', lpSearchHist:'Recent searches', lpSearchClear:'Clear', lsmWhole:'Find the full song', lsmSrc:'Change source', lsmFinding:'Looking for the full song…', lsmNoWhole:'No full song found', lsmWholeDone:'Switched to the full song', lsmSrcDone:v=>`Switched to ${v}`, lsmNoSrc:'This song has only one source for now', lsmFindMore:'Look for other sources', lsmBusy:'Looking for sources…', srcN_bodian:'Bodian', srcN_netease:'NetEase Cloud Music', srcN_audius:'Audius', srcN_jamendo:'Jamendo', srcN_apple:'Apple Music', srcN_deezer:'Deezer', lpAskT:'What do you like to hear?', lpAskD:'Pick a few and the picks get better. Kept on this device only.', lpAskGo:'Done', lpAskSkip:'Not now', askPop:'Pop', askRock:'Rock', askHiphop:'Hip-hop', askElec:'Electronic', askJazz:'Jazz', askClassic:'Classical', askFolk:'Folk', askCn:'Chinese', askJpKr:'Japan & Korea', askWest:'Western'});
     Object.assign(I18N.zh,{plDataL:'手机流量下小字提示', plDataD:'用手机流量放大文件（无损约 30–50 MB）时，播放条上写一句；这首歌有小文件的音源就先用它', plCellular:v=>`手机流量 · ${v}`});
     Object.assign(I18N.en,{plDataL:'Say so on mobile data', plDataD:'When a big file (lossless, 30–50 MB) plays on mobile data the bar says so in small letters; a small source of the song, if there is one, comes first', plCellular:v=>`Mobile data · ${v}`});
     Object.assign(I18N.zh,{abTab:'有声书', abTitle:'有声书', abIntro:'有头有尾的书，一章一章往后听，记住听到哪里。这里只收公版和电台自己的节目。', abNone:'有声书暂时看不了', abChapters:n=>`${n} 章`, abHours:h=>`${h} 小时`, abMins:m=>`${m} 分钟`, abGoLast:n=>`接着听 · 第 ${n} 章`, abGoStart:'从头听', abAt:n=>`听到第 ${n} 章`, abResume:(b,n)=>`接着听《${b}》第 ${n} 章`, abHot:'热门', abErr:'这本书现在读不到', abStale:'这本书现在读不到最新的，先用上次读到的。', abRtP:'公版：文字已进入公共领域', abRtB:'电台自己的节目', abFrom:v=>`声音来自 ${v}`, abGlobal:'海外', abGlobalTip:'声音在国外的服务器上，在中国大陆可能很慢', abChFail:v=>`《${v}》这一章放不了`, abRetry:'重试'});
@@ -5752,12 +5753,15 @@ $('#introLink').addEventListener('click',()=>{ document.body.classList.remove('d
    The sound is played from where its publisher put it (nothing passes through this site, nothing is stored); what is kept here is the list, the speed, the volume and how far every episode was heard (this browser only). */
 const PL_BACK=15, PL_FWD=30, PL_RATES=[.75,1,1.25,1.5,1.75,2], PL_SLEEPS=[0,15,30,60,-1], PL_KEEP=400;
 const PL_MODES=['list','one','shuffle','order'], PL_SRCS=['whole','speed','free'], PL_FREE=new Set(['audius','jamendo','apple','deezer']);          // play modes (music only); which sounds to prefer; the sources that are free to play (Apple and Deezer: the 30-second previews they publish)
-const PL_STALL_MS=Math.max(1500,+LS.get('plStallMs',8000)||8000);                                     // a sound that has not begun to play after this long is given up for the next one of the song
+const PL_STALL_MS=Math.max(1500,+LS.get('plStallMs',15000)||15000);                                     // a sound that has not begun to play after this long is given up for the next one of the song
 const plAudio=$('#plAudio'), plDlg=$('#plDlg');
-const pl={q:[], i:-1, rate:1, sleepAt:0, sleepEnd:false, sleepMin:0, loaded:'', want:0, savedAt:0, shown:'', drag:false, mode:'list', cands:[], ci:0, stallT:0, hist:[], bigOk:new Set(), pre:'', preA:null};              // q: ids of the episodes; q[i] is the one in the bar
+const pl={buf:false, stallMore:false, q:[], i:-1, rate:1, sleepAt:0, sleepEnd:false, sleepMin:0, loaded:'', want:0, savedAt:0, shown:'', drag:false, mode:'list', cands:[], ci:0, stallT:0, hist:[], bigOk:new Set(), pre:'', preA:null};              // q: ids of the episodes; q[i] is the one in the bar
 pl.mode=(m=>PL_MODES.includes(m)?m:'list')(LS.get('plMode','list'));
-const plSet=(s=>({src:PL_SRCS.includes(s.src)?s.src:'whole', data:s.data!==false, lyr:s.lyr!==false}))(LS.get('plSet',{}) || {});          // the few settings of the player: which sounds to prefer, spare the mobile data, show the words
-const plSetSave=()=>LS.set('plSet',{src:plSet.src, data:plSet.data, lyr:plSet.lyr});
+['playing','canplay','pause','error','emptied'].forEach(ev=>plAudio.addEventListener(ev,()=>{ if(pl.buf){ pl.buf=false; plRender(); } }));          // ("buffering" is said from the press until the sound plays)
+const PL_QS=['low','high','lossless'];                                                              // the quality of a whole song asked of the service (`q=`): standard 128k, high 320k, lossless
+const plSet=(s=>({src:PL_SRCS.includes(s.src)?s.src:'whole', data:s.data!==false, lyr:s.lyr!==false, q:PL_QS.includes(s.q)?s.q:'high'}))(LS.get('plSet',{}) || {});          // the few settings of the player: which sounds to prefer, spare the mobile data, show the words
+const plSetSave=()=>LS.set('plSet',{src:plSet.src, data:plSet.data, lyr:plSet.lyr, q:plSet.q});
+const plQuality=()=>plSet.data && plCellular() ? 'low' : plSet.q;                                      // (spare the mobile data: the small file, whatever was chosen)
 const fmtDur=s=>{ s=Math.max(0,Math.floor(+s||0)); const h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0'); };
 function plAudioOf(it){ return it && it.type==='link' && it.audio && (httpUrl(it.audio.url) || it.need) ? it.audio : null; }          // (a song that has no sound yet is in the list all the same: its sound is found when it is its turn)
 const plStale=it=>!!it && it.rsExp>0 && Date.now()>it.rsExp;
@@ -5807,7 +5811,7 @@ function plNav(){ $('#plPrev').disabled = pl.i<0; $('#plNext').disabled = pl.i<0
 function plTick(){
   const it=plCur(); if(!it) return; const a=plAudioOf(it), cur=pl.loaded?(plAudio.currentTime||0):pl.want, dur=pl.loaded && plAudio.duration>0 && isFinite(plAudio.duration) ? plAudio.duration : (a.dur||0);
   const tm=fmtDur(cur)+(dur?' / '+fmtDur(dur):''), v=dur?Math.round(Math.min(cur/dur,1)*1000):0;
-  $('#plSub').innerHTML=`<span class="pl-show">${esc(plShow(it))}</span><span class="pl-tm"> · ${esc(pl.find===it.id ? t('plFinding') : tm)}</span>${(c=>c && pl.loaded===it.id && plSave3(c) ? `<span class="pl-cell"> · ${esc(t('plCellular', c.size>0 ? Math.max(1,Math.round(c.size/1048576))+' MB' : t('lsmBigS')))}</span>` : '')(pl.cands[pl.ci])}`;
+  $('#plSub').innerHTML=`<span class="pl-show">${esc(plShow(it))}</span><span class="pl-tm"> · ${esc(pl.find===it.id ? t('plFinding') : pl.buf && pl.loaded===it.id ? t('plBuffering') : tm)}</span>${(c=>c && pl.loaded===it.id && plSave3(c) ? `<span class="pl-cell"> · ${esc(t('plCellular', c.size>0 ? Math.max(1,Math.round(c.size/1048576))+' MB' : t('lsmBigS')))}</span>` : '')(pl.cands[pl.ci])}`;
   $('#plT0').textContent=fmtDur(cur); $('#plT1').textContent=dur?fmtDur(dur):'--:--'; plLyrFollow(it);
   if(!pl.drag){ $('#plSeek').value=v; $('#plSeekD').value=v; }
   if(plDlg.open){ $('#plDT0').textContent=fmtDur(cur); $('#plDT1').textContent=dur?fmtDur(dur):'--:--'; }
@@ -5841,7 +5845,9 @@ function plStart(go){                                                           
   plAudio.addEventListener('loadedmetadata',meta);
   if(go){
     const p=plAudio.play(); if(p && p.catch) p.catch(()=>{ plToggleIcon(); });
-    pl.stallT=setTimeout(()=>{ if(pl.loaded===id && plAudio.readyState<3 && !plAudio.paused) plTrouble(id,'stall'); },PL_STALL_MS);
+    pl.stallMore=false; pl.buf=true; plRender();
+    const stall=()=>{ if(pl.loaded!==id || plAudio.readyState>=3 || plAudio.paused) return; if(!pl.stallMore && plAudio.networkState===2 && plAudio.buffered.length>0){ pl.stallMore=true; pl.stallT=setTimeout(stall,Math.round(PL_STALL_MS/2)); return; } plTrouble(id,'stall'); };          // (a slow start whose first bytes have come in, such as Audius, is waited for once more)
+    pl.stallT=setTimeout(stall,PL_STALL_MS);
   }
 }
 function plTrouble(id, why){                                                                          // this sound does not play (an error, nothing for a few seconds, a length that is not the song's): the next sound of the song; none left: the song is given up (or, if it is only slow, waited for)
@@ -5881,7 +5887,7 @@ function plRetryWhole(id){                                                      
   it.rsRetry=true; x.rsRetry=true;
   setTimeout(()=>{ plResolve(id,'fresh').then(()=>{
     const k=pl.q.indexOf(id), cur=plItem(id);
-    if(k>=0 && pl.i===k && cur && pl.loaded===id && plAudio.currentTime<12 && !pl.cands.some(c=>c.k==='full') && plCands(cur).some(c=>c.k==='full')) plSwitch(id);
+    if(k>=0 && pl.i===k && cur && pl.loaded===id && plAudio.currentTime<25 && !pl.cands.some(c=>c.k==='full') && plCands(cur).some(c=>c.k==='full')) plSwitch(id);
   }); },2500);
 }
 function plFinding(i, go, start, force){                                                                      // the song has no sound (yet): the service is asked for one, then the song is loaded
@@ -5892,12 +5898,12 @@ function plFinding(i, go, start, force){                                        
   const fin=late=>{
     const k=pl.q.indexOf(id), cur=plItem(id); if(k<0 || pl.i!==k || !cur) return;                      // (another song was chosen meanwhile)
     if(!done){ done=true; if(pl.find===id) pl.find=''; if(!cur.need && plCands(cur).length) plLoad(k,go,start); else { plTick(); plFailed(id); } return; }
-    if(late && pl.loaded===id && plAudio.currentTime<12 && !pl.cands.some(c=>c.k==='full') && plCands(cur).some(c=>c.k==='full')) plSwitch(id);          // (the whole song was found after the preview began)
+    if(late && pl.loaded===id && plAudio.currentTime<25 && !pl.cands.some(c=>c.k==='full') && plCands(cur).some(c=>c.k==='full')) plSwitch(id);          // (the whole song was found after the preview began)
   };
   plResolve(id,force).then(()=>{ fin(done); plRetryWhole(id); });
   if(soft) setTimeout(()=>{ if(!done) fin(false); },PL_UP_MS);
 }
-const PL_UP_MS=Math.max(500,+LS.get('plUpMs',4000)||4000);
+const PL_UP_MS=Math.max(500,+LS.get('plUpMs',6000)||6000);
 function plFailed(id){
   const it=plItem(id); pl.loaded=''; pl.want=0; plToggleIcon(); plMarkCards();
   if(id.startsWith('tmp:ls:ab:') && it){ toast(t('abChFail',cut(it.title,24)), t('abRetry'), ()=>{ const k=pl.q.indexOf(id); if(k>=0) plLoad(k,true); }); return; }          // (a chapter of an audiobook that does not play is not skipped: a book is heard in order; the reader may try again)
@@ -5969,6 +5975,22 @@ function lpWarm(row){
 }
 document.addEventListener('pointerover',e=>{ const b=e.target.closest && e.target.closest('.ls-main[data-ls-go]'); if(!b) return; clearTimeout(lpWarmT); lpWarmT=setTimeout(()=>lpWarm(b),180); },{passive:true});
 document.addEventListener('pointerout',()=>clearTimeout(lpWarmT),{passive:true});
+/* the rows that stay on the screen for a moment (two looks, about 800 ms): the songs that have only a preview are looked for beforehand, one or two at a time, once each (not on mobile data with "spare data" on) */
+const lpPre={seen:new Set(), done:new Set(), busy:0};
+function lpPreScan(){
+  const L=state.lp; if(!L.v2 || document.hidden || lpPre.busy>=2 || (plSet.data && plCellular())) return;
+  const now=new Set();
+  document.querySelectorAll('.ls-main[data-ls-go]').forEach(row=>{
+    const r=row.getBoundingClientRect(); if(!r.height || r.bottom<0 || r.top>innerHeight) return;
+    const id=row.dataset.lsGo; now.add(id);
+    if(!lpPre.seen.has(id) || lpPre.busy>=2 || lpPre.done.has(id)) return;
+    const x=lpSeen.get(id); if(!x || x.pod || x.mode!=='stream' || !lpUpgrade(x) || L.rsDone.has(String(x.id))) return;
+    lpPre.done.add(id); lpPre.busy++;
+    lpResolve(x).then(res=>{ if(res && res.cands.length){ lpApplyResolve(x,null,res); L.rsDone.add(String(x.id)); } }).catch(()=>{}).finally(()=>{ lpPre.busy--; });
+  });
+  lpPre.seen=now;
+}
+setInterval(lpPreScan,800);
 document.addEventListener('touchstart',e=>{ const b=e.target.closest && e.target.closest('.ls-main[data-ls-go]'); if(b) lpWarm(b); },{passive:true});
 function plStop(){
   plAudio.pause(); plAudio.removeAttribute('src'); plAudio.load();
@@ -6017,6 +6039,7 @@ function plSheet(){                                                             
   $('#plRates').innerHTML=PL_RATES.map(r=>`<button type="button" data-plrate="${r}" aria-pressed="${r===pl.rate}">${r}×</button>`).join('');
   $('#plSleeps').innerHTML=PL_SLEEPS.map(m=>`<button type="button" data-plsleep="${m}" aria-pressed="${m===pl.sleepMin}">${esc(m===0?t('plSleepOff'):m<0?t('plSleepEnd'):t('plSleepMin',m))}</button>`).join('');
   $('#plSrcs').innerHTML=PL_SRCS.map(s=>`<button type="button" data-plsrc="${s}" aria-pressed="${s===plSet.src}">${esc(t('plSrc_'+s))}</button>`).join('');
+  $('#plQs').innerHTML=PL_QS.map(q=>`<button type="button" data-plq="${q}" aria-pressed="${q===plSet.q}">${esc(t('plQ_'+q))}</button>`).join('');
   const sw=$('#plDataSw'); sw.setAttribute('aria-checked',String(plSet.data)); sw.classList.toggle('on',plSet.data);
   $('#plRatesRow').hidden=plIsMusic(it); $('#plQn').textContent=pl.q.length ? t(plIsMusic(it)?'plQnSongs':'plQnEps',pl.q.length) : '';
   $('#plLyrRow').hidden=!(plIsMusic(it) && state.lp.v2); { const w=$('#plLyrSw'); w.setAttribute('aria-checked',String(plSet.lyr)); w.classList.toggle('on',plSet.lyr); }
@@ -6124,6 +6147,7 @@ plDlg.addEventListener('click',e=>{
   const p=e.target.closest('[data-plp]');
   if(p){ const k=p.dataset.plp; if(k==='collapse') plDlg.close(); else { const open=k==='set' ? $('#plSetSheet').hidden : false; $('#plSetSheet').hidden=!open; $('#plSetBtn').setAttribute('aria-expanded',String(open)); } return; }
   const sr=e.target.closest('[data-plsrc]'); if(sr){ plSet.src=sr.dataset.plsrc; plSetSave(); plSheet(); return; }
+  const sq=e.target.closest('[data-plq]'); if(sq){ plSet.q=sq.dataset.plq; plSetSave(); if(state.lp.rs) state.lp.rs.clear(); plSheet(); return; }          // (the sounds that were found are of the other quality: asked again when they are needed)
   if(e.target.closest('#plDataSw')){ plSet.data=!plSet.data; plSetSave(); plSheet(); return; }
   if(e.target.closest('#plLyrSw')){ plSet.lyr=!plSet.lyr; plSetSave(); plSheet(); return; }
   const qt=e.target.closest('[data-plq]'); if(qt){ pl.qtab=qt.dataset.plq==='lyr' ? 'lyr' : 'q'; LS.set('plQTab',pl.qtab); plSheet(); return; }
@@ -8011,7 +8035,7 @@ async function lpResolve(x, force){                                             
   const api=listenApi(), L=state.lp; if(!api || !L.v2 || !x) return null;
   const hit=L.rs.get(x.id); if(hit && !force && Date.now()<hit.exp) return hit.r;
   try{
-    const u=api+'?resolve=1&id='+encodeURIComponent(x.id)+'&t='+encodeURIComponent(x.title)+'&a='+encodeURIComponent(x.artist||'')+'&d='+(x.dur||0)+'&lang='+state.lang+'&region='+lpRegionPref()+(force==='fresh' ? '&fresh=1' : '');
+    const u=api+'?resolve=1&id='+encodeURIComponent(x.id)+'&t='+encodeURIComponent(x.title)+'&a='+encodeURIComponent(x.artist||'')+'&d='+(x.dur||0)+'&lang='+state.lang+'&region='+lpRegionPref()+'&q='+plQuality()+(force==='fresh' ? '&fresh=1' : '');
     const r=await fetch(u,{credentials:'omit'}), d=await r.json().catch(()=>null);
     if(!d || d.ok!==true || !Array.isArray(d.cands)) return null;
     const out={cands:d.cands.slice(0,8).map(lpCleanCand).filter(c=>c && c.audio), ttl:Math.max(1,Math.min(3600,+d.ttl||600)), lyrics:lpCleanLyrics(d.lyrics)};
