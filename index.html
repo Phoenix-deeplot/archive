@@ -6399,7 +6399,7 @@ async function glFile(name, style, m){                                          
   const p=(async()=>{ try{
     const r=await fetch(glUrl(name),{cache:'no-cache',credentials:'omit'}); if(!r.ok) throw new Error(r.status);
     const d=await r.json(); if(!d || d.v!==1 || !Array.isArray(d.items)) throw new Error('format');
-    return d.items.slice(0,200).map(x=>glClean(x,style,m)).filter(Boolean);
+    return d.items.slice(0,1000).map(x=>glClean(x,style,m)).filter(Boolean);          // (a style holds about 500 and what is in a window besides; hot.json about 800)
   }catch(e){ G.files.delete(name); return null; } })();
   G.files.set(name,p); return p;
 }
