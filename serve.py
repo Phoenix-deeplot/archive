@@ -203,7 +203,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     # ---------- routes ----------
     def do_HEAD(self):
         if self._host_ok():
-            if urllib.parse.urlparse(self.path).path in ('/discover/', '/hot/', '/listen/', '/picks/books/', '/picks/articles/', '/watch/'):
+            if urllib.parse.urlparse(self.path).path in ('/discover/', '/hot/', '/listen/', '/picks/books/', '/picks/articles/', '/watch/', '/watch/gallery/'):
                 self.path = '/index.html'
             super().do_HEAD()
 
@@ -213,7 +213,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         route = urllib.parse.urlparse(self.path).path
         if route == '/api/list':
             return self._json({'mode': 'server', 'items': mark_duplicates(refresh()), 'directory': site_directory()})
-        if route in ('/discover/', '/hot/', '/listen/', '/picks/books/', '/picks/articles/', '/watch/'):
+        if route in ('/discover/', '/hot/', '/listen/', '/picks/books/', '/picks/articles/', '/watch/', '/watch/gallery/'):
             self.path = '/index.html'
         return super().do_GET()
 
