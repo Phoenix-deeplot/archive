@@ -30,7 +30,15 @@ def main():
         shutil.rmtree(dest, ignore_errors=True)
         shutil.copytree(src, dest)
         n += sum(len(files) for _, _, files in os.walk(dest))
-    print('galleries put into %s (%d files)' % (os.path.join(dist, 'dir'), n))
+    # the demo directory has a (fake) submission service, and the page would ask its (fake) relay for the pictures: here the pictures come from their own addresses (the machine has the internet, or a proxy)
+    import json
+    dj = os.path.join(dist, 'dir', 'directory.json')
+    with open(dj, encoding='utf-8') as f:
+        d = json.load(f)
+    d['img_api'] = ''
+    with open(dj, 'w', encoding='utf-8') as f:
+        json.dump(d, f, ensure_ascii=False, separators=(',', ':'))
+    print('galleries put into %s (%d files); the relay of the thumbnails is off in this demo' % (os.path.join(dist, 'dir'), n))
 
 
 if __name__ == '__main__':

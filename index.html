@@ -6352,7 +6352,7 @@ const glName = s => state.lang==='en' ? s.en : s.zh;
 /* the relay of the thumbnails (the service of the directory, /api/img): on a network that cannot reach the picture host (wallhaven's thumbnails time out in mainland China) the pictures come through it; the tile and the
    standard picture only, never the high-definition one. Without a relay, or when it does not answer, the picture's own address is used. */
 const GL_RELAY=['th.wallhaven.cc','konachan.net'];
-function imgApi(){ const d=state.dirData||{}, s=String(d.submit_api||''), a=String(d.img_api||(/\/submit\/?$/.test(s) ? s.replace(/\/submit\/?$/,'/img') : '')); return /^https:\/\//.test(a) || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(a) ? a : ''; }
+function imgApi(){ const d=state.dirData||{}, s=String(d.submit_api||''), a=typeof d.img_api==='string' ? d.img_api : (/\/submit\/?$/.test(s) ? s.replace(/\/submit\/?$/,'/img') : ''); return /^https:\/\//.test(a) || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(a) ? a : ''; }
 function glImg(u){ try{ const api=imgApi(); return api && GL_RELAY.includes(new URL(u).hostname) ? api+'?u='+encodeURIComponent(u) : u; }catch(e){ return u; } }
 const GL_WIN={day:['d'], week:['d','w'], month:['d','w','m']};          // (the window of a picture, "r" in the files: the narrowest of d = today, w = this week, m = this month; none = only in "all")
 function glSpanWant(){ return DIR_SPANS.includes(state.dSpans.gallery) ? state.dSpans.gallery : DIR_SPAN_DEFAULT.gallery; }
