@@ -2110,7 +2110,7 @@ body.reader-focus .reader-mobile-nav{display:none!important}
 body.drawer .player,body.drawer .pl-mini{z-index:18}
 
 /* ===== shell2 (?shell=2): the side list can be hidden; on a phone a bottom bar, one strip of sections, a filter panel, a "me" list for the settings ===== */
-.tabbar,.strip,.st-tools,.fl-panel,.set-btn,.lang-top,.th-top,.set-title,.side-toggle,.sheet,.tag-btn,.tag-pop,.fab-lbl{display:none}
+.tabbar,.strip,.st-tools,.fl-panel,.set-btn,.lang-top,.th-top,.set-title,.side-toggle,.sheet,.tag-btn,.tag-pop,.fab-lbl,#topTabs{display:none}
 body.shell2 #noteBtn{display:none}                                          /* (writing a note is the round button at the corner, or the + of a phone: the pen in the top bar said the same as "add") */
 .sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:1px solid rgba(127,127,127,.4)}
 .sw-classic{background:#1F7A6D}.sw-dark{background:#1B2125}.sw-cloud{background:#D8363A}
@@ -2126,6 +2126,16 @@ body.dir-audio .dir-line{display:none}                          /* (its only con
   body.shell2.side-off .side{display:none}
   body.shell2.side-off.has-player .player{left:0}
   body.shell2.side-off.has-player .pl-mini{left:max(12px,env(safe-area-inset-left))}
+  body.shell2.side-off .main{padding-left:max(clamp(16px,3.2vw,44px),calc((100% - 1280px)/2));padding-right:max(clamp(16px,3.2vw,44px),calc((100% - 1280px)/2))}          /* (the side list is hidden: the page (1280 px at most) stands in the middle, not at the left with a blank at the right) */
+  body.shell2.side-off.in-dir #topTabs{display:flex;align-items:center;flex:1 1 auto;min-width:0}
+  body.shell2.side-off.in-dir .toolbar{flex-shrink:0}          /* (the sections of the public space: the same elements as the side list, moved here by shLayout) */
+  body.shell2.side-off.in-dir .search{flex:0 1000 360px;min-width:150px}          /* (the search gives way first, down to 150 px; only then do the pills slide) */
+  #topTabs .cats{display:flex;flex-direction:row;align-items:center;gap:6px;margin:0;min-width:0;padding:2px 0;overflow-x:auto;scrollbar-width:none}
+  #topTabs .cats::-webkit-scrollbar{display:none}
+  #topTabs .cat-btn{flex:0 0 auto;width:auto;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:4px 14px;border:1px solid var(--rule);border-radius:999px;background:var(--bg);color:var(--ink);font-size:14px;text-decoration:none;white-space:nowrap;box-shadow:none}
+  #topTabs .cat-btn:hover{background:var(--surface)}
+  #topTabs .cat-btn[aria-current="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:500;box-shadow:none}
+  #topTabs .cat-btn .dot,#topTabs .cat-btn .n,#topTabs .cat-btn[data-dtype]{display:none}          /* (six sections: no dots, no counts, and not the other types nor "all") */
   body.shell2 .view-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;min-height:76px;box-sizing:border-box}          /* (76 px: the height of the heading with the controls of my shelf in it: the list under it does not jump when the section changes) */
   body.shell2 .vh-ctl{display:block;padding-bottom:6px}
   body.shell2 .dir-line .ctl-box{margin-left:auto}
@@ -2294,6 +2304,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
         <button class="ft" type="button" id="ftBtn" aria-pressed="false" data-i="ftLabel" data-i-aria="ftTip" hidden>搜正文</button>
         <div class="q-hist" id="qHist" hidden></div>
       </div>
+      <div id="topTabs"></div>
       <div class="toolbar">
         <div class="seg lf-one" role="group" id="langFilter" aria-label="Content language">
           <button type="button" id="lfBtn" aria-pressed="false">全部</button>
@@ -11910,7 +11921,8 @@ function shLayout(){
   qScopeSync();
   const b=document.body, on=shOn(), phone=on && SH_PHONE.matches, shelf=on && !dirOn(), lab=$('.side-scroll>.dir-label');
   b.classList.toggle('shell2',on); b.classList.toggle('sh-phone',phone); b.classList.toggle('sh-shelf',shelf); b.classList.toggle('side-off',on && !!LS.get('sideOff',0));
-  shMove($('#cats'), phone ? $('#stripIn') : $('.side-scroll'), phone ? $('#colChip') : lab);
+  const fold=on && !phone && b.classList.contains('side-off') && dirOn();          // (the side list is hidden in the public space: its sections go to the top bar)
+  shMove($('#cats'), phone ? $('#stripIn') : fold ? $('#topTabs') : $('.side-scroll'), phone ? $('#colChip') : fold ? null : lab);
   shMove($('#colNav'), phone ? $('#colPop') : $('.side-scroll'), phone ? null : $('#cats'));
   b.classList.toggle('in-dir',dirOn());
   shMove($('#dirBar'), $('.main'), $('#recoBanner'));
