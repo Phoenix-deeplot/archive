@@ -129,10 +129,16 @@
 
 ### claude
 
-- 2026-11-11 设计写好，样本页已做，等用户确认。
+- 2026-11-11 设计写好，样本页已做，等用户确认；用户确认后开工。
+- 2026-11-11 **P1–P3 做完并合并**（shelf-directory `claude/gallery-builder`、my-archive `claude/gallery-page`）：
+  - 构建器 `gallery.py`：wallhaven（一年的周热门榜，按收藏数）、Konachan（sfw 域名，按分数）、堂网（壁纸、海报）；约 28 个风格；每个图集探测后才进库；一次读取写页面用的 JSON 和每个图集一个静态 RSS；每张图有 src / mid / hd 三个地址；权重（堂网 0.6、Konachan 0.9）；订阅目录多 29 个图集订阅源；成人可选一级（wallhaven 只问 purity 100 / 010，永远不问第三位）只写进 `mature/`，默认文件和订阅目录里没有，`docs/robots.txt` 不让收录。NASA 图集不做（接口回占位图，用户也不要）。
+  - 统计服务：`k:"pic"`（看大图、喜欢、下载 `dl`），回答多 `pictures`。
+  - 页面：“看什么”两个标签（视频 | 图集），视频按平台、没有栏目 / 平台切换；图集：两行分组 / 风格、瀑布流、和视频页同一个单点排序按钮（热度 / 最新）、瓦片 ♥ 和“我喜欢的”、大图查看（先标准图，点“高清”才加载高清；标准图可下载，高清图下载是锁，登录后才开放；“登录后才自动高清”，现在不用改）、画布显示（拦住“图片另存为”）、计数显示（满 5 才显示）、18+ 开关、发现首页 3 个图集；页面上没有说明文字（用户要求）。
+  - 测试：`test_gallery`（19）、`test_stat`、`test_catalog`；`s_gallery` 60 项；`s_dir`、`s_hotpage`、`s_first`、`s_mobile` 的失败在主干上同样存在。
+  - 没做：P4 令牌来源（Pixiv、X、Instagram：等用户自己试配）；P5 有声书和书单；高清图真正的防盗（要“登录后才给原图地址”的接口）；`registry/gallery_block.json`（下架名单）。
 
 ## 11. 合并记录
 
-- 合并顺序：
-- 合并后的测试结果：
-- 删除的分支和 worktree：
+- 合并顺序：shelf-directory 先、my-archive 后（2026-11-11）；shelf-directory 合并后全套 1025 个测试，只有已知的 7 个失败（合并时 `test_workflows` 发现 pool.yml 里一个步骤名带冒号，已改正再合并）。
+- 合并后的测试结果：见本节下面和 my-archive 合并提交的说明。
+- 删除的分支和 worktree：`claude/gallery-builder`、`claude/gallery-page` 和它们的 worktree 合并后删除。
