@@ -507,6 +507,8 @@ body.dir-gallery .ctl-box,body.dir-gallery .dir-line{display:none}
 .gl-seg{display:inline-flex;margin:0 0 10px;border:1px solid var(--rule);border-radius:999px;overflow:hidden;background:var(--surface)}
 .gl-seg a{display:inline-flex;align-items:center;min-height:40px;padding:0 20px;font-size:14.5px;color:var(--muted);text-decoration:none}
 .gl-seg a[aria-selected="true"]{background:var(--ink);color:var(--bg);font-weight:600}
+.gl-foot{margin:22px 0 8px;text-align:center}.gl-foot .link-btn{min-height:40px;border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;text-decoration:underline;cursor:pointer}
+body.gl-mature #publicAdRail,body.gl-mature .ad-rail{display:none!important}
 .gl-note{margin:2px 0 10px;font-size:13px;line-height:1.5;color:var(--muted)}
 .gl-state{margin:28px 0;color:var(--muted)}
 .gl-wall{column-count:2;column-gap:8px}
@@ -4653,7 +4655,7 @@ function render(){
   syncSubscribe();
   if(dirMode){ document.body.classList.remove('in-reco'); $('#shelfTypeFilters').hidden=true; $('#colRow').hidden=true; $('#colNav').hidden=true; $('#recoPane').hidden=true; $('#recoBanner').hidden=true; renderDir(); updNoteSync(); renderPublicAd(); syncReader(); poolHitsSync(); return; }
   renderPublicAd(); document.documentElement.classList.remove('ptr');
-  $('#moreRow').hidden=true; $('#dirLabel').textContent=t('dir'); $('#dirBar').hidden=true; document.body.classList.remove('dir-discover','dir-hot','dir-listen','dir-audio','dir-watch','dir-books','dir-gallery'); $('#dirReco').hidden=true; $('#dirReco').innerHTML='';          // (the directory's home page is made again when it is shown: its cards must not linger behind the shelf)
+  $('#moreRow').hidden=true; $('#dirLabel').textContent=t('dir'); $('#dirBar').hidden=true; document.body.classList.remove('dir-discover','dir-hot','dir-listen','dir-audio','dir-watch','dir-books','dir-gallery','gl-mature'); $('#dirReco').hidden=true; $('#dirReco').innerHTML='';          // (the directory's home page is made again when it is shown: its cards must not linger behind the shelf)
 
   renderCols();                                                            // also settles which part of the shelf is shown, before anything below counts it
   if(state.mediaFilter==='gallery'){ state.mediaFilter='article'; LS.set('mediaFilter','article'); }
@@ -6293,26 +6295,29 @@ async function fsPoolSearch(raw){
    hot.json (the most popular of all). This page reads the index first, then the files of the styles it needs. A picture is a tile (its own proportions, so the wall does not jump); a press opens the viewer
    (the big picture, left / right, the page it came from, subscribe to its gallery, a heart). A search maps the words to the styles (their synonyms) and looks in the titles. The pictures stay on their
    source's server: the tiles ask for them without a referrer. Functions and state begin with "gl". */
-state.gl={idx:undefined, busy:false, style:'', files:new Map(), shown:40, list:[], view:-1, found:null};
+state.gl={idx:undefined, busy:false, style:'', files:new Map(), shown:40, list:[], view:-1, found:null, mature:LS.get('glMature',false)===true, mIdx:null};          // (mature: the reader switched the 18+ galleries on, in this browser)
 const GL_PAGE=40;
 Object.assign(I18N.zh,{
   glTitle:'图集', glVideos:'视频', glGalleries:'图集', glAll:'热门', glNote:'图片来自各来源的公开接口，归原站所有；点图看大图，可以订阅一个风格。', glNone:'这个风格里没有找到图。', glSearchNone:n=>`没有找到“${n}”的图集。试试风格名，比如 风景、二次元、极简。`,
   glLoading:'正在读取图集…', glFail:'图集暂时读不出来。', glRetry:'重试', glMore:n=>`再看 ${n} 张`, glFound:(n,q)=>`“${q}”：${n} 张`, glClose:'关闭', glPrev:'上一张', glNext:'下一张', glSource:'看原图页', glSub:'订阅这个风格',
-  glSubbed:'✓ 已订阅这个风格', glLike:'喜欢', glLiked:'取消喜欢', glFrom:'来自', glHome:'图集', glHomeMore:'看更多图集 ›', qGallery:'图集', qp_gallery:'搜图集：风格或关键词，比如 山、二次元、极简'
+  glSubbed:'✓ 已订阅这个风格', glLike:'喜欢', glLiked:'取消喜欢', glFrom:'来自', glHome:'图集', glHomeMore:'看更多图集 ›', qGallery:'图集', qp_gallery:'搜图集：风格或关键词，比如 山、二次元、极简',
+  glMatureOn:'显示成人内容（18+）', glMatureOff:'隐藏成人内容', glMatureAsk:'成人内容（18+）包括擦边的写真、泳装等，不含露骨内容。确认你已满 18 岁并愿意看吗？（只记在这台设备上，随时可以关闭。）', glMatureNone:'这一类内容暂时读不出来。'
 });
 Object.assign(I18N.en,{
   glTitle:'Galleries', glVideos:'Videos', glGalleries:'Galleries', glAll:'Hot', glNote:'The pictures come from public interfaces of their sources and belong to them; press one to see it big, and subscribe to a style.', glNone:'No pictures found in this style.', glSearchNone:n=>`No gallery found for “${n}”. Try a style name, such as landscape, anime, minimal.`,
   glLoading:'Reading the galleries…', glFail:'The galleries cannot be read right now.', glRetry:'Try again', glMore:n=>`Show ${n} more`, glFound:(n,q)=>`“${q}”: ${n} pictures`, glClose:'Close', glPrev:'Previous', glNext:'Next', glSource:'Open the page of the picture', glSub:'Subscribe to this style',
-  glSubbed:'✓ Subscribed to this style', glLike:'Like', glLiked:'Take the like back', glFrom:'from', glHome:'Galleries', glHomeMore:'More galleries ›', qGallery:'Galleries', qp_gallery:'Search galleries: a style or a word, such as mountain, anime, minimal'
+  glSubbed:'✓ Subscribed to this style', glLike:'Like', glLiked:'Take the like back', glFrom:'from', glHome:'Galleries', glHomeMore:'More galleries ›', qGallery:'Galleries', qp_gallery:'Search galleries: a style or a word, such as mountain, anime, minimal',
+  glMatureOn:'Show adult content (18+)', glMatureOff:'Hide adult content', glMatureAsk:'Adult content (18+) means suggestive pictures such as glamour and swimwear; nothing explicit. Are you 18 or older, and do you want to see it? (Kept on this device only; you can switch it off at any time.)', glMatureNone:'This kind of content cannot be read right now.'
 });
 const glUrl = f => { const b=poolBase(); try{ return b ? new URL('gallery/'+f, b).href : ''; }catch(e){ return ''; } };
-const glFeedUrl = f => { const b=poolBase(); try{ return b ? new URL('feeds/gal-'+f+'.xml', b).href : ''; }catch(e){ return ''; } };
+const glFeedUrl = (f, m) => { const b=poolBase(); try{ return b ? new URL('feeds/'+(m?'mature/':'')+'gal-'+f+'.xml', b).href : ''; }catch(e){ return ''; } };
 const glName = s => state.lang==='en' ? s.en : s.zh;
-function glClean(x, style){                                                                          // one picture of a file (what the file says is checked here)
+const glIdOk = v => /^[a-z0-9_-]{1,48}$/.test(String(v||'')) ? String(v) : '';                       // (the id of a gallery feed: wallhaven-portrait-mature is longer than the 24 that the ids of the catalogue may be)
+function glClean(x, style, m){                                                                          // one picture of a file (what the file says is checked here)
   if(!x || typeof x!=='object') return null;
   const src=/^https:\/\/[^\s]+$/.test(String(x.src||'')) ? String(x.src) : '', full=/^https:\/\/[^\s]+$/.test(String(x.full||'')) ? String(x.full) : src, link=httpUrl(x.link);
   if(!src || !link) return null;
-  return {id:poolStr(x.id,60), src, full, w:Math.max(0,Math.round(+x.w)||0), h:Math.max(0,Math.round(+x.h)||0), title:poolStr(x.title,80), link, d:/^\d{4}-\d{2}-\d{2}$/.test(String(x.d||'')) ? x.d : '', s:Math.max(0,Math.round(+x.s)||0), f:cgIdOk(x.f)||'', st:cgIdOk(x.st)||style||''};
+  return {id:poolStr(x.id,60), src, full, w:Math.max(0,Math.round(+x.w)||0), h:Math.max(0,Math.round(+x.h)||0), title:poolStr(x.title,80), link, d:/^\d{4}-\d{2}-\d{2}$/.test(String(x.d||'')) ? x.d : '', s:Math.max(0,Math.round(+x.s)||0), f:glIdOk(x.f), st:cgIdOk(x.st)||style||'', m:!!m};
 }
 function glIndex(){                                                                                  // the small index file (once)
   const G=state.gl; if(G.ready) return G.ready;
@@ -6329,18 +6334,37 @@ function glIndex(){                                                             
   })();
   return G.ready;
 }
-async function glFile(name, style){                                                                  // hot.json / items-<style>.json: read once, kept
+async function glFile(name, style, m){                                                                  // hot.json / items-<style>.json: read once, kept
   const G=state.gl; if(G.files.has(name)) return G.files.get(name);
   const p=(async()=>{ try{
     const r=await fetch(glUrl(name),{cache:'no-cache',credentials:'omit'}); if(!r.ok) throw new Error(r.status);
     const d=await r.json(); if(!d || d.v!==1 || !Array.isArray(d.items)) throw new Error('format');
-    return d.items.slice(0,200).map(x=>glClean(x,style)).filter(Boolean);
+    return d.items.slice(0,200).map(x=>glClean(x,style,m)).filter(Boolean);
   }catch(e){ G.files.delete(name); return null; } })();
   G.files.set(name,p); return p;
 }
+async function glMatureLoad(){                                                                      // the index of the 18+ galleries (only when the reader switched them on: the default page never asks for it)
+  const G=state.gl; if(G.mIdx) return true;
+  try{
+    const r=await fetch(glUrl('mature/index.json'),{cache:'no-cache',credentials:'omit'}); if(!r.ok) throw new Error(r.status);
+    const d=await r.json(); if(!d || d.v!==1 || d.tier!=='mature' || !Array.isArray(d.styles)) throw new Error('format');
+    G.mIdx={styles:d.styles.slice(0,40).map(s=>({id:cgIdOk(s.id), zh:poolStr(s.zh,24), en:poolStr(s.en||s.zh,32), syn:(Array.isArray(s.syn)?s.syn:[]).slice(0,16).map(x=>poolStr(x,30).toLowerCase()), n:Math.max(0,+s.n||0)})).filter(s=>s.id && s.n>0)};
+    return true;
+  }catch(e){ G.mIdx=null; return false; }
+}
+const glAllStyles = () => { const G=state.gl; return (G.idx ? G.idx.styles : []).concat(G.mature && G.mIdx ? G.mIdx.styles.map(s=>({...s, id:'m:'+s.id, mature:true})) : []); };
+const glStyleFile = id => id.startsWith('m:') ? 'mature/items-'+id.slice(2)+'.json' : 'items-'+id+'.json';
+async function glMatureToggle(){
+  const G=state.gl;
+  if(G.mature){ G.mature=false; LS.set('glMature',false); if(G.style.startsWith('m:')) G.style=''; document.body.classList.remove('gl-mature'); glLoadList(); return; }
+  if(!confirm(t('glMatureAsk'))) return;
+  if(!await glMatureLoad()){ toast(t('glMatureNone')); return; }
+  G.mature=true; LS.set('glMature',true); document.body.classList.add('gl-mature'); glLoadList();
+}
+const glFootHTML = () => `<p class="gl-foot"><button class="link-btn" type="button" data-gl-mature>${esc(t(state.gl.mature ? 'glMatureOff' : 'glMatureOn'))}</button></p>`;
 function glWords(q){ return String(q||'').toLowerCase().split(/\s+/).filter(Boolean); }
 function glStylesFor(tk){                                                                            // the styles that a search means: a word that is one of the synonyms (or a part of one), or of the name
-  const out=[]; (state.gl.idx ? state.gl.idx.styles : []).forEach(s=>{ const names=[s.zh.toLowerCase(), s.en.toLowerCase()].concat(s.syn); if(tk.some(w=>names.some(n=>n===w || (w.length>=2 && (n.includes(w) || w.includes(n) && n.length>=2))))) out.push(s); });
+  const out=[]; glAllStyles().forEach(s=>{ const names=[s.zh.toLowerCase(), s.en.toLowerCase()].concat(s.syn); if(tk.some(w=>names.some(n=>n===w || (w.length>=2 && (n.includes(w) || w.includes(n) && n.length>=2))))) out.push(s); });
   return out;
 }
 async function glLoadList(){                                                                         // -> the pictures of what is chosen now (a search, a style, or the hot ones), once they are read
@@ -6349,13 +6373,13 @@ async function glLoadList(){                                                    
   let list=[], key='';
   if(tk.length){
     key='q:'+tk.join(' ');
-    const sty=glStylesFor(tk).slice(0,6), files=await Promise.all(sty.map(s=>glFile('items-'+s.id+'.json', s.id)));
+    const sty=glStylesFor(tk).slice(0,6), files=await Promise.all(sty.map(s=>glFile(glStyleFile(s.id), s.id, !!s.mature)));
     list=[].concat(...files.filter(Boolean));
     if(!list.length){ const hot=await glFile('hot.json'); list=(hot||[]).filter(x=>tk.every(w=>(x.title+' '+x.st).toLowerCase().includes(w))); }
     const seen=new Set(); list=list.filter(x=>!seen.has(x.id) && seen.add(x.id)).sort((a,b)=>b.s-a.s);
   } else {
     key=G.style ? 's:'+G.style : 'hot';
-    list=(await glFile(G.style ? 'items-'+G.style+'.json' : 'hot.json', G.style)) || null;
+    list=(await glFile(G.style==='m:' ? 'mature/hot.json' : G.style ? glStyleFile(G.style) : 'hot.json', G.style, G.style.startsWith('m:'))) || null;
     if(list===null){ G.failed=key; list=[]; } else G.failed='';
   }
   if(G.key!==key){ G.key=key; G.shown=GL_PAGE; }
@@ -6372,16 +6396,20 @@ function glPaint(){
   const G=state.gl, tk=glWords(state.q), idx=G.idx;
   if(G.busy || idx===undefined){ root.innerHTML=glSegHTML('gallery')+`<p class="gl-state" role="status">${esc(t('glLoading'))}</p>`; return; }
   if(!idx){ root.innerHTML=glSegHTML('gallery')+`<p class="gl-state">${esc(t('glFail'))}</p><p><button class="btn" type="button" data-gl-retry>${esc(t('glRetry'))}</button></p>`; return; }
-  const chips=`<button class="cg-tab" type="button" role="tab" data-gl-style="" aria-selected="${!tk.length && !G.style}">${esc(t('glAll'))}</button>`+idx.styles.map(s=>`<button class="cg-tab" type="button" role="tab" data-gl-style="${esc(s.id)}" aria-selected="${!tk.length && G.style===s.id}">${esc(glName(s))}</button>`).join('');
+  const mk=s=>`<button class="cg-tab${s.mature?' gl-m':''}" type="button" role="tab" data-gl-style="${esc(s.id)}" aria-selected="${!tk.length && G.style===s.id}">${esc(glName(s))}${s.mature?' 18+':''}</button>`;
+  const chips=`<button class="cg-tab" type="button" role="tab" data-gl-style="" aria-selected="${!tk.length && !G.style}">${esc(t('glAll'))}</button>`+idx.styles.map(mk).join('')
+    +(G.mature && G.mIdx && G.mIdx.styles.length ? '<span class="cg-sep"></span>'+mk({id:'m:', zh:'18+', en:'18+', mature:true}).replace(' 18+</button>','</button>')+G.mIdx.styles.map(x=>mk({...x, id:'m:'+x.id, mature:true})).join('') : '');
   const shown=G.list.slice(0,G.shown), more=G.list.length-shown.length;
   let body;
   if(G.failed) body=`<p class="gl-state">${esc(t('glFail'))}</p><p><button class="btn" type="button" data-gl-retry>${esc(t('glRetry'))}</button></p>`;
   else if(!G.list.length) body=`<p class="gl-state">${esc(tk.length ? t('glSearchNone',state.q.trim()) : t('glNone'))}</p>`;
   else body=`<div class="gl-wall">${shown.map(glTile).join('')}</div>`+(more>0 ? `<div class="cg-more"><button class="btn" type="button" data-gl-more>${esc(t('glMore',Math.min(more,GL_PAGE)))}</button></div>` : '');
-  root.innerHTML=glSegHTML('gallery')+`<div class="cg-tabs gl-styles" role="tablist">${chips}</div>`+(tk.length ? `<p class="gl-note">${esc(t('glFound',G.list.length,state.q.trim()))}</p>` : `<p class="gl-note">${esc(t('glNote'))}</p>`)+body;
+  root.innerHTML=glSegHTML('gallery')+`<div class="cg-tabs gl-styles" role="tablist">${chips}</div>`+(tk.length ? `<p class="gl-note">${esc(t('glFound',G.list.length,state.q.trim()))}</p>` : `<p class="gl-note">${esc(t('glNote'))}</p>`)+body+glFootHTML();
   const on=root.querySelector('.gl-styles [aria-selected="true"]'), strip=root.querySelector('.gl-styles'); if(on && strip && SH_PHONE.matches && strip.scrollWidth>strip.clientWidth+2) strip.scrollLeft=Math.max(0,on.offsetLeft-strip.offsetLeft-(strip.clientWidth-on.offsetWidth)/2);
 }
 function renderGalleryPage(){
+  document.body.classList.toggle('gl-mature',state.gl.mature);
+  if(state.gl.mature && !state.gl.mIdx) glMatureLoad().then(ok=>{ if(!ok){ state.gl.mature=false; LS.set('glMature',false); document.body.classList.remove('gl-mature'); } glPaint(); });
   $('#grid').innerHTML=''; $('#empty').hidden=true; $('#moreRow').hidden=true; state.dirAbove=null; if($('#reader').hidden) state.visible=[]; $('#dirBar').hidden=true;
   $('#viewTitle').textContent=t('glTitle'); $('#viewSub').textContent=''; $('#dirReco').hidden=false; $('#dirReco').innerHTML='<div id="glRoot" class="gl"></div>';
   glPaint(); glIndex().then(()=>glLoadList());
@@ -6393,7 +6421,7 @@ function glOpen(i){
   const sty=G.idx && G.idx.styles.find(s=>s.id===x.st), adapter={wh:'wallhaven',kc:'konachan',nasa:'nasa',dt:'duitang'}[x.id.split('-')[0]], src=G.idx && G.idx.sources.find(s=>s.id===adapter);
   const img=$('#glImg'); img.classList.add('loading'); img.onload=()=>img.classList.remove('loading'); img.onerror=()=>{ if(img.dataset.fb && img.src!==img.dataset.fb){ img.src=img.dataset.fb; } else img.classList.remove('loading'); };
   img.dataset.fb=x.src; img.referrerPolicy='no-referrer'; img.src=x.full; img.alt=x.title||'';
-  $('#glCap').textContent=[x.title, sty ? glName(sty) : '', src ? t('glFrom')+' '+src.name : ''].filter(Boolean).join(' · ');
+  $('#glCap').textContent=[x.title, sty ? glName(sty) : '', x.m ? '18+' : '', src ? t('glFrom')+' '+src.name : ''].filter(Boolean).join(' · ');
   $('#glSrcLink').href=x.link; $('#glSrcLink').textContent=t('glSource');
   $('#glPrev').hidden=i<=0; $('#glNext').hidden=i>=G.list.length-1; glViewSync();
   if(x.f) statSend('open','src','gal-'+x.f);
@@ -6401,15 +6429,18 @@ function glOpen(i){
 }
 function glViewSync(){
   const G=state.gl, x=G.list[G.view]; if(!x) return;
-  const row=x.f ? recoItems().find(r=>r.id==='gal-'+x.f) : null, subbed=!!row && recoDone()(row).sub, liked=!!state.cgLikes['gal-'+x.f];
+  const row=x.f && !x.m ? recoItems().find(r=>r.id==='gal-'+x.f) : null, subbed=row ? recoDone()(row).sub : !!x.f && subCols().some(c=>urlKey(c.feed.url)===urlKey(glFeedUrl(x.f,x.m))), liked=!!state.cgLikes['gal-'+x.f];
   const b=$('#glSub'); b.hidden=!x.f || !feedApi(); b.textContent=subbed ? t('glSubbed') : t('glSub'); b.setAttribute('aria-pressed',String(subbed));
   const l=$('#glLike'); l.hidden=!x.f || !statApi(); l.textContent=liked ? '♥' : '♡'; l.setAttribute('aria-pressed',String(liked)); l.title=t(liked?'glLiked':'glLike'); l.setAttribute('aria-label',t(liked?'glLiked':'glLike'));
 }
 async function glSubscribe(){                                                                       // the same button again unsubscribes (the catalogue knows the gallery as a source: gal-<feed>)
   const G=state.gl, x=G.list[G.view]; if(!x || !x.f) return;
   await cgEnsure();
-  let row=recoItems().find(r=>r.id==='gal-'+x.f);
-  if(!row){ const id=subscribeNow((G.idx.styles.find(s=>s.id===x.st)||{}).zh||x.f, glFeedUrl(x.f), ''); if(id) toast(t('recoSubDone',1)); glViewSync(); return; }
+  let row=x.m ? null : recoItems().find(r=>r.id==='gal-'+x.f);
+  if(!row){                                                                                         // (a gallery that the catalogue does not list, such as an 18+ one: subscribed to by its address; subscribed already: nothing)
+    const url=glFeedUrl(x.f,x.m); if(subCols().some(c=>urlKey(c.feed.url)===urlKey(url))){ glViewSync(); return; }
+    const id=subscribeNow(((G.idx.styles.find(s=>s.id===x.st)||{}).zh||x.f)+(x.m?' 18+':''), url, ''); if(id) toast(t('recoSubDone',1)); glViewSync(); return;
+  }
   recoToggle(row.id); setTimeout(glViewSync,400);
 }
 function glLike(){
@@ -6428,6 +6459,7 @@ function glLike(){
     if(!q('#glRoot')) return;
     if((b=q('[data-gl-style]'))){ state.gl.style=b.dataset.glStyle; if(state.q){ state.q=''; $('#q').value=''; } glLoadList(); window.scrollTo({top:0}); return; }
     if((b=q('[data-gl-open]'))){ glOpen(+b.dataset.glOpen); return; }
+    if(q('[data-gl-mature]')){ glMatureToggle(); return; }
     if(q('[data-gl-more]')){ state.gl.shown+=GL_PAGE; glPaint(); return; }
     if(q('[data-gl-retry]')){ state.gl.ready=null; state.gl.files.clear(); state.gl.idx=undefined; glIndex().then(()=>glLoadList()); glPaint(); return; }
   });
@@ -10508,7 +10540,7 @@ function renderDir(){
   if(state.dShelf && !state.shelfMap.has(state.dShelf)) state.dShelf='';                       // a filter for something the directory no longer has
   const tk=tokens(), forType=dirList('type'), counts={}; forType.forEach(it=>{ const k=dirTypeOf(it); counts[k]=(counts[k]||0)+1; });
   const home=dirIsHome(), hot=home && state.dHot && !!hotBase(), listenOn=lpAvailable(), listen=home && state.dListen && listenOn && !hot, discover=home && !state.dBrowse && !hot && !listen;          // the first level of the public space is a discovery page; everything else (all sources, platforms, tags, a filter) is the second
-  document.body.classList.toggle('dir-discover',discover); document.body.classList.toggle('dir-hot',hot); document.body.classList.toggle('dir-listen',listen); document.body.classList.toggle('dir-gallery',state.dLanding==='gallery');
+  document.body.classList.toggle('dir-discover',discover); document.body.classList.toggle('dir-hot',hot); document.body.classList.toggle('dir-listen',listen); document.body.classList.toggle('dir-gallery',state.dLanding==='gallery'); document.body.classList.toggle('gl-mature',state.dLanding==='gallery' && state.gl.mature);
   document.body.classList.toggle('dir-audio',!hot && !listen && booksPage() && state.dGenre==='audio');          // (the audiobooks have no language filter, sort or card view: the controls of the page are not shown)
   const navRow=(k,label,on)=>`<a class="cat-btn" href="${k?'/':'/discover/'}" data-dbrowse="${k}" aria-current="${on}"><span class="dot" style="background:var(--accent)"></span><span>${esc(label)}</span></a>`;
   const row=(k,n)=>{

@@ -26,6 +26,11 @@ const writeGal = () => {
     const items = pics(s.id, FEEDIDS[s.id], 6).map(p => `<item><title>${p.title}</title><link>${p.link}</link><guid isPermaLink="false">${p.id}</guid><pubDate>Mon, 09 Nov 2026 10:00:00 GMT</pubDate><description>${p.title}</description></item>`).join('');
     fs.writeFileSync(FEEDS + 'gal-' + FEEDIDS[s.id] + '.xml', `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>${s.zh}</title><link>https://wallhaven.cc/</link><description>d</description>${items}</channel></rss>`);
   });
+  fs.mkdirSync(GAL + 'mature/', { recursive: true }); fs.mkdirSync(FEEDS + 'mature/', { recursive: true });
+  const mp = pics('portrait', 'wallhaven-portrait-mature', 5);
+  fs.writeFileSync(GAL + 'mature/items-portrait.json', JSON.stringify({ v: 1, style: 'portrait', items: mp })); fs.writeFileSync(GAL + 'mature/hot.json', JSON.stringify({ v: 1, items: mp }));
+  fs.writeFileSync(GAL + 'mature/index.json', JSON.stringify({ v: 1, generated: '2026-11-11', tier: 'mature', total: 5, styles: [{ id: 'portrait', zh: '人像', en: 'Portraits', group: 'people', syn: ['人像', '美女', 'portrait'], n: 5 }], sources: [] }));
+  fs.writeFileSync(FEEDS + 'mature/gal-wallhaven-portrait-mature.xml', fs.readFileSync(FEEDS + 'gal-wallhaven-landscape.xml', 'utf8'));
   const row = s => ({ id: 'gal-' + FEEDIDS[s.id], name: 'wallhaven · ' + s.zh, name_en: 'wallhaven · ' + s.en, feed: BASE + 'dir/feeds/gal-' + FEEDIDS[s.id] + '.xml', home: 'https://wallhaven.cc/', lang: 'zh', neu: true, desc: s.zh + '的热门图', desc_en: s.en, s: [], d: '2026-11-09', img: PIC + s.id + '0.jpg', t: 'gallery', i: 'photo', g: ['landscape'], hub: 'gallery', h: 20, v: true });
   fs.writeFileSync(CAT + 'index.json', JSON.stringify({ v: 1, generated: '2026-11-11', total: 4, off: 0, unsorted: 0, types: [{ id: 'gallery', zh: '图集', en: 'Galleries' }], interests: [{ id: 'photo', zh: '摄影图集', en: 'Photography', tags: [{ id: 'landscape', zh: '风景', en: 'Landscapes' }] }], scenes: [], sources: [{ id: 'gallery', name: '图集', name_en: 'Galleries' }] }));
   fs.writeFileSync(CAT + 'catalog.json', JSON.stringify({ v: 1, generated: '2026-11-11', items: STYLES.map(row) }));
@@ -91,6 +96,29 @@ const writeGal = () => {
   ok('with the box emptied the wall is back', await J(`document.querySelectorAll('.gl-tile').length`) > 0);
   await click('[data-gl-style="anime"]');
   ok('a style after a search: the search is cleared', await J(`document.querySelector('#q').value===''`) && (await J(`document.querySelectorAll('.gl-tile').length`)) === 8);
+
+  // ------------------------------------------------ the 18+ galleries: nothing is asked for before the reader switches them on, they come from files of their own, and they are switched off again
+  await fresh('zh');
+  ok('by default the page never asks for the 18+ files and has no 18+ tab; the way to switch them on is a quiet line at the foot', await J(`!performance.getEntriesByType('resource').some(r=>r.name.includes('/mature/')) && !document.body.classList.contains('gl-mature') && !document.querySelector('.gl-m') && document.querySelector('[data-gl-mature]').textContent==='显示成人内容（18+）'`));
+  await click('[data-gl-mature]'); await settle(1200);
+  ok('switched on (the age question is answered): the 18+ tabs are there after the others, the ad rail is hidden, the choice is kept', await J(`[...document.querySelectorAll('.gl-styles .cg-tab')].slice(-2).map(x=>x.textContent).join()==='18+,人像 18+' && document.body.classList.contains('gl-mature') && LS.get('glMature',false)===true && document.querySelector('[data-gl-mature]').textContent==='隐藏成人内容'`));
+  await click('[data-gl-style="m:portrait"]'); await settle(900);
+  ok('an 18+ style: its pictures from the file of its own', await J(`document.querySelectorAll('.gl-tile').length`) === 5);
+  await click('.gl-tile'); await settle(800);
+  ok('the viewer says 18+', await J(`document.querySelector('#glCap').textContent.includes('18+')`));
+  const m0 = await nSubs();
+  await click('#glSub'); await sleep(1800);
+  const ms = await J(`({n:state.cols.filter(x=>x.feed).length, urls:state.cols.filter(x=>x.feed).map(x=>x.feed.url), btn:document.querySelector('#glSub').textContent, view:state.gl.view, f:(state.gl.list[state.gl.view]||{}).f, m:(state.gl.list[state.gl.view]||{}).m})`);
+  ok('subscribing to an 18+ gallery subscribes to its feed below mature/ (once)', ms.n === m0 + 1 && ms.urls.some(u => u.endsWith('/feeds/mature/gal-wallhaven-portrait-mature.xml')) && ms.btn === '✓ 已订阅这个风格', [m0, ms]);
+  await click('#glClose');
+  await typeQ('美女');
+  ok('a search finds an 18+ style while they are switched on (美女 is a word of the 18+ style 人像)', await J(`document.querySelectorAll('.gl-tile').length`) === 5);
+  await typeQ('');
+  await click('[data-gl-mature]'); await settle(600);
+  ok('switched off: the 18+ tabs go, the page is as before, the choice is kept off', await J(`!document.querySelector('.gl-m') && !document.body.classList.contains('gl-mature') && LS.get('glMature',false)===false && document.querySelector('[data-gl-mature]').textContent==='显示成人内容（18+）'`));
+  await typeQ('美女');
+  ok('...and the same search finds nothing any more', await J(`document.querySelectorAll('.gl-tile').length`) === 0 && /没有找到/.test(await J(`document.querySelector('.gl-state').textContent`)));
+  await typeQ('');
 
   // ------------------------------------------------ the ways in
   await fresh('zh', 'discover/');
