@@ -103,6 +103,9 @@
 
 ## 6. 合并记录
 
-- 合并顺序：
+- 合并顺序（2026-11-11，用户说“合并吧”）：shelf-directory `claude/gallery-depth` 先（合并提交 `55a319d`，合并前 master 没有新提交），然后 my-archive 的 `claude/folded-tabs`（`ee288fe`）、`claude/watch-tabs`（`4edf3b1`，合并前并入了 folded-tabs 之后的 master）。
 - 合并后的测试结果：
-- 删除的分支和 worktree：
+  - shelf-directory：全套 1047 项，失败 4 + 错误 3 = 已知的 7 个（`test_records` 2、`test_submission` 2、`test_feedresolver` 3）；合并后的文件树和分支末端一样。
+  - my-archive（两个分支并在一起的文件树，和 master 的文件树一样）：`s_watchrow` 27、`s_sidefold` 25、`s_gallery` 60、`s_public_bar` 28、`s_search_scope` 20、`s_lang` 13、`s_starter` 19、`s_catalog` 48、`s_player2` 11、`s_hot` 9 全过；`s_dir`（4 行）、`s_hotpage`（崩）、`s_mobile`（3 行）、`s_first`（无结果）的失败和主干上一样。`syntax_check.py` 通过，`dup_funcs.py` 没有重名函数（784 个函数）。
+- 删除的分支和 worktree：`claude/watch-tabs` 和 `E:\Ztree\wt\claude-watch-tabs`；shelf-directory 的 `claude/gallery-depth` 和 `E:\Ztree\wt\claude-gallery-depth`。
+- **还没做（要用户做）**：推送两个仓库；shelf-directory 用 `vercel --prod` 部署（`/api/img` 和统计的 `pic` 才生效，手机上的图要靠它）；my-archive 用 `vercel --prod` 部署页面；推送后在 GitHub 上跑一次 Actions → Gallery（也可以等明天 02:30），之后 Daily 按新的时间（北京 03:17、15:17）跑。

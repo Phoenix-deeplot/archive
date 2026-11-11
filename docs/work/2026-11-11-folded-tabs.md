@@ -80,6 +80,6 @@
 
 ## 4. 合并记录
 
-- 合并顺序：
-- 合并后的测试结果：
-- 删除的分支和 worktree：
+- 合并顺序（2026-11-11，用户说“合并吧”）：先 `claude/folded-tabs`，再 `claude/watch-tabs`；shelf-directory 的 `claude/gallery-depth` 在这两个之前合并。每个分支先并入最新的 master 再合并（`--no-ff`）。
+- 合并后的测试结果：`s_sidefold` 25、`s_public_bar` 28、`s_search_scope` 20、`s_lang` 13、`s_gallery` 60 全过；`s_dir`、`s_hotpage`、`s_mobile`、`s_first` 的失败和合并前的主干一样。两个分支并在一起后又跑了一遍（见 `2026-11-11-watch-tabs-gallery-depth.md`），冲突只有 `run_all.ps1` 里测试清单那一行（两边各加了一个测试名），两个都留下。
+- 删除的分支和 worktree：`claude/folded-tabs` 和 `E:\Ztree\wt\claude-folded-tabs`。
