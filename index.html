@@ -503,6 +503,7 @@ body.in-reco #sort,body.in-reco #sortBtn,body.in-reco #viewBtn,body.in-reco #lan
 body.in-reco.sh-phone .view-head{display:none}
 /* ===== galleries ("看什么 → 图集") ===== */
 body.dir-gallery .ctl-box,body.dir-gallery .dir-line{display:none}
+.gl-tile:focus-visible .gl-heart{opacity:1}
 .gl{max-width:1280px}
 .gl-seg{display:inline-flex;margin:0 0 10px;border:1px solid var(--rule);border-radius:999px;overflow:hidden;background:var(--surface)}
 .gl-seg a{display:inline-flex;align-items:center;min-height:40px;padding:0 20px;font-size:14.5px;color:var(--muted);text-decoration:none}
@@ -512,7 +513,20 @@ body.gl-mature #publicAdRail,body.gl-mature .ad-rail{display:none!important}
 .gl-note{margin:2px 0 10px;font-size:13px;line-height:1.5;color:var(--muted)}
 .gl-state{margin:28px 0;color:var(--muted)}
 .gl-wall{column-count:2;column-gap:8px}
-.gl-tile{display:block;width:100%;margin:0 0 8px;padding:0;border:0;border-radius:10px;overflow:hidden;background:hsl(var(--hue,200) 22% 52% / .28);cursor:zoom-in;break-inside:avoid;aspect-ratio:var(--r,1.3);-webkit-tap-highlight-color:transparent}
+.gl-tile{position:relative;display:block;width:100%;margin:0 0 8px;padding:0;border:0;border-radius:10px;overflow:hidden;background:hsl(var(--hue,200) 22% 52% / .28);cursor:zoom-in;break-inside:avoid;aspect-ratio:var(--r,1.3);-webkit-tap-highlight-color:transparent}
+.gl-heart{position:absolute;right:6px;bottom:6px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(0,0,0,.42);color:#fff;font-size:18px;line-height:1;cursor:pointer}
+.gl-heart.on{color:#ff8a65}
+.gl-line{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;margin:2px 0 10px}
+.gl-line .gl-note{flex:1 1 220px;margin:0}
+.gl-sort{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--muted)}
+.gl-sort span{margin-right:2px}
+.gl-sort button{min-height:36px;padding:0 13px;border:1px solid var(--rule);border-radius:999px;background:var(--bg);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
+.gl-sort button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.gl-stats{margin:0 0 8px;display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;opacity:.85}.gl-stats:empty{display:none}
+.gl-stats span{display:inline-flex;align-items:center;gap:4px}.gl-stats .icon{width:14px;height:14px}
+.gl-acts .btn .icon{width:16px;height:16px;margin-right:6px}
+.gl-acts .btn.locked{opacity:.85}
+.gl-groups{padding-bottom:6px}.gl-styles{padding-bottom:6px}
 .gl-tile img{display:block;width:100%;height:100%;object-fit:cover}
 .gl-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (min-width:700px){.gl-wall{column-count:3}}
@@ -523,7 +537,7 @@ body.gl-mature #publicAdRail,body.gl-mature .ad-rail{display:none!important}
 #glView::backdrop{background:#000}
 .gl-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding-top:calc(48px + env(safe-area-inset-top,0px))}
 #glImg{max-width:100%;max-height:100%;object-fit:contain;transition:opacity .2s}
-#glImg.loading{opacity:.35}
+#glImg.loading{opacity:.7}
 .gl-x{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:10px;z-index:3;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:18px;cursor:pointer}
 .gl-nav{position:absolute;top:50%;z-index:3;width:48px;height:64px;margin-top:-32px;border:0;background:rgba(0,0,0,.3);color:#fff;font-size:30px;cursor:pointer}
 .gl-nav.prev{left:0;border-radius:0 12px 12px 0}.gl-nav.next{right:0;border-radius:12px 0 0 12px}
@@ -2474,7 +2488,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
   <button class="gl-x" type="button" id="glClose" aria-label="关闭">✕</button>
   <div class="gl-stage"><img id="glImg" alt=""></div>
   <button class="gl-nav prev" type="button" id="glPrev" aria-label="上一张">‹</button><button class="gl-nav next" type="button" id="glNext" aria-label="下一张">›</button>
-  <div class="gl-bar"><p id="glCap"></p><div class="gl-acts"><a class="btn" id="glSrcLink" target="_blank" rel="noopener noreferrer"></a><button class="btn primary" type="button" id="glSub" hidden></button><button class="gl-like" type="button" id="glLike" hidden>♡</button></div></div>
+  <div class="gl-bar"><p id="glCap"></p><p class="gl-stats" id="glStats"></p><div class="gl-acts"><button class="gl-like" type="button" id="glLike" aria-pressed="false">♡</button><button class="btn" type="button" id="glDl"></button><a class="btn" id="glSrcLink" target="_blank" rel="noopener noreferrer"></a><button class="btn primary" type="button" id="glSub" hidden></button></div></div>
 </dialog>
 <dialog id="rcPrev" aria-labelledby="rcPrevTitle">
   <div class="dlg">
@@ -6295,19 +6309,29 @@ async function fsPoolSearch(raw){
    hot.json (the most popular of all). This page reads the index first, then the files of the styles it needs. A picture is a tile (its own proportions, so the wall does not jump); a press opens the viewer
    (the big picture, left / right, the page it came from, subscribe to its gallery, a heart). A search maps the words to the styles (their synonyms) and looks in the titles. The pictures stay on their
    source's server: the tiles ask for them without a referrer. Functions and state begin with "gl". */
-state.gl={idx:undefined, busy:false, style:'', files:new Map(), shown:40, list:[], view:-1, found:null, mature:LS.get('glMature',false)===true, mIdx:null};          // (mature: the reader switched the 18+ galleries on, in this browser)
-const GL_PAGE=40;
+state.gl={idx:undefined, busy:false, group:'', style:'', sort:LS.get('glSort','hot')==='new' ? 'new' : 'hot', files:new Map(), shown:40, list:[], view:-1, found:null, mature:LS.get('glMature',false)===true, mIdx:null,
+  likes:(()=>{ const v=LS.get('glLikes',{}); return v && typeof v==='object' && !Array.isArray(v) ? v : {}; })()};          // (mature: the reader switched the 18+ galleries on, in this browser; likes: the pictures this reader hearted, kept here)
+const GL_PAGE=40, GL_HD=1920, GL_LIKES_MAX=120, GL_STAT_MIN=5;                                          // GL_HD: from this length of the long side a picture is "high definition": its download is for readers who are signed in (not there yet)
+const GL_GROUPS={nature:['自然风光','Nature'], city:['城市生活','City & life'], design:['设计','Design'], art:['艺术','Art'], people:['人物','People']};
+const glGroupName = g => (GL_GROUPS[g]||[g,g])[state.lang==='en' ? 1 : 0];
+const GL_ICON={dl:'<svg class="icon" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14"/></svg>', lock:'<svg class="icon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>', eye:'<svg class="icon" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/></svg>'};
 Object.assign(I18N.zh,{
-  glTitle:'图集', glVideos:'视频', glGalleries:'图集', glAll:'热门', glNote:'图片来自各来源的公开接口，归原站所有；点图看大图，可以订阅一个风格。', glNone:'这个风格里没有找到图。', glSearchNone:n=>`没有找到“${n}”的图集。试试风格名，比如 风景、二次元、极简。`,
+  glTitle:'图集', glVideos:'视频', glGalleries:'图集', glAll:'热门', glNote:'图片来自各来源的公开接口，归原站所有；点图看大图，点 ♥ 收藏。', glNone:'这个风格里没有找到图。', glSearchNone:n=>`没有找到“${n}”的图集。试试风格名，比如 风景、二次元、极简。`,
   glLoading:'正在读取图集…', glFail:'图集暂时读不出来。', glRetry:'重试', glMore:n=>`再看 ${n} 张`, glFound:(n,q)=>`“${q}”：${n} 张`, glClose:'关闭', glPrev:'上一张', glNext:'下一张', glSource:'看原图页', glSub:'订阅这个风格',
   glSubbed:'✓ 已订阅这个风格', glLike:'喜欢', glLiked:'取消喜欢', glFrom:'来自', glHome:'图集', glHomeMore:'看更多图集 ›', qGallery:'图集', qp_gallery:'搜图集：风格或关键词，比如 山、二次元、极简',
-  glMatureOn:'显示成人内容（18+）', glMatureOff:'隐藏成人内容', glMatureAsk:'成人内容（18+）包括擦边的写真、泳装等，不含露骨内容。确认你已满 18 岁并愿意看吗？（只记在这台设备上，随时可以关闭。）', glMatureNone:'这一类内容暂时读不出来。'
+  glMatureOn:'显示成人内容（18+）', glMatureOff:'隐藏成人内容', glMatureAsk:'成人内容（18+）包括擦边的写真、泳装等，不含露骨内容。确认你已满 18 岁并愿意看吗？（只记在这台设备上，随时可以关闭。）', glMatureNone:'这一类内容暂时读不出来。',
+  glSort:'排序', glSortHot:'热度', glSortNew:'最新', glMine:'我喜欢的', glMineNone:'还没有喜欢的图。点图上的 ♥，就会放到这里（只存在这台设备上）。',
+  glDownload:'下载', glHdBtn:'高清 · 登录后下载', glHdLocked:'高清原图要登录后才能下载（还没开放）。可以先去原图页看。', glDownloaded:'已开始下载。', glSaveHint:'已在新页面打开：长按或右键保存。',
+  glQ_4k:'4K', glQ_2k:'2K', glQ_hd:'高清', glQ_std:'标准', glStatViews:n=>`${n} 人看过`, glStatDl:n=>`${n} 次下载`, glStatLikes:n=>`${n} 个喜欢`
 });
 Object.assign(I18N.en,{
-  glTitle:'Galleries', glVideos:'Videos', glGalleries:'Galleries', glAll:'Hot', glNote:'The pictures come from public interfaces of their sources and belong to them; press one to see it big, and subscribe to a style.', glNone:'No pictures found in this style.', glSearchNone:n=>`No gallery found for “${n}”. Try a style name, such as landscape, anime, minimal.`,
+  glTitle:'Galleries', glVideos:'Videos', glGalleries:'Galleries', glAll:'Hot', glNote:'The pictures come from public interfaces of their sources and belong to them; press one to see it big, press ♥ to keep it.', glNone:'No pictures found in this style.', glSearchNone:n=>`No gallery found for “${n}”. Try a style name, such as landscape, anime, minimal.`,
   glLoading:'Reading the galleries…', glFail:'The galleries cannot be read right now.', glRetry:'Try again', glMore:n=>`Show ${n} more`, glFound:(n,q)=>`“${q}”: ${n} pictures`, glClose:'Close', glPrev:'Previous', glNext:'Next', glSource:'Open the page of the picture', glSub:'Subscribe to this style',
   glSubbed:'✓ Subscribed to this style', glLike:'Like', glLiked:'Take the like back', glFrom:'from', glHome:'Galleries', glHomeMore:'More galleries ›', qGallery:'Galleries', qp_gallery:'Search galleries: a style or a word, such as mountain, anime, minimal',
-  glMatureOn:'Show adult content (18+)', glMatureOff:'Hide adult content', glMatureAsk:'Adult content (18+) means suggestive pictures such as glamour and swimwear; nothing explicit. Are you 18 or older, and do you want to see it? (Kept on this device only; you can switch it off at any time.)', glMatureNone:'This kind of content cannot be read right now.'
+  glMatureOn:'Show adult content (18+)', glMatureOff:'Hide adult content', glMatureAsk:'Adult content (18+) means suggestive pictures such as glamour and swimwear; nothing explicit. Are you 18 or older, and do you want to see it? (Kept on this device only; you can switch it off at any time.)', glMatureNone:'This kind of content cannot be read right now.',
+  glSort:'Sort', glSortHot:'Hot', glSortNew:'Newest', glMine:'My likes', glMineNone:'No likes yet. Press ♥ on a picture and it is kept here (on this device only).',
+  glDownload:'Download', glHdBtn:'HD · sign in to download', glHdLocked:'High-definition originals can be downloaded after signing in (not open yet). You can open the page of the picture.', glDownloaded:'The download has started.', glSaveHint:'Opened in a new page: press and hold, or right-click, to save.',
+  glQ_4k:'4K', glQ_2k:'2K', glQ_hd:'HD', glQ_std:'Standard', glStatViews:n=>`${n} views`, glStatDl:n=>`${n} downloads`, glStatLikes:n=>`${n} likes`
 });
 const glUrl = f => { const b=poolBase(); try{ return b ? new URL('gallery/'+f, b).href : ''; }catch(e){ return ''; } };
 const glFeedUrl = (f, m) => { const b=poolBase(); try{ return b ? new URL('feeds/'+(m?'mature/':'')+'gal-'+f+'.xml', b).href : ''; }catch(e){ return ''; } };
@@ -6315,9 +6339,14 @@ const glName = s => state.lang==='en' ? s.en : s.zh;
 const glIdOk = v => /^[a-z0-9_-]{1,48}$/.test(String(v||'')) ? String(v) : '';                       // (the id of a gallery feed: wallhaven-portrait-mature is longer than the 24 that the ids of the catalogue may be)
 function glClean(x, style, m){                                                                          // one picture of a file (what the file says is checked here)
   if(!x || typeof x!=='object') return null;
-  const src=/^https:\/\/[^\s]+$/.test(String(x.src||'')) ? String(x.src) : '', full=/^https:\/\/[^\s]+$/.test(String(x.full||'')) ? String(x.full) : src, link=httpUrl(x.link);
+  const src=/^https:\/\/[^\s]+$/.test(String(x.src||'')) ? String(x.src) : '', mid=/^https:\/\/[^\s]+$/.test(String(x.mid||'')) ? String(x.mid) : src, link=httpUrl(x.link);
   if(!src || !link) return null;
-  return {id:poolStr(x.id,60), src, full, w:Math.max(0,Math.round(+x.w)||0), h:Math.max(0,Math.round(+x.h)||0), title:poolStr(x.title,80), link, d:/^\d{4}-\d{2}-\d{2}$/.test(String(x.d||'')) ? x.d : '', s:Math.max(0,Math.round(+x.s)||0), f:glIdOk(x.f), st:cgIdOk(x.st)||style||'', m:!!m};
+  return {id:poolStr(x.id,60), src, mid, w:Math.max(0,Math.round(+x.w)||0), h:Math.max(0,Math.round(+x.h)||0), title:poolStr(x.title,80), link, d:/^\d{4}-\d{2}-\d{2}$/.test(String(x.d||'')) ? x.d : '', s:Math.max(0,Math.round(+x.s)||0), f:glIdOk(x.f), st:cgIdOk(x.st)||style||'', m:!!m};
+}
+const glIsHD = x => Math.max(x.w||0, x.h||0) >= GL_HD;
+function glQuality(x){                                                                               // "3840×2160 4K": the size the source says it has
+  const m=Math.max(x.w||0, x.h||0); if(!m) return '';
+  return x.w+'×'+x.h+' '+t(m>=3840 ? 'glQ_4k' : m>=2560 ? 'glQ_2k' : m>=GL_HD ? 'glQ_hd' : 'glQ_std');
 }
 function glIndex(){                                                                                  // the small index file (once)
   const G=state.gl; if(G.ready) return G.ready;
@@ -6348,15 +6377,18 @@ async function glMatureLoad(){                                                  
   try{
     const r=await fetch(glUrl('mature/index.json'),{cache:'no-cache',credentials:'omit'}); if(!r.ok) throw new Error(r.status);
     const d=await r.json(); if(!d || d.v!==1 || d.tier!=='mature' || !Array.isArray(d.styles)) throw new Error('format');
-    G.mIdx={styles:d.styles.slice(0,40).map(s=>({id:cgIdOk(s.id), zh:poolStr(s.zh,24), en:poolStr(s.en||s.zh,32), syn:(Array.isArray(s.syn)?s.syn:[]).slice(0,16).map(x=>poolStr(x,30).toLowerCase()), n:Math.max(0,+s.n||0)})).filter(s=>s.id && s.n>0)};
+    G.mIdx={styles:d.styles.slice(0,40).map(s=>({id:cgIdOk(s.id), zh:poolStr(s.zh,24), en:poolStr(s.en||s.zh,32), group:'m', syn:(Array.isArray(s.syn)?s.syn:[]).slice(0,16).map(x=>poolStr(x,30).toLowerCase()), n:Math.max(0,+s.n||0)})).filter(s=>s.id && s.n>0)};
     return true;
   }catch(e){ G.mIdx=null; return false; }
 }
 const glAllStyles = () => { const G=state.gl; return (G.idx ? G.idx.styles : []).concat(G.mature && G.mIdx ? G.mIdx.styles.map(s=>({...s, id:'m:'+s.id, mature:true})) : []); };
+const glStylesOf = g => glAllStyles().filter(s=>s.group===g);
+const glGroups = () => { const out=[]; (state.gl.idx ? state.gl.idx.styles : []).forEach(s=>{ if(s.group && !out.includes(s.group)) out.push(s.group); }); return out; };
+const glGroupOf = id => (glAllStyles().find(s=>s.id===id)||{}).group||'';
 const glStyleFile = id => id.startsWith('m:') ? 'mature/items-'+id.slice(2)+'.json' : 'items-'+id+'.json';
 async function glMatureToggle(){
   const G=state.gl;
-  if(G.mature){ G.mature=false; LS.set('glMature',false); if(G.style.startsWith('m:')) G.style=''; document.body.classList.remove('gl-mature'); glLoadList(); return; }
+  if(G.mature){ G.mature=false; LS.set('glMature',false); if(G.group==='m'){ G.group=''; G.style=''; } document.body.classList.remove('gl-mature'); glLoadList(); return; }
   if(!confirm(t('glMatureAsk'))) return;
   if(!await glMatureLoad()){ toast(t('glMatureNone')); return; }
   G.mature=true; LS.set('glMature',true); document.body.classList.add('gl-mature'); glLoadList();
@@ -6367,28 +6399,47 @@ function glStylesFor(tk){                                                       
   const out=[]; glAllStyles().forEach(s=>{ const names=[s.zh.toLowerCase(), s.en.toLowerCase()].concat(s.syn); if(tk.some(w=>names.some(n=>n===w || (w.length>=2 && (n.includes(w) || w.includes(n) && n.length>=2))))) out.push(s); });
   return out;
 }
-async function glLoadList(){                                                                         // -> the pictures of what is chosen now (a search, a style, or the hot ones), once they are read
+/* the order: "hot" is the popularity the source gave (0-100 inside its feed) plus what readers of this site did (views, likes, downloads of the last 7 days: the counters of the service); "newest" is the date */
+const glHeat = id => { const h=state.heat && state.heat.pictures && state.heat.pictures[id]; return h ? (h.h||0) : 0; };
+const glKey = x => x.s + 10*Math.log2(1+glHeat(x.id)) + (state.gl.likes[x.id] ? 4 : 0);
+function glSpread(list, run){                                                                        // no gallery more than `run` times in a row (the next other one is pulled forward)
+  const left=list.slice(), out=[];
+  while(left.length){ let k=left.findIndex(x=>!(out.length>=run && out.slice(-run).every(o=>o.f===x.f))); if(k<0) k=0; out.push(left.splice(k,1)[0]); }
+  return out;
+}
+function glSorted(list, mixed){
+  const byDate=(a,b)=>String(b.d).localeCompare(String(a.d));
+  if(state.gl.sort==='new') return list.slice().sort((a,b)=>byDate(a,b) || glKey(b)-glKey(a));
+  const l=list.slice().sort((a,b)=>glKey(b)-glKey(a) || byDate(a,b));
+  return mixed ? glSpread(l,2) : l;
+}
+async function glLoadList(){                                                                         // -> the pictures of what is chosen now (a search, my likes, a style, a group of styles, or the hot ones), once they are read
   const G=state.gl, tk=glWords(state.q);
   if(!G.idx) return;
-  let list=[], key='';
+  let list=[], key='', mixed=false; G.failed='';
   if(tk.length){
     key='q:'+tk.join(' ');
     const sty=glStylesFor(tk).slice(0,6), files=await Promise.all(sty.map(s=>glFile(glStyleFile(s.id), s.id, !!s.mature)));
     list=[].concat(...files.filter(Boolean));
     if(!list.length){ const hot=await glFile('hot.json'); list=(hot||[]).filter(x=>tk.every(w=>(x.title+' '+x.st).toLowerCase().includes(w))); }
-    const seen=new Set(); list=list.filter(x=>!seen.has(x.id) && seen.add(x.id)).sort((a,b)=>b.s-a.s);
+  } else if(G.group==='mine'){
+    key='mine'; list=Object.values(G.likes).map(x=>({...x}));
   } else {
-    key=G.style ? 's:'+G.style : 'hot';
-    list=(await glFile(G.style==='m:' ? 'mature/hot.json' : G.style ? glStyleFile(G.style) : 'hot.json', G.style, G.style.startsWith('m:'))) || null;
-    if(list===null){ G.failed=key; list=[]; } else G.failed='';
+    const one=G.style ? glAllStyles().find(s=>s.id===G.style) : null, many=!one && G.group && G.group!=='m' ? glStylesOf(G.group) : [];
+    key=G.style ? 's:'+G.style : G.group ? 'g:'+G.group : 'hot';
+    const names=one ? [[glStyleFile(one.id), one.id, !!one.mature]] : many.length ? many.map(s=>[glStyleFile(s.id), s.id, false]) : [[G.group==='m' ? 'mature/hot.json' : 'hot.json', '', G.group==='m']];
+    const files=await Promise.all(names.map(n=>glFile(n[0], n[1], n[2])));
+    if(files.every(f=>f===null)) G.failed=key;
+    list=[].concat(...files.filter(Boolean)); mixed=!one;
   }
+  const seen=new Set(); list=list.filter(x=>!seen.has(x.id) && seen.add(x.id));
   if(G.key!==key){ G.key=key; G.shown=GL_PAGE; }
-  G.list=list; G.found=tk.length ? list.length : null;
+  G.list=glSorted(list, mixed); G.found=tk.length ? G.list.length : null;
   glPaint();
 }
 function glTile(x, i){
-  const hue=poolHue(x.st||x.id), ratio=x.w>0 && x.h>0 ? Math.min(2.2,Math.max(0.45,x.w/x.h)) : 1.3;
-  return `<button class="gl-tile" type="button" data-gl-open="${i}" style="--r:${ratio.toFixed(3)};--hue:${hue}" aria-label="${esc(x.title||x.st)}"><img src="${esc(x.src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>`;
+  const hue=poolHue(x.st||x.id), ratio=x.w>0 && x.h>0 ? Math.min(2.2,Math.max(0.45,x.w/x.h)) : 1.3, liked=!!state.gl.likes[x.id];
+  return `<div class="gl-tile" role="button" tabindex="0" data-gl-open="${i}" style="--r:${ratio.toFixed(3)};--hue:${hue}" aria-label="${esc(x.title||x.st)}"><img src="${esc(x.src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"><button class="gl-heart${liked?' on':''}" type="button" data-gl-like="${i}" aria-pressed="${liked}" aria-label="${esc(t(liked?'glLiked':'glLike'))}">${liked?'♥':'♡'}</button></div>`;
 }
 function glSegHTML(on){ return `<div class="gl-seg" role="tablist"><a href="${PUBLIC_ROUTES.watch}" data-dlanding="watch" role="tab" aria-selected="${on==='watch'}">${esc(t('glVideos'))}</a><a href="${PUBLIC_ROUTES.gallery}" data-dlanding="gallery" role="tab" aria-selected="${on==='gallery'}">${esc(t('glGalleries'))}</a></div>`; }
 function glPaint(){
@@ -6396,42 +6447,82 @@ function glPaint(){
   const G=state.gl, tk=glWords(state.q), idx=G.idx;
   if(G.busy || idx===undefined){ root.innerHTML=glSegHTML('gallery')+`<p class="gl-state" role="status">${esc(t('glLoading'))}</p>`; return; }
   if(!idx){ root.innerHTML=glSegHTML('gallery')+`<p class="gl-state">${esc(t('glFail'))}</p><p><button class="btn" type="button" data-gl-retry>${esc(t('glRetry'))}</button></p>`; return; }
-  const mk=s=>`<button class="cg-tab${s.mature?' gl-m':''}" type="button" role="tab" data-gl-style="${esc(s.id)}" aria-selected="${!tk.length && G.style===s.id}">${esc(glName(s))}${s.mature?' 18+':''}</button>`;
-  const chips=`<button class="cg-tab" type="button" role="tab" data-gl-style="" aria-selected="${!tk.length && !G.style}">${esc(t('glAll'))}</button>`+idx.styles.map(mk).join('')
-    +(G.mature && G.mIdx && G.mIdx.styles.length ? '<span class="cg-sep"></span>'+mk({id:'m:', zh:'18+', en:'18+', mature:true}).replace(' 18+</button>','</button>')+G.mIdx.styles.map(x=>mk({...x, id:'m:'+x.id, mature:true})).join('') : '');
+  /* two rows: the groups (hot, nature, city, design, art, people, my likes, 18+), and under a group its styles: a phone has seven chips and then at most seven, not thirty in one row */
+  const mineN=Object.keys(G.likes).length, groups=glGroups(), adult=G.mature && G.mIdx && G.mIdx.styles.length;
+  const gb=(id,label,cls)=>`<button class="cg-tab${cls||''}" type="button" role="tab" data-gl-group="${esc(id)}" aria-selected="${!tk.length && G.group===id}">${esc(label)}</button>`;
+  const row1=gb('',t('glAll'))+groups.map(g=>gb(g,glGroupName(g))).join('')+(mineN ? gb('mine','♥ '+t('glMine')+' '+mineN) : '')+(adult ? gb('m','18+',' gl-m') : '');
+  const styles=!tk.length && G.group && G.group!=='mine' ? glStylesOf(G.group) : [];
+  const sb=(id,label)=>`<button class="cg-tag" type="button" data-gl-style="${esc(id)}" aria-pressed="${G.style===id}">${esc(label)}</button>`;
+  const row2=styles.length ? `<div class="cg-tags gl-styles">${sb('',t('cgAllTags'))}${styles.map(s=>sb(s.id,glName(s))).join('')}</div>` : '';
   const shown=G.list.slice(0,G.shown), more=G.list.length-shown.length;
   let body;
   if(G.failed) body=`<p class="gl-state">${esc(t('glFail'))}</p><p><button class="btn" type="button" data-gl-retry>${esc(t('glRetry'))}</button></p>`;
-  else if(!G.list.length) body=`<p class="gl-state">${esc(tk.length ? t('glSearchNone',state.q.trim()) : t('glNone'))}</p>`;
+  else if(!G.list.length) body=`<p class="gl-state">${esc(tk.length ? t('glSearchNone',state.q.trim()) : G.group==='mine' ? t('glMineNone') : t('glNone'))}</p>`;
   else body=`<div class="gl-wall">${shown.map(glTile).join('')}</div>`+(more>0 ? `<div class="cg-more"><button class="btn" type="button" data-gl-more>${esc(t('glMore',Math.min(more,GL_PAGE)))}</button></div>` : '');
-  root.innerHTML=glSegHTML('gallery')+`<div class="cg-tabs gl-styles" role="tablist">${chips}</div>`+(tk.length ? `<p class="gl-note">${esc(t('glFound',G.list.length,state.q.trim()))}</p>` : `<p class="gl-note">${esc(t('glNote'))}</p>`)+body+glFootHTML();
-  const on=root.querySelector('.gl-styles [aria-selected="true"]'), strip=root.querySelector('.gl-styles'); if(on && strip && SH_PHONE.matches && strip.scrollWidth>strip.clientWidth+2) strip.scrollLeft=Math.max(0,on.offsetLeft-strip.offsetLeft-(strip.clientWidth-on.offsetWidth)/2);
+  const sortb=(k,label)=>`<button type="button" data-gl-sort="${k}" aria-pressed="${G.sort===k}">${esc(label)}</button>`;
+  const line=`<div class="gl-line"><p class="gl-note">${esc(tk.length ? t('glFound',G.list.length,state.q.trim()) : t('glNote'))}</p><div class="gl-sort" role="group" aria-label="${esc(t('glSort'))}"><span>${esc(t('glSort'))}</span>${sortb('hot',t('glSortHot'))}${sortb('new',t('glSortNew'))}</div></div>`;
+  root.innerHTML=glSegHTML('gallery')+`<div class="cg-tabs gl-groups" role="tablist">${row1}</div>`+row2+line+body+glFootHTML();
+  const on=root.querySelector('.gl-groups [aria-selected="true"]'), strip=root.querySelector('.gl-groups'); if(on && strip && SH_PHONE.matches && strip.scrollWidth>strip.clientWidth+2) strip.scrollLeft=Math.max(0,on.offsetLeft-strip.offsetLeft-(strip.clientWidth-on.offsetWidth)/2);
 }
 function renderGalleryPage(){
   document.body.classList.toggle('gl-mature',state.gl.mature);
-  if(state.gl.mature && !state.gl.mIdx) glMatureLoad().then(ok=>{ if(!ok){ state.gl.mature=false; LS.set('glMature',false); document.body.classList.remove('gl-mature'); } glPaint(); });
+  if(state.gl.mature && !state.gl.mIdx) glMatureLoad().then(ok=>{ if(!ok){ state.gl.mature=false; LS.set('glMature',false); document.body.classList.remove('gl-mature'); } glLoadList(); });
   $('#grid').innerHTML=''; $('#empty').hidden=true; $('#moreRow').hidden=true; state.dirAbove=null; if($('#reader').hidden) state.visible=[]; $('#dirBar').hidden=true;
   $('#viewTitle').textContent=t('glTitle'); $('#viewSub').textContent=''; $('#dirReco').hidden=false; $('#dirReco').innerHTML='<div id="glRoot" class="gl"></div>';
-  glPaint(); glIndex().then(()=>glLoadList());
+  loadHeat(); glPaint(); glIndex().then(()=>glLoadList());
 }
-/* the viewer: the big picture, what it is, where it came from; left / right, the keys, a swipe */
+/* what readers did: a view (the viewer opened), a like, a download are counted anonymously (once a day per reader and picture) and shown from five on; the page shows its own action at once */
+function glBump(id, key, d){
+  const H=state.heat; if(!H) return; const P=H.pictures || (H.pictures={}), h=P[id] || (P[id]={o:0,s:0,u:0,l:0,d:0,h:0,dl:0});
+  h[key]=Math.max(0,(h[key]||0)+d); h.h=Math.max(0,(h.h||0)+d*(key==='o' ? 1 : 3));
+}
+function glToggleLike(x){
+  const G=state.gl, id=x.id, v=!G.likes[id];
+  if(v){
+    G.likes[id]={id:x.id, src:x.src, mid:x.mid, w:x.w, h:x.h, title:x.title, link:x.link, d:x.d, s:x.s, f:x.f, st:x.st, m:!!x.m, at:Date.now()};
+    const ids=Object.keys(G.likes); if(ids.length>GL_LIKES_MAX) ids.sort((a,b)=>G.likes[a].at-G.likes[b].at).slice(0,ids.length-GL_LIKES_MAX).forEach(k=>{ delete G.likes[k]; });
+  } else delete G.likes[id];
+  LS.set('glLikes',G.likes); statQueue(v?'like':'unlike','pic',id); glBump(id,'l',v?1:-1);
+  if(G.group==='mine') glLoadList(); else { glPaint(); if($('#glView').open) glViewSync(); }
+}
+/* the viewer: the big picture, what it is and how good it is, where it came from; like, download, subscribe; left / right, the keys, a swipe */
+let glOpenSeq=0;
 function glOpen(i){
   const G=state.gl, x=G.list[i]; if(!x) return;
   G.view=i; const d=$('#glView'); if(!d.open) d.showModal();
-  const sty=G.idx && G.idx.styles.find(s=>s.id===x.st), adapter={wh:'wallhaven',kc:'konachan',nasa:'nasa',dt:'duitang'}[x.id.split('-')[0]], src=G.idx && G.idx.sources.find(s=>s.id===adapter);
-  const img=$('#glImg'); img.classList.add('loading'); img.onload=()=>img.classList.remove('loading'); img.onerror=()=>{ if(img.dataset.fb && img.src!==img.dataset.fb){ img.src=img.dataset.fb; } else img.classList.remove('loading'); };
-  img.dataset.fb=x.src; img.referrerPolicy='no-referrer'; img.src=x.full; img.alt=x.title||'';
-  $('#glCap').textContent=[x.title, sty ? glName(sty) : '', x.m ? '18+' : '', src ? t('glFrom')+' '+src.name : ''].filter(Boolean).join(' · ');
+  const sty=G.idx && G.idx.styles.find(s=>s.id===x.st) || glAllStyles().find(s=>s.id==='m:'+x.st), adapter={wh:'wallhaven',kc:'konachan',nasa:'nasa',dt:'duitang'}[x.id.split('-')[0]], src=G.idx && G.idx.sources.find(s=>s.id===adapter);
+  const img=$('#glImg'), seq=++glOpenSeq; img.referrerPolicy='no-referrer'; img.alt=x.title||''; img.src=x.src; img.classList.add('loading');          // (the tile's own picture at once, enlarged; the big one replaces it when it has come: a big picture can take its time)
+  const big=new Image(); big.referrerPolicy='no-referrer'; big.onload=()=>{ if(seq===glOpenSeq){ img.src=x.mid; img.classList.remove('loading'); } }; big.onerror=()=>{ if(seq===glOpenSeq) img.classList.remove('loading'); }; big.src=x.mid;
+  const ttl=/^(\d+\s*[x×]\s*\d+|score\s*\d+)$/i.test(x.title) ? '' : x.title;                         // (a title that only says the size or the score of the picture is not a title)
+  $('#glCap').textContent=[ttl, sty ? glName(sty) : '', x.m ? '18+' : '', glQuality(x), src ? t('glFrom')+' '+src.name : ''].filter(Boolean).join(' · ');
   $('#glSrcLink').href=x.link; $('#glSrcLink').textContent=t('glSource');
   $('#glPrev').hidden=i<=0; $('#glNext').hidden=i>=G.list.length-1; glViewSync();
-  if(x.f) statSend('open','src','gal-'+x.f);
-  [G.list[i+1], G.list[i-1]].forEach(n=>{ if(n){ const p=new Image(); p.referrerPolicy='no-referrer'; p.src=n.full; } });          // (the next one is asked for already)
+  statSend('open','pic',x.id); if(x.f) statSend('open','src','gal-'+x.f);
+  if(!SH_PHONE.matches && G.list[i+1]){ const p=new Image(); p.referrerPolicy='no-referrer'; p.src=G.list[i+1].mid; }          // (the next one is asked for already, but not on a phone: a big picture there is the mobile data of the reader)
 }
 function glViewSync(){
   const G=state.gl, x=G.list[G.view]; if(!x) return;
-  const row=x.f && !x.m ? recoItems().find(r=>r.id==='gal-'+x.f) : null, subbed=row ? recoDone()(row).sub : !!x.f && subCols().some(c=>urlKey(c.feed.url)===urlKey(glFeedUrl(x.f,x.m))), liked=!!state.cgLikes['gal-'+x.f];
+  const row=x.f && !x.m ? recoItems().find(r=>r.id==='gal-'+x.f) : null, subbed=row ? recoDone()(row).sub : !!x.f && subCols().some(c=>urlKey(c.feed.url)===urlKey(glFeedUrl(x.f,x.m))), liked=!!G.likes[x.id];
   const b=$('#glSub'); b.hidden=!x.f || !feedApi(); b.textContent=subbed ? t('glSubbed') : t('glSub'); b.setAttribute('aria-pressed',String(subbed));
-  const l=$('#glLike'); l.hidden=!x.f || !statApi(); l.textContent=liked ? '♥' : '♡'; l.setAttribute('aria-pressed',String(liked)); l.title=t(liked?'glLiked':'glLike'); l.setAttribute('aria-label',t(liked?'glLiked':'glLike'));
+  const l=$('#glLike'); l.textContent=liked ? '♥' : '♡'; l.setAttribute('aria-pressed',String(liked)); l.title=t(liked?'glLiked':'glLike'); l.setAttribute('aria-label',t(liked?'glLiked':'glLike'));
+  const hd=glIsHD(x), dl=$('#glDl'); dl.innerHTML=(hd ? GL_ICON.lock : GL_ICON.dl)+`<span>${esc(t(hd ? 'glHdBtn' : 'glDownload'))}</span>`; dl.classList.toggle('locked',hd); dl.dataset.hd=hd ? '1' : '';
+  const h=state.heat && state.heat.pictures && state.heat.pictures[x.id], bits=[];
+  if(h && h.o>=GL_STAT_MIN) bits.push(`<span>${GL_ICON.eye}${esc(t('glStatViews',kfmt(h.o)))}</span>`);
+  if(h && h.dl>=GL_STAT_MIN) bits.push(`<span>${GL_ICON.dl}${esc(t('glStatDl',kfmt(h.dl)))}</span>`);
+  if(h && h.l>=GL_STAT_MIN) bits.push(`<span>♥ ${esc(t('glStatLikes',kfmt(h.l)))}</span>`);
+  $('#glStats').innerHTML=bits.join('');
+}
+async function glDownload(){                                                                         // a standard picture can be saved; a high-definition one is for readers who are signed in (not there yet): the button says so
+  const G=state.gl, x=G.list[G.view]; if(!x) return;
+  if(glIsHD(x)){ toast(t('glHdLocked')); return; }
+  statSend('dl','pic',x.id); glBump(x.id,'dl',1);
+  const ext=(String(x.mid).split('?')[0].match(/\.(jpe?g|png|webp|gif)$/i)||['','jpg'])[1].toLowerCase(), name=x.id+'.'+ext;
+  try{
+    const r=await fetch(x.mid,{mode:'cors',referrerPolicy:'no-referrer',credentials:'omit'}); if(!r.ok) throw new Error(r.status);
+    const blob=await r.blob(), a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    toast(t('glDownloaded'));
+  }catch(e){ window.open(x.mid,'_blank','noopener'); toast(t('glSaveHint')); }                       // (a host that does not allow another site to read its pictures: the picture opens in a page of its own to be saved from)
+  glViewSync();
 }
 async function glSubscribe(){                                                                       // the same button again unsubscribes (the catalogue knows the gallery as a source: gal-<feed>)
   const G=state.gl, x=G.list[G.view]; if(!x || !x.f) return;
@@ -6443,27 +6534,30 @@ async function glSubscribe(){                                                   
   }
   recoToggle(row.id); setTimeout(glViewSync,400);
 }
-function glLike(){
-  const G=state.gl, x=G.list[G.view]; if(!x || !x.f) return; const id='gal-'+x.f, v=!state.cgLikes[id];
-  if(v) state.cgLikes[id]=1; else delete state.cgLikes[id]; LS.set('cgLikes',state.cgLikes); statQueue(v?'like':'unlike','src',id); glViewSync();
-}
 (function(){
   document.addEventListener('click',e=>{
     const q=s=>e.target.closest && e.target.closest(s); let b;
     if(q('#glView')){
       if(q('#glClose') || e.target.id==='glView'){ $('#glView').close(); return; }
       if(q('#glPrev')){ glOpen(state.gl.view-1); return; } if(q('#glNext')){ glOpen(state.gl.view+1); return; }
-      if(q('#glSub')){ glSubscribe(); return; } if(q('#glLike')){ glLike(); return; }
+      if(q('#glSub')){ glSubscribe(); return; } if(q('#glLike')){ const x=state.gl.list[state.gl.view]; if(x) glToggleLike(x); return; } if(q('#glDl')){ glDownload(); return; }
       return;
     }
     if(!q('#glRoot')) return;
-    if((b=q('[data-gl-style]'))){ state.gl.style=b.dataset.glStyle; if(state.q){ state.q=''; $('#q').value=''; } glLoadList(); window.scrollTo({top:0}); return; }
+    if((b=q('[data-gl-like]'))){ const x=state.gl.list[+b.dataset.glLike]; if(x) glToggleLike(x); return; }
+    if((b=q('[data-gl-group]'))){ state.gl.group=b.dataset.glGroup; state.gl.style=''; if(state.q){ state.q=''; $('#q').value=''; } glLoadList(); window.scrollTo({top:0}); return; }
+    if((b=q('[data-gl-style]'))){ state.gl.style=b.dataset.glStyle; if(state.q){ state.q=''; $('#q').value=''; } glLoadList(); return; }
+    if((b=q('[data-gl-sort]'))){ state.gl.sort=b.dataset.glSort; LS.set('glSort',state.gl.sort); glLoadList(); return; }
     if((b=q('[data-gl-open]'))){ glOpen(+b.dataset.glOpen); return; }
     if(q('[data-gl-mature]')){ glMatureToggle(); return; }
     if(q('[data-gl-more]')){ state.gl.shown+=GL_PAGE; glPaint(); return; }
     if(q('[data-gl-retry]')){ state.gl.ready=null; state.gl.files.clear(); state.gl.idx=undefined; glIndex().then(()=>glLoadList()); glPaint(); return; }
   });
-  document.addEventListener('keydown',e=>{ const d=$('#glView'); if(!d || !d.open) return; if(e.key==='ArrowLeft' && state.gl.view>0){ glOpen(state.gl.view-1); } else if(e.key==='ArrowRight' && state.gl.view<state.gl.list.length-1){ glOpen(state.gl.view+1); } });
+  document.addEventListener('keydown',e=>{
+    const d=$('#glView');
+    if(!d.open){ if((e.key==='Enter' || e.key===' ') && e.target.classList && e.target.classList.contains('gl-tile')){ e.preventDefault(); glOpen(+e.target.dataset.glOpen); } return; }
+    if(e.key==='ArrowLeft' && state.gl.view>0){ glOpen(state.gl.view-1); } else if(e.key==='ArrowRight' && state.gl.view<state.gl.list.length-1){ glOpen(state.gl.view+1); }
+  });
   let sx=0, sy=0; const v=$('#glView');
   v.addEventListener('pointerdown',e=>{ sx=e.clientX; sy=e.clientY; },{passive:true});
   v.addEventListener('pointerup',e=>{ const dx=e.clientX-sx, dy=e.clientY-sy; if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*1.5){ const G=state.gl; if(dx<0 && G.view<G.list.length-1) glOpen(G.view+1); else if(dx>0 && G.view>0) glOpen(G.view-1); } },{passive:true});
@@ -6484,7 +6578,7 @@ async function glHomeSync(){                                                    
 }
 document.addEventListener('click',e=>{
   const h=e.target.closest && e.target.closest('[data-gl-home]'), m=e.target.closest && e.target.closest('[data-gl-home-more]');
-  if(h){ state.gl.style=h.dataset.glHome; publicGo('gallery'); } else if(m){ state.gl.style=''; publicGo('gallery'); }
+  if(h){ state.gl.style=h.dataset.glHome; state.gl.group=glGroupOf(h.dataset.glHome); publicGo('gallery'); } else if(m){ state.gl.style=''; state.gl.group=''; publicGo('gallery'); }
 });
 
 /* ================= the "what is this" window (once, on the first visit) and the news of an update (once); the link in the footer brings the window back ================= */
@@ -8487,7 +8581,7 @@ function statVote(did, v){                                                      
 function statFlush(){
   const api=statApi(); if(!api || !statQ.length) return;
   const batch=statQ.splice(0,20);
-  [batch.filter(e=>e.k!=='src'), batch.filter(e=>e.k==='src')].forEach(events=>{ if(!events.length) return;
+  [batch.filter(e=>e.k!=='src' && e.k!=='pic'), batch.filter(e=>e.k==='src'), batch.filter(e=>e.k==='pic')].forEach(events=>{ if(!events.length) return;
     try{ fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({events}),keepalive:true,credentials:'omit'}).catch(()=>{}); }catch(e){} });          // (the events of the sources of the catalogue go in a request of their own: a service that does not know them yet refuses that one, and the others are not lost with it)
   if(statQ.length) statTimer=setTimeout(statFlush,1200);
 }
@@ -8498,9 +8592,9 @@ async function loadHeat(force){
   try{
     const r=await fetch(api,{credentials:'omit'}), d=await r.json();
     if(d && d.ok && d.configured!==false && d.items && d.shelves){
-      const same=!!state.heat && JSON.stringify(state.heat)===JSON.stringify({items:d.items,shelves:d.shelves,sources:d.sources||{}});                // (the copy of the last visit was shown first: drawn again only when the numbers are others)
-      state.heat={items:d.items,shelves:d.shelves,sources:d.sources||{}}; if(state.dirCfg) dirKeptPut(state.dirCfg,'heat',{heat:state.heat});
-      if(!same){ if(dirOn() || state.cat==='reco') render(); if(!$('#reader').hidden) syncVote(); }
+      const same=!!state.heat && JSON.stringify(state.heat)===JSON.stringify({items:d.items,shelves:d.shelves,sources:d.sources||{},pictures:d.pictures||{}});                // (the copy of the last visit was shown first: drawn again only when the numbers are others)
+      state.heat={items:d.items,shelves:d.shelves,sources:d.sources||{},pictures:d.pictures||{}}; if(state.dirCfg) dirKeptPut(state.dirCfg,'heat',{heat:state.heat});
+      if(!same){ if((dirOn() && state.dLanding!=='gallery') || state.cat==='reco') render(); else if(dirOn() && document.getElementById('glRoot')){ glLoadList(); if($('#glView').open) glViewSync(); } if(!$('#reader').hidden) syncVote(); }
     }
   }catch(e){ state.heatAt=0; }
 }
@@ -10518,7 +10612,7 @@ function dirLandingHTML(items){
     const lead=items.find(it=>dirCardKind(it)==='video')||items[0], rest=items.filter(it=>it!==lead).slice(0,5);
     const feature=dirCardHTML(lead,[],saved,true).replace('class="card xcard','class="card xcard watch-feature');
     const side=rest.map(it=>dirCardHTML(it,[],saved,true).replace('class="card xcard','class="card xcard watch-side-card')).join('');
-    return (state.gl.idx ? glSegHTML('watch') : '')+`<section class="dr-sec dr-picks watch-picks"><h2>${esc(title)}</h2><div class="watch-picks-grid${rest.length?'':' solo'}">${feature}${side?`<div class="watch-picks-side">${side}</div>`:''}</div></section>`;
+    return `<section class="dr-sec dr-picks watch-picks"><h2>${esc(title)}</h2><div class="watch-picks-grid${rest.length?'':' solo'}">${feature}${side?`<div class="watch-picks-side">${side}</div>`:''}</div></section>`;
   }
   const cards=items.map(it=>rows?dirRowHTML(it,[],saved,true):dirCardHTML(it,[],saved,true)).join('');
   const grid=rows ? `<div class="grid dir-rows">${cards}</div>` : `<div class="grid dcards" style="--cols:${dirCols()}">${cards}</div>`;
@@ -10547,7 +10641,7 @@ function renderDir(){
     const route=k==='article'?'articles':k==='video'?'watch':'';
     const dot=k==='all'?'<span class="dot" style="background:transparent;border:1.5px solid var(--muted)"></span>':`<span class="dot" style="background:var(--c-${TYPE_COLOR[k]})"></span>`;
     const label=route?publicLabel(route):k==='all'?t('all'):t('ty_'+k);
-    const active=!discover && !hot && !listen && k===state.dType && !(state.dLanding==='gallery' && k==='video');
+    const active=!discover && !hot && !listen && k===state.dType;
     return route ? `<a class="cat-btn" href="${PUBLIC_ROUTES[route]}" data-dlanding="${route}" aria-current="${active}">${dot}<span>${esc(label)}</span><span class="n">${n}</span></a>`
       : `<button class="cat-btn" type="button" data-dtype="${k}" aria-current="${active}">${dot}<span>${esc(label)}</span><span class="n">${n}</span></button>`;
   };
@@ -10556,8 +10650,8 @@ function renderDir(){
   const picksRow=k=>`<a class="cat-btn" href="${PUBLIC_ROUTES[k]}" data-dlanding="${k}" aria-current="${state.dLanding===k}"><span class="dot" style="background:var(--c-${k==='books'?'books':k==='watch'?'featured':'notes'})"></span><span>${esc(publicLabel(k))}</span></a>`;
   const typeOrder=['article','video',...DIR_TYPES.filter(k=>k!=='article' && k!=='video')];                  // (the articles and the videos come before the other types; "all" is the last row: it is the one that is visited least as a place to start from)
   glIndex();
-  const galRow=()=>state.gl.idx ? `<a class="cat-btn" href="${PUBLIC_ROUTES.gallery}" data-dlanding="gallery" aria-current="${state.dLanding==='gallery'}"><span class="dot" style="background:var(--c-featured)"></span><span>${esc(publicLabel('gallery'))}</span><span class="n">${state.gl.idx.total}</span></a>` : '';          // (the galleries: under the videos, in "what to watch")
-  $('#cats').innerHTML = navRow(0,t('homeSide'),discover) + hotRow() + listenRow() + picksRow('books') + (counts.video ? '' : galRow()) + typeOrder.filter(k=>counts[k] && k!=='book' && !(k==='audio' && listenOn)).map(k=>row(k,counts[k])+(k==='video' ? galRow() : '')).join('') + row('all',forType.length);          // article/video keep their type; the same sidebar row opens their recommendation section
+  const watchOnly=()=>!counts.video && state.gl.idx ? `<a class="cat-btn" href="${PUBLIC_ROUTES.watch}" data-dlanding="watch" aria-current="${state.dLanding==='watch' || state.dLanding==='gallery'}"><span class="dot" style="background:var(--c-featured)"></span><span>${esc(publicLabel('watch'))}</span><span class="n">${state.gl.idx.total}</span></a>` : '';          // (the galleries are a tab of "what to watch"; without any video the row is there for them)
+  $('#cats').innerHTML = navRow(0,t('homeSide'),discover) + hotRow() + listenRow() + picksRow('books') + watchOnly() + typeOrder.filter(k=>counts[k] && k!=='book' && !(k==='audio' && listenOn)).map(k=>row(k,counts[k])).join('') + row('all',forType.length);          // article/video keep their type; the same sidebar row opens their recommendation section
   const shelves=d.shelves.filter(s=>s.kind!=='link' && s.n>0), openS=state.dirOpen.has('shelves');
   $('#dir').innerHTML = (openS?shelves:shelves.slice(0,DIR_SHELVES)).map(s=>`<button class="shelf-row" type="button" data-dshelf="${esc(s.id)}" aria-current="${s.id===state.dShelf}" title="${esc(s.name)}"><span>${esc(s.name)}</span><span class="n">${s.n}</span></button>`).join('')
     + (shelves.length>DIR_SHELVES ? `<button class="dir-more" type="button" data-fold="shelves" aria-expanded="${openS}">${esc(openS?t('dirLess'):t('dirMore',shelves.length-DIR_SHELVES))}</button>` : '');
@@ -10618,7 +10712,9 @@ function renderDir(){
     : curatedPicks;
   const moreTitle=state.dLanding==='articles' ? (state.lang==='zh'?'更多文章':'More articles') : (state.lang==='zh'?'更多视频':'More videos');
   const reco=discover ? dirHomeHTML() : bkp ? dirBooksHeadHTML() : landingHome ? dirLandingHTML(picks)+(picks.length && list.length>picks.length ? `<h2 class="dr-all">${esc(moreTitle)}</h2>` : '') : '';                       // one recommendation section above the unchanged article/video cards
-  $('#dirReco').innerHTML=reco; $('#dirReco').hidden=!reco; $('#dirBar').hidden=discover;
+  if(state.dLanding==='watch') glIndex();
+  const reco2=(state.dLanding==='watch' && state.gl.idx ? glSegHTML('watch') : '')+reco;                                              // ("视频 | 图集": the two tabs of "what to watch")
+  $('#dirReco').innerHTML=reco2; $('#dirReco').hidden=!reco2; $('#dirBar').hidden=discover;
   grid.className='grid '+(state.view==='list'?'dir-rows':'dcards');                                   // the button: cards in a tidy grid of three columns at most (the default) or light rows, on the home page too
   if(discover) list=list.filter(it=>!state.dirAbove.has(it.id));                                          // (what the page shows above is not shown again below)
   if(picks.length) list=list.filter(it=>!picks.some(p=>p.id===it.id));

@@ -1,6 +1,6 @@
-// e2e: the galleries of "what to watch" (/watch/gallery/): the page reads docs/gallery/ of the directory (a made-up copy here), style tabs, a wall of tiles with the proportions of the pictures, the viewer
-// (big picture, next / previous, the page it came from, subscribe / unsubscribe with the same button, the heart), a search that maps words to styles, the way in from the discovery page (three galleries) and
-// from the sidebar and the videos page; zh / en / a phone
+// e2e: the galleries of "what to watch" (/watch/gallery/): the second tab beside the videos (no row of its own in the side list), the groups of styles in two rows, a wall of tiles with the proportions of the
+// pictures and a heart on each, a sort (hot / newest), the viewer (how good the picture is, like, download of a standard picture, a lock on a high-definition one, the counters, next / previous, the page it came
+// from, subscribe / unsubscribe with the same button), "my likes", a search that maps words to styles, the 18+ switch, three galleries on the discovery page; zh / en / a phone
 const fs = require('fs');
 const { connect, sleep } = require('../cdp');
 const O = require('../paths').DIST + '/';
@@ -14,7 +14,9 @@ const STYLES = [
   { id: 'mountain', zh: '山川', en: 'Mountains', group: 'nature', syn: ['山', '山川', 'mountain', 'mountains'], n: 6 },
   { id: 'anime', zh: '二次元', en: 'Anime', group: 'art', syn: ['二次元', '动漫', 'anime'], n: 8 },
   { id: 'space', zh: '太空', en: 'Space', group: 'nature', syn: ['太空', '星空', 'space', 'galaxy'], n: 6 }];
-const pics = (style, f, n, base) => Array.from({ length: n }, (_, i) => ({ id: (f.startsWith('konachan') ? 'kc' : 'wh') + '-' + style + i, src: PIC + style + i + '.jpg', full: PIC + style + i + '_big.jpg', w: i % 2 ? 1600 : 900, h: i % 2 ? 900 : 1600, title: style + ' picture ' + i, link: 'https://example.org/' + style + '/' + i, d: '2026-11-0' + (1 + i % 9), s: 100 - i, f, st: style }));
+// picture i of a style: every third one is high definition (3840 x 2160), the others are standard (1600 x 900); the dates differ, the first of a style is the oldest
+const pics = (style, f, n) => Array.from({ length: n }, (_, i) => ({ id: (f.startsWith('konachan') ? 'kc' : 'wh') + '-' + style + i, src: PIC + style + i + '.jpg', mid: PIC + style + i + '_mid.jpg', w: i % 3 === 0 ? 3840 : 1600, h: i % 3 === 0 ? 2160 : 900,
+  title: style + ' picture ' + i, link: 'https://example.org/' + style + '/' + i, d: '2026-11-' + String(1 + i).padStart(2, '0'), s: 100 - i, f, st: style }));
 const FEEDIDS = { landscape: 'wallhaven-landscape', mountain: 'wallhaven-mountain', anime: 'konachan-anime', space: 'wallhaven-space' };
 const writeGal = () => {
   fs.mkdirSync(GAL, { recursive: true }); fs.mkdirSync(FEEDS, { recursive: true }); fs.mkdirSync(CAT, { recursive: true });
@@ -22,14 +24,14 @@ const writeGal = () => {
   STYLES.forEach(s => { const its = pics(s.id, FEEDIDS[s.id], s.n); all.push(...its); fs.writeFileSync(GAL + 'items-' + s.id + '.json', JSON.stringify({ v: 1, style: s.id, items: its })); });
   fs.writeFileSync(GAL + 'hot.json', JSON.stringify({ v: 1, items: all.slice(0, 40) }));
   fs.writeFileSync(GAL + 'index.json', JSON.stringify({ v: 1, generated: '2026-11-11', tier: 'all', total: all.length, styles: STYLES, sources: [{ id: 'wallhaven', name: 'wallhaven', home: 'https://wallhaven.cc/', n: 24 }, { id: 'konachan', name: 'Konachan', home: 'https://konachan.net/', n: 8 }] }));
-  STYLES.forEach(s => {                                                             // the static feed of each gallery (the page subscribes to it through the service)
-    const items = pics(s.id, FEEDIDS[s.id], 6).map(p => `<item><title>${p.title}</title><link>${p.link}</link><guid isPermaLink="false">${p.id}</guid><pubDate>Mon, 09 Nov 2026 10:00:00 GMT</pubDate><description>${p.title}</description></item>`).join('');
-    fs.writeFileSync(FEEDS + 'gal-' + FEEDIDS[s.id] + '.xml', `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>${s.zh}</title><link>https://wallhaven.cc/</link><description>d</description>${items}</channel></rss>`);
-  });
   fs.mkdirSync(GAL + 'mature/', { recursive: true }); fs.mkdirSync(FEEDS + 'mature/', { recursive: true });
   const mp = pics('portrait', 'wallhaven-portrait-mature', 5);
   fs.writeFileSync(GAL + 'mature/items-portrait.json', JSON.stringify({ v: 1, style: 'portrait', items: mp })); fs.writeFileSync(GAL + 'mature/hot.json', JSON.stringify({ v: 1, items: mp }));
   fs.writeFileSync(GAL + 'mature/index.json', JSON.stringify({ v: 1, generated: '2026-11-11', tier: 'mature', total: 5, styles: [{ id: 'portrait', zh: '人像', en: 'Portraits', group: 'people', syn: ['人像', '美女', 'portrait'], n: 5 }], sources: [] }));
+  STYLES.forEach(s => {                                                             // the static feed of each gallery (the page subscribes to it through the service)
+    const items = pics(s.id, FEEDIDS[s.id], 6).map(p => `<item><title>${p.title}</title><link>${p.link}</link><guid isPermaLink="false">${p.id}</guid><pubDate>Mon, 09 Nov 2026 10:00:00 GMT</pubDate><description>${p.title}</description></item>`).join('');
+    fs.writeFileSync(FEEDS + 'gal-' + FEEDIDS[s.id] + '.xml', `<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>${s.zh}</title><link>https://wallhaven.cc/</link><description>d</description>${items}</channel></rss>`);
+  });
   fs.writeFileSync(FEEDS + 'mature/gal-wallhaven-portrait-mature.xml', fs.readFileSync(FEEDS + 'gal-wallhaven-landscape.xml', 'utf8'));
   const row = s => ({ id: 'gal-' + FEEDIDS[s.id], name: 'wallhaven · ' + s.zh, name_en: 'wallhaven · ' + s.en, feed: BASE + 'dir/feeds/gal-' + FEEDIDS[s.id] + '.xml', home: 'https://wallhaven.cc/', lang: 'zh', neu: true, desc: s.zh + '的热门图', desc_en: s.en, s: [], d: '2026-11-09', img: PIC + s.id + '0.jpg', t: 'gallery', i: 'photo', g: ['landscape'], hub: 'gallery', h: 20, v: true });
   fs.writeFileSync(CAT + 'index.json', JSON.stringify({ v: 1, generated: '2026-11-11', total: 4, off: 0, unsorted: 0, types: [{ id: 'gallery', zh: '图集', en: 'Galleries' }], interests: [{ id: 'photo', zh: '摄影图集', en: 'Photography', tags: [{ id: 'landscape', zh: '风景', en: 'Landscapes' }] }], scenes: [], sources: [{ id: 'gallery', name: '图集', name_en: 'Galleries' }] }));
@@ -47,100 +49,154 @@ const writeGal = () => {
     await c.goto('about:blank', 200); await c.clearSite('http://127.0.0.1:8820'); await c.goto(BASE, 0); await settle(1500);
     await J(`localStorage.setItem('archive.lang', JSON.stringify('${lang}')); localStorage.setItem('archive.intro','1'); localStorage.setItem('archive.ver', JSON.stringify('2026-10-22')); localStorage.setItem('archive.dirIntroOff','1'); localStorage.setItem('archive.guideTipOff','1')`);
     await c.goto(BASE + path, 0); await settle(3200);
+    await J(`window.__posts=[]; const of=window.fetch; window.fetch=function(u,o){ if(o && o.method==='POST' && /\\/stat/.test(String(u))) window.__posts.push(String(o.body)); return of.apply(this,arguments); }; window.__opened=[]; window.open=(u)=>{ window.__opened.push(String(u)); return null; }; 1`);
   };
   const click = async sel => { await J(`document.querySelector(${JSON.stringify(sel)}).click()`); await settle(500); };
   const typeQ = async v => { await J(`const i=document.querySelector('#q'); i.value=${JSON.stringify(v)}; i.dispatchEvent(new Event('input',{bubbles:true}))`); await settle(1200); };
   const nSubs = () => J(`state.cols.filter(x=>x.feed).length`);
-  const tabs = () => J(`[...document.querySelectorAll('.gl-styles .cg-tab')].map(x=>x.textContent)`);
+  const groups = () => J(`[...document.querySelectorAll('.gl-groups .cg-tab')].map(x=>x.textContent)`);
+  const styles = () => J(`[...document.querySelectorAll('.gl-styles .cg-tag')].map(x=>x.textContent)`);
+  const tiles = () => J(`document.querySelectorAll('.gl-tile').length`);
+  const posts = async () => { await sleep(1500); return J(`window.__posts.join('|')`); };
   const SH = require('../paths').SHOTS;
   fs.writeFileSync(O + 'recommended.json', JSON.stringify({ version: 1, updated: '2026-11-11', groups: [] }));
   writeGal();
 
-  // ------------------------------------------------ the page (zh)
+  // ------------------------------------------------ the page (zh): the second tab of "what to watch"
   await fresh('zh');
   ok('the address /watch/gallery/ opens the gallery page, the title says so, the box at the top is the box of galleries', await J(`!!document.getElementById('glRoot') && document.querySelector('#viewTitle').textContent==='图集' && document.querySelector('#qScope').textContent==='图集' && /搜图集/.test(document.querySelector('#q').placeholder)`));
   ok('"视频 | 图集" is at the top, the gallery side is on', await J(`[...document.querySelectorAll('.gl-seg a')].map(a=>a.textContent+':'+a.getAttribute('aria-selected')).join()`) === '视频:false,图集:true');
-  ok('the tabs: hot, then the styles of the index (the ones that have pictures)', JSON.stringify(await tabs()) === JSON.stringify(['热门', '风景', '山川', '二次元', '太空']), await tabs());
-  ok('hot: a wall of tiles (40 at most at once), each with the proportions of its picture, the pictures asked for without a referrer', await J(`(()=>{ const t=[...document.querySelectorAll('.gl-tile')]; return t.length===32 && t.every(x=>/^[0-9.]+$/.test(x.style.getPropertyValue('--r')) && x.querySelector('img').referrerPolicy==='no-referrer' && x.querySelector('img').loading==='lazy'); })()`));
-  ok('a style: only its pictures', await (async () => { await click('[data-gl-style="landscape"]'); return (await J(`document.querySelectorAll('.gl-tile').length`)) === 12 && (await J(`document.querySelector('.gl-styles [aria-selected="true"]').textContent`)) === '风景'; })());
-  ok('the sidebar has the row "图集" (with the number of pictures) under the videos, and it is the one that is on', await J(`(()=>{ const r=[...document.querySelectorAll('#cats .cat-btn')].find(b=>b.dataset.dlanding==='gallery'); return !!r && r.getAttribute('aria-current')==='true' && /32/.test(r.textContent) && document.querySelector('#cats [data-dlanding="watch"]').getAttribute('aria-current')!=='true'; })()`));
+  ok('the side list has NO row of its own for the galleries: "看什么" is the row, and it is the one that is on', await J(`(()=>{ const rows=[...document.querySelectorAll('#cats .cat-btn')]; const w=rows.find(b=>b.dataset.dlanding==='watch'); return !rows.some(b=>b.dataset.dlanding==='gallery') && !!w && w.getAttribute('aria-current')==='true'; })()`));
+  ok('two rows of chips: the groups first (hot, nature, art; the groups the index has), and no second row on "hot"', JSON.stringify(await groups()) === JSON.stringify(['热门', '自然风光', '艺术']) && (await styles()).length === 0, await groups());
+  ok('hot: a wall of tiles (40 at most at once), each with the proportions of its picture and a heart, the pictures asked for without a referrer', await J(`(()=>{ const t=[...document.querySelectorAll('.gl-tile')]; return t.length===32 && t.every(x=>/^[0-9.]+$/.test(x.style.getPropertyValue('--r')) && x.querySelector('img').referrerPolicy==='no-referrer' && x.querySelector('img').loading==='lazy' && !!x.querySelector('.gl-heart')); })()`));
+  await click('[data-gl-group="nature"]');
+  ok('a group: the second row has its styles (全部 and the three), the wall has the pictures of all three (24)', JSON.stringify(await styles()) === JSON.stringify(['全部', '风景', '山川', '太空']) && await tiles() === 24, [await styles(), await tiles()]);
+  await click('[data-gl-style="landscape"]');
+  ok('a style: only its pictures, the group stays', await tiles() === 12 && await J(`document.querySelector('.gl-groups [aria-selected="true"]').textContent`) === '自然风光' && await J(`document.querySelector('.gl-styles [aria-pressed="true"]').textContent`) === '风景');
+  await click('[data-gl-group="art"]');
+  ok('another group: its styles, its pictures', JSON.stringify(await styles()) === JSON.stringify(['全部', '二次元']) && await tiles() === 8);
+  await click('[data-gl-group=""]');
   await c.shot(SH + '/gallery_zh.png');
 
-  // ------------------------------------------------ the viewer
+  // ------------------------------------------------ the order: hot (what the sources gave, and what readers did) / newest
+  ok('the sort is two buttons, "热度" is on', await J(`[...document.querySelectorAll('.gl-sort button')].map(b=>b.textContent+':'+b.getAttribute('aria-pressed')).join()`) === '热度:true,最新:false');
+  await click('[data-gl-group="nature"]'); await click('[data-gl-style="landscape"]');
+  const hot0 = await J(`state.gl.list.slice(0,3).map(x=>x.id).join()`);
+  await J(`state.heat=state.heat||{items:{},shelves:{},sources:{}}; state.heat.pictures={'wh-landscape11':{o:40,s:0,u:0,l:9,d:0,h:400,dl:6}}`);
+  await click('[data-gl-sort="hot"]');
+  ok('what readers did lifts a picture: the one that readers looked at, liked and downloaded most comes first (the others by their own score)', hot0 === 'wh-landscape0,wh-landscape1,wh-landscape2' && await J(`state.gl.list[0].id`) === 'wh-landscape11', [hot0, await J(`state.gl.list.slice(0,3).map(x=>x.id).join()`)]);
+  await J(`state.heat.pictures={}`);
+  await click('[data-gl-sort="new"]');
+  ok('"最新" sorts by the date (the newest first), and the choice is kept', await J(`(()=>{ const d=state.gl.list.map(x=>x.d); return d.length===12 && d.every((v,i)=>!i || d[i-1]>=v); })()`) && await J(`LS.get('glSort','')`) === 'new' && await J(`document.querySelector('[data-gl-sort="new"]').getAttribute('aria-pressed')`) === 'true');
+  await click('[data-gl-sort="hot"]');
+
+  // ------------------------------------------------ the heart on a tile, "my likes"
+  await click('[data-gl-group=""]');
+  await click('.gl-tile .gl-heart');
+  const liked = await J(`Object.keys(LS.get('glLikes',{}))`);
+  ok('the heart on a tile likes the picture (kept on this device), the tile shows it, a chip "我喜欢的 1" appears', liked.length === 1 && await J(`document.querySelector('.gl-tile .gl-heart').textContent==='♥'`) && await J(`document.querySelector('[data-gl-group="mine"]').textContent`) === '♥ 我喜欢的 1', liked);
+  ok('the like is counted (a picture, once): a "like" of kind pic goes to the counters', (await posts()).includes('"t":"like","k":"pic","id":"' + liked[0] + '"'));
+  await click('[data-gl-group="mine"]');
+  ok('"我喜欢的": the pictures this device liked, no search needed', await tiles() === 1 && await J(`state.gl.list[0].id`) === liked[0]);
+  await click('.gl-tile .gl-heart');
+  ok('the heart again takes it back: nothing left, the page says how to like', await tiles() === 0 && await J(`/点图上的 ♥/.test(document.querySelector('.gl-state').textContent)`) && await J(`Object.keys(LS.get('glLikes',{})).length`) === 0);
+  await click('[data-gl-group=""]');
+
+  // ------------------------------------------------ the viewer (of the gallery "风景": its pictures come in the order of their score, one after the other)
+  await click('[data-gl-group="nature"]'); await click('[data-gl-style="landscape"]');
   await click('.gl-tile');
   const vw = await J(`({open:document.querySelector('#glView').open, cap:document.querySelector('#glCap').textContent, link:document.querySelector('#glSrcLink').href, src:document.querySelector('#glImg').getAttribute('src'), prev:document.querySelector('#glPrev').hidden, next:document.querySelector('#glNext').hidden})`);
-  ok('a tile opens the viewer: the big picture (when it does not load, the tile’s own picture stays), what it is, the style and the source, the way back to its page', vw.open && /landscape picture 0/.test(vw.cap) && /风景/.test(vw.cap) && /wallhaven/.test(vw.cap) && vw.link === 'https://example.org/landscape/0' && /landscape0(_big)?\.jpg$/.test(vw.src) && vw.prev && !vw.next, vw);
+  ok('a tile opens the viewer: the picture (its medium version), what it is, the style, how good it is (size and 4K / 2K / HD / standard), the source, the way back to its page', vw.open && /landscape picture 0/.test(vw.cap) && /风景/.test(vw.cap) && /3840×2160 4K/.test(vw.cap) && /wallhaven/.test(vw.cap) && vw.link === 'https://example.org/landscape/0' && /landscape0(_mid)?\.jpg$/.test(vw.src) && vw.prev && !vw.next, vw);
+  ok('a high-definition picture: the button is a lock that says sign in (nothing downloads), the like is there', await J(`(()=>{ const b=document.querySelector('#glDl'); return b.dataset.hd==='1' && /高清 · 登录后下载/.test(b.textContent) && b.classList.contains('locked') && !!b.querySelector('svg') && !document.querySelector('#glLike').hidden; })()`));
+  await click('#glDl');
+  ok('pressing it says why and does nothing else (no download counted, no page opened)', /登录后才能下载/.test(await J(`document.querySelector('#toastMsg').textContent`)) && !(await posts()).includes('"t":"dl"') && await J(`window.__opened.length`) === 0);
   await click('#glNext');
-  ok('next goes to the next picture (and the first one has no "previous")', await J(`/landscape picture 1/.test(document.querySelector('#glCap').textContent) && !document.querySelector('#glPrev').hidden`));
+  ok('next goes to the next picture (and the first one has no "previous"); a standard picture says "标准", its button is "下载"', await J(`/landscape picture 1/.test(document.querySelector('#glCap').textContent) && /1600×900 标准/.test(document.querySelector('#glCap').textContent) && !document.querySelector('#glPrev').hidden && document.querySelector('#glDl').dataset.hd==='' && /下载/.test(document.querySelector('#glDl').textContent) && !/登录/.test(document.querySelector('#glDl').textContent)`));
+  await click('#glDl'); await sleep(1500);
+  ok('a standard picture can be saved: it is counted (a "dl" of kind pic), and where the host does not let another site read it the picture opens in a page of its own', (await posts()).includes('"t":"dl","k":"pic","id":"wh-landscape1"') && await J(`window.__opened.length===1 && /landscape1_mid\\.jpg$/.test(window.__opened[0])`));
   await J(`document.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight'}))`); await sleep(300);
   ok('the arrow keys move too', await J(`/landscape picture 2/.test(document.querySelector('#glCap').textContent)`));
+  await click('#glLike');
+  ok('the heart of the viewer likes the picture (and the page behind it shows it)', await J(`document.querySelector('#glLike').textContent==='♥' && !!LS.get('glLikes',{})['wh-landscape2']`));
+  await click('#glLike');
+  await J(`state.heat=state.heat||{items:{},shelves:{},sources:{}}; state.heat.pictures={'wh-landscape2':{o:12,s:0,u:0,l:8,d:0,h:40,dl:6}}; document.querySelector('#glNext').click(); document.querySelector('#glPrev').click()`); await sleep(500);
+  ok('what readers did is shown from five on: views, downloads, likes', await J(`(()=>{ const s=document.querySelector('#glStats').textContent; return /12 人看过/.test(s) && /6 次下载/.test(s) && /8 个喜欢/.test(s); })()`));
+  await J(`state.heat.pictures={'wh-landscape2':{o:3,l:1,dl:0,h:5}}; document.querySelector('#glNext').click(); document.querySelector('#glPrev').click()`); await sleep(400);
+  ok('...and a small number is not shown', await J(`document.querySelector('#glStats').textContent===''`));
   const n0 = await nSubs();
   await click('#glSub'); await sleep(1800);
   ok('"订阅这个风格" subscribes to the static feed of the gallery; the button says so', await nSubs() === n0 + 1 && await J(`document.querySelector('#glSub').textContent`) === '✓ 已订阅这个风格' && await J(`state.cols.some(x=>x.feed && /gal-wallhaven-landscape\\.xml$/.test(x.feed.url))`));
   await click('#glSub'); await sleep(1500);
   ok('the same button again unsubscribes', await nSubs() === n0 && await J(`document.querySelector('#glSub').textContent`) === '订阅这个风格');
-  await click('#glLike');
-  ok('the heart is a toggle that is kept here', await J(`document.querySelector('#glLike').textContent==='♥' && !!LS.get('cgLikes',{})['gal-wallhaven-landscape']`));
-  await click('#glLike');
   await click('#glClose');
   ok('the viewer closes', await J(`!document.querySelector('#glView').open`));
+  ok('the views are counted: an "open" of kind pic for every picture that was looked at', (await posts()).includes('"t":"open","k":"pic","id":"wh-landscape0"'));
+
+  // the service (when it is the version that knows the pictures: SHELF_DIRECTORY of the rig) has counted them, and says so with the figures
+  const sv = await (await fetch('http://127.0.0.1:8840/api/stat')).json().catch(() => ({}));
+  if (sv && sv.pictures) ok('the counters of the service have the pictures: the one that was looked at, the one that was downloaded', !!sv.pictures['wh-landscape0'] && sv.pictures['wh-landscape0'].o >= 1 && sv.pictures['wh-landscape1'] && sv.pictures['wh-landscape1'].dl === 1, sv.pictures);
+  else console.log('NOTE the service of the rig does not know the pictures yet (point SHELF_DIRECTORY at a shelf-directory that has them): the check of its figures is skipped');
 
   // ------------------------------------------------ search
   await typeQ('山');
-  ok('a word is mapped to the styles that have it (山 → 山川), the note says how many, no tab is on', await J(`document.querySelectorAll('.gl-tile').length`) === 6 && /“山”：6 张/.test(await J(`document.querySelector('.gl-note').textContent`)) && await J(`document.querySelectorAll('.gl-styles [aria-selected="true"]').length`) === 0);
+  ok('a word is mapped to the styles that have it (山 → 山川), the note says how many, no chip is on, no second row', await tiles() === 6 && /“山”：6 张/.test(await J(`document.querySelector('.gl-note').textContent`)) && await J(`document.querySelectorAll('.gl-groups [aria-selected="true"]').length`) === 0 && (await styles()).length === 0);
   await typeQ('galaxy');
-  ok('an English word too (galaxy → 太空)', await J(`document.querySelectorAll('.gl-tile').length`) === 6);
+  ok('an English word too (galaxy → 太空)', await tiles() === 6);
   await typeQ('zzzz');
   ok('nothing found says so and offers style names', await J(`/没有找到“zzzz”的图集/.test(document.querySelector('.gl-state').textContent)`));
   await typeQ('');
-  ok('with the box emptied the wall is back', await J(`document.querySelectorAll('.gl-tile').length`) > 0);
-  await click('[data-gl-style="anime"]');
-  ok('a style after a search: the search is cleared', await J(`document.querySelector('#q').value===''`) && (await J(`document.querySelectorAll('.gl-tile').length`)) === 8);
+  ok('with the box emptied the wall is back', await tiles() > 0);
+  await click('[data-gl-group="art"]'); await click('[data-gl-style="anime"]');
+  ok('a style: its pictures; after a search the search is cleared', await J(`document.querySelector('#q').value===''`) && await tiles() === 8);
 
   // ------------------------------------------------ the 18+ galleries: nothing is asked for before the reader switches them on, they come from files of their own, and they are switched off again
   await fresh('zh');
-  ok('by default the page never asks for the 18+ files and has no 18+ tab; the way to switch them on is a quiet line at the foot', await J(`!performance.getEntriesByType('resource').some(r=>r.name.includes('/mature/')) && !document.body.classList.contains('gl-mature') && !document.querySelector('.gl-m') && document.querySelector('[data-gl-mature]').textContent==='显示成人内容（18+）'`));
+  ok('by default the page never asks for the 18+ files and has no 18+ chip; the way to switch them on is a quiet line at the foot', await J(`!performance.getEntriesByType('resource').some(r=>r.name.includes('/mature/')) && !document.body.classList.contains('gl-mature') && !document.querySelector('.gl-m') && document.querySelector('[data-gl-mature]').textContent==='显示成人内容（18+）'`));
   await click('[data-gl-mature]'); await settle(1200);
-  ok('switched on (the age question is answered): the 18+ tabs are there after the others, the ad rail is hidden, the choice is kept', await J(`[...document.querySelectorAll('.gl-styles .cg-tab')].slice(-2).map(x=>x.textContent).join()==='18+,人像 18+' && document.body.classList.contains('gl-mature') && LS.get('glMature',false)===true && document.querySelector('[data-gl-mature]').textContent==='隐藏成人内容'`));
-  await click('[data-gl-style="m:portrait"]'); await settle(900);
-  ok('an 18+ style: its pictures from the file of its own', await J(`document.querySelectorAll('.gl-tile').length`) === 5);
+  ok('switched on (the age question is answered): the 18+ chip is there after the groups, the ad rail is hidden, the choice is kept', await J(`[...document.querySelectorAll('.gl-groups .cg-tab')].slice(-1)[0].textContent==='18+' && document.body.classList.contains('gl-mature') && LS.get('glMature',false)===true && document.querySelector('[data-gl-mature]').textContent==='隐藏成人内容'`));
+  await click('[data-gl-group="m"]'); await settle(900);
+  ok('the 18+ chip: the pictures from the file of its own, its styles in the second row', await tiles() === 5 && JSON.stringify(await styles()) === JSON.stringify(['全部', '人像']), [await tiles(), await styles()]);
   await click('.gl-tile'); await settle(800);
   ok('the viewer says 18+', await J(`document.querySelector('#glCap').textContent.includes('18+')`));
   const m0 = await nSubs();
   await click('#glSub'); await sleep(1800);
-  const ms = await J(`({n:state.cols.filter(x=>x.feed).length, urls:state.cols.filter(x=>x.feed).map(x=>x.feed.url), btn:document.querySelector('#glSub').textContent, view:state.gl.view, f:(state.gl.list[state.gl.view]||{}).f, m:(state.gl.list[state.gl.view]||{}).m})`);
+  const ms = await J(`({n:state.cols.filter(x=>x.feed).length, urls:state.cols.filter(x=>x.feed).map(x=>x.feed.url), btn:document.querySelector('#glSub').textContent})`);
   ok('subscribing to an 18+ gallery subscribes to its feed below mature/ (once)', ms.n === m0 + 1 && ms.urls.some(u => u.endsWith('/feeds/mature/gal-wallhaven-portrait-mature.xml')) && ms.btn === '✓ 已订阅这个风格', [m0, ms]);
   await click('#glClose');
   await typeQ('美女');
-  ok('a search finds an 18+ style while they are switched on (美女 is a word of the 18+ style 人像)', await J(`document.querySelectorAll('.gl-tile').length`) === 5);
+  ok('a search finds an 18+ style while they are switched on (美女 is a word of the 18+ style 人像)', await tiles() === 5);
   await typeQ('');
   await click('[data-gl-mature]'); await settle(600);
-  ok('switched off: the 18+ tabs go, the page is as before, the choice is kept off', await J(`!document.querySelector('.gl-m') && !document.body.classList.contains('gl-mature') && LS.get('glMature',false)===false && document.querySelector('[data-gl-mature]').textContent==='显示成人内容（18+）'`));
+  ok('switched off: the 18+ chip goes, the page is as before, the choice is kept off', await J(`!document.querySelector('.gl-m') && !document.body.classList.contains('gl-mature') && LS.get('glMature',false)===false && document.querySelector('[data-gl-mature]').textContent==='显示成人内容（18+）'`));
   await typeQ('美女');
-  ok('...and the same search finds nothing any more', await J(`document.querySelectorAll('.gl-tile').length`) === 0 && /没有找到/.test(await J(`document.querySelector('.gl-state').textContent`)));
+  ok('...and the same search finds nothing any more', await tiles() === 0 && /没有找到/.test(await J(`document.querySelector('.gl-state').textContent`)));
   await typeQ('');
 
-  // ------------------------------------------------ the ways in
+  // ------------------------------------------------ the ways in: "what to watch" has the two tabs; the discovery page has three galleries
   await fresh('zh', 'discover/');
-  ok('the discovery page has a section with three galleries (a few pictures each), pressing one opens the gallery at its style', await J(`document.querySelectorAll('.gl-home .gl-card').length`) === 3 && await J(`[...document.querySelectorAll('.gl-home .gl-card')].every(c=>c.querySelectorAll('img').length>=3)`));
+  ok('the discovery page has a section with three galleries (a few pictures each)', await J(`document.querySelectorAll('.gl-home .gl-card').length`) === 3 && await J(`[...document.querySelectorAll('.gl-home .gl-card')].every(c=>c.querySelectorAll('img').length>=3)`));
   await click('.gl-home [data-gl-home="anime"]'); await settle(1200);
-  ok('...at that style, and the address is the gallery one', await J(`location.pathname==='/watch/gallery/' && document.querySelector('.gl-styles [aria-selected="true"]').textContent==='二次元'`));
+  ok('...pressing one opens the gallery at that style (its group is on, the style is pressed), the address is the gallery one', await J(`location.pathname==='/watch/gallery/' && document.querySelector('.gl-groups [aria-selected="true"]').textContent==='艺术' && document.querySelector('.gl-styles [aria-pressed="true"]').textContent==='二次元'`));
   await fresh('zh', 'watch/');
-  ok('the page of the videos has the same "视频 | 图集" at its top, the videos side is on', await J(`[...document.querySelectorAll('.gl-seg a')].map(a=>a.textContent+':'+a.getAttribute('aria-selected')).join()`) === '视频:true,图集:false');
+  ok('"what to watch" (the videos) has the two tabs at its top: the videos side is on, and its side-list row is the one that is on', await J(`[...document.querySelectorAll('.gl-seg a')].map(a=>a.textContent+':'+a.getAttribute('aria-selected')).join()`) === '视频:true,图集:false' && await J(`document.querySelector('#cats [data-dlanding="watch"]').getAttribute('aria-current')`) === 'true');
   await click('.gl-seg [data-dlanding="gallery"]'); await settle(900);
-  ok('...and "图集" there goes to the galleries', await J(`!!document.getElementById('glRoot')`));
+  ok('...and "图集" there goes to the galleries, where the same row of the side list is still the one that is on', await J(`!!document.getElementById('glRoot') && document.querySelector('#cats [data-dlanding="watch"]').getAttribute('aria-current')==='true'`));
+  await click('.gl-seg [data-dlanding="watch"]'); await settle(900);
+  ok('...and back to the videos (they keep their platform and field tabs)', await J(`!document.getElementById('glRoot') && !!document.querySelector('#dirBar') && !document.querySelector('#dirBar').hidden`));
 
   // ------------------------------------------------ English
   await fresh('en');
-  ok('English: the names of the styles are English, the box says Galleries', JSON.stringify(await tabs()) === JSON.stringify(['Hot', 'Landscapes', 'Mountains', 'Anime', 'Space']) && await J(`document.querySelector('#qScope').textContent`) === 'Galleries');
+  ok('English: the groups are English, the sort and the box say so', JSON.stringify(await groups()) === JSON.stringify(['Hot', 'Nature', 'Art']) && await J(`document.querySelector('#qScope').textContent`) === 'Galleries' && await J(`[...document.querySelectorAll('.gl-sort button')].map(b=>b.textContent).join()`) === 'Hot,Newest');
   await typeQ('mountain');
-  ok('English search: mountain → Mountains', await J(`document.querySelectorAll('.gl-tile').length`) === 6 && /“mountain”: 6/.test(await J(`document.querySelector('.gl-note').textContent`)));
+  ok('English search: mountain → Mountains', await tiles() === 6 && /“mountain”: 6/.test(await J(`document.querySelector('.gl-note').textContent`)));
 
   // ------------------------------------------------ a phone
   await fresh('zh', 'watch/gallery/', 390, 844, true);
-  ok('a phone: two columns, no sideways scroll, the style tabs scroll sideways', await J(`getComputedStyle(document.querySelector('.gl-wall')).columnCount==='2' && document.documentElement.scrollWidth<=innerWidth+1 && document.querySelector('.gl-styles').scrollWidth>=document.querySelector('.gl-styles').clientWidth`));
+  ok('a phone: two columns, no sideways scroll; the first row has the few chips that fit (not thirty styles)', await J(`getComputedStyle(document.querySelector('.gl-wall')).columnCount==='2' && document.documentElement.scrollWidth<=innerWidth+1`) && (await groups()).length === 3);
+  await click('[data-gl-group="nature"]');
+  ok('a group opens its styles in a second row; the sort buttons are 36 px high or more', (await styles()).length === 4 && await J(`[...document.querySelectorAll('.gl-sort button')].every(b=>b.getBoundingClientRect().height>=35)`));
   await click('.gl-tile');
-  ok('the viewer is the whole screen, the buttons are 44 px high, the arrows are not there (a swipe)', await J(`(()=>{ const v=document.querySelector('#glView').getBoundingClientRect(), b=document.querySelector('#glSrcLink').getBoundingClientRect(); return Math.round(v.width)===innerWidth && Math.round(v.height)===innerHeight && b.height>=44 && getComputedStyle(document.querySelector('#glNext')).display==='none'; })()`));
+  ok('the viewer is the whole screen, the buttons are 44 px high, the arrows are not there (a swipe)', await J(`(()=>{ const v=document.querySelector('#glView').getBoundingClientRect(), b=document.querySelector('#glSrcLink').getBoundingClientRect(), d=document.querySelector('#glDl').getBoundingClientRect(); return Math.round(v.width)===innerWidth && Math.round(v.height)===innerHeight && b.height>=44 && d.height>=44 && getComputedStyle(document.querySelector('#glNext')).display==='none'; })()`));
   await c.shot(SH + '/gallery_phone.png');
   await click('#glClose');
 
