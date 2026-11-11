@@ -524,6 +524,7 @@ body.gl-mature #publicAdRail,body.gl-mature .ad-rail{display:none!important}
 .gl-stats span{display:inline-flex;align-items:center;gap:4px}.gl-stats .icon{width:14px;height:14px}
 .gl-acts .btn .icon{width:16px;height:16px;margin-right:6px}
 .gl-acts .btn.locked{opacity:.85}
+.gl-acts #glHd[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
 .gl-groups{padding-bottom:6px}.gl-styles{padding-bottom:6px}
 .gl-tile img{display:block;width:100%;height:100%;object-fit:cover}
 .gl-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
@@ -2489,7 +2490,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
   <button class="gl-x" type="button" id="glClose" aria-label="关闭">✕</button>
   <div class="gl-stage"><canvas id="glCv" role="img" aria-label=""></canvas><img id="glImg" alt="" hidden></div>
   <button class="gl-nav prev" type="button" id="glPrev" aria-label="上一张">‹</button><button class="gl-nav next" type="button" id="glNext" aria-label="下一张">›</button>
-  <div class="gl-bar"><p id="glCap"></p><p class="gl-stats" id="glStats"></p><div class="gl-acts"><button class="gl-like" type="button" id="glLike" aria-pressed="false">♡</button><button class="btn" type="button" id="glDl"></button><a class="btn" id="glSrcLink" target="_blank" rel="noopener noreferrer"></a><button class="btn primary" type="button" id="glSub" hidden></button></div></div>
+  <div class="gl-bar"><p id="glCap"></p><p class="gl-stats" id="glStats"></p><div class="gl-acts"><button class="gl-like" type="button" id="glLike" aria-pressed="false">♡</button><button class="btn" type="button" id="glDl"></button><button class="btn" type="button" id="glHd" aria-pressed="false"></button><button class="btn primary" type="button" id="glSub" hidden></button></div></div>
 </dialog>
 <dialog id="rcPrev" aria-labelledby="rcPrevTitle">
   <div class="dlg">
@@ -6323,7 +6324,7 @@ Object.assign(I18N.zh,{
   glSubbed:'✓ 已订阅这个风格', glLike:'喜欢', glLiked:'取消喜欢', glFrom:'来自', glHome:'图集', glHomeMore:'看更多图集 ›', qGallery:'图集', qp_gallery:'搜图集：风格或关键词，比如 山、二次元、极简',
   glMatureOn:'显示成人内容（18+）', glMatureOff:'隐藏成人内容', glMatureAsk:'成人内容（18+）包括擦边的写真、泳装等，不含露骨内容。确认你已满 18 岁并愿意看吗？（只记在这台设备上，随时可以关闭。）', glMatureNone:'这一类内容暂时读不出来。',
   glSort:'排序', glSortHot:'热度', glSortNew:'最新', glMine:'我喜欢的', glMineNone:'还没有喜欢的图。点图上的 ♥，就会放到这里（只存在这台设备上）。',
-  glDownload:'下载', glHdBtn:'高清 · 登录后下载', glHdLocked:'高清原图要登录后才能下载（还没开放）。可以先去原图页看。', glDownloaded:'已开始下载。', glSaveHint:'已在新页面打开：长按或右键保存。',
+  glDownload:'下载', glHd:'高清', glHdLoading:'加载中…', glHdOn:'高清 ✓', glHdFail:'高清图没加载出来。', glHdBtn:'下载高清（需登录）', glHdLocked:'高清原图要登录后才能下载（还没开放）。点“高清”可以先看大图。', glDownloaded:'已开始下载。', glSaveHint:'已在新页面打开：长按或右键保存。',
   glQ_4k:'4K', glQ_2k:'2K', glQ_hd:'高清', glQ_std:'标准', glStatViews:n=>`${n} 人看过`, glStatDl:n=>`${n} 次下载`, glStatLikes:n=>`${n} 个喜欢`
 });
 Object.assign(I18N.en,{
@@ -6332,7 +6333,7 @@ Object.assign(I18N.en,{
   glSubbed:'✓ Subscribed to this style', glLike:'Like', glLiked:'Take the like back', glFrom:'from', glHome:'Galleries', glHomeMore:'More galleries ›', qGallery:'Galleries', qp_gallery:'Search galleries: a style or a word, such as mountain, anime, minimal',
   glMatureOn:'Show adult content (18+)', glMatureOff:'Hide adult content', glMatureAsk:'Adult content (18+) means suggestive pictures such as glamour and swimwear; nothing explicit. Are you 18 or older, and do you want to see it? (Kept on this device only; you can switch it off at any time.)', glMatureNone:'This kind of content cannot be read right now.',
   glSort:'Sort', glSortHot:'Hot', glSortNew:'Newest', glMine:'My likes', glMineNone:'No likes yet. Press ♥ on a picture and it is kept here (on this device only).',
-  glDownload:'Download', glHdBtn:'HD · sign in to download', glHdLocked:'High-definition originals can be downloaded after signing in (not open yet). You can open the page of the picture.', glDownloaded:'The download has started.', glSaveHint:'Opened in a new page: press and hold, or right-click, to save.',
+  glDownload:'Download', glHd:'HD', glHdLoading:'Loading…', glHdOn:'HD ✓', glHdFail:'The HD picture could not be loaded.', glHdBtn:'Download HD (sign in)', glHdLocked:'High-definition originals can be downloaded after signing in (not open yet). Press “HD” to look at it big meanwhile.', glDownloaded:'The download has started.', glSaveHint:'Opened in a new page: press and hold, or right-click, to save.',
   glQ_4k:'4K', glQ_2k:'2K', glQ_hd:'HD', glQ_std:'Standard', glStatViews:n=>`${n} views`, glStatDl:n=>`${n} downloads`, glStatLikes:n=>`${n} likes`
 });
 const glUrl = f => { const b=poolBase(); try{ return b ? new URL('gallery/'+f, b).href : ''; }catch(e){ return ''; } };
@@ -6341,9 +6342,9 @@ const glName = s => state.lang==='en' ? s.en : s.zh;
 const glIdOk = v => /^[a-z0-9_-]{1,48}$/.test(String(v||'')) ? String(v) : '';                       // (the id of a gallery feed: wallhaven-portrait-mature is longer than the 24 that the ids of the catalogue may be)
 function glClean(x, style, m){                                                                          // one picture of a file (what the file says is checked here)
   if(!x || typeof x!=='object') return null;
-  const src=/^https:\/\/[^\s]+$/.test(String(x.src||'')) ? String(x.src) : '', mid=/^https:\/\/[^\s]+$/.test(String(x.mid||'')) ? String(x.mid) : src, link=httpUrl(x.link);
+  const src=/^https:\/\/[^\s]+$/.test(String(x.src||'')) ? String(x.src) : '', mid=/^https:\/\/[^\s]+$/.test(String(x.mid||'')) ? String(x.mid) : src, hd=/^https:\/\/[^\s]+$/.test(String(x.hd||'')) ? String(x.hd) : mid, link=httpUrl(x.link);
   if(!src || !link) return null;
-  return {id:poolStr(x.id,60), src, mid, w:Math.max(0,Math.round(+x.w)||0), h:Math.max(0,Math.round(+x.h)||0), title:poolStr(x.title,80), link, d:/^\d{4}-\d{2}-\d{2}$/.test(String(x.d||'')) ? x.d : '', s:Math.max(0,Math.round(+x.s)||0), f:glIdOk(x.f), st:cgIdOk(x.st)||style||'', m:!!m};
+  return {id:poolStr(x.id,60), src, mid, hd, w:Math.max(0,Math.round(+x.w)||0), h:Math.max(0,Math.round(+x.h)||0), title:poolStr(x.title,80), link, d:/^\d{4}-\d{2}-\d{2}$/.test(String(x.d||'')) ? x.d : '', s:Math.max(0,Math.round(+x.s)||0), f:glIdOk(x.f), st:cgIdOk(x.st)||style||'', m:!!m};
 }
 const glIsHD = x => Math.max(x.w||0, x.h||0) >= GL_HD;
 function glQuality(x){                                                                               // "3840×2160 4K": the size the source says it has
@@ -6481,7 +6482,7 @@ function glBump(id, key, d){
 function glToggleLike(x){
   const G=state.gl, id=x.id, v=!G.likes[id];
   if(v){
-    G.likes[id]={id:x.id, src:x.src, mid:x.mid, w:x.w, h:x.h, title:x.title, link:x.link, d:x.d, s:x.s, f:x.f, st:x.st, m:!!x.m, at:Date.now()};
+    G.likes[id]={id:x.id, src:x.src, mid:x.mid, hd:x.hd, w:x.w, h:x.h, title:x.title, link:x.link, d:x.d, s:x.s, f:x.f, st:x.st, m:!!x.m, at:Date.now()};
     const ids=Object.keys(G.likes); if(ids.length>GL_LIKES_MAX) ids.sort((a,b)=>G.likes[a].at-G.likes[b].at).slice(0,ids.length-GL_LIKES_MAX).forEach(k=>{ delete G.likes[k]; });
   } else delete G.likes[id];
   LS.set('glLikes',G.likes); statQueue(v?'like':'unlike','pic',id); glBump(id,'l',v?1:-1);
@@ -6504,7 +6505,7 @@ function glOpen(i){
   img.onload=()=>{ if(seq===glOpenSeq){ glDraw(img); cv.classList.remove('loading'); } }; img.onerror=()=>{ if(seq===glOpenSeq) cv.classList.remove('loading'); }; img.src=x.mid;          // (the picture is only ever painted on the canvas: there is no picture on the page for the browser to "save as")
   const ttl=/^(\d+\s*[x×]\s*\d+|score\s*\d+)$/i.test(x.title) ? '' : x.title;                         // (a title that only says the size or the score of the picture is not a title)
   $('#glCap').textContent=[ttl, sty ? glName(sty) : '', x.m ? '18+' : '', glQuality(x), src ? t('glFrom')+' '+src.name : ''].filter(Boolean).join(' · ');
-  $('#glSrcLink').href=x.link; $('#glSrcLink').textContent=t('glSource');
+  const hb=$('#glHd'); hb.hidden=x.hd===x.mid; hb.disabled=false; hb.dataset.on=''; hb.setAttribute('aria-pressed','false'); hb.textContent=t('glHd');          // ("高清": the high-definition picture is asked for only when this is pressed)
   $('#glPrev').hidden=i<=0; $('#glNext').hidden=i>=G.list.length-1; glViewSync();
   statSend('open','pic',x.id); if(x.f) statSend('open','src','gal-'+x.f);
   if(!SH_PHONE.matches && G.list[i+1]){ const p=new Image(); p.referrerPolicy='no-referrer'; p.src=G.list[i+1].mid; }          // (the next one is asked for already, but not on a phone: a big picture there is the mobile data of the reader)
@@ -6520,6 +6521,14 @@ function glViewSync(){
   if(h && h.dl>=GL_STAT_MIN) bits.push(`<span>${GL_ICON.dl}${esc(t('glStatDl',kfmt(h.dl)))}</span>`);
   if(h && h.l>=GL_STAT_MIN) bits.push(`<span>♥ ${esc(t('glStatLikes',kfmt(h.l)))}</span>`);
   $('#glStats').innerHTML=bits.join('');
+}
+function glHdShow(){                                                                                // the high-definition picture, painted over the one that is there (nothing is asked for before the press)
+  const G=state.gl, x=G.list[G.view], b=$('#glHd'), cv=$('#glCv'), seq=glOpenSeq; if(!x || x.hd===x.mid || b.dataset.on==='1' || b.disabled) return;
+  b.disabled=true; b.textContent=t('glHdLoading'); cv.classList.add('loading');
+  const im=new Image(); im.referrerPolicy='no-referrer';
+  im.onload=()=>{ if(seq!==glOpenSeq) return; glDraw(im); cv.classList.remove('loading'); b.disabled=false; b.dataset.on='1'; b.setAttribute('aria-pressed','true'); b.textContent=t('glHdOn'); };
+  im.onerror=()=>{ if(seq!==glOpenSeq) return; cv.classList.remove('loading'); b.disabled=false; b.textContent=t('glHd'); toast(t('glHdFail')); };
+  im.src=x.hd;
 }
 async function glDownload(){                                                                         // a standard picture can be saved; a high-definition one is for readers who are signed in (not there yet): the button says so
   const G=state.gl, x=G.list[G.view]; if(!x) return;
@@ -6549,7 +6558,7 @@ async function glSubscribe(){                                                   
     if(q('#glView')){
       if(q('#glClose') || e.target.id==='glView'){ $('#glView').close(); return; }
       if(q('#glPrev')){ glOpen(state.gl.view-1); return; } if(q('#glNext')){ glOpen(state.gl.view+1); return; }
-      if(q('#glSub')){ glSubscribe(); return; } if(q('#glLike')){ const x=state.gl.list[state.gl.view]; if(x) glToggleLike(x); return; } if(q('#glDl')){ glDownload(); return; }
+      if(q('#glSub')){ glSubscribe(); return; } if(q('#glLike')){ const x=state.gl.list[state.gl.view]; if(x) glToggleLike(x); return; } if(q('#glDl')){ glDownload(); return; } if(q('#glHd')){ glHdShow(); return; }
       return;
     }
     if(!q('#glRoot')) return;

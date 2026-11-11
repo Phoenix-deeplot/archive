@@ -15,7 +15,7 @@ const STYLES = [
   { id: 'anime', zh: '二次元', en: 'Anime', group: 'art', syn: ['二次元', '动漫', 'anime'], n: 8 },
   { id: 'space', zh: '太空', en: 'Space', group: 'nature', syn: ['太空', '星空', 'space', 'galaxy'], n: 6 }];
 // picture i of a style: every third one is high definition (3840 x 2160), the others are standard (1600 x 900); the dates differ, the first of a style is the oldest
-const pics = (style, f, n) => Array.from({ length: n }, (_, i) => ({ id: (f.startsWith('konachan') ? 'kc' : 'wh') + '-' + style + i, src: PIC + style + i + '.jpg', mid: PIC + style + i + '_mid.jpg', w: i % 3 === 0 ? 3840 : 1600, h: i % 3 === 0 ? 2160 : 900,
+const pics = (style, f, n) => Array.from({ length: n }, (_, i) => ({ id: (f.startsWith('konachan') ? 'kc' : 'wh') + '-' + style + i, src: PIC + style + i + '.jpg', mid: PIC + style + i + '_mid.jpg', hd: PIC + style + i + '_hd.jpg', w: i % 3 === 0 ? 3840 : 1600, h: i % 3 === 0 ? 2160 : 900,
   title: style + ' picture ' + i, link: 'https://example.org/' + style + '/' + i, d: '2026-11-' + String(1 + i).padStart(2, '0'), s: 100 - i, f, st: style }));
 const FEEDIDS = { landscape: 'wallhaven-landscape', mountain: 'wallhaven-mountain', anime: 'konachan-anime', space: 'wallhaven-space' };
 const writeGal = () => {
@@ -49,7 +49,7 @@ const writeGal = () => {
     await c.goto('about:blank', 200); await c.clearSite('http://127.0.0.1:8820'); await c.goto(BASE, 0); await settle(1500);
     await J(`localStorage.setItem('archive.lang', JSON.stringify('${lang}')); localStorage.setItem('archive.intro','1'); localStorage.setItem('archive.ver', JSON.stringify('2026-10-22')); localStorage.setItem('archive.dirIntroOff','1'); localStorage.setItem('archive.guideTipOff','1')`);
     await c.goto(BASE + path, 0); await settle(3200);
-    await J(`window.__posts=[]; const of=window.fetch; window.fetch=function(u,o){ if(o && o.method==='POST' && /\\/stat/.test(String(u))) window.__posts.push(String(o.body)); return of.apply(this,arguments); }; window.__opened=[]; window.open=(u)=>{ window.__opened.push(String(u)); return null; }; 1`);
+    await J(`window.__posts=[]; const of=window.fetch; window.fetch=function(u,o){ if(o && o.method==='POST' && /\\/stat/.test(String(u))) window.__posts.push(String(o.body)); return of.apply(this,arguments); }; window.__opened=[]; window.open=(u)=>{ window.__opened.push(String(u)); return null; }; window.__imgs=[]; { const d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src'); Object.defineProperty(HTMLImageElement.prototype,'src',{ set(v){ window.__imgs.push(String(v)); d.set.call(this,v); }, get(){ return d.get.call(this); }, configurable:true }); } 1`);          // (every picture that a script asks for is written down: the resource list of the browser keeps only 250)
   };
   const click = async sel => { await J(`document.querySelector(${JSON.stringify(sel)}).click()`); await settle(500); };
   const typeQ = async v => { await J(`const i=document.querySelector('#q'); i.value=${JSON.stringify(v)}; i.dispatchEvent(new Event('input',{bubbles:true}))`); await settle(1200); };
@@ -60,6 +60,8 @@ const writeGal = () => {
   const posts = async () => { await sleep(1500); return J(`window.__posts.join('|')`); };
   const SH = require('../paths').SHOTS;
   fs.writeFileSync(O + 'recommended.json', JSON.stringify({ version: 1, updated: '2026-11-11', groups: [] }));
+  fs.mkdirSync(O + 'dir/p/', { recursive: true });
+  fs.writeFileSync(O + 'dir/p/hd0.png', Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAYAAABytg0kAAAAFElEQVR4nGP8z8Dwn4EIwESMolGFZCsEAGPXAgNsXXeBAAAAAElFTkSuQmCC', 'base64'));
   writeGal();
 
   // ------------------------------------------------ the page (zh): the second tab of "what to watch"
@@ -80,6 +82,7 @@ const writeGal = () => {
 
   // ------------------------------------------------ the order: hot (what the sources gave, and what readers did) / newest
   ok('the sort is the one button of the videos (an icon; one tap goes to the next way), "热度" is on, and there is no line that explains the page', await J(`(()=>{ const b=document.querySelector('.gl-line .sort-btn'); return !!b && b.classList.contains('ibtn') && b.querySelector('.sb-l').textContent==='热度' && !!b.querySelector('svg') && state.gl.sort==='hot' && !document.querySelector('.gl-sort') && !document.querySelector('.gl-note'); })()`));
+  await J(`if(state.heat) state.heat.pictures={}; render()`); await settle(900);          // (the counters of a rig that was used before have figures of their own: this check starts from none)
   await click('[data-gl-group="nature"]'); await click('[data-gl-style="landscape"]');
   const hot0 = await J(`state.gl.list.slice(0,3).map(x=>x.id).join()`);
   await J(`state.heat=state.heat||{items:{},shelves:{},sources:{}}; state.heat.pictures={'wh-landscape11':{o:40,s:0,u:0,l:9,d:0,h:400,dl:6}}; render()`); await settle(900);
@@ -105,14 +108,23 @@ const writeGal = () => {
   // ------------------------------------------------ the viewer (of the gallery "风景": its pictures come in the order of their score, one after the other)
   await click('[data-gl-group="nature"]'); await click('[data-gl-style="landscape"]');
   await click('.gl-tile');
-  const vw = await J(`({open:document.querySelector('#glView').open, cap:document.querySelector('#glCap').textContent, link:document.querySelector('#glSrcLink').href, src:document.querySelector('#glImg').getAttribute('src'), prev:document.querySelector('#glPrev').hidden, next:document.querySelector('#glNext').hidden})`);
-  ok('a tile opens the viewer: the picture (its medium version), what it is, the style, how good it is (size and 4K / 2K / HD / standard), the source, the way back to its page', vw.open && /landscape picture 0/.test(vw.cap) && /风景/.test(vw.cap) && /3840×2160 4K/.test(vw.cap) && /wallhaven/.test(vw.cap) && vw.link === 'https://example.org/landscape/0' && /landscape0(_mid)?\.jpg$/.test(vw.src) && vw.prev && !vw.next, vw);
+  const vw = await J(`({open:document.querySelector('#glView').open, cap:document.querySelector('#glCap').textContent, src:document.querySelector('#glImg').getAttribute('src'), prev:document.querySelector('#glPrev').hidden, next:document.querySelector('#glNext').hidden})`);
+  ok('a tile opens the viewer: the picture (its medium version), what it is, the style, how good it is (size and 4K / 2K / HD / standard) and where it comes from', vw.open && /landscape picture 0/.test(vw.cap) && /风景/.test(vw.cap) && /3840×2160 4K/.test(vw.cap) && /wallhaven/.test(vw.cap) && /landscape0(_mid)?\.jpg$/.test(vw.src) && vw.prev && !vw.next, vw);
   ok('the picture is painted on a canvas: the viewer has no picture for the browser to "save as" (the loader is not shown), the tiles cannot be pointed at as pictures and cannot be dragged', await J(`(()=>{ const img=document.querySelector('#glImg'), cv=document.querySelector('#glCv'); return !!cv && cv.tagName==='CANVAS' && cv.width>0 && img.hidden && getComputedStyle(img).display==='none' && [...document.querySelectorAll('.gl-tile img')].every(i=>getComputedStyle(i).pointerEvents==='none' && i.draggable===false); })()`));
   ok('the context menu is refused on the viewer, on a high-definition picture with the reason, and on a tile', await J(`(()=>{ const mk=()=>new MouseEvent('contextmenu',{bubbles:true,cancelable:true}); const a=mk(); document.querySelector('#glCv').dispatchEvent(a); const b=mk(); document.querySelector('.gl-tile').dispatchEvent(b); return a.defaultPrevented && b.defaultPrevented; })()`) && /登录后才能下载/.test(await J(`document.querySelector('#toastMsg').textContent`)));
-  ok('a high-definition picture: the button is a lock that says sign in (nothing downloads), the like is there', await J(`(()=>{ const b=document.querySelector('#glDl'); return b.dataset.hd==='1' && /高清 · 登录后下载/.test(b.textContent) && b.classList.contains('locked') && !!b.querySelector('svg') && !document.querySelector('#glLike').hidden; })()`));
+  ok('a high-definition picture: the button is a lock that says sign in (nothing downloads), the like is there', await J(`(()=>{ const b=document.querySelector('#glDl'); return b.dataset.hd==='1' && /下载高清（需登录）/.test(b.textContent) && b.classList.contains('locked') && !!b.querySelector('svg') && !document.querySelector('#glLike').hidden; })()`));
   await click('#glDl');
   ok('pressing it says why and does nothing else (no download counted, no page opened)', /登录后才能下载/.test(await J(`document.querySelector('#toastMsg').textContent`)) && !(await posts()).includes('"t":"dl"') && await J(`window.__opened.length`) === 0);
+  const hd0 = await J(`({vis:!document.querySelector('#glHd').hidden, txt:document.querySelector('#glHd').textContent, link:!!document.querySelector('#glSrcLink'), early:window.__imgs.some(u=>u.includes('_hd.jpg'))})`);
+  ok('the "看原图页" link is gone: a button "高清" is there instead, and the high-definition picture has not been asked for before it is pressed', hd0.vis && hd0.txt === '高清' && !hd0.link && !hd0.early, hd0);
+  await J(`state.gl.list[state.gl.view].hd='http://127.0.0.1:8820/dir/p/hd0.png'`);          // (a high-definition picture that does load)
+  await click('#glHd'); await sleep(1500);
+  const hd1 = await J(`({txt:document.querySelector('#glHd').textContent, on:document.querySelector('#glHd').getAttribute('aria-pressed'), asked:window.__imgs.some(u=>u.endsWith('/dir/p/hd0.png')), loading:document.querySelector('#glCv').classList.contains('loading'), off:document.querySelector('#glHd').disabled})`);
+  ok('"高清" shows the high-definition picture on the canvas: it was asked for, the button says it is on, the loading veil is gone', hd1.txt === '高清 ✓' && hd1.on === 'true' && hd1.asked && !hd1.loading && !hd1.off, hd1);
+  await click('#glDl');
+  ok('...and the download of it is still locked (nothing counted, no page opened)', /登录后才能下载/.test(await J(`document.querySelector('#toastMsg').textContent`)) && !(await posts()).includes('"t":"dl"') && await J(`window.__opened.length`) === 0);
   await click('#glNext');
+  ok('on the next picture the button is "高清" again (the standard picture is shown first), and a high-definition picture that does not come says so and the button is back', await J(`document.querySelector('#glHd').textContent==='高清' && document.querySelector('#glHd').getAttribute('aria-pressed')==='false'`) && await (async () => { await click('#glHd'); await sleep(1500); return /高清图没加载出来/.test(await J(`document.querySelector('#toastMsg').textContent`)) && (await J(`document.querySelector('#glHd').textContent`)) === '高清' && !(await J(`document.querySelector('#glHd').disabled`)); })());
   ok('next goes to the next picture (and the first one has no "previous"); a standard picture says "标准", its button is "下载"', await J(`/landscape picture 1/.test(document.querySelector('#glCap').textContent) && /1600×900 标准/.test(document.querySelector('#glCap').textContent) && !document.querySelector('#glPrev').hidden && document.querySelector('#glDl').dataset.hd==='' && /下载/.test(document.querySelector('#glDl').textContent) && !/登录/.test(document.querySelector('#glDl').textContent)`));
   await click('#glDl'); await sleep(1500);
   ok('a standard picture can be saved: it is counted (a "dl" of kind pic), and where the host does not let another site read it the picture opens in a page of its own', (await posts()).includes('"t":"dl","k":"pic","id":"wh-landscape1"') && await J(`window.__opened.length===1 && /landscape1_mid\\.jpg$/.test(window.__opened[0])`));
@@ -199,11 +211,11 @@ const writeGal = () => {
   await click('[data-gl-group="nature"]');
   ok('a group opens its styles in a second row; the sort button is 40 px high', (await styles()).length === 4 && await J(`document.querySelector('.gl-line .sort-btn').getBoundingClientRect().height>=40`));
   await click('.gl-tile');
-  ok('the viewer is the whole screen, the buttons are 44 px high, the arrows are not there (a swipe)', await J(`(()=>{ const v=document.querySelector('#glView').getBoundingClientRect(), b=document.querySelector('#glSrcLink').getBoundingClientRect(), d=document.querySelector('#glDl').getBoundingClientRect(); return Math.round(v.width)===innerWidth && Math.round(v.height)===innerHeight && b.height>=44 && d.height>=44 && getComputedStyle(document.querySelector('#glNext')).display==='none'; })()`));
+  ok('the viewer is the whole screen, the buttons are 44 px high, the arrows are not there (a swipe)', await J(`(()=>{ const v=document.querySelector('#glView').getBoundingClientRect(), b=document.querySelector('#glHd').getBoundingClientRect(), d=document.querySelector('#glDl').getBoundingClientRect(); return Math.round(v.width)===innerWidth && Math.round(v.height)===innerHeight && b.height>=44 && d.height>=44 && getComputedStyle(document.querySelector('#glNext')).display==='none'; })()`));
   await c.shot(SH + '/gallery_phone.png');
   await click('#glClose');
 
-  fs.rmSync(GAL, { recursive: true, force: true }); fs.rmSync(FEEDS, { recursive: true, force: true }); fs.rmSync(CAT, { recursive: true, force: true }); fs.rmSync(O + 'recommended.json', { force: true });
+  fs.rmSync(GAL, { recursive: true, force: true }); fs.rmSync(FEEDS, { recursive: true, force: true }); fs.rmSync(CAT, { recursive: true, force: true }); fs.rmSync(O + 'dir/p/', { recursive: true, force: true }); fs.rmSync(O + 'recommended.json', { force: true });
   console.log(`\n${pass} passed, ${fail} failed`);
   await c.close();
   process.exit(fail ? 1 : 0);
