@@ -501,6 +501,46 @@ body.in-reco #sort,body.in-reco #sortBtn,body.in-reco #viewBtn,body.in-reco #lan
 #cgGuideList a{font-weight:700;font-size:15px;color:var(--ink);text-underline-offset:3px}
 #cgGuide .rcp-desc{margin:4px 0 0;font-size:13.5px;line-height:1.55;color:var(--muted)}
 body.in-reco.sh-phone .view-head{display:none}
+/* ===== galleries ("看什么 → 图集") ===== */
+body.dir-gallery .ctl-box,body.dir-gallery .dir-line{display:none}
+.gl{max-width:1280px}
+.gl-seg{display:inline-flex;margin:0 0 10px;border:1px solid var(--rule);border-radius:999px;overflow:hidden;background:var(--surface)}
+.gl-seg a{display:inline-flex;align-items:center;min-height:40px;padding:0 20px;font-size:14.5px;color:var(--muted);text-decoration:none}
+.gl-seg a[aria-selected="true"]{background:var(--ink);color:var(--bg);font-weight:600}
+.gl-note{margin:2px 0 10px;font-size:13px;line-height:1.5;color:var(--muted)}
+.gl-state{margin:28px 0;color:var(--muted)}
+.gl-wall{column-count:2;column-gap:8px}
+.gl-tile{display:block;width:100%;margin:0 0 8px;padding:0;border:0;border-radius:10px;overflow:hidden;background:hsl(var(--hue,200) 22% 52% / .28);cursor:zoom-in;break-inside:avoid;aspect-ratio:var(--r,1.3);-webkit-tap-highlight-color:transparent}
+.gl-tile img{display:block;width:100%;height:100%;object-fit:cover}
+.gl-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (min-width:700px){.gl-wall{column-count:3}}
+@media (min-width:1100px){.gl-wall{column-count:4;column-gap:10px}.gl-tile{margin-bottom:10px}}
+@media (min-width:1500px){.gl-wall{column-count:5}}
+#glView{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;inset:0;border:0;border-radius:0;padding:0;overflow:hidden;background:#000;color:#fff}
+#glView[open]{display:flex;flex-direction:column}
+#glView::backdrop{background:#000}
+.gl-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding-top:calc(48px + env(safe-area-inset-top,0px))}
+#glImg{max-width:100%;max-height:100%;object-fit:contain;transition:opacity .2s}
+#glImg.loading{opacity:.35}
+.gl-x{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:10px;z-index:3;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:18px;cursor:pointer}
+.gl-nav{position:absolute;top:50%;z-index:3;width:48px;height:64px;margin-top:-32px;border:0;background:rgba(0,0,0,.3);color:#fff;font-size:30px;cursor:pointer}
+.gl-nav.prev{left:0;border-radius:0 12px 12px 0}.gl-nav.next{right:0;border-radius:12px 0 0 12px}
+.gl-nav[hidden]{display:none}
+.gl-bar{padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(0,0,0,.72))}
+.gl-bar p{margin:0 0 8px;font-size:13.5px;line-height:1.5;opacity:.92}
+.gl-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.gl-acts .btn{min-height:44px;padding:0 16px;background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.3);color:#fff;text-decoration:none;display:inline-flex;align-items:center}
+.gl-acts .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.gl-like{width:44px;height:44px;border:1px solid rgba(255,255,255,.4);border-radius:50%;background:none;color:#fff;font-size:20px;line-height:1;cursor:pointer}
+.gl-like[aria-pressed="true"]{color:#ff8a65;border-color:#ff8a65}
+@media (max-width:700px){.gl-nav{display:none}}
+.gl-home-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.gl-card{display:flex;flex-direction:column;gap:6px;min-width:0;padding:0;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer}
+.gl-mosaic{display:grid;grid-template-columns:1.4fr 1fr;grid-template-rows:1fr 1fr;gap:2px;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:var(--rule)}
+.gl-mosaic img{width:100%;height:100%;object-fit:cover;display:block}
+.gl-mosaic img:first-child{grid-row:1 / 3}
+.gl-card-t{font-size:14.5px;font-weight:700}
+@media (max-width:520px){.gl-home-row{gap:6px}.gl-card-t{font-size:13px}}
 .rc-act[hidden]{display:none}
 .cg-grid.hits{grid-template-columns:repeat(auto-fill,minmax(320px,1fr))}
 @media (max-width:1100px){.cg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -2427,6 +2467,12 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
     <div class="dlg-body"><ul id="cgGuideList"></ul></div>
     <div class="dlg-foot"><button class="btn" type="button" id="cgGuideClose"></button><button class="btn primary" type="button" id="cgGuidePaste"></button></div>
   </div>
+</dialog>
+<dialog id="glView" aria-label="图集">
+  <button class="gl-x" type="button" id="glClose" aria-label="关闭">✕</button>
+  <div class="gl-stage"><img id="glImg" alt=""></div>
+  <button class="gl-nav prev" type="button" id="glPrev" aria-label="上一张">‹</button><button class="gl-nav next" type="button" id="glNext" aria-label="下一张">›</button>
+  <div class="gl-bar"><p id="glCap"></p><div class="gl-acts"><a class="btn" id="glSrcLink" target="_blank" rel="noopener noreferrer"></a><button class="btn primary" type="button" id="glSub" hidden></button><button class="gl-like" type="button" id="glLike" hidden>♡</button></div></div>
 </dialog>
 <dialog id="rcPrev" aria-labelledby="rcPrevTitle">
   <div class="dlg">
@@ -4607,7 +4653,7 @@ function render(){
   syncSubscribe();
   if(dirMode){ document.body.classList.remove('in-reco'); $('#shelfTypeFilters').hidden=true; $('#colRow').hidden=true; $('#colNav').hidden=true; $('#recoPane').hidden=true; $('#recoBanner').hidden=true; renderDir(); updNoteSync(); renderPublicAd(); syncReader(); poolHitsSync(); return; }
   renderPublicAd(); document.documentElement.classList.remove('ptr');
-  $('#moreRow').hidden=true; $('#dirLabel').textContent=t('dir'); $('#dirBar').hidden=true; document.body.classList.remove('dir-discover','dir-hot','dir-listen','dir-audio','dir-watch','dir-books'); $('#dirReco').hidden=true; $('#dirReco').innerHTML='';          // (the directory's home page is made again when it is shown: its cards must not linger behind the shelf)
+  $('#moreRow').hidden=true; $('#dirLabel').textContent=t('dir'); $('#dirBar').hidden=true; document.body.classList.remove('dir-discover','dir-hot','dir-listen','dir-audio','dir-watch','dir-books','dir-gallery'); $('#dirReco').hidden=true; $('#dirReco').innerHTML='';          // (the directory's home page is made again when it is shown: its cards must not linger behind the shelf)
 
   renderCols();                                                            // also settles which part of the shelf is shown, before anything below counts it
   if(state.mediaFilter==='gallery'){ state.mediaFilter='article'; LS.set('mediaFilter','article'); }
@@ -6241,6 +6287,173 @@ async function fsPoolSearch(raw){
   $('#rcPrevPlay').addEventListener('click',()=>{ const id=poolPrevId; $('#rcPrev').close(); recoPlay(id); });
   $('#rcPrevLike').addEventListener('click',cgLike);
 })();
+
+/* ================= galleries ("看什么 → 图集"): popular pictures by style, a wall of them, a viewer, a search ================= */
+/* gallery.py (shelf-directory) writes docs/gallery/: index.json (the styles with their words and how many pictures, and the sources), items-<style>.json (the pictures of a style, the most popular first) and
+   hot.json (the most popular of all). This page reads the index first, then the files of the styles it needs. A picture is a tile (its own proportions, so the wall does not jump); a press opens the viewer
+   (the big picture, left / right, the page it came from, subscribe to its gallery, a heart). A search maps the words to the styles (their synonyms) and looks in the titles. The pictures stay on their
+   source's server: the tiles ask for them without a referrer. Functions and state begin with "gl". */
+state.gl={idx:undefined, busy:false, style:'', files:new Map(), shown:40, list:[], view:-1, found:null};
+const GL_PAGE=40;
+Object.assign(I18N.zh,{
+  glTitle:'图集', glVideos:'视频', glGalleries:'图集', glAll:'热门', glNote:'图片来自各来源的公开接口，归原站所有；点图看大图，可以订阅一个风格。', glNone:'这个风格里没有找到图。', glSearchNone:n=>`没有找到“${n}”的图集。试试风格名，比如 风景、二次元、极简。`,
+  glLoading:'正在读取图集…', glFail:'图集暂时读不出来。', glRetry:'重试', glMore:n=>`再看 ${n} 张`, glFound:(n,q)=>`“${q}”：${n} 张`, glClose:'关闭', glPrev:'上一张', glNext:'下一张', glSource:'看原图页', glSub:'订阅这个风格',
+  glSubbed:'✓ 已订阅这个风格', glLike:'喜欢', glLiked:'取消喜欢', glFrom:'来自', glHome:'图集', glHomeMore:'看更多图集 ›', qGallery:'图集', qp_gallery:'搜图集：风格或关键词，比如 山、二次元、极简'
+});
+Object.assign(I18N.en,{
+  glTitle:'Galleries', glVideos:'Videos', glGalleries:'Galleries', glAll:'Hot', glNote:'The pictures come from public interfaces of their sources and belong to them; press one to see it big, and subscribe to a style.', glNone:'No pictures found in this style.', glSearchNone:n=>`No gallery found for “${n}”. Try a style name, such as landscape, anime, minimal.`,
+  glLoading:'Reading the galleries…', glFail:'The galleries cannot be read right now.', glRetry:'Try again', glMore:n=>`Show ${n} more`, glFound:(n,q)=>`“${q}”: ${n} pictures`, glClose:'Close', glPrev:'Previous', glNext:'Next', glSource:'Open the page of the picture', glSub:'Subscribe to this style',
+  glSubbed:'✓ Subscribed to this style', glLike:'Like', glLiked:'Take the like back', glFrom:'from', glHome:'Galleries', glHomeMore:'More galleries ›', qGallery:'Galleries', qp_gallery:'Search galleries: a style or a word, such as mountain, anime, minimal'
+});
+const glUrl = f => { const b=poolBase(); try{ return b ? new URL('gallery/'+f, b).href : ''; }catch(e){ return ''; } };
+const glFeedUrl = f => { const b=poolBase(); try{ return b ? new URL('feeds/gal-'+f+'.xml', b).href : ''; }catch(e){ return ''; } };
+const glName = s => state.lang==='en' ? s.en : s.zh;
+function glClean(x, style){                                                                          // one picture of a file (what the file says is checked here)
+  if(!x || typeof x!=='object') return null;
+  const src=/^https:\/\/[^\s]+$/.test(String(x.src||'')) ? String(x.src) : '', full=/^https:\/\/[^\s]+$/.test(String(x.full||'')) ? String(x.full) : src, link=httpUrl(x.link);
+  if(!src || !link) return null;
+  return {id:poolStr(x.id,60), src, full, w:Math.max(0,Math.round(+x.w)||0), h:Math.max(0,Math.round(+x.h)||0), title:poolStr(x.title,80), link, d:/^\d{4}-\d{2}-\d{2}$/.test(String(x.d||'')) ? x.d : '', s:Math.max(0,Math.round(+x.s)||0), f:cgIdOk(x.f)||'', st:cgIdOk(x.st)||style||''};
+}
+function glIndex(){                                                                                  // the small index file (once)
+  const G=state.gl; if(G.ready) return G.ready;
+  if(!poolBase()){ G.idx=null; G.ready=Promise.resolve(); return G.ready; }
+  G.busy=true;
+  G.ready=(async()=>{
+    try{
+      const r=await fetch(glUrl('index.json'),{cache:'no-cache',credentials:'omit'}); if(!r.ok) throw new Error(r.status);
+      const d=await r.json(); if(!d || d.v!==1 || !Array.isArray(d.styles)) throw new Error('format');
+      G.idx={styles:d.styles.slice(0,60).map(s=>({id:cgIdOk(s.id), zh:poolStr(s.zh,24), en:poolStr(s.en||s.zh,32), group:cgIdOk(s.group), syn:(Array.isArray(s.syn)?s.syn:[]).slice(0,16).map(x=>poolStr(x,30).toLowerCase()), n:Math.max(0,+s.n||0)})).filter(s=>s.id && s.n>0),
+        sources:(Array.isArray(d.sources)?d.sources:[]).slice(0,12).map(h=>({id:cgIdOk(h.id), name:poolStr(h.name,40), home:httpUrl(h.home)||''})), total:Math.max(0,+d.total||0)};
+    }catch(e){ G.idx=null; }
+    G.busy=false; if(dirOn()) render();
+  })();
+  return G.ready;
+}
+async function glFile(name, style){                                                                  // hot.json / items-<style>.json: read once, kept
+  const G=state.gl; if(G.files.has(name)) return G.files.get(name);
+  const p=(async()=>{ try{
+    const r=await fetch(glUrl(name),{cache:'no-cache',credentials:'omit'}); if(!r.ok) throw new Error(r.status);
+    const d=await r.json(); if(!d || d.v!==1 || !Array.isArray(d.items)) throw new Error('format');
+    return d.items.slice(0,200).map(x=>glClean(x,style)).filter(Boolean);
+  }catch(e){ G.files.delete(name); return null; } })();
+  G.files.set(name,p); return p;
+}
+function glWords(q){ return String(q||'').toLowerCase().split(/\s+/).filter(Boolean); }
+function glStylesFor(tk){                                                                            // the styles that a search means: a word that is one of the synonyms (or a part of one), or of the name
+  const out=[]; (state.gl.idx ? state.gl.idx.styles : []).forEach(s=>{ const names=[s.zh.toLowerCase(), s.en.toLowerCase()].concat(s.syn); if(tk.some(w=>names.some(n=>n===w || (w.length>=2 && (n.includes(w) || w.includes(n) && n.length>=2))))) out.push(s); });
+  return out;
+}
+async function glLoadList(){                                                                         // -> the pictures of what is chosen now (a search, a style, or the hot ones), once they are read
+  const G=state.gl, tk=glWords(state.q);
+  if(!G.idx) return;
+  let list=[], key='';
+  if(tk.length){
+    key='q:'+tk.join(' ');
+    const sty=glStylesFor(tk).slice(0,6), files=await Promise.all(sty.map(s=>glFile('items-'+s.id+'.json', s.id)));
+    list=[].concat(...files.filter(Boolean));
+    if(!list.length){ const hot=await glFile('hot.json'); list=(hot||[]).filter(x=>tk.every(w=>(x.title+' '+x.st).toLowerCase().includes(w))); }
+    const seen=new Set(); list=list.filter(x=>!seen.has(x.id) && seen.add(x.id)).sort((a,b)=>b.s-a.s);
+  } else {
+    key=G.style ? 's:'+G.style : 'hot';
+    list=(await glFile(G.style ? 'items-'+G.style+'.json' : 'hot.json', G.style)) || null;
+    if(list===null){ G.failed=key; list=[]; } else G.failed='';
+  }
+  if(G.key!==key){ G.key=key; G.shown=GL_PAGE; }
+  G.list=list; G.found=tk.length ? list.length : null;
+  glPaint();
+}
+function glTile(x, i){
+  const hue=poolHue(x.st||x.id), ratio=x.w>0 && x.h>0 ? Math.min(2.2,Math.max(0.45,x.w/x.h)) : 1.3;
+  return `<button class="gl-tile" type="button" data-gl-open="${i}" style="--r:${ratio.toFixed(3)};--hue:${hue}" aria-label="${esc(x.title||x.st)}"><img src="${esc(x.src)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></button>`;
+}
+function glSegHTML(on){ return `<div class="gl-seg" role="tablist"><a href="${PUBLIC_ROUTES.watch}" data-dlanding="watch" role="tab" aria-selected="${on==='watch'}">${esc(t('glVideos'))}</a><a href="${PUBLIC_ROUTES.gallery}" data-dlanding="gallery" role="tab" aria-selected="${on==='gallery'}">${esc(t('glGalleries'))}</a></div>`; }
+function glPaint(){
+  const root=document.getElementById('glRoot'); if(!root) return;
+  const G=state.gl, tk=glWords(state.q), idx=G.idx;
+  if(G.busy || idx===undefined){ root.innerHTML=glSegHTML('gallery')+`<p class="gl-state" role="status">${esc(t('glLoading'))}</p>`; return; }
+  if(!idx){ root.innerHTML=glSegHTML('gallery')+`<p class="gl-state">${esc(t('glFail'))}</p><p><button class="btn" type="button" data-gl-retry>${esc(t('glRetry'))}</button></p>`; return; }
+  const chips=`<button class="cg-tab" type="button" role="tab" data-gl-style="" aria-selected="${!tk.length && !G.style}">${esc(t('glAll'))}</button>`+idx.styles.map(s=>`<button class="cg-tab" type="button" role="tab" data-gl-style="${esc(s.id)}" aria-selected="${!tk.length && G.style===s.id}">${esc(glName(s))}</button>`).join('');
+  const shown=G.list.slice(0,G.shown), more=G.list.length-shown.length;
+  let body;
+  if(G.failed) body=`<p class="gl-state">${esc(t('glFail'))}</p><p><button class="btn" type="button" data-gl-retry>${esc(t('glRetry'))}</button></p>`;
+  else if(!G.list.length) body=`<p class="gl-state">${esc(tk.length ? t('glSearchNone',state.q.trim()) : t('glNone'))}</p>`;
+  else body=`<div class="gl-wall">${shown.map(glTile).join('')}</div>`+(more>0 ? `<div class="cg-more"><button class="btn" type="button" data-gl-more>${esc(t('glMore',Math.min(more,GL_PAGE)))}</button></div>` : '');
+  root.innerHTML=glSegHTML('gallery')+`<div class="cg-tabs gl-styles" role="tablist">${chips}</div>`+(tk.length ? `<p class="gl-note">${esc(t('glFound',G.list.length,state.q.trim()))}</p>` : `<p class="gl-note">${esc(t('glNote'))}</p>`)+body;
+  const on=root.querySelector('.gl-styles [aria-selected="true"]'), strip=root.querySelector('.gl-styles'); if(on && strip && SH_PHONE.matches && strip.scrollWidth>strip.clientWidth+2) strip.scrollLeft=Math.max(0,on.offsetLeft-strip.offsetLeft-(strip.clientWidth-on.offsetWidth)/2);
+}
+function renderGalleryPage(){
+  $('#grid').innerHTML=''; $('#empty').hidden=true; $('#moreRow').hidden=true; state.dirAbove=null; if($('#reader').hidden) state.visible=[]; $('#dirBar').hidden=true;
+  $('#viewTitle').textContent=t('glTitle'); $('#viewSub').textContent=''; $('#dirReco').hidden=false; $('#dirReco').innerHTML='<div id="glRoot" class="gl"></div>';
+  glPaint(); glIndex().then(()=>glLoadList());
+}
+/* the viewer: the big picture, what it is, where it came from; left / right, the keys, a swipe */
+function glOpen(i){
+  const G=state.gl, x=G.list[i]; if(!x) return;
+  G.view=i; const d=$('#glView'); if(!d.open) d.showModal();
+  const sty=G.idx && G.idx.styles.find(s=>s.id===x.st), adapter={wh:'wallhaven',kc:'konachan',nasa:'nasa',dt:'duitang'}[x.id.split('-')[0]], src=G.idx && G.idx.sources.find(s=>s.id===adapter);
+  const img=$('#glImg'); img.classList.add('loading'); img.onload=()=>img.classList.remove('loading'); img.onerror=()=>{ if(img.dataset.fb && img.src!==img.dataset.fb){ img.src=img.dataset.fb; } else img.classList.remove('loading'); };
+  img.dataset.fb=x.src; img.referrerPolicy='no-referrer'; img.src=x.full; img.alt=x.title||'';
+  $('#glCap').textContent=[x.title, sty ? glName(sty) : '', src ? t('glFrom')+' '+src.name : ''].filter(Boolean).join(' · ');
+  $('#glSrcLink').href=x.link; $('#glSrcLink').textContent=t('glSource');
+  $('#glPrev').hidden=i<=0; $('#glNext').hidden=i>=G.list.length-1; glViewSync();
+  if(x.f) statSend('open','src','gal-'+x.f);
+  [G.list[i+1], G.list[i-1]].forEach(n=>{ if(n){ const p=new Image(); p.referrerPolicy='no-referrer'; p.src=n.full; } });          // (the next one is asked for already)
+}
+function glViewSync(){
+  const G=state.gl, x=G.list[G.view]; if(!x) return;
+  const row=x.f ? recoItems().find(r=>r.id==='gal-'+x.f) : null, subbed=!!row && recoDone()(row).sub, liked=!!state.cgLikes['gal-'+x.f];
+  const b=$('#glSub'); b.hidden=!x.f || !feedApi(); b.textContent=subbed ? t('glSubbed') : t('glSub'); b.setAttribute('aria-pressed',String(subbed));
+  const l=$('#glLike'); l.hidden=!x.f || !statApi(); l.textContent=liked ? '♥' : '♡'; l.setAttribute('aria-pressed',String(liked)); l.title=t(liked?'glLiked':'glLike'); l.setAttribute('aria-label',t(liked?'glLiked':'glLike'));
+}
+async function glSubscribe(){                                                                       // the same button again unsubscribes (the catalogue knows the gallery as a source: gal-<feed>)
+  const G=state.gl, x=G.list[G.view]; if(!x || !x.f) return;
+  await cgEnsure();
+  let row=recoItems().find(r=>r.id==='gal-'+x.f);
+  if(!row){ const id=subscribeNow((G.idx.styles.find(s=>s.id===x.st)||{}).zh||x.f, glFeedUrl(x.f), ''); if(id) toast(t('recoSubDone',1)); glViewSync(); return; }
+  recoToggle(row.id); setTimeout(glViewSync,400);
+}
+function glLike(){
+  const G=state.gl, x=G.list[G.view]; if(!x || !x.f) return; const id='gal-'+x.f, v=!state.cgLikes[id];
+  if(v) state.cgLikes[id]=1; else delete state.cgLikes[id]; LS.set('cgLikes',state.cgLikes); statQueue(v?'like':'unlike','src',id); glViewSync();
+}
+(function(){
+  document.addEventListener('click',e=>{
+    const q=s=>e.target.closest && e.target.closest(s); let b;
+    if(q('#glView')){
+      if(q('#glClose') || e.target.id==='glView'){ $('#glView').close(); return; }
+      if(q('#glPrev')){ glOpen(state.gl.view-1); return; } if(q('#glNext')){ glOpen(state.gl.view+1); return; }
+      if(q('#glSub')){ glSubscribe(); return; } if(q('#glLike')){ glLike(); return; }
+      return;
+    }
+    if(!q('#glRoot')) return;
+    if((b=q('[data-gl-style]'))){ state.gl.style=b.dataset.glStyle; if(state.q){ state.q=''; $('#q').value=''; } glLoadList(); window.scrollTo({top:0}); return; }
+    if((b=q('[data-gl-open]'))){ glOpen(+b.dataset.glOpen); return; }
+    if(q('[data-gl-more]')){ state.gl.shown+=GL_PAGE; glPaint(); return; }
+    if(q('[data-gl-retry]')){ state.gl.ready=null; state.gl.files.clear(); state.gl.idx=undefined; glIndex().then(()=>glLoadList()); glPaint(); return; }
+  });
+  document.addEventListener('keydown',e=>{ const d=$('#glView'); if(!d || !d.open) return; if(e.key==='ArrowLeft' && state.gl.view>0){ glOpen(state.gl.view-1); } else if(e.key==='ArrowRight' && state.gl.view<state.gl.list.length-1){ glOpen(state.gl.view+1); } });
+  let sx=0, sy=0; const v=$('#glView');
+  v.addEventListener('pointerdown',e=>{ sx=e.clientX; sy=e.clientY; },{passive:true});
+  v.addEventListener('pointerup',e=>{ const dx=e.clientX-sx, dy=e.clientY-sy; if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*1.5){ const G=state.gl; if(dx<0 && G.view<G.list.length-1) glOpen(G.view+1); else if(dx>0 && G.view>0) glOpen(G.view-1); } },{passive:true});
+  v.addEventListener('close',()=>{ $('#glImg').removeAttribute('src'); });
+})();
+/* the way in from the discovery page: three galleries (a few pictures each); pressing one opens the gallery page at that style */
+function glHomeHTML(){
+  const G=state.gl; if(!G.idx || !G.home || !G.home.length) return '';
+  return `<section class="dr-sec gl-home"><h2>${esc(t('glHome'))}<button class="btn dr-act more" type="button" data-gl-home-more>${esc(t('glHomeMore'))}</button></h2><div class="gl-home-row">${G.home.map(h=>`<button class="gl-card" type="button" data-gl-home="${esc(h.id)}"><span class="gl-mosaic">${h.pics.map(p=>`<img src="${esc(p)}" alt="" loading="lazy" referrerpolicy="no-referrer">`).join('')}</span><span class="gl-card-t">${esc(h.name)}</span></button>`).join('')}</div></section>`;
+}
+async function glHomeSync(){                                                                         // the three: the first of these styles that the index has; their first pictures
+  const G=state.gl; if(G.home!==undefined || !poolBase()) return; G.home=null;
+  await glIndex(); if(!G.idx) return;
+  const pick=['landscape','anime','space','wallpaper','minimal','portrait'].map(id=>G.idx.styles.find(s=>s.id===id)).filter(Boolean).slice(0,3);
+  const files=await Promise.all(pick.map(s=>glFile('items-'+s.id+'.json', s.id)));
+  G.home=pick.map((s,i)=>({id:s.id, name:glName(s), pics:((files[i]||[]).slice(0,4)).map(x=>x.src)})).filter(h=>h.pics.length>=3);
+  if(G.home.length && dirOn() && dirIsHome() && !state.dLanding) render();
+}
+document.addEventListener('click',e=>{
+  const h=e.target.closest && e.target.closest('[data-gl-home]'), m=e.target.closest && e.target.closest('[data-gl-home-more]');
+  if(h){ state.gl.style=h.dataset.glHome; publicGo('gallery'); } else if(m){ state.gl.style=''; publicGo('gallery'); }
+});
 
 /* ================= the "what is this" window (once, on the first visit) and the news of an update (once); the link in the footer brings the window back ================= */
 const APP_VERSION='2026-10-22';
@@ -8077,16 +8290,16 @@ state.lp={idx:null, idxAt:0, busy:false, err:'', data:new Map(), pending:new Map
   v2:false, rev:0, recSnap:null, rsDone:new Set(), rs:new Map(), search:false, sq:'', sres:null, sbusy:false, shist:null, pool:null, poolBusy:false};          // v2: the service can find a sound (resolve), search and give a pool (it said its region); rs: what resolve said (a moment); search: the search page is on; pool: the songs of the charts of the reader's side          // the music side has three tabs (for you / charts / discover); open: a list that was opened from the first or the third (a back arrow leaves it); cr: the region of the charts
 state.dListen=false;                    // today's listening: what the service said, when it was asked, the scene that is shown
 state.dHot=false; state.hot={idx:null, err:'', busy:false, data:new Map(), view:LS.get('hotView','mix')==='boards'?'boards':'mix', openId:null, visible:{}, mixBusy:false, mixRows:[], mixRun:0, period:LS.get('hotPeriod','day')==='week'?'week':'day', events:[], eventsAt:0, eventsBusy:false, eventsErr:'', eventsRun:0, region:(r=>/^[A-Za-z]{2}$/.test(r)||r==='auto' ? String(r).toUpperCase().replace('AUTO','auto') : 'auto')(LS.get('hotRegion','auto')), sel:(()=>{ const s=LS.get('hotSel',{}); return s && typeof s==='object' && !Array.isArray(s) ? s : {}; })()};
-const PUBLIC_ROUTES={discover:'/discover/',hot:'/hot/',listen:'/listen/',books:'/picks/books/',articles:'/picks/articles/',watch:'/watch/'};
+const PUBLIC_ROUTES={discover:'/discover/',hot:'/hot/',listen:'/listen/',books:'/picks/books/',articles:'/picks/articles/',watch:'/watch/',gallery:'/watch/gallery/'};
 const publicRouteFromPath=()=>Object.keys(PUBLIC_ROUTES).find(k=>PUBLIC_ROUTES[k]===location.pathname)||'';
-const publicLabel=k=>({discover:['发现','Discover'],hot:['热榜','Trending'],listen:['今日听什么','Listen today'],books:['精选图书','Book picks'],articles:['精选文章','Article picks'],watch:['看什么','What to watch']}[k]||[])[state.lang==='zh'?0:1]||'';
+const publicLabel=k=>({discover:['发现','Discover'],hot:['热榜','Trending'],listen:['今日听什么','Listen today'],books:['精选图书','Book picks'],articles:['精选文章','Article picks'],watch:['看什么','What to watch'],gallery:['图集','Galleries']}[k]||[])[state.lang==='zh'?0:1]||'';
 state.dLanding=''; state.dGenre=''; state.dList=''; state.dAuthor=''; state.dListsOpen=false;          // the picked-books page: a genre, a book list, an author (see booksPage)
 function publicRouteApply(k){
   if(!k) return;
   dirGoHome(); state.dPick.clear(); state.space='dir'; LS.set('space','dir'); state.dLimit=DIR_PAGE;
   state.dHot=k==='hot'; state.dListen=k==='listen';
-  state.dLanding=['books','articles','watch'].includes(k)?k:'';
-  if(state.dLanding){ state.dBrowse=true; state.dType={books:'book',articles:'article',watch:'video'}[k]; }
+  state.dLanding=['books','articles','watch','gallery'].includes(k)?k:'';
+  if(state.dLanding){ state.dBrowse=true; state.dType={books:'book',articles:'article',watch:'video',gallery:'video'}[k]; }
 }
 function publicGo(k){
   if(!PUBLIC_ROUTES[k]) return;
@@ -8614,6 +8827,7 @@ function dirIntroHTML(dlg){                                                     
     + (dlg ? '' : `<div class="dr-introgo"><button class="btn primary dr-act" type="button" data-dr-intro-go${sel.size?'':' disabled'}>${esc(t('introGo'))}</button><button class="link-btn" type="button" data-dr-intro-skip>${esc(t('introSkip'))}</button></div>`) + `</section>`;
 }
 function dirHomeHTML(){
+  glHomeSync();                                                                                  // (three galleries on this page, when there are galleries)
   const saved=new Set(state.items.filter(x=>x.type==='link').map(x=>x.id)), rows=state.view==='list', k=dirCols();
   const sec=(cls,title,note,body,more)=> body ? `<section class="dr-sec ${cls}"><h2>${esc(title)}${more||''}</h2>${note?`<p class="dr-note">${note}</p>`:''}${body}</section>` : '';
   const items=dirList(), recItems=items.filter(canRecommend), p=dirProfile(), pers=p.n>=3 && moduleOn('personalized'), v=visitInfo(); // a reader with next to nothing read gets the same page as everybody
@@ -8655,7 +8869,7 @@ function dirHomeHTML(){
   state.dirAbove=above;                                                                           // (what is shown here is not shown again in the list below)
   const cnt=new Map(); state.dirData.items.forEach(it=>{ dirMeta(it); if(it.col) cnt.set(it.col,(cnt.get(it.col)||0)+1); });          // the way on: every column that has something, and the whole directory behind one button
   const explore=sec('dr-explore', t('exploreTitle'), '', `<div class="dr-pickcols">${DIR_COLS.filter(c=>cnt.get(c.id)).map(c=>`<button class="dr-chip" type="button" data-dr-explore="${esc(c.id)}">${esc(colName(c.id))}<span class="n">${cnt.get(c.id)}</span></button>`).join('')}${hotBase() ? `<button class="btn dr-act" type="button" data-dr-hot>${esc(t('hotSide'))} ›</button>` : ''}${lpAvailable() ? `<button class="btn dr-act" type="button" data-dr-listen>${esc(t('lsTitle'))} ›</button>` : ''}<button class="btn dr-act" type="button" data-dr-browse>${esc(t('exploreAll'))}</button></div>`);
-  let out=(intro ? '' : guideTipHTML()) + intro + (moduleOn('featured') ? sec('dr-today', t('drToday'), '', todayBody) : '') + listenSecHTML() + explore + cold + recent + mid + dirSubBlockHTML();
+  let out=(intro ? '' : guideTipHTML()) + intro + (moduleOn('featured') ? sec('dr-today', t('drToday'), '', todayBody) : '') + listenSecHTML() + glHomeHTML() + explore + cold + recent + mid + dirSubBlockHTML();
   return out ? out+`<h2 class="dr-all">${esc(t(state.dsort==='recent'||state.dsort==='mix' ? 'drLatest' : 'drAllTitle'))}</h2>` : '';
 }
 /* ================= today's listening ("今日听什么"): songs and podcast episodes that play in the player at the foot of the page, in lists that change every day =================
@@ -10264,6 +10478,7 @@ function interleaveDays(list){                                                  
 const dirIsHome=()=>!tokens().length && !state.dShelf && state.dType==='all' && state.dView==='all' && !state.dTab && dirLf()==='all' && !pickOn();          // no filter, no search
 function dirGoHome(){ state.dHot=false; state.dListen=false; state.dLanding=''; state.dGenre=''; state.dList=''; state.dAuthor=''; state.dTab=''; state.dSub=''; state.dType='all'; state.dView='all'; state.lf='all'; state.q=''; $('#q').value=''; state.dShelf=''; state.dBrowse=false; }
 function dirLandingHTML(items){
+  if(state.dLanding==='watch') glIndex();
   if(!items.length || !['articles','watch'].includes(state.dLanding)) return '';
   const rows=state.view==='list', saved=new Set(state.items.filter(x=>x.type==='link').map(x=>x.id));
   const title=state.dLanding==='articles' ? publicLabel('articles') : (state.lang==='zh'?'推荐视频':'Recommended videos');
@@ -10271,7 +10486,7 @@ function dirLandingHTML(items){
     const lead=items.find(it=>dirCardKind(it)==='video')||items[0], rest=items.filter(it=>it!==lead).slice(0,5);
     const feature=dirCardHTML(lead,[],saved,true).replace('class="card xcard','class="card xcard watch-feature');
     const side=rest.map(it=>dirCardHTML(it,[],saved,true).replace('class="card xcard','class="card xcard watch-side-card')).join('');
-    return `<section class="dr-sec dr-picks watch-picks"><h2>${esc(title)}</h2><div class="watch-picks-grid${rest.length?'':' solo'}">${feature}${side?`<div class="watch-picks-side">${side}</div>`:''}</div></section>`;
+    return (state.gl.idx ? glSegHTML('watch') : '')+`<section class="dr-sec dr-picks watch-picks"><h2>${esc(title)}</h2><div class="watch-picks-grid${rest.length?'':' solo'}">${feature}${side?`<div class="watch-picks-side">${side}</div>`:''}</div></section>`;
   }
   const cards=items.map(it=>rows?dirRowHTML(it,[],saved,true):dirCardHTML(it,[],saved,true)).join('');
   const grid=rows ? `<div class="grid dir-rows">${cards}</div>` : `<div class="grid dcards" style="--cols:${dirCols()}">${cards}</div>`;
@@ -10293,14 +10508,14 @@ function renderDir(){
   if(state.dShelf && !state.shelfMap.has(state.dShelf)) state.dShelf='';                       // a filter for something the directory no longer has
   const tk=tokens(), forType=dirList('type'), counts={}; forType.forEach(it=>{ const k=dirTypeOf(it); counts[k]=(counts[k]||0)+1; });
   const home=dirIsHome(), hot=home && state.dHot && !!hotBase(), listenOn=lpAvailable(), listen=home && state.dListen && listenOn && !hot, discover=home && !state.dBrowse && !hot && !listen;          // the first level of the public space is a discovery page; everything else (all sources, platforms, tags, a filter) is the second
-  document.body.classList.toggle('dir-discover',discover); document.body.classList.toggle('dir-hot',hot); document.body.classList.toggle('dir-listen',listen);
+  document.body.classList.toggle('dir-discover',discover); document.body.classList.toggle('dir-hot',hot); document.body.classList.toggle('dir-listen',listen); document.body.classList.toggle('dir-gallery',state.dLanding==='gallery');
   document.body.classList.toggle('dir-audio',!hot && !listen && booksPage() && state.dGenre==='audio');          // (the audiobooks have no language filter, sort or card view: the controls of the page are not shown)
   const navRow=(k,label,on)=>`<a class="cat-btn" href="${k?'/':'/discover/'}" data-dbrowse="${k}" aria-current="${on}"><span class="dot" style="background:var(--accent)"></span><span>${esc(label)}</span></a>`;
   const row=(k,n)=>{
     const route=k==='article'?'articles':k==='video'?'watch':'';
     const dot=k==='all'?'<span class="dot" style="background:transparent;border:1.5px solid var(--muted)"></span>':`<span class="dot" style="background:var(--c-${TYPE_COLOR[k]})"></span>`;
     const label=route?publicLabel(route):k==='all'?t('all'):t('ty_'+k);
-    const active=!discover && !hot && !listen && k===state.dType;
+    const active=!discover && !hot && !listen && k===state.dType && !(state.dLanding==='gallery' && k==='video');
     return route ? `<a class="cat-btn" href="${PUBLIC_ROUTES[route]}" data-dlanding="${route}" aria-current="${active}">${dot}<span>${esc(label)}</span><span class="n">${n}</span></a>`
       : `<button class="cat-btn" type="button" data-dtype="${k}" aria-current="${active}">${dot}<span>${esc(label)}</span><span class="n">${n}</span></button>`;
   };
@@ -10308,7 +10523,9 @@ function renderDir(){
   const hotRow=()=>hotBase() && moduleOn('trending') ? `<a class="cat-btn" href="/hot/" data-dhot="1" aria-current="${hot}"><span class="dot" style="background:var(--heat)"></span><span>${esc(t('hotSide'))}</span></a>` : '';
   const picksRow=k=>`<a class="cat-btn" href="${PUBLIC_ROUTES[k]}" data-dlanding="${k}" aria-current="${state.dLanding===k}"><span class="dot" style="background:var(--c-${k==='books'?'books':k==='watch'?'featured':'notes'})"></span><span>${esc(publicLabel(k))}</span></a>`;
   const typeOrder=['article','video',...DIR_TYPES.filter(k=>k!=='article' && k!=='video')];                  // (the articles and the videos come before the other types; "all" is the last row: it is the one that is visited least as a place to start from)
-  $('#cats').innerHTML = navRow(0,t('homeSide'),discover) + hotRow() + listenRow() + picksRow('books') + typeOrder.filter(k=>counts[k] && k!=='book' && !(k==='audio' && listenOn)).map(k=>row(k,counts[k])).join('') + row('all',forType.length);          // article/video keep their type; the same sidebar row opens their recommendation section
+  glIndex();
+  const galRow=()=>state.gl.idx ? `<a class="cat-btn" href="${PUBLIC_ROUTES.gallery}" data-dlanding="gallery" aria-current="${state.dLanding==='gallery'}"><span class="dot" style="background:var(--c-featured)"></span><span>${esc(publicLabel('gallery'))}</span><span class="n">${state.gl.idx.total}</span></a>` : '';          // (the galleries: under the videos, in "what to watch")
+  $('#cats').innerHTML = navRow(0,t('homeSide'),discover) + hotRow() + listenRow() + picksRow('books') + (counts.video ? '' : galRow()) + typeOrder.filter(k=>counts[k] && k!=='book' && !(k==='audio' && listenOn)).map(k=>row(k,counts[k])+(k==='video' ? galRow() : '')).join('') + row('all',forType.length);          // article/video keep their type; the same sidebar row opens their recommendation section
   const shelves=d.shelves.filter(s=>s.kind!=='link' && s.n>0), openS=state.dirOpen.has('shelves');
   $('#dir').innerHTML = (openS?shelves:shelves.slice(0,DIR_SHELVES)).map(s=>`<button class="shelf-row" type="button" data-dshelf="${esc(s.id)}" aria-current="${s.id===state.dShelf}" title="${esc(s.name)}"><span>${esc(s.name)}</span><span class="n">${s.n}</span></button>`).join('')
     + (shelves.length>DIR_SHELVES ? `<button class="dir-more" type="button" data-fold="shelves" aria-expanded="${openS}">${esc(openS?t('dirLess'):t('dirMore',shelves.length-DIR_SHELVES))}</button>` : '');
@@ -10316,6 +10533,7 @@ function renderDir(){
   if(hot){ if($('#reader').hidden) state.visible=[]; renderHotPage(); return; }
   if(listen){ if($('#reader').hidden) state.visible=[]; renderListenPage(); return; }
 
+  if(state.dLanding==='gallery'){ renderGalleryPage(); return; }                                      // ("看什么 → 图集": a page of its own)
   const bkp=booksPage(), curList=bkp && state.dList ? bookLists().find(l=>l.id===state.dList) : null;          // the picked-books page: its genres are the tabs of the one row
   renderDirBar();
   if(bkp && state.dGenre==='audio'){ renderAudioPage(); return; }                                      // (the tab "有声书": the audiobooks, not the books of the directory)
@@ -11357,7 +11575,7 @@ $('#empty').addEventListener('click',e=>{
   else if(clr){ state.q=''; state.lf='all'; state.dType='all'; state.dShelf=''; state.dPick.clear(); saveDirPick(); state.dPickT.clear(); saveDirPickT(); state.dLimit=DIR_PAGE; $('#q').value=''; render(); }
 });
 /* ===== search by section: the box at the top searches what the page is about (its label says what); only "all" and "discover" search the whole site ===== */
-const Q_LABEL={reco:'qReco', all:'qAll', music:'qMusic', podcast:'qPodcast', books:'qBooks', audiobooks:'qAudio', articles:'qArticles', video:'qVideo', hot:'qHot', mine:'qMine'};
+const Q_LABEL={gallery:'qGallery', reco:'qReco', all:'qAll', music:'qMusic', podcast:'qPodcast', books:'qBooks', audiobooks:'qAudio', articles:'qArticles', video:'qVideo', hot:'qHot', mine:'qMine'};
 function qKind(){
   if(!dirOn()) return state.cat==='reco' ? 'reco' : 'mine';
   if(state.dHot && hotBase()) return 'hot';
@@ -11365,6 +11583,7 @@ function qKind(){
   if(state.dLanding==='books') return state.dGenre==='audio' ? 'audiobooks' : 'books';
   if(state.dLanding==='articles') return 'articles';
   if(state.dLanding==='watch') return 'video';
+  if(state.dLanding==='gallery') return 'gallery';
   return 'all';
 }
 let qNow='';
