@@ -47,6 +47,7 @@ const writeGal = (host) => {
   const img = () => fetch(SVC + '/__img').then(r => r.json());
   const imgReset = (mode = 'ok') => fetch(SVC + '/__img?reset=1&mode=' + mode).then(r => r.json());
 
+  try { const DJ = O + 'dir/directory.json', d = JSON.parse(fs.readFileSync(DJ, 'utf8')); if (d.img_api !== undefined) { delete d.img_api; fs.writeFileSync(DJ, JSON.stringify(d)); } } catch (e) { /* no demo directory yet */ }          // (gallery_preview.py switches the relay off in the demo; this test needs it as the demo has it: the relay of the fake service)
   writeGal(PIC); await imgReset();
 
   // ------------------------------------------------ the same header on both tabs
