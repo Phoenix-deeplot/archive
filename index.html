@@ -1315,10 +1315,13 @@ body.in-dir #sort,#langFilter[hidden],#sort[hidden],#sortBtn[hidden],#ctlBox[hid
 .dspans button{border:1px solid var(--rule);background:transparent;color:var(--muted);border-radius:999px;padding:4px 14px;min-height:40px;font:inherit;font-size:13px;cursor:pointer}
 .dspans button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .dspans .tbtn{display:inline-flex;align-items:center;gap:6px;position:relative;color:var(--ink);padding:4px 12px;white-space:nowrap}
-.dspans .tbtn b{font-weight:600}.dspans .tbtn .icon{width:16px;height:16px;flex:none}.dspans .tbtn .icon:last-of-type{color:var(--muted)}
+.dspans .tbtn b{font-weight:600}.dspans .tbtn .icon{width:16px;height:16px;flex:none}.tbtn .tb-cy{display:inline-flex}.tbtn .tb-cy .icon{color:var(--muted)}
 .tbtn .tb-dot{position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--heat,#d9822b)}
 body.sh-phone .tbtn .tb-w{display:none}body.sh-phone .dspans .tbtn{padding:4px 10px;gap:4px}
 body.sh-phone #stripIn .cat-btn .n{display:none}          /* (a phone: the strip has no counts) */
+body.watch-row .dir-line{display:none}.watch-seg .ws-r #ctlBox{margin:0;flex-wrap:nowrap}          /* (the videos: one row; what the row under it held has moved up into it) */
+body.sh-phone .tbtn .tb-cy{display:none}body.sh-phone .dir-line #lfBtn.lf-all span{display:none}body.sh-phone .dir-line #lfBtn.lf-all{padding:0;width:40px;justify-content:center}          /* (a phone: the row is lighter: the time has no arrows, the language is a globe until a language is chosen) */
+body.shell2.side-off.in-dir header.top #topTabs{flex:0 1 auto;margin-right:20px}body.shell2.side-off.in-dir header.top .toolbar{margin-left:0}          /* (the side list folded: the language, the theme and the settings stand 30 px after the last section (20 and the 10 px gap of the bar), not at the far end) */
 .tipb{position:fixed;z-index:9999;max-width:min(280px,86vw);padding:6px 10px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:12.5px;line-height:1.4;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.22)}
 .dspans button[aria-current="true"]:not([aria-pressed="true"]){border-color:var(--ink);color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
 .upd{font-size:12.5px;color:var(--muted)}
@@ -4770,7 +4773,7 @@ function render(){
   document.querySelectorAll('[data-i-aria]').forEach(el=>{ el.setAttribute('aria-label',t(el.dataset.iAria)); el.title=t(el.dataset.iAria); });
   document.querySelectorAll('[data-i-ph]').forEach(el=>{ el.placeholder=t(el.dataset.iPh); });
   $('#langBtn').textContent=$('#langTop').textContent=state.lang==='zh' ? '中' : 'EN'; document.querySelector('[data-lang="auto"]').setAttribute('aria-pressed',String(state.langAuto));          // ("auto" follows the system; the button shows the language and switches it to the other one)
-  { const lb=$('#lfBtn'), cur=state.lf, nxt=LF_NEXT[cur]||'zh', nm=k=>k==='zh' ? t('langZh') : k==='en' ? t('langEn') : t('lfAll'); lb.innerHTML = ICON.globe+`<span>${esc(cur==='zh' ? '中' : cur==='en' ? 'EN' : t('lfAll'))}</span>`; lb.setAttribute('aria-pressed',String(cur!=='all')); const tip=t('lfTip',nm(cur),nm(nxt)); lb.title=tip; lb.setAttribute('aria-label',tip); }          // (one button: it says the language that is on, and the tooltip says what the next tap gives)
+  { const lb=$('#lfBtn'), cur=state.lf, nxt=LF_NEXT[cur]||'zh', nm=k=>k==='zh' ? t('langZh') : k==='en' ? t('langEn') : t('lfAll'); lb.innerHTML = ICON.globe+`<span>${esc(cur==='zh' ? '中' : cur==='en' ? 'EN' : t('lfAll'))}</span>`; lb.classList.toggle('lf-all',cur==='all'); lb.setAttribute('aria-pressed',String(cur!=='all')); const tip=t('lfTip',nm(cur),nm(nxt)); lb.title=tip; lb.setAttribute('aria-label',tip); }          // (one button: it says the language that is on, and the tooltip says what the next tap gives)
   const dm=dirOn(), heatOn=heatAvailable(), sel=$('#sort');                                                // my shelf: added / published / read / title; the directory: newest / read here / heat / title
   [...sel.options].forEach(o=>{ o.hidden=o.disabled = dm ? o.value==='date' : (o.value==='heat' || o.value==='mix'); if(o.value==='heat' && !heatOn) o.hidden=o.disabled=true; if(o.value==='recent') o.textContent=t(dm?'sortNewest':'sortRecent'); });
   { const cs=dm ? state.dsort : state.sort; sel.value = dm ? (['mix','recent','heat','read','title'].includes(cs) && !(cs==='heat' && !heatOn) ? cs : 'mix') : (cs==='heat' || cs==='mix' ? 'recent' : cs); }          // (the directory's own choice, "composite" at first; my shelf keeps its own)
@@ -6478,7 +6481,7 @@ function glSpanFilter(list){                                                    
 function spanBtnHTML(kind, want, shown, off, extra){
   const next=DIR_SPANS[(DIR_SPANS.indexOf(want)+1)%DIR_SPANS.length], widened=!!shown && shown!==want;
   const tip=t('spanTip',t('span_'+want),t('span_'+next))+(widened ? ' · '+t('spanWideTip',t('span_'+want),t('span_'+shown)) : '')+(extra ? ' · '+extra : '');
-  return `<span class="dspans" role="group" aria-label="${esc(t('spanLabel'))}"${off ? ' aria-disabled="true"' : ''}><button type="button" class="tbtn" data-dspan="${next}" data-dspan-kind="${kind}" data-dspan-now="${want}" title="${esc(tip)}" aria-label="${esc(tip)}">${ICON.clock}<span class="tb-w">${esc(t('spanWord'))} · </span><b>${esc(t('span_'+want))}</b>${ICON.cycle}${widened ? '<i class="tb-dot" aria-hidden="true"></i>' : ''}</button></span>`;
+  return `<span class="dspans" role="group" aria-label="${esc(t('spanLabel'))}"${off ? ' aria-disabled="true"' : ''}><button type="button" class="tbtn" data-dspan="${next}" data-dspan-kind="${kind}" data-dspan-now="${want}" title="${esc(tip)}" aria-label="${esc(tip)}">${ICON.clock}<span class="tb-w">${esc(t('spanWord'))} · </span><b>${esc(t('span_'+want))}</b><span class="tb-cy">${ICON.cycle}</span>${widened ? '<i class="tb-dot" aria-hidden="true"></i>' : ''}</button></span>`;
 }
 function glSpansHTML(){                                                                               // the time of the galleries: the same button as the videos'; it does not apply to a search or to my likes (it is dimmed there)
   const want=glSpanWant(), off=!!glWords(state.q).length || state.gl.group==='mine', now=state.gl.spanNow || want, gen=state.gl.idx && state.gl.idx.generated || '', d=Math.floor((dirNowMs()-Date.parse(gen))/86400000);
@@ -10826,7 +10829,8 @@ function watchSegSync(spans){                                                   
   const show=!!on && state.gl.idx!==null;                                                          // (idx undefined: the index is still being read; the row is there already, so that nothing moves when it comes)
   const html=show ? glSegHTML(on)+(spans ? `<span class="ws-r">${spans}</span>` : '') : '';
   if(el.hidden!==!show) el.hidden=!show;
-  if(el.dataset.h!==html){ el.dataset.h=html; el.innerHTML=html; }                                  // (the same row is not drawn again: it does not blink)
+  if(el.dataset.h!==html){ const box=$('#ctlBox'); if(box && el.contains(box)) $('#vhCtl').appendChild(box); el.dataset.h=html; el.innerHTML=html; }          // (the same row is not drawn again: it does not blink; the box of the controls that lives in it is taken out first, or it would go with the old html)
+  shLayout();                                                                                      // (the box of the controls goes into this row on the page of the videos, and back out of it on the others)
 }
 function renderDir(){
   if(state.dLanding==='watch'){ if(state.dTabsPrev===null){ state.dTabsPrev=state.dTabs; state.dTabs='plat'; } }          // (the videos are shown by platform; what the reader chose elsewhere comes back when they leave)
@@ -10902,7 +10906,6 @@ function renderDir(){
   const sh=state.dShelf?state.shelfMap.get(state.dShelf):null;
   $('#viewTitle').textContent = sh ? sh.name : curList ? bkText(curList.name) : state.dLanding ? publicLabel(state.dLanding) : state.dType!=='all' ? t('ty_'+state.dType) : discover ? t('dirDiscover') : t('dirTitle');
   let sub = tk.length ? t('matchCount',list.length,state.q.trim()) : curList ? bkText(curList.blurb) : '';                                // (no count of the whole directory: the page does not need it)
-  if(sh && sh.description) sub = sh.description + (state.lang==='zh'?'。':'. ') + sub;
   let html = esc(sub);
   if(spanHTML) html += (html ? ' ' : '') + spanHTML;
   if(updHTML) html += (html ? ' ' : '') + updHTML;          // (the day of the last news, a short one: the longer sentence is its tooltip)
@@ -12059,7 +12062,10 @@ function shLayout(){
   shMove($('#dirBar'), $('.main'), $('#recoBanner'));
   const lf=$('#langFilter'), so=$('#sort'), srt=$('#sortBtn'), vb=$('#viewBtn'), bar=$('#dirBar'), tb=$('.toolbar'), box0=$('#ctlBox');
   if(phone && !dirOn()){ shMove(so,$('#flSort')); shMove(lf,$('#flLang')); shMove(vb,$('#flView')); }          // (my shelf on a phone: the filter panel; the public space has no panel: its one row has them)
-  else if(on){ const to=bar && !bar.hidden ? bar.querySelector('.dir-line') : $('#vhCtl'); shMove(box0,to); [lf,so,srt,vb].forEach(e=>shMove(e,box0)); }
+  else if(on){
+    const ws=$('#watchSeg'), wsr=dirOn() && state.dLanding==='watch' && ws && !ws.hidden ? ws.querySelector('.ws-r') : null;          // ("what to watch", the videos: 视频 | 图集, the time, the sort and the view are ONE row; the row under it has nothing left in it)
+    const to=wsr || (bar && !bar.hidden ? bar.querySelector('.dir-line') : $('#vhCtl')); shMove(box0,to); [lf,so,srt,vb].forEach(e=>shMove(e,box0)); b.classList.toggle('watch-row',!!wsr);
+  }
   else { [lf,so,vb].forEach(e=>shMove(e,tb,$('#noteBtn'))); }
   if(on){ box0.hidden=dirOn() && (!bar || bar.hidden); lf.hidden=dirOn() && !langOnPage(); so.hidden=dirOn(); srt.hidden=!dirOn(); }
   if(!on) return;

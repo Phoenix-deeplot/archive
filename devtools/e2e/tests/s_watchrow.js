@@ -57,9 +57,11 @@ const writeGal = (host) => {
   await click('.gl-seg a[data-dlanding="watch"]'); await settle(1200);
   const V1 = await row();
   ok('one heading: 看什么 on both tabs, in the same place', G1.titleText === '看什么' && V1.titleText === '看什么' && G1.title.t === V1.title.t && G1.title.l === V1.title.l, [G1.title, V1.title]);
-  ok('one row: 视频 | 图集 at the left and the time tabs at the right, in the same place on both tabs (the same top, the seg at the same left, the tabs at the same right)', !G1.hidden && !V1.hidden && G1.seg.t === V1.seg.t && G1.seg.l === V1.seg.l && G1.spans.r === V1.spans.r && G1.spans.t === V1.spans.t && G1.seg.r < G1.spans.l, [G1, V1]);
+  ok('one row: 视频 | 图集 at the left and the time tabs at the right, in the same place on both tabs (the same top, the seg at the same left, the tabs at the same right)', !G1.hidden && !V1.hidden && G1.seg.t === V1.seg.t && G1.seg.l === V1.seg.l && Math.abs(G1.spans.t - V1.spans.t) <= 4 && G1.seg.r < G1.spans.l, [G1, V1]);          // (the videos have the sort and the view in the same row, to the right of the time: the right edge of the time is not the same on both)
   ok('the row says which tab is on, and the time is ONE button there on both (a clock, the span that is on, the arrows)', G1.tabs === '视频:false,图集:true' && V1.tabs === '视频:true,图集:false' && /^(今天|本周|本月|全部)\^?$/.test(G1.chips) && /^(今天|本周|本月|全部)\^?$/.test(V1.chips) && G1.nb === 1 && V1.nb === 1, [G1.chips, V1.chips, G1.nb, V1.nb]);
   ok('the videos have no time tabs beside the heading any more (they are in the row)', V1.sub === 0 && G1.sub === 0, [V1.sub, G1.sub]);
+  const VR = await J(`(()=>{ const T=s=>{ const e=document.querySelector(s); return e && e.offsetParent ? Math.round(e.getBoundingClientRect().top) : null; }; return { seg:T('#watchSeg .gl-seg'), time:T('.tbtn'), sort:T('#sortBtn'), view:T('#viewBtn'), line:getComputedStyle(document.querySelector('.dir-line')).display }; })()`);
+  ok('the videos: the segment, the time, the sort and the view are ONE row (no row of its own for the sort and the view), and the empty row under it is gone', VR.seg !== null && [VR.time, VR.sort, VR.view].every(v => v !== null && Math.abs(v - VR.seg) <= 8) && VR.line === 'none', VR);
   await setSpan('month');
   ok('the time button of the videos: it says 本月 and the page keeps it (the row is not drawn again with another one)', /^本月\^?$/.test((await row()).chips) && await J(`state.dSpans.video`) === 'month');          // (a dot on it: the videos of a month are fewer than twelve, so the page shows more than was asked)
   // the row does not blink when the tab changes: the box of the row is the same one
@@ -120,7 +122,7 @@ const writeGal = (host) => {
   ok('a phone: 视频 | 图集 and the time tabs are in ONE row (the same top), nothing wider than the screen', !P.hidden && Math.abs(P.seg.t - P.spans.t) <= 6 && P.over <= 0 && P.spans.r <= 375, P);
   await click('.gl-seg a[data-dlanding="watch"]'); await settle(1200);
   const PV = await row();
-  ok('a phone: the same row on the videos, in the same place', JSON.stringify(PV.seg) === JSON.stringify(P.seg) && PV.spans.r === P.spans.r, [P, PV]);
+  ok('a phone: the same row on the videos (the segment in the same place, the time in the same row, nothing wider than the screen); the sort and the view have moved up into it', JSON.stringify(PV.seg) === JSON.stringify(P.seg) && Math.abs(PV.spans.t - P.spans.t) <= 4 && PV.over <= 0 && PV.spans.r <= 375, [P, PV]);
 
   // ------------------------------------------------ the relay of the thumbnails
   writeGal(WH); await imgReset();

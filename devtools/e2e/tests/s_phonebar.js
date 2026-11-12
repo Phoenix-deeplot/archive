@@ -35,6 +35,8 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   ok('phone: the strip has no numbers (精选文章 35, 看什么 2 and 全部 37 are gone)', (await J(`[...document.querySelectorAll('#stripIn .cat-btn .n')].filter(e=>getComputedStyle(e).display!=='none').length`)) === 0);
   let b = await tb();
   ok('phone: the time is ONE button (no four buttons), with the span that is on, and its bubble says what it is and what a tap gives', b && b.n === 1 && /^(今天|本周|本月|全部)/.test(b.text) && /时间：.+点一下切换到/.test(b.tip) && b.word === false, b);
+  const lighter = await J(`({ arrows:getComputedStyle(document.querySelector('.tbtn .tb-cy')).display, lfW:Math.round(document.querySelector('#lfBtn').getBoundingClientRect().width), lfText:getComputedStyle(document.querySelector('#lfBtn span')).display })`);
+  ok('phone: the row is lighter: the time button has no arrows, and the language is a globe alone (40 px) until a language is chosen', lighter.arrows === 'none' && lighter.lfText === 'none' && lighter.lfW <= 44, lighter);
   const t0 = await R('.tbtn'), sort0 = await R('#sortBtn'), view0 = await R('#viewBtn'), seg0 = await R('#dTabsMode');
   ok('phone: the segment 栏目 | 平台 and the buttons (time, sort, language, view) are ONE row', t0 && sort0 && view0 && seg0 && Math.abs(t0.t - seg0.t) <= 8 && Math.abs(sort0.t - seg0.t) <= 8 && Math.abs(view0.t - seg0.t) <= 8 && view0.r <= 390, [seg0, t0, sort0, view0]);
   const card = await R('#grid .card, .dir-reco .card, .dcards .card');
@@ -94,6 +96,9 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   ok('desktop: the numbers of the list on the left stay (the strip of a phone is the only one without them)', (await J(`[...document.querySelectorAll('#cats .cat-btn .n')].filter(e=>getComputedStyle(e).display!=='none').length`)) > 0);
   await click('#dTabsMode [data-dtabs="plat"]', 700);
   const dchips = await J(`[...document.querySelectorAll('#dTabs [data-dtab]')].map(x=>x.dataset.dtab)`);
+  // a page of one program: no sentence of introduction (the visit link and the way out stay)
+  const intro = await J(`(()=>{ const id=[...state.shelfMap.keys()][0]; if(!id) return null; const sh=state.shelfMap.get(id); sh.description='一段简介的文字，不该出现在页面上'; state.dShelf=id; render(); const sub=document.querySelector('#viewSub'); const r={ has:sub.textContent.includes('一段简介'), chip:!!sub.querySelector('[data-clear="dshelf"]') }; state.dShelf=''; render(); return r; })()`);
+  ok('a page of one program has no sentence of introduction under its name (the way out of the page is still there)', intro && intro.has === false && intro.chip === true, intro);
   await click(`#dTabs [data-dtab="${dchips[1]}"]`, 700); await click('#lfBtn', 700);
   ok('desktop: a platform and a language are chosen, and still no tag is added under the heading', (await J(`state.dTab`)) === dchips[1] && (await J(`state.lf`)) !== 'all' && (await J(`document.querySelectorAll('#viewSub [data-clear]').length`)) === 0);
   await J(`(()=>{ const e=document.querySelector('#viewBtn'); e.dispatchEvent(new PointerEvent('pointerover',{pointerType:'mouse',bubbles:true})); })()`); await sleep(800);
@@ -103,6 +108,12 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   ok('desktop: …and it goes when the mouse goes, the title is back', (await J(`!!document.querySelector('.tipb')`)) === false && (await J(`document.querySelector('#viewBtn').hasAttribute('title')`)) === true);
   const dseg = await J(`(()=>{ const m=document.querySelector('#dTabsMode'); const b=m.querySelector('button'); return { radius:parseFloat(getComputedStyle(m).borderTopLeftRadius), h:Math.round(b.getBoundingClientRect().height) }; })()`);
   ok('desktop: the segment 栏目 | 平台 is the same pill as the others', dseg.radius >= 18 && dseg.h >= 38, dseg);
+
+  // the side list folded: the language, the theme and the settings stand 30 px after the last section
+  await J(`localStorage.setItem('archive.sideOff', JSON.stringify(1))`);
+  await c.goto(BASE + 'picks/articles/?lang=zh', 0); await settle(3000);
+  const gap = await J(`(()=>{ const tabs=[...document.querySelectorAll('#topTabs .cat-btn')].filter(e=>e.offsetParent); const tb=document.querySelector('.toolbar'); if(!tabs.length || !tb) return null; return Math.round(tb.getBoundingClientRect().left - tabs[tabs.length-1].getBoundingClientRect().right); })()`);
+  ok('desktop, the side list folded: the language, theme and settings are 30 px after the last section (看什么 / 全部), not at the far end', gap !== null && Math.abs(gap - 30) <= 6, gap);
 
   ok('no script error in the whole run', errs.length === 0, errs);
   console.log(`\n${pass} passed, ${fail} failed`);
