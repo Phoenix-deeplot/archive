@@ -359,7 +359,7 @@ ENV['STAT_DAILY_EVENTS'] = '5000'
 CHECKS = []                                                             # the "check" requests (they create nothing)
 SUBMITS = []                                                            # what the page sent to the (fake) submission service
 SUBMIT = {'limit': None}                                                # accepted per "day"; None: no limit
-IMG = {'log': [], 'mode': 'ok'}                                         # the fake relay of the thumbnails (/api/img): what the page asked for, and whether it answers
+IMG = {'log': [], 'mode': 'ok'}                                     # the fake relay of the thumbnails (/api/img): what the page asked for, and whether it answers
 PNG1 = __import__('base64').b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==')
 FEEDBACK = {'on': True, 'mode': 'ok', 'log': []}                        # the fake feedback service: set up or not, how it answers, what the page sent
 PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8840
@@ -734,12 +734,15 @@ class H(BaseHTTPRequestHandler):
             return self.json({'ok': True})
         if p.path == '/api/img':                                             # (the relay: a listed host answers with a one-pixel picture; ?mode=fail on /__img makes it not answer)
             u = (parse_qs(p.query).get('u') or [''])[0]
-            IMG['log'].append(u)
-            if IMG['mode'] == 'fail' or urlsplit(u).hostname not in ('th.wallhaven.cc', 'konachan.net'):
+            w = (parse_qs(p.query).get('w') or [''])[0]
+            IMG['log'].append(u + ('|w=' + w if w else ''))                  # (a width asked for: the original of a listed host is made smaller; without it only a thumbnail is relayed; mode=nosize: the relay cannot shrink, a 501 as without Pillow)
+            if w and IMG['mode'] == 'nosize':
+                return self.reply(501, {'ok': False, 'error': 'resize'})
+            if IMG['mode'] == 'fail' or urlsplit(u).hostname not in (('th.wallhaven.cc', 'konachan.net', 'w.wallhaven.cc') if w else ('th.wallhaven.cc', 'konachan.net')):
                 return self.reply(502, {'ok': False, 'error': 'upstream'})
             self.send_response(200); self.send_header('Content-Type', 'image/png'); self.send_header('Access-Control-Allow-Origin', '*'); self.send_header('Content-Length', str(len(PNG1))); self.end_headers(); self.wfile.write(PNG1)
             return
-        if p.path == '/__img':                                               # ?reset=1 forgets what was asked; ?mode=ok|fail
+        if p.path == '/__img':                                               # ?reset=1 forgets what was asked; ?mode=ok|fail|nosize
             q = parse_qs(p.query)
             if q.get('reset'): IMG['log'].clear()
             if q.get('mode'): IMG['mode'] = q['mode'][0]

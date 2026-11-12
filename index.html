@@ -6362,7 +6362,7 @@ Object.assign(I18N.zh,{
   glSubbed:'✓ 已订阅这个风格', glLike:'喜欢', glLiked:'取消喜欢', glFrom:'来自', glHome:'图集', glHomeMore:'看更多图集 ›', qGallery:'图集', qp_gallery:'搜图集：风格或关键词，比如 山、二次元、极简',
   glMatureOn:'显示成人内容（18+）', glMatureOff:'隐藏成人内容', glMatureAsk:'成人内容（18+）包括擦边的写真、泳装等，不含露骨内容。确认你已满 18 岁并愿意看吗？（只记在这台设备上，随时可以关闭。）', glMatureNone:'这一类内容暂时读不出来。',
   glSort:'排序', glSortHot:'热度', glSortNew:'最新', glMine:'我喜欢的', glMineNone:'还没有喜欢的图。点图上的 ♥，就会放到这里（只存在这台设备上）。',
-  glDownload:'下载', glHd:'高清', glHdLoading:'加载中…', glHdOn:'高清 ✓', glHdFail:'高清图没加载出来。', glHdBtn:'下载高清（需登录）', glHdLocked:'高清原图要登录后才能下载（还没开放）。点“高清”可以先看大图。', glDownloaded:'已开始下载。', glSaveHint:'已在新页面打开：长按或右键保存。',
+  glDownload:'下载', glHd:'高清', glHdLoading:'加载中…', glHdOn:'高清 ✓', glHdFail:'高清图没加载出来，你的网络可能连不上它的来源站。',glHdRetry:'重试',glHdSource:'去原站看', glHdBtn:'下载高清（需登录）', glHdLocked:'高清原图要登录后才能下载（还没开放）。点“高清”可以先看大图。', glDownloaded:'已开始下载。', glSaveHint:'已在新页面打开：长按或右键保存。',
   glQ_4k:'4K', glQ_2k:'2K', glQ_hd:'高清', glQ_std:'标准', glStatViews:n=>`${n} 人看过`, glStatDl:n=>`${n} 次下载`, glStatLikes:n=>`${n} 个喜欢`
 });
 Object.assign(I18N.en,{
@@ -6371,7 +6371,7 @@ Object.assign(I18N.en,{
   glSubbed:'✓ Subscribed to this style', glLike:'Like', glLiked:'Take the like back', glFrom:'from', glHome:'Galleries', glHomeMore:'More galleries ›', qGallery:'Galleries', qp_gallery:'Search galleries: a style or a word, such as mountain, anime, minimal',
   glMatureOn:'Show adult content (18+)', glMatureOff:'Hide adult content', glMatureAsk:'Adult content (18+) means suggestive pictures such as glamour and swimwear; nothing explicit. Are you 18 or older, and do you want to see it? (Kept on this device only; you can switch it off at any time.)', glMatureNone:'This kind of content cannot be read right now.',
   glSort:'Sort', glSortHot:'Hot', glSortNew:'Newest', glMine:'My likes', glMineNone:'No likes yet. Press ♥ on a picture and it is kept here (on this device only).',
-  glDownload:'Download', glHd:'HD', glHdLoading:'Loading…', glHdOn:'HD ✓', glHdFail:'The HD picture could not be loaded.', glHdBtn:'Download HD (sign in)', glHdLocked:'High-definition originals can be downloaded after signing in (not open yet). Press “HD” to look at it big meanwhile.', glDownloaded:'The download has started.', glSaveHint:'Opened in a new page: press and hold, or right-click, to save.',
+  glDownload:'Download', glHd:'HD', glHdLoading:'Loading…', glHdOn:'HD ✓', glHdFail:'The HD picture could not be loaded; your network may not reach its source.',glHdRetry:'Try again',glHdSource:'See it at the source', glHdBtn:'Download HD (sign in)', glHdLocked:'High-definition originals can be downloaded after signing in (not open yet). Press “HD” to look at it big meanwhile.', glDownloaded:'The download has started.', glSaveHint:'Opened in a new page: press and hold, or right-click, to save.',
   glQ_4k:'4K', glQ_2k:'2K', glQ_hd:'HD', glQ_std:'Standard', glStatViews:n=>`${n} views`, glStatDl:n=>`${n} downloads`, glStatLikes:n=>`${n} likes`
 });
 const glUrl = f => { const b=poolBase(); try{ return b ? new URL('gallery/'+f, b).href : ''; }catch(e){ return ''; } };
@@ -6382,6 +6382,9 @@ const glName = s => state.lang==='en' ? s.en : s.zh;
 const GL_RELAY=['th.wallhaven.cc','konachan.net'];
 function imgApi(){ const d=state.dirData||{}, s=String(d.submit_api||''), a=typeof d.img_api==='string' ? d.img_api : (/\/submit\/?$/.test(s) ? s.replace(/\/submit\/?$/,'/img') : ''); return /^https:\/\//.test(a) || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(a) ? a : ''; }
 function glImg(u){ try{ const api=imgApi(); return api && GL_RELAY.includes(new URL(u).hostname) ? api+'?u='+encodeURIComponent(u) : u; }catch(e){ return u; } }
+const GL_SIZED=['w.wallhaven.cc'], GL_STD_W=1280;                                                       // (the originals of these hosts are made smaller by the relay of the service: wallhaven has nothing between its 432-pixel thumbnail and the original, so this is the "standard picture" of the viewer)
+function glSized(x){ try{ const api=imgApi(); return api && x.hd && x.hd!==x.mid && GL_SIZED.includes(new URL(x.hd).hostname) ? api+'?u='+encodeURIComponent(x.hd)+'&w='+GL_STD_W : ''; }catch(e){ return ''; } }
+function glStd(x){ return glSized(x) || glImg(x.mid); }                                                   // (what the viewer shows first, what is preloaded and what is downloaded; the high-definition original is never asked for through the relay)
 const GL_WIN={day:['d'], week:['d','w'], month:['d','w','m']};          // (the window of a picture, "r" in the files: the narrowest of d = today, w = this week, m = this month; none = only in "all")
 function glSpanWant(){ return DIR_SPANS.includes(state.dSpans.gallery) ? state.dSpans.gallery : DIR_SPAN_DEFAULT.gallery; }
 function glSpanFilter(list){                                                                          // the time tab of the page: the pictures of that window; fewer than 12 and the next wider one (as the videos do)
@@ -6566,13 +6569,14 @@ function glOpen(i){
   const sty=G.idx && G.idx.styles.find(s=>s.id===x.st) || glAllStyles().find(s=>s.id==='m:'+x.st), adapter={wh:'wallhaven',kc:'konachan',nasa:'nasa',dt:'duitang'}[x.id.split('-')[0]], src=G.idx && G.idx.sources.find(s=>s.id===adapter);
   const img=$('#glImg'), cv=$('#glCv'), seq=++glOpenSeq; img.referrerPolicy='no-referrer'; glLast=null; cv.getContext('2d').clearRect(0,0,cv.width,cv.height); cv.classList.add('loading'); cv.setAttribute('aria-label',x.title||'');
   const tile=new Image(); tile.referrerPolicy='no-referrer'; tile.onload=()=>{ if(seq===glOpenSeq && !glLast) glDraw(tile); }; tile.onerror=()=>{ if(glImg(x.src)!==x.src){ tile.onerror=null; tile.src=x.src; } }; tile.src=glImg(x.src);          // (the tile's own picture at once, enlarged; the big one replaces it when it has come: a big picture can take its time; through the relay of the service where there is one, the picture's own address when that does not answer)
-  img.onload=()=>{ if(seq===glOpenSeq){ glDraw(img); cv.classList.remove('loading'); } }; img.onerror=()=>{ if(glImg(x.mid)!==x.mid && img.dataset.o!==x.mid){ img.dataset.o=x.mid; img.src=x.mid; return; } if(seq===glOpenSeq) cv.classList.remove('loading'); }; img.dataset.o=''; img.src=glImg(x.mid);          // (the picture is only ever painted on the canvas: there is no picture on the page for the browser to "save as")
+  const tries=[glSized(x), glImg(x.mid), x.mid].filter((u,k,a)=>u && a.indexOf(u)===k); let ti=0;          // (the standard picture: the original made smaller by the relay; if that does not answer the thumbnail through the relay; then the picture's own address)
+  img.onload=()=>{ if(seq===glOpenSeq){ glDraw(img); cv.classList.remove('loading'); } }; img.onerror=()=>{ if(seq!==glOpenSeq) return; if(++ti<tries.length){ img.src=tries[ti]; return; } cv.classList.remove('loading'); }; img.dataset.o=''; img.src=tries[0];          // (the picture is only ever painted on the canvas: there is no picture on the page for the browser to "save as")
   const ttl=/^(\d+\s*[x×]\s*\d+|score\s*\d+)$/i.test(x.title) ? '' : x.title;                         // (a title that only says the size or the score of the picture is not a title)
   $('#glCap').textContent=[ttl, sty ? glName(sty) : '', x.m ? '18+' : '', glQuality(x), src ? t('glFrom')+' '+src.name : ''].filter(Boolean).join(' · ');
-  const hb=$('#glHd'); hb.hidden=x.hd===x.mid; hb.disabled=false; hb.dataset.on=''; hb.setAttribute('aria-pressed','false'); hb.textContent=t('glHd');          // ("高清": the high-definition picture is asked for only when this is pressed)
+  const hb=$('#glHd'); hb.hidden=x.hd===x.mid; hb.disabled=false; hb.dataset.on=''; hb.dataset.fails=''; clearInterval(glHdTimer); hb.setAttribute('aria-pressed','false'); hb.textContent=t('glHd');          // ("高清": the high-definition picture is asked for only when this is pressed)
   $('#glPrev').hidden=i<=0; $('#glNext').hidden=i>=G.list.length-1; glViewSync();
   statSend('open','pic',x.id); if(x.f) statSend('open','src','gal-'+x.f);
-  if(!SH_PHONE.matches && G.list[i+1]){ const p=new Image(); p.referrerPolicy='no-referrer'; p.src=glImg(G.list[i+1].mid); }          // (the next one is asked for already, but not on a phone: a big picture there is the mobile data of the reader)
+  if(!SH_PHONE.matches && G.list[i+1]){ const p=new Image(); p.referrerPolicy='no-referrer'; p.src=glStd(G.list[i+1]); }          // (the next one is asked for already, but not on a phone: a big picture there is the mobile data of the reader)
 }
 function glViewSync(){
   const G=state.gl, x=G.list[G.view]; if(!x) return;
@@ -6586,24 +6590,35 @@ function glViewSync(){
   if(h && h.l>=GL_STAT_MIN) bits.push(`<span>♥ ${esc(t('glStatLikes',kfmt(h.l)))}</span>`);
   $('#glStats').innerHTML=bits.join('');
 }
+const glHdKeep=new Map(); let glHdTimer=0;                                                                 // (the last two high-definition pictures that came: "高清" on one of them again costs nothing)
 function glHdShow(){                                                                                // the high-definition picture, painted over the one that is there (nothing is asked for before the press)
   const G=state.gl, x=G.list[G.view], b=$('#glHd'), cv=$('#glCv'), seq=glOpenSeq; if(!x || x.hd===x.mid || b.dataset.on==='1' || b.disabled) return;
-  b.disabled=true; b.textContent=t('glHdLoading'); cv.classList.add('loading');
-  const im=new Image(); im.referrerPolicy='no-referrer';
-  im.onload=()=>{ if(seq!==glOpenSeq) return; glDraw(im); cv.classList.remove('loading'); b.disabled=false; b.dataset.on='1'; b.setAttribute('aria-pressed','true'); b.textContent=t('glHdOn'); };
-  im.onerror=()=>{ if(seq!==glOpenSeq) return; cv.classList.remove('loading'); b.disabled=false; b.textContent=t('glHd'); toast(t('glHdFail')); };
-  im.src=x.hd;
+  if(+b.dataset.fails>=2){ window.open(x.link,'_blank','noopener'); return; }                       // (it did not come twice: the button now leads to the picture at its source)
+  const paint=im=>{ glDraw(im); b.disabled=false; b.dataset.on='1'; b.dataset.fails=''; b.setAttribute('aria-pressed','true'); b.textContent=t('glHdOn'); };
+  const kept=glHdKeep.get(x.id); if(kept){ paint(kept); return; }
+  const wait=Math.max(2,+LS.get('glHdWait',90)||90), t0=Date.now(), im=new Image(); let over=false; im.referrerPolicy='no-referrer';          // (an original can be several MB, and from some networks it is slow or does not come at all: the seconds are counted on the button, after `wait` the waiting ends)
+  clearInterval(glHdTimer); b.disabled=true; b.textContent=t('glHdLoading'); cv.classList.add('loading');
+  const end=ok=>{
+    if(over) return; over=true; clearInterval(glHdTimer); im.onload=im.onerror=null;
+    if(!ok) im.removeAttribute('src');
+    if(seq!==glOpenSeq) return;
+    cv.classList.remove('loading');
+    if(ok){ glHdKeep.set(x.id,im); while(glHdKeep.size>2) glHdKeep.delete(glHdKeep.keys().next().value); paint(im); return; }
+    const n=(+b.dataset.fails||0)+1; b.dataset.fails=String(n); b.disabled=false; b.textContent=t(n>=2 ? 'glHdSource' : 'glHdRetry'); toast(t('glHdFail'));
+  };
+  glHdTimer=setInterval(()=>{ const s=Math.floor((Date.now()-t0)/1000); if(seq!==glOpenSeq){ clearInterval(glHdTimer); return; } if(s>=wait){ end(false); return; } b.textContent=t('glHdLoading')+' '+s+' s'; },1000);
+  im.onload=()=>end(true); im.onerror=()=>end(false); im.src=x.hd;
 }
 async function glDownload(){                                                                         // a standard picture can be saved; a high-definition one is for readers who are signed in (not there yet): the button says so
   const G=state.gl, x=G.list[G.view]; if(!x) return;
   if(glIsHD(x)){ toast(t('glHdLocked')); return; }
   statSend('dl','pic',x.id); glBump(x.id,'dl',1);
-  const ext=(String(x.mid).split('?')[0].match(/\.(jpe?g|png|webp|gif)$/i)||['','jpg'])[1].toLowerCase(), name=x.id+'.'+ext;
+  const sized=glSized(x), std=sized || glImg(x.mid), ext=sized ? 'jpg' : (String(x.mid).split('?')[0].match(/\.(jpe?g|png|webp|gif)$/i)||['','jpg'])[1].toLowerCase(), name=x.id+'.'+ext;          // (what is saved is the standard picture the viewer shows)
   try{
-    const r=await fetch(glImg(x.mid),{mode:'cors',referrerPolicy:'no-referrer',credentials:'omit'}); if(!r.ok) throw new Error(r.status);
+    const r=await fetch(std,{mode:'cors',referrerPolicy:'no-referrer',credentials:'omit'}); if(!r.ok) throw new Error(r.status);
     const blob=await r.blob(), a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
     toast(t('glDownloaded'));
-  }catch(e){ window.open(x.mid,'_blank','noopener'); toast(t('glSaveHint')); }                       // (a host that does not allow another site to read its pictures: the picture opens in a page of its own to be saved from)
+  }catch(e){ window.open(std,'_blank','noopener'); toast(t('glSaveHint')); }                       // (a host that does not allow another site to read its pictures: the picture opens in a page of its own to be saved from)
   glViewSync();
 }
 async function glSubscribe(){                                                                       // the same button again unsubscribes (the catalogue knows the gallery as a source: gal-<feed>)
@@ -11729,7 +11744,11 @@ const spanClick=e=>{                                                      // a t
   if(sp.dataset.dspanKind==='gallery') glLoadList(); else render();                       // (the galleries: the wall changes, the page is not drawn again)
   return true;
 };
-$('#watchSeg').addEventListener('click',e=>{ spanClick(e); });
+$('#watchSeg').addEventListener('click',e=>{
+  const a=e.target.closest('a[data-dlanding]');                                                        // 视频 | 图集 are links, but the page changes inside the page: a link would load it all again, and the page would be drawn as the home first and then as the one that was asked for
+  if(a){ if(e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); if(state.dLanding!==a.dataset.dlanding) publicGo(a.dataset.dlanding); return; }          // (a click with a key or the middle button is left to the browser: a page of its own)
+  spanClick(e);
+});
 $('.view-head').addEventListener('click',e=>{                        // the active filters above the cards: click one to drop it
   if(e.target.closest('[data-qwide]')){ qWide(state.q.trim()); return; }
   if(spanClick(e)) return;
