@@ -56,7 +56,7 @@
 - 前端能在现有精选图书有声书页展示已有书目；支持的 LibriVox URL 可以展开章节、试听、续听。
 - ASMR/助眠与有声书显示为不同类型；中英文来源语言清晰，外链源失败时显示原站跳转。
 - TTS CLI 能对一份公版或用户自有 EPUB/TXT 生成分章音频及 RSS；无公开音频 URL 时不产生看似可发布的外链 feed。
-- 手工预览使用 Codex 端口段 8900–8999、9450–9459。按仓库规则列出后端现有测试验收命令；本轮不改线上部署、不合并。提交实现后再按用户要求预览/测试。
+- 已提供本地预览供用户检查；本轮没有部署线上服务。合并后需另行执行正式部署。
 
 ### 风险和要避开的冲突点
 
@@ -77,6 +77,9 @@
 
 ## 4. 合并记录
 
-- 合并顺序：待实现完成并由用户明确要求合并后决定。
-- 合并后的测试结果：待定。
-- 删除的分支和 worktree：待定。
+- my-archive：实现提交 4298b5c；先同步 master 的合并提交 8af6181，再 fast-forward 合入 master。
+- shelf-directory：实现提交 5896087；同步 master 的合并提交 48a88fe；目录构建提交 5905e4c，随后 fast-forward 合入 master。
+- my-archive 验收：s_audiobook 浏览器测试 32 项通过；syntax_check.py 通过；重复函数检查为 0。
+- shelf-directory 验收：feed API、feed resolver、listen 和 catalog 测试共 152 项通过；目录构建包含 1,436 条内容、57 个节目，每个新增/更新音频节目有 50 条不同条目。
+- 线上部署：未执行。
+- 分支已删除，Git worktree 记录已清理；shelf-directory 留有受 Windows 文件占用的空目录，未强制删除。
