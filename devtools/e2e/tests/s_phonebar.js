@@ -122,8 +122,14 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   const swapped = await J(`({ lang:state.lang, btn:document.querySelector('header.top > .seg #langBtn').textContent, tab:document.querySelector('#topTabs .cat-btn[data-dlanding="watch"] span:last-child, #topTabs .cat-btn[data-dlanding="watch"]').textContent.trim() })`);
   ok('a tap on 中 in the bar changes the language of the whole site (EN), and the switch says so', swapped.lang === 'en' && swapped.btn === 'EN' && !/看什么/.test(swapped.tab), swapped);
   await J(`document.querySelector('header.top > .seg #langBtn').click()`); await sleep(400);
+  const th = await J(`(()=>{ const t=document.querySelector('#themeTop'), sg=document.querySelector('header.top > .seg'), tb=document.querySelector('.toolbar'); if(!t || !t.offsetParent || !sg) return null; const r=t.getBoundingClientRect(); return { l:Math.round(r.left), r:Math.round(r.right), segR:Math.round(sg.getBoundingClientRect().right), tbL:Math.round(tb.getBoundingClientRect().left), h:Math.round(r.height), tip:t.title, before:state.theme }; })()`);
+  ok('desktop, the side list folded: the theme switch is in the bar too, after the language switch and before the buttons 订阅 / 收录, with a tip that says the theme', th && th.l >= th.segR && th.r <= th.tbL && th.h >= 28 && /主题|theme/i.test(th.tip), th);
+  await J(`document.querySelector('#themeTop').click()`); await sleep(400);
+  ok('a tap on it changes the theme of the whole site', th && (await J(`state.theme`)) !== th.before, [th && th.before, await J(`state.theme`)]);
+  await J(`document.querySelector('#themeTop').click()`); await sleep(300); await J(`document.querySelector('#themeTop').click()`); await sleep(300);
   await J(`document.querySelector('#sideToggle').click()`); await sleep(500);
   ok('the side list shown again: the language switch is back in it, and no longer in the bar', await J(`!document.querySelector('header.top > .seg') && !!document.querySelector('.side .foot-row .seg #langBtn')`));
+  ok('…and the theme switch of the bar is gone (the button of the list has it)', await J(`getComputedStyle(document.querySelector('#themeTop')).display === 'none'`));
   await J(`localStorage.setItem('archive.sideOff', JSON.stringify(0))`);
 
   ok('no script error in the whole run', errs.length === 0, errs);
