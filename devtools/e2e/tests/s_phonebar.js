@@ -97,8 +97,8 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   await click('#dTabsMode [data-dtabs="plat"]', 700);
   const dchips = await J(`[...document.querySelectorAll('#dTabs [data-dtab]')].map(x=>x.dataset.dtab)`);
   // a page of one program: no sentence of introduction and no name-tag (the name is the heading); the visit link stays, and a tap on a section of the top bar leaves the page
-  const intro = await J(`(()=>{ const id=[...state.shelfMap.keys()][0]; if(!id) return null; const sh=state.shelfMap.get(id); sh.description='一段简介的文字，不该出现在页面上'; state.dShelf=id; render(); const sub=document.querySelector('#viewSub'); const r={ has:sub.textContent.includes('一段简介'), chip:!!sub.querySelector('[data-clear="dshelf"]'), anyChip:sub.querySelectorAll('.chip').length }; return r; })()`);
-  ok('a page of one program has no sentence of introduction and no name-tag under its name', intro && intro.has === false && intro.chip === false && intro.anyChip === 0, intro);
+  const intro = await J(`(()=>{ const id=[...state.shelfMap.keys()][0]; if(!id) return null; const sh=state.shelfMap.get(id); sh.description='一段简介的文字，不该出现在页面上'; state.dShelf=id; render(); const sub=document.querySelector('#viewSub'); const r={ has:sub.textContent.includes('一段简介'), chip:!!sub.querySelector('[data-clear="dshelf"]'), anyChip:sub.querySelectorAll('.chip').length, link:!!sub.querySelector('a'), title:document.querySelector('#viewTitle').textContent, name:sh.name }; return r; })()`);
+  ok('a page of one program has no sentence of introduction, no name-tag, no link to the site, and the name of the program is not the heading', intro && intro.has === false && intro.chip === false && intro.anyChip === 0 && intro.link === false && intro.title !== intro.name && intro.title.length > 0, intro);
   await click('#cats [data-dtype="all"]', 600);
   ok('a tap on a section of the bar leaves the page of one program', (await J(`state.dShelf`)) === '', await J(`state.dShelf`));
   await J(`(()=>{ state.dShelf=''; render(); })()`);
@@ -112,11 +112,19 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   const dseg = await J(`(()=>{ const m=document.querySelector('#dTabsMode'); const b=m.querySelector('button'); return { radius:parseFloat(getComputedStyle(m).borderTopLeftRadius), h:Math.round(b.getBoundingClientRect().height) }; })()`);
   ok('desktop: the segment 栏目 | 平台 is the same pill as the others', dseg.radius >= 18 && dseg.h >= 38, dseg);
 
-  // the side list folded: the language, the theme and the settings stand 30 px after the last section
+  // the side list folded: its language switch (自动 | 中, the one of the whole site) stands in the bar, 30 px after the last section; the buttons 订阅 / 收录 stay at the far end
   await J(`localStorage.setItem('archive.sideOff', JSON.stringify(1))`);
   await c.goto(BASE + 'picks/articles/?lang=zh', 0); await settle(3000);
-  const gap = await J(`(()=>{ const tabs=[...document.querySelectorAll('#topTabs .cat-btn')].filter(e=>e.offsetParent); const tb=document.querySelector('.toolbar'); if(!tabs.length || !tb) return null; return Math.round(tb.getBoundingClientRect().left - tabs[tabs.length-1].getBoundingClientRect().right); })()`);
-  ok('desktop, the side list folded: the language, theme and settings are 30 px after the last section (看什么 / 全部), not at the far end', gap !== null && Math.abs(gap - 30) <= 6, gap);
+  const gap = await J(`(()=>{ const tabs=[...document.querySelectorAll('#topTabs .cat-btn')].filter(e=>e.offsetParent); const sg=document.querySelector('header.top > .seg'); const tb=document.querySelector('.toolbar'); if(!tabs.length || !sg || !sg.offsetParent) return null; const r=sg.getBoundingClientRect(); return { gap:Math.round(r.left - tabs[tabs.length-1].getBoundingClientRect().right), inBar:!!sg.querySelector('#langBtn') && !!sg.querySelector('[data-lang="auto"]'), toolbarRight:Math.round(tb.getBoundingClientRect().right), win:innerWidth, toolbarLeft:Math.round(tb.getBoundingClientRect().left), segRight:Math.round(r.right) }; })()`);
+  ok('desktop, the side list folded: the language switch of the left list (自动 | 中) is in the bar, 30 px after the last section (看什么 / 全部)', gap && gap.inBar && Math.abs(gap.gap - 30) <= 6, gap);
+  ok('…and the buttons 订阅 / 收录 stay at the far end, after it', gap && gap.toolbarLeft > gap.segRight && gap.toolbarRight > gap.win - 80, gap);
+  await J(`document.querySelector('header.top > .seg #langBtn').click()`); await sleep(500);
+  const swapped = await J(`({ lang:state.lang, btn:document.querySelector('header.top > .seg #langBtn').textContent, tab:document.querySelector('#topTabs .cat-btn[data-dlanding="watch"] span:last-child, #topTabs .cat-btn[data-dlanding="watch"]').textContent.trim() })`);
+  ok('a tap on 中 in the bar changes the language of the whole site (EN), and the switch says so', swapped.lang === 'en' && swapped.btn === 'EN' && !/看什么/.test(swapped.tab), swapped);
+  await J(`document.querySelector('header.top > .seg #langBtn').click()`); await sleep(400);
+  await J(`document.querySelector('#sideToggle').click()`); await sleep(500);
+  ok('the side list shown again: the language switch is back in it, and no longer in the bar', await J(`!document.querySelector('header.top > .seg') && !!document.querySelector('.side .foot-row .seg #langBtn')`));
+  await J(`localStorage.setItem('archive.sideOff', JSON.stringify(0))`);
 
   ok('no script error in the whole run', errs.length === 0, errs);
   console.log(`\n${pass} passed, ${fail} failed`);

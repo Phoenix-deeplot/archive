@@ -33,7 +33,7 @@ const get = p => fetch(SVC + p).then(r => r.json());
     const wide = [...main.querySelectorAll('*')].filter(vis).filter(e => e.getBoundingClientRect().right > main.getBoundingClientRect().right - parseFloat(mainCs.paddingRight) + 1 && !e.closest('.q-hist, #qHist, [role=dialog], dialog, svg, .ad-rail, .fab-lbl, #noteFab') && getComputedStyle(e).position !== 'fixed').slice(0, 4).map(e => e.tagName + '#' + e.id + '.' + String(e.className).slice(0, 20));
     return { parent: cats.parentElement.id || cats.parentElement.className, ttShown: vis(tt), shown: shown.map(b => b.innerText.trim()), hrefs: shown.map(b => b.getAttribute('href') || b.dataset.dtype || ''), cur: shown.filter(b => b.getAttribute('aria-current') === 'true').map(b => b.innerText.trim()),
       dots: shown.filter(b => b.querySelector('.dot') && vis(b.querySelector('.dot'))).length, counts: shown.filter(b => b.querySelector('.n') && vis(b.querySelector('.n'))).length, typeRows: btns.filter(b => b.dataset.dtype && vis(b)).length,
-      bar, search: R(search), toolbar: tools && vis(tools) ? R(tools) : null, tabs: tt && vis(tt) ? R(tt) : null, strip: tt && vis(tt) ? { sw: cats.scrollWidth, cw: cats.clientWidth } : null,
+      bar, search: R(search), seg: (s => s && vis(s) ? R(s) : null)(document.querySelector('header.top > .seg')), toolbar: tools && vis(tools) ? R(tools) : null, tabs: tt && vis(tt) ? R(tt) : null, strip: tt && vis(tt) ? { sw: cats.scrollWidth, cw: cats.clientWidth } : null,
       winW: document.documentElement.clientWidth, over: document.documentElement.scrollWidth - document.documentElement.clientWidth, mainPad: { l: parseFloat(mainCs.paddingLeft), r: parseFloat(mainCs.paddingRight) }, blocks, wide,
       sideShown: vis(document.querySelector('.side')), foldOn: document.body.classList.contains('side-off'), inDir: document.body.classList.contains('in-dir'),
       page: { hot: document.body.classList.contains('dir-hot'), listen: document.body.classList.contains('dir-listen'), disc: document.body.classList.contains('dir-discover'), watch: document.body.classList.contains('dir-watch'), books: document.body.classList.contains('dir-books') } };
@@ -79,7 +79,7 @@ const get = p => fetch(SVC + p).then(r => r.json());
   ok('1920 wide: the page is in the middle (equal space left and right), the pills are in the bar, nothing over the edge', WIDE.parent === 'topTabs' && Math.abs(WIDE.mainPad.l - WIDE.mainPad.r) <= 1 && WIDE.mainPad.l > 200 && WIDE.over <= 0 && WIDE.wide.length === 0, WIDE);
   await c.desktop(1000, 800, 1); await settle(900);
   const NAR = await look();
-  ok('1000 wide: the pills and the tools fit in the bar (no wrapped bar), the search is not under 150 px, the strip can slide if it must', NAR.parent === 'topTabs' && NAR.bar.h <= 74 && NAR.search.w >= 150 && NAR.over <= 0 && NAR.strip.sw <= NAR.strip.cw + 1 && NAR.search.r <= NAR.tabs.l + 1 && (!NAR.toolbar || NAR.tabs.r <= NAR.toolbar.l + 1), NAR);
+  ok('1000 wide: the pills, the language switch and the tools fit in the bar (no wrapped bar, nothing over another), the search is not under 150 px, the strip slides if it must', NAR.parent === 'topTabs' && NAR.bar.h <= 74 && NAR.search.w >= 150 && NAR.over <= 0 && NAR.search.r <= NAR.tabs.l + 1 && NAR.seg && NAR.tabs.r <= NAR.seg.l + 1 && (!NAR.toolbar || NAR.seg.r <= NAR.toolbar.l + 1), NAR);
   await c.desktop(1440, 900, 1); await settle(700);
 
   // ---- open the side list: everything is where it was

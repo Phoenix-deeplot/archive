@@ -1321,7 +1321,7 @@ body.sh-phone .tbtn .tb-w{display:none}body.sh-phone .dspans .tbtn{padding:4px 1
 body.sh-phone #stripIn .cat-btn .n{display:none}          /* (a phone: the strip has no counts) */
 body.watch-row .dir-line{display:none}.watch-seg .ws-r #ctlBox{margin:0;flex-wrap:nowrap}          /* (the videos: one row; what the row under it held has moved up into it) */
 body.sh-phone .tbtn .tb-cy{display:none}body.sh-phone .dir-line #lfBtn.lf-all span{display:none}body.sh-phone .dir-line #lfBtn.lf-all{padding:0;width:40px;justify-content:center}          /* (a phone: the row is lighter: the time has no arrows, the language is a globe until a language is chosen) */
-body.shell2.side-off.in-dir header.top #topTabs{flex:0 1 auto;margin-right:20px}body.shell2.side-off.in-dir header.top .toolbar{margin-left:0}          /* (the side list folded: the language, the theme and the settings stand 30 px after the last section (20 and the 10 px gap of the bar), not at the far end) */
+body.shell2.side-off.in-dir header.top #topTabs{flex:0 1 auto;margin-right:20px}body.shell2.side-off header.top > .seg{flex-shrink:0}          /* (the side list folded: its language switch (自动 | 中, the one of the whole site) stands in the bar, 30 px after the last section (20 and the 10 px gap of the bar); the subscribe and add buttons stay at the far end) */
 .tipb{position:fixed;z-index:9999;max-width:min(280px,86vw);padding:6px 10px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:12.5px;line-height:1.4;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.22)}
 .dspans button[aria-current="true"]:not([aria-pressed="true"]){border-color:var(--ink);color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
 .upd{font-size:12.5px;color:var(--muted)}
@@ -10904,12 +10904,11 @@ function renderDir(){
   if(spanKind==='video' && !$('#watchSeg').hidden){ watchSegSync(spanHTML); spanHTML=''; }            // ("what to watch": the time button is in the row of 视频 | 图集, not beside the heading: the heading line is the same on both tabs)
   if(spanHTML){ $('#spanSlot').innerHTML=spanHTML; spanHTML=''; }                                    // (the other pages: in the box of the controls, with the sort and the language)
   const sh=state.dShelf?state.shelfMap.get(state.dShelf):null;
-  $('#viewTitle').textContent = sh ? sh.name : curList ? bkText(curList.name) : state.dLanding ? publicLabel(state.dLanding) : state.dType!=='all' ? t('ty_'+state.dType) : discover ? t('dirDiscover') : t('dirTitle');
+  $('#viewTitle').textContent = curList ? bkText(curList.name) : state.dLanding ? publicLabel(state.dLanding) : state.dType!=='all' ? t('ty_'+state.dType) : discover ? t('dirDiscover') : t('dirTitle');
   let sub = tk.length ? t('matchCount',list.length,state.q.trim()) : curList ? bkText(curList.blurb) : '';                                // (no count of the whole directory: the page does not need it)
   let html = esc(sub);
   if(spanHTML) html += (html ? ' ' : '') + spanHTML;
   if(updHTML) html += (html ? ' ' : '') + updHTML;          // (the day of the last news, a short one: the longer sentence is its tooltip)
-  if(sh && sh.home) html += ` <a href="${esc(sh.home)}" target="_blank" rel="nofollow ugc noopener noreferrer">${esc(t('visitSite'))} ↗</a>`;
   const clr=(k,label)=>`<button class="chip" type="button" data-clear="${k}" title="${esc(t('clearTag'))}"><b>${esc(label)}</b><em>✕</em></button>`;
   const cl=[];                                                                                    // (no tag for what the strip, the chips and the buttons already say is chosen: a platform, a column, a type, the language, the words of a search; the chosen chip is lit, and a tap on it again lets it go)
   if(state.q.trim() && ['books','audiobooks','articles','video'].includes(qKind())) cl.push(`<button class="chip q-wide" type="button" data-qwide>${esc(t('qWide'))}</button>`);
@@ -12059,6 +12058,8 @@ function shLayout(){
   const fold=on && !phone && b.classList.contains('side-off') && dirOn();          // (the side list is hidden in the public space: its sections go to the top bar)
   shMove($('#cats'), phone ? $('#stripIn') : fold ? $('#topTabs') : $('.side-scroll'), phone ? $('#colChip') : fold ? null : lab);
   shMove($('#colNav'), phone ? $('#colPop') : $('.side-scroll'), phone ? null : $('#cats'));
+  { const seg=$('#langBtn').parentElement, folded=on && !phone && b.classList.contains('side-off');          // (the side list is folded: its language switch has no place there, it goes to the bar, before the buttons at the far end, and back when the list is shown)
+    if(folded) shMove(seg, $('header.top'), $('header.top > .toolbar')); else shMove(seg, $('#themeBtn').parentElement, $('#themeBtn')); }
   b.classList.toggle('in-dir',dirOn());
   shMove($('#dirBar'), $('.main'), $('#recoBanner'));
   const lf=$('#langFilter'), so=$('#sort'), srt=$('#sortBtn'), vb=$('#viewBtn'), bar=$('#dirBar'), tb=$('.toolbar'), box0=$('#ctlBox');
