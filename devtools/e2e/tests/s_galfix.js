@@ -82,7 +82,7 @@ const writeGal = () => {
   const histBefore = await J(`history.length`);
   await click('.gl-seg a[data-dlanding="gallery"]', 1500);
   const s1 = await J(`({ mark:window.__mark, same:window.__origin===performance.timeOrigin, path:location.pathname, hist:history.length, seen:window.__seen, gallery:state.dLanding, body:document.body.classList.contains('dir-gallery'), tiles:document.querySelectorAll('.gl-wall .gl-tile').length })`);
-  ok('视频 → 图集: the page is not loaded again (the mark is still there, the same document), the address is the gallery one, one more entry in the history', s1.mark === 'same-page' && s1.same && s1.path === '/watch/gallery/' && s1.hist === histBefore + 1, [s1, histBefore]);
+  ok('视频 → 图集: the page is not loaded again (the mark is still there, the same document), the address is the gallery one, one more entry in the history', s1.mark === 'same-page' && s1.same && s1.path === '/watch/gallery/' && s1.hist === Math.min(50, histBefore + 1), [s1, histBefore]);          // (a browser keeps 50 entries of history: this tab has been through many pages of the tests before this one)
   ok('the page shows the gallery, and it was never drawn as the "discover" home on the way', s1.gallery === 'gallery' && s1.body && s1.tiles > 0 && !s1.seen, s1);
   await click('.gl-seg a[data-dlanding="watch"]', 1500);
   const s2 = await J(`({ mark:window.__mark, same:window.__origin===performance.timeOrigin, path:location.pathname, seen:window.__seen, landing:state.dLanding })`);

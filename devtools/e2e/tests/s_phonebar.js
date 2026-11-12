@@ -1,0 +1,110 @@
+// e2e: the controls of the public space on a phone and on a computer.
+//  - the time is ONE button on every platform (a clock, the word 时间 on a wide screen, the span that is on, the arrows; a tap goes to the next one, the bubble says what it is and what a tap gives);
+//  - the strip of a phone has no numbers, the desktop list keeps them; no tag is added by a chosen platform / language / type (the chosen chip is lit, a tap on it again lets it go);
+//  - on a phone the segment and the buttons are one row, the page's first card is high up on the screen;
+//  - 音乐 | 播客 is the same pill as every segment, 推荐 | 榜单 are chips under it;
+//  - a button that turns or has no word on it: a finger held on it for 0.4 s shows its name and the tap that follows does nothing; a mouse over it shows the same bubble;
+//  - a phone: a swipe across the page changes the segment.
+// (demo app :8820, fake services :8840, headless Edge)
+const { connect, sleep } = require('../cdp');
+const BASE = 'http://127.0.0.1:8820/';
+let pass = 0, fail = 0;
+const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name); } else { fail++; console.log('FAIL', name, extra === undefined ? '' : JSON.stringify(extra).slice(0, 700)); } };
+
+(async () => {
+  const c = await connect(9444, { newShell: true });
+  const settle = await require('../settle')(c);
+  c.autoDialog(true);
+  const errs = [];
+  c.on(m => { if (m.method === 'Runtime.exceptionThrown') errs.push(JSON.stringify(m.params.exceptionDetails.exception && m.params.exceptionDetails.exception.description || m.params.exceptionDetails.text).slice(0, 300)); });
+  await c.send('Network.enable'); await c.send('Network.setCacheDisabled', { cacheDisabled: true });
+  const J = expr => c.js(`(()=>{ const {state,idb,LS,render}=window.__zt||{}; return eval(${JSON.stringify(expr)}); })()`);
+  const fresh = async (path, phone) => {
+    if (phone) await c.mobile(390, 844, 2); else await c.desktop(1280, 900, 1);
+    await c.goto('about:blank', 200); await c.clearSite('http://127.0.0.1:8820'); await c.goto(BASE + '?lang=zh&shell=2', 0); await settle(1500);
+    await J(`localStorage.setItem('archive.intro','1'); localStorage.setItem('archive.ver', JSON.stringify('2026-10-22')); localStorage.setItem('archive.dirIntroOff','1'); localStorage.setItem('archive.guideTipOff','1')`);
+    await c.goto(BASE + path, 0); await settle(3000);
+  };
+  const click = async (sel, ms = 600) => { await J(`document.querySelector(${JSON.stringify(sel)}).click()`); await sleep(ms); };
+  const R = sel => J(`(()=>{ const e=document.querySelector(${JSON.stringify(sel)}); if(!e) return null; const r=e.getBoundingClientRect(); return {t:Math.round(r.top),b:Math.round(r.bottom),l:Math.round(r.left),r:Math.round(r.right),w:Math.round(r.width),h:Math.round(r.height)}; })()`);
+  const tb = () => J(`(()=>{ const b=document.querySelector('.tbtn'); return b ? { n:document.querySelectorAll('[data-dspan]').length, text:b.innerText.replace(/\\s+/g,' ').trim(), tip:b.getAttribute('aria-label')||'', word:getComputedStyle(b.querySelector('.tb-w')).display!=='none', next:b.dataset.dspan, dot:!!b.querySelector('.tb-dot') } : null; })()`);
+  const touch = async (type, x, y) => c.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+
+  // ================================================ a phone: 精选文章
+  await fresh('picks/articles/', true);
+  ok('phone: the strip has no numbers (精选文章 35, 看什么 2 and 全部 37 are gone)', (await J(`[...document.querySelectorAll('#stripIn .cat-btn .n')].filter(e=>getComputedStyle(e).display!=='none').length`)) === 0);
+  let b = await tb();
+  ok('phone: the time is ONE button (no four buttons), with the span that is on, and its bubble says what it is and what a tap gives', b && b.n === 1 && /^(今天|本周|本月|全部)/.test(b.text) && /时间：.+点一下切换到/.test(b.tip) && b.word === false, b);
+  const t0 = await R('.tbtn'), sort0 = await R('#sortBtn'), view0 = await R('#viewBtn'), seg0 = await R('#dTabsMode');
+  ok('phone: the segment 栏目 | 平台 and the buttons (time, sort, language, view) are ONE row', t0 && sort0 && view0 && seg0 && Math.abs(t0.t - seg0.t) <= 8 && Math.abs(sort0.t - seg0.t) <= 8 && Math.abs(view0.t - seg0.t) <= 8 && view0.r <= 390, [seg0, t0, sort0, view0]);
+  const card = await R('#grid .card, .dir-reco .card, .dcards .card');
+  ok('phone: the first card starts high on the screen (the controls are four rows at most)', !!card && card.t < 560, card);
+  const was = b.text; await click('.tbtn', 900);
+  const b2 = await tb();
+  ok('phone: a tap goes to the next span, the label and the bubble change, and one line says the new state', b2 && b2.text !== was && b2.next !== b.next && /时间：/.test(await J(`document.querySelector('#toastMsg').textContent`)), [b, b2]);
+  const order = ['今天', '本周', '本月', '全部'];
+  let seen = [(b2.text.match(/今天|本周|本月|全部/) || [''])[0]];
+  for (let k = 0; k < 3; k++) { await click('.tbtn', 700); seen.push(((await tb()).text.match(/今天|本周|本月|全部/) || [''])[0]); }
+  ok('phone: four taps go round the four spans and come back', new Set(seen.slice(0, 4)).size === 4 && seen[3] !== seen[0] && order.includes(seen[0]), seen);
+
+  // chips: no tag is added, a tap on the chip that is on lets it go
+  await click('#dTabsMode [data-dtabs="plat"]', 700);
+  const chips = await J(`[...document.querySelectorAll('#dTabs [data-dtab]')].map(x=>x.dataset.dtab)`);
+  await click(`#dTabs [data-dtab="${chips[1]}"]`, 700);
+  ok('a platform is chosen: its chip is lit, and NO tag is added (nothing with a ✕ in the line under the heading)', (await J(`state.dTab`)) === chips[1] && (await J(`document.querySelectorAll('#viewSub [data-clear]').length`)) === 0 && (await J(`document.querySelector('#dTabs [data-dtab="${chips[1]}"]').getAttribute('aria-selected')`)) === 'true', await J(`state.dTab`));
+  await click('#lfBtn', 700);
+  ok('the content language is chosen: the button says so, and no tag is added', (await J(`state.lf`)) !== 'all' && (await J(`document.querySelectorAll('#viewSub [data-clear]').length`)) === 0 && /中|EN/.test(await J(`document.querySelector('#lfBtn').innerText`)), await J(`state.lf`));
+  await click(`#dTabs [data-dtab="${chips[1]}"]`, 700);
+  ok('the chip that is on, tapped again, lets go: back to 全部', (await J(`state.dTab`)) === '', await J(`state.dTab`));
+  await click('#lfBtn', 500); await click('#lfBtn', 500);
+
+  // ================================================ a phone: 今日听什么
+  await fresh('listen/', true);
+  const modes = await J(`(()=>{ const m=document.querySelector('.lp-modes'); if(!m) return null; const b=m.querySelector('button'), cs=getComputedStyle(m); const tabs=document.querySelector('.lp-tabs'); return { radius:parseFloat(cs.borderTopLeftRadius), h:Math.round(b.getBoundingClientRect().height), fs:getComputedStyle(b).fontSize, tabsBelow: tabs ? Math.round(tabs.getBoundingClientRect().top - m.getBoundingClientRect().bottom) : null, n:m.querySelectorAll('button').length }; })()`);
+  ok('phone: 音乐 | 播客 is a pill (rounded all the way), 40 px high like the segment of 视频 | 图集, and 推荐 | 榜单 are the chips under it', modes && modes.n === 2 && modes.radius >= 18 && modes.h >= 38 && modes.tabsBelow !== null && modes.tabsBelow >= 0, modes);
+  // a swipe across the page changes the segment
+  const sel0 = await J(`document.querySelector('.lp-modes [aria-selected="true"]').textContent.trim()`);
+  await touch('touchStart', 330, 640); await touch('touchMove', 200, 645); await touch('touchMove', 60, 650); await touch('touchEnd'); await sleep(900);
+  const sel1 = await J(`document.querySelector('.lp-modes [aria-selected="true"]').textContent.trim()`);
+  ok('phone: a swipe to the left over the page goes to the next segment (音乐 → 播客)', sel0 === '音乐' && sel1 === '播客', [sel0, sel1]);
+  await touch('touchStart', 60, 640); await touch('touchMove', 200, 645); await touch('touchMove', 330, 650); await touch('touchEnd'); await sleep(900);
+  ok('…and to the right goes back', (await J(`document.querySelector('.lp-modes [aria-selected="true"]').textContent.trim()`)) === '音乐');
+  const sel2 = sel1; await touch('touchStart', 60, 120); await touch('touchMove', 200, 122); await touch('touchMove', 330, 124); await touch('touchEnd'); await sleep(600);
+  ok('…but a swipe that starts on the strip (it slides itself) changes nothing', (await J(`document.querySelector('.lp-modes [aria-selected="true"]').textContent.trim()`)) === '音乐', sel2);
+
+  // ================================================ a phone: the name of a button
+  await fresh('picks/articles/', true);
+  const sortTip = await J(`document.querySelector('#sortBtn').getAttribute('title')`), sortKey = await J(`state.dsort`);
+  await J(`(()=>{ const e=document.querySelector('#sortBtn'); e.dispatchEvent(new PointerEvent('pointerdown',{pointerType:'touch',bubbles:true,cancelable:true})); })()`); await sleep(650);
+  const bub = await J(`(()=>{ const t=document.querySelector('.tipb'); return t ? t.textContent : null; })()`);
+  ok('a finger held on the sort button for 0.4 s: a bubble with its name appears', !!bub && bub === sortTip && /排序|Sort/i.test(bub), [bub, sortTip]);
+  await J(`(()=>{ const e=document.querySelector('#sortBtn'); e.dispatchEvent(new PointerEvent('pointerup',{pointerType:'touch',bubbles:true,cancelable:true})); e.click(); })()`); await sleep(400);
+  ok('…and the tap that follows the hold does nothing (the sort is what it was)', (await J(`state.dsort`)) === sortKey, [sortKey, await J(`state.dsort`)]);
+  await sleep(2000);
+  ok('…the bubble goes away by itself', (await J(`!!document.querySelector('.tipb')`)) === false);
+  await J(`(()=>{ const e=document.querySelector('#sortBtn'); e.dispatchEvent(new PointerEvent('pointerdown',{pointerType:'touch',bubbles:true,cancelable:true})); e.dispatchEvent(new PointerEvent('pointerup',{pointerType:'touch',bubbles:true,cancelable:true})); e.click(); })()`); await sleep(600);
+  ok('a quick tap is a tap: the sort goes to the next way, and a line says which', (await J(`state.dsort`)) !== sortKey && /排序|Sort/i.test(await J(`document.querySelector('#toastMsg').textContent`)), [sortKey, await J(`state.dsort`)]);
+
+  // ================================================ a computer
+  await fresh('picks/articles/', false);
+  b = await tb();
+  ok('desktop: the time is ONE button too, and on a wide screen it says the word 时间 (a clock, 时间 · 本周, the arrows)', b && b.n === 1 && b.word === true && /^时间 · (今天|本周|本月|全部)/.test(b.text) && /时间：.+点一下切换到/.test(b.tip), b);
+  const dwas = b.text; await click('.tbtn', 900);
+  ok('desktop: a tap goes to the next span', (await tb()).text !== dwas);
+  ok('desktop: the numbers of the list on the left stay (the strip of a phone is the only one without them)', (await J(`[...document.querySelectorAll('#cats .cat-btn .n')].filter(e=>getComputedStyle(e).display!=='none').length`)) > 0);
+  await click('#dTabsMode [data-dtabs="plat"]', 700);
+  const dchips = await J(`[...document.querySelectorAll('#dTabs [data-dtab]')].map(x=>x.dataset.dtab)`);
+  await click(`#dTabs [data-dtab="${dchips[1]}"]`, 700); await click('#lfBtn', 700);
+  ok('desktop: a platform and a language are chosen, and still no tag is added under the heading', (await J(`state.dTab`)) === dchips[1] && (await J(`state.lf`)) !== 'all' && (await J(`document.querySelectorAll('#viewSub [data-clear]').length`)) === 0);
+  await J(`(()=>{ const e=document.querySelector('#viewBtn'); e.dispatchEvent(new PointerEvent('pointerover',{pointerType:'mouse',bubbles:true})); })()`); await sleep(800);
+  const hb = await J(`(()=>{ const t=document.querySelector('.tipb'); return t ? t.textContent : null; })()`);
+  ok('desktop: a mouse over a button without a word shows its name in a bubble (and the browser\'s own tooltip is not there as well: the title is off while it shows)', !!hb && (await J(`document.querySelector('#viewBtn').hasAttribute('title')`)) === false, hb);
+  await J(`(()=>{ const e=document.querySelector('#viewBtn'); e.dispatchEvent(new PointerEvent('pointerout',{pointerType:'mouse',bubbles:true,relatedTarget:document.body})); })()`); await sleep(300);
+  ok('desktop: …and it goes when the mouse goes, the title is back', (await J(`!!document.querySelector('.tipb')`)) === false && (await J(`document.querySelector('#viewBtn').hasAttribute('title')`)) === true);
+  const dseg = await J(`(()=>{ const m=document.querySelector('#dTabsMode'); const b=m.querySelector('button'); return { radius:parseFloat(getComputedStyle(m).borderTopLeftRadius), h:Math.round(b.getBoundingClientRect().height) }; })()`);
+  ok('desktop: the segment 栏目 | 平台 is the same pill as the others', dseg.radius >= 18 && dseg.h >= 38, dseg);
+
+  ok('no script error in the whole run', errs.length === 0, errs);
+  console.log(`\n${pass} passed, ${fail} failed`);
+  c.close(); process.exit(fail ? 1 : 0);
+})().catch(e => { console.log('FAIL (crash)', e && e.stack || e); process.exit(2); });
