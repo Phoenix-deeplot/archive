@@ -66,7 +66,7 @@ const writeGal = () => {
 
   // ------------------------------------------------ the page (zh): the second tab of "what to watch"
   await fresh('zh');
-  ok('the address /watch/gallery/ opens the gallery page, the title says so, the box at the top is the box of galleries', await J(`!!document.getElementById('glRoot') && document.querySelector('#viewTitle').textContent==='图集' && document.querySelector('#qScope').textContent==='图集' && /搜图集/.test(document.querySelector('#q').placeholder)`));
+  ok('the address /watch/gallery/ opens the gallery page, the heading is the one of "what to watch" (the same on both tabs), the box at the top is the box of galleries', await J(`!!document.getElementById('glRoot') && document.querySelector('#viewTitle').textContent==='看什么' && document.querySelector('#qScope').textContent==='图集' && /搜图集/.test(document.querySelector('#q').placeholder)`));
   ok('"视频 | 图集" is at the top, the gallery side is on', await J(`[...document.querySelectorAll('.gl-seg a')].map(a=>a.textContent+':'+a.getAttribute('aria-selected')).join()`) === '视频:false,图集:true');
   ok('the side list has NO row of its own for the galleries: "看什么" is the row, and it is the one that is on', await J(`(()=>{ const rows=[...document.querySelectorAll('#cats .cat-btn')]; const w=rows.find(b=>b.dataset.dlanding==='watch'); return !rows.some(b=>b.dataset.dlanding==='gallery') && !!w && w.getAttribute('aria-current')==='true'; })()`));
   ok('two rows of chips: the groups first (hot, nature, art; the groups the index has), and no second row on "hot"', JSON.stringify(await groups()) === JSON.stringify(['热门', '自然风光', '艺术']) && (await styles()).length === 0, await groups());

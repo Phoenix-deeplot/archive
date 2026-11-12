@@ -4,8 +4,8 @@
 
 ## 1. 任务清单（用户）
 
-- [ ] 电脑上把左侧列表折叠后，公共空间的六个选项卡（发现、热榜、今日听什么、图书、文章、看什么）没有入口，没法切换。
-- [ ] 折叠后右边多出一块空白。
+- [x] 电脑上把左侧列表折叠后，公共空间的六个选项卡（发现、热榜、今日听什么、图书、文章、看什么）没有入口，没法切换。
+- [x] 折叠后右边多出一块空白。
 - 用户的想法：把选项卡显示在右侧。
 
 用户确认的取舍：
@@ -73,11 +73,13 @@
 ### claude
 
 - 2026-11-11 规划写好，用户已确认，开分支开工。
+- 2026-11-11 **做完**（`claude/folded-tabs`，一个提交）：顶栏里搜索框右边加 `#topTabs`；`shLayout()` 在电脑 + 折叠 + 公共空间时把同一个 `#cats` 搬进去（六个胶囊标签，没有“全部”、圆点、数字和书架类型行），其余状态搬回原处；折叠后内容居中（最大 1280 px，左右留白相等）；窄屏（981–1100 px）搜索框最窄 150 px、标签不被截断，英文界面也不溢出。测试 `s_sidefold.js` 25 项全过；`s_public_bar`、`s_search_scope`、`s_lang`、`s_gallery` 不退步；`s_dir`、`s_hotpage`、`s_mobile`、`s_first` 的失败和主干上同样存在。
+  - 没做：折叠后“我的书架 | 发现世界”的切换（用户没要，折叠 + 我的书架时顶栏和原来一样）。
 
 ### codex
 
 ## 4. 合并记录
 
-- 合并顺序：
-- 合并后的测试结果：
-- 删除的分支和 worktree：
+- 合并顺序（2026-11-11，用户说“合并吧”）：先 `claude/folded-tabs`，再 `claude/watch-tabs`；shelf-directory 的 `claude/gallery-depth` 在这两个之前合并。每个分支先并入最新的 master 再合并（`--no-ff`）。
+- 合并后的测试结果：`s_sidefold` 25、`s_public_bar` 28、`s_search_scope` 20、`s_lang` 13、`s_gallery` 60 全过；`s_dir`、`s_hotpage`、`s_mobile`、`s_first` 的失败和合并前的主干一样。两个分支并在一起后又跑了一遍（见 `2026-11-11-watch-tabs-gallery-depth.md`），冲突只有 `run_all.ps1` 里测试清单那一行（两边各加了一个测试名），两个都留下。
+- 删除的分支和 worktree：`claude/folded-tabs` 和 `E:\Ztree\wt\claude-folded-tabs`。
