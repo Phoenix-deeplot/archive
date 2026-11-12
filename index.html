@@ -10827,7 +10827,7 @@ function watchSegSync(spans){                                                   
   const el=$('#watchSeg'), on=state.dLanding==='watch' ? 'watch' : state.dLanding==='gallery' ? 'gallery' : '';
   if(on) glIndex();
   const show=!!on && state.gl.idx!==null;                                                          // (idx undefined: the index is still being read; the row is there already, so that nothing moves when it comes)
-  const html=show ? glSegHTML(on)+(spans ? `<span class="ws-r">${spans}</span>` : '') : '';
+  const html=show ? glSegHTML(on)+(spans || on==='watch' ? `<span class="ws-r">${spans||''}</span>` : '') : '';          // (the videos always have the place at the right of the segment, with or without a time button: a page of one program has the sort and the view there too)
   if(el.hidden!==!show) el.hidden=!show;
   if(el.dataset.h!==html){ const box=$('#ctlBox'); if(box && el.contains(box)) $('#vhCtl').appendChild(box); el.dataset.h=html; el.innerHTML=html; }          // (the same row is not drawn again: it does not blink; the box of the controls that lives in it is taken out first, or it would go with the old html)
   shLayout();                                                                                      // (the box of the controls goes into this row on the page of the videos, and back out of it on the others)
@@ -10913,7 +10913,7 @@ function renderDir(){
   const clr=(k,label)=>`<button class="chip" type="button" data-clear="${k}" title="${esc(t('clearTag'))}"><b>${esc(label)}</b><em>✕</em></button>`;
   const cl=[];                                                                                    // (no tag for what the strip, the chips and the buttons already say is chosen: a platform, a column, a type, the language, the words of a search; the chosen chip is lit, and a tap on it again lets it go)
   if(state.q.trim() && ['books','audiobooks','articles','video'].includes(qKind())) cl.push(`<button class="chip q-wide" type="button" data-qwide>${esc(t('qWide'))}</button>`);
-  if(sh) cl.push(clr('dshelf',sh.name)); if(!bkp && (pickOn() || topicPickOn()) && !sh) cl.push(clr('dpick',t(state.dTabs==='plat' ? 'dpSum' : 'dpSumT',pickCount())));          // (the tag chip is gone with the tags: master)
+  if(!bkp && (pickOn() || topicPickOn()) && !sh) cl.push(clr('dpick',t(state.dTabs==='plat' ? 'dpSum' : 'dpSumT',pickCount())));          // (the tag chip is gone with the tags: master)
   $('#viewSub').innerHTML = html + (cl.length ? '<br>'+cl.join('') : '');
 
   { const pr=dirProfile(); state.dirInt = pr.n>=3 ? new Set([...pr.col].filter(([,w])=>w>=2).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0])) : new Set(); }          // (the columns this browser has really read, saved, liked or followed: said on a recommendation, never made up)
@@ -11822,7 +11822,8 @@ $('#cats').addEventListener('click',e=>{
   const db=e.target.closest('[data-dbrowse]');                       // public directory: the discovery page / the whole directory
   if(db){ e.preventDefault(); if(db.dataset.dbrowse==='1'){ dirGoHome(); state.dBrowse=true; history.pushState({},'','/'); } else { publicGo('discover'); return; } state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); document.body.classList.remove('drawer'); return; }
   const dt=e.target.closest('[data-dtype]');                         // public directory: a type
-  if(dt){ if(publicRouteFromPath()) history.pushState({},'','/'); state.dType=dt.dataset.dtype; state.dLanding=''; state.dBrowse=true; state.dHot=false; state.dListen=false; state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); document.body.classList.remove('drawer'); return; }
+  if(dt){ if(publicRouteFromPath()) history.pushState({},'','/'); state.dType=dt.dataset.dtype; state.dShelf=''; state.dLanding='';          // (a section of the bar leaves the page of one program: the name-tag that did it is gone)
+ state.dBrowse=true; state.dHot=false; state.dListen=false; state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); document.body.classList.remove('drawer'); return; }
   const b=e.target.closest('[data-cat]'); if(!b) return; if((b.dataset.cat==='reco')!==(state.cat==='reco') && state.q){ state.q=''; $('#q').value=''; } state.cat=b.dataset.cat; render(); window.scrollTo({top:0}); document.body.classList.remove('drawer');
 });
 $('#shelfTypeFilters').addEventListener('click',e=>{
