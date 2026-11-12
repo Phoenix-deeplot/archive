@@ -36,8 +36,8 @@ const addBooks = () => {
     await J(`document.querySelector('[data-space="dir"]').click()`); await sleep(1800);
     await J(`document.querySelector('#cats [data-dlanding="books"]').click()`); await sleep(1200);
   };
-  const tabs = () => J(`[...document.querySelectorAll('#dirBar #dTabs [data-bgenre]')].map(b=>b.textContent+(b.getAttribute('aria-selected')==='true'?'*':'')).join('|')`);
-  const audio = async () => { await waitFor(`!!document.querySelector('#dTabs [data-bgenre="audio"]')`, 6000); await J(`document.querySelector('#dTabs [data-bgenre="audio"]').click()`); await waitFor(`document.querySelector('#abRoot .ab-grid')`, 6000); await sleep(200); };
+  const tabs = () => J(`[...document.querySelectorAll('#dirBar #dTabsMode [data-bgenre]')].map(b=>b.textContent+(b.getAttribute('aria-pressed')==='true'?'*':'')).join('|')`);          // ("图书 | 有声书": the segment of the page, in the row of the controls)
+  const audio = async () => { await waitFor(`!!document.querySelector('#dTabsMode [data-bgenre="audio"]')`, 6000); await J(`document.querySelector('#dTabsMode [data-bgenre="audio"]').click()`); await waitFor(`document.querySelector('#abRoot .ab-grid')`, 6000); await sleep(200); };
   const cards = () => J(`[...document.querySelectorAll('#abRoot .ab-card')].map(b=>b.querySelector('b').textContent)`);
   const open = async title => { await J(`[...document.querySelectorAll('#abRoot .ab-card')].find(b=>b.querySelector('b').textContent===${JSON.stringify(title)}).click()`); await waitFor(`document.querySelectorAll('#abRoot .ab-ch').length>0`, 6000); await sleep(150); };
   addBooks();
@@ -49,11 +49,11 @@ const addBooks = () => {
 
   // ------------------------------------------------ the tab and the books
   await fresh();
-  await waitFor(`!!document.querySelector('#dTabs [data-bgenre="audio"]')`, 6000);
+  await waitFor(`!!document.querySelector('#dTabsMode [data-bgenre="audio"]')`, 6000);
   const t0 = await tabs();
-  ok('a service that has audiobooks: the tab "有声书" comes after the genres of the books', /^全部\*\|.*有声书$/.test(t0), t0);
+  ok('a service that has audiobooks: the segment "图书 | 有声书" is in the row of the controls, books on', /^图书\*\|有声书$/.test(t0), t0);
   await audio();
-  ok('the tab is chosen: the page is "有声书", the books of the directory are gone, a line says what is here', await J(`document.querySelector('#viewTitle').textContent`) === '有声书' && await J(`document.querySelectorAll('#grid .card').length`) === 0 && /公版和电台/.test(await J(`document.querySelector('#abRoot .ab-intro').textContent`)) && /有声书\*/.test(await tabs()), await tabs());
+  ok('the segment is on 有声书: the page is "有声书", the books of the directory are gone, and there is no line that explains what is here', await J(`document.querySelector('#viewTitle').textContent`) === '有声书' && await J(`document.querySelectorAll('#grid .card').length`) === 0 && (await J(`document.querySelector('#abRoot .ab-intro')`)) === null && /有声书\*/.test(await tabs()), await tabs());
   ok('four books, the hottest first; the first three say “热门”', (await cards()).join('|') === '红楼梦|爱丽丝梦游仙境|福尔摩斯探案集：冒险史|聊斋志异' && await J(`document.querySelectorAll('#abRoot .ab-hot').length`) === 3, await cards());
   const styles = await J(`[...document.querySelectorAll('#abRoot .ab-styles .dr-chip')].map(b=>b.textContent+(b.getAttribute('aria-pressed')==='true'?'*':'')).join('|')`);
   ok('the styles of the service are a row of choices, “全部” chosen', styles === '全部*|经典名著|故事悬疑|童话寓言|国学经典', styles);

@@ -1,14 +1,14 @@
 # 图集的三个问题：美女分类、视频 | 图集切换整页刷新、高清图加载（2026-11-12）
 
-状态：已确认（用户 2026-11-12 回“可以”：按推荐，即“美女”风格 + 切换页内化 + 高清 A + C，不做 B；并要求“推荐图片增加到 600”，我理解为每个风格至少 600 张；“多加摄影、游戏、绘画风格、概念设计”另立规划 `2026-11-12-more-styles.md`，不在这份里）
+状态：已合并到 master（2026-11-12，见第 6 节；没有推送、没有部署）。已确认（用户 2026-11-12 回“可以”：按推荐，即“美女”风格 + 切换页内化 + 高清 A + C，不做 B；并要求“推荐图片增加到 600”，我理解为每个风格至少 600 张；“多加摄影、游戏、绘画风格、概念设计”另立规划 `2026-11-12-more-styles.md`，不在这份里）
 
 ## 1. 任务清单（用户）
 
-- [ ] 1. 图集里我让加的“美女”分类找不到。
-- [ ] 2. 点“视频 | 图集”切换时整页刷新、抖动强烈，会先跳到“发现”再回到图集。正确的应该是工具条不动，只有下面的内容刷新切换。
-- [ ] 3. 点“高清”显示不出高清图：是加载不出来，还是没有缓存？
-- [ ] 4. （11-12 加）每个风格的图加到 600 张（上一轮是 445 张以上）。
-- [ ] 5. （11-12 加，另立规划）多增加摄影、游戏、绘画风格（印象派等）、概念设计的图像，或者订阅推荐。
+- [x] 1. 图集里我让加的“美女”分类找不到。
+- [x] 2. 点“视频 | 图集”切换时整页刷新、抖动强烈，会先跳到“发现”再回到图集。正确的应该是工具条不动，只有下面的内容刷新切换。
+- [x] 3. 点“高清”显示不出高清图：是加载不出来，还是没有缓存？
+- [x] 4. （11-12 加）每个风格的图加到 600 张（上一轮是 445 张以上）。
+- [x] 5. （11-12 加，另立规划）多增加摄影、游戏、绘画风格（印象派等）、概念设计的图像，或者订阅推荐。
 
 ## 2. 查到的事实（2026-11-12 实测，不是猜的）
 
@@ -92,11 +92,22 @@
 ### claude
 
 - 2026-11-12 事实查清（线上实测整页刷新、高清图实测速度、wallhaven 的美女数据量），规划写好，等用户确认第 3 节的取舍。
+- 2026-11-12 用户确认（“可以，推荐图片增加到600”）后做完，两个仓库的分支 `claude/gallery-fixes`：
+  1. **美女**：新风格 `beauty`（wallhaven 安全级人像，人物组第一个），759 张；
+  2. **视频 | 图集切换不刷新**：`#watchSeg` 的点击改走 `publicGo`（不再是链接跳转），页头不动、只换下面的内容；
+  3. **高清图**：图片中转 `GET /api/img?u=&w=480..1600`（Pillow 缩成 JPEG ≤ 1.5 MB）当“标准图”，页面 `glSized/glStd`、`glHdShow` 数秒、90 秒后“重试 / 去原站看”、只留最近两张；原图不带宽度时仍拒绝；
+  4. **每个风格 600 张**：`TARGET=600`、`DEPTH=640`、`PER_STYLE=700`；真实构建 27 个风格都在 649 张以上，18+ 一级 735 以上，`docs/gallery` 约 8 MB。
+  - 测试：`s_galfix.js`（新）、`s_gallery.js` 60、`s_watchrow.js`；shelf-directory：`test_gallery`、`test_img`。
+  - 没验证：Pillow 在 Vercel 上能不能装、10 秒够不够（不够时页面退回缩略图，不会空）。
 
 ### codex
 
 ## 6. 合并记录
 
-- 合并顺序：
-- 合并后的测试结果：
-- 删除的分支和 worktree：
+- 合并顺序（2026-11-12，用户说“合并”）：三条线叠在一起，先把 master 并进 `claude/gallery-fixes`，再依次把它并进 `claude/more-styles`、`claude/mobile-tabs`（都没有冲突，master 只多了规划文件和 Codex 的 `submission.py` 修复），然后在 master 上 `--no-ff` 依次合并。
+  - shelf-directory：`3b67962`（claude/gallery-fixes）→ `f7b06e0`（claude/more-styles）。
+  - my-archive：`a942628`（claude/gallery-fixes）→ `1f002ce`（claude/more-styles）→ `26a484d`（claude/mobile-tabs）。
+- 合并后的测试结果：合并后的 master 和 `claude/mobile-tabs` 的文件完全一样（`git diff` 为空），所以在这条分支上跑的就是合并后的结果。
+  - my-archive 浏览器测试全部 54 个（40 分钟）：我的测试全过（`s_galfix` 32、`s_gallery` 60、`s_watchrow` 29、`s_older` 16、`s_phonebar` 35、`s_public_bar` 28、`s_sidefold` 25、`s_audiobook` 32、`s_search_scope` 20、`s_lang` 13 等）；不通过的 15 个（`s_mobile`、`s_first`、`s_dir`、`s_fresh`、`s_hotpage`、`s_rich`、`s_player` 一项、`s_listen` 一项、`s_books`、`s_bookcache`、`s_bookcards`、`s_bookpage`、`s_dirkeep` 一项、`s_music_list`、`s_music_lyrics`）在合并前的 master 上用同样的顺序重跑，**同样不通过**，不是这次合并带来的；只有 `s_fresh` 不同：原来 4 项不过，现在在第一项就停了，因为它读的“四个时间标签”已经是一个按钮（要改成读按钮，还没改）。
+  - shelf-directory 全部 45 个测试模块：不通过的 `test_api_router` 1、`test_bookapi` 5、`test_booklists`、`test_books`、`test_submission` 2 个错误在合并前的 master 上一样（Codex 负责的部分）；我的 `test_gallery` 37、`test_img` 19、`test_feedapi` 43，Codex 的 `test_public_sources` 8，以及 `test_workflows`、`test_catalog`、`test_pool` 在合并后的 master 上重跑全过。
+- 删除的分支和 worktree：shelf-directory 的 `claude/gallery-fixes`、`claude/more-styles` 和 `E:\Ztree\wt\claude-gallery-fixes-sd`、`...-more-styles-sd` 已删；my-archive 的 `claude/gallery-fixes`、`claude/more-styles`、`claude/mobile-tabs` 和 `E:\Ztree\wt\claude-gallery-fixes`、`...-more-styles`、`...-mobile-tabs` 也已删。**没有推送、没有部署。**

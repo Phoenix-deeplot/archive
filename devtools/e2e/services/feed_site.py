@@ -45,6 +45,9 @@ class H(BaseHTTPRequestHandler):
         if u.path == '/__reset':
             EXTRA.clear()
             return self.send(200, json.dumps({'ok': True}), 'application/json')
+        if u.path == '/__set':                                   # ?d=<name>&n=<how many entries the feed has now> (a long feed at once)
+            EXTRA[name] = max(0, int((q.get('n') or ['3'])[0]) - 3)
+            return self.send(200, json.dumps({'ok': True, 'n': len(entries(name))}), 'application/json')
         if u.path == '/__add':
             EXTRA[name] = EXTRA.get(name, 0) + 1
             return self.send(200, json.dumps({'ok': True, 'n': len(entries(name))}), 'application/json')
