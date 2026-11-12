@@ -174,6 +174,27 @@ const writeGal = () => {
   await click('#glDl', 500);
   ok('a high-definition picture (3840 long): the download is still locked, nothing is asked', (await relay()).log.length === 0, (await relay()).log);
 
+  // ------------------------------------------------ 4. the new groups (in their order, wherever the table has them), and the museum's pictures
+  const IID = 'f8fd76e9-c396-5678-36ed-6a348c904d27', ART = w => 'https://www.artic.edu/iiif/2/' + IID + '/full/' + w + ',/0/default.jpg';
+  const aitem = { id: 'ai-100', src: ART(400), mid: ART(843), hd: ART(1686), w: 4000, h: 3000, title: 'Caillebotte · Paris Street', link: 'https://www.artic.edu/artworks/100', d: '', s: 99, f: 'artic-impressionism', st: 'impressionism' };
+  const S4 = [['landscape', '风景', 'Landscapes', 'nature'], ['city', '城市', 'City', 'city'], ['street', '街拍', 'Street', 'photo'], ['minimal', '极简', 'Minimal', 'design'], ['art', '艺术', 'Art', 'art'], ['impressionism', '印象派', 'Impressionism', 'paint'],
+    ['conceptart', '概念设定', 'Concept art', 'concept'], ['pixel', '像素风', 'Pixel art', 'games'], ['portrait', '人像', 'Portraits', 'people']];                         // ("street" stands before "minimal" in the table: its group must still come after "city")
+  fs.writeFileSync(GAL + 'index.json', JSON.stringify({ v: 1, generated: '2026-11-12', tier: 'all', total: 1, styles: S4.map(([id, zh, en, group]) => ({ id, zh, en, group, syn: [zh], n: id === 'impressionism' ? 1 : 30 })),
+    sources: [{ id: 'artic', name: '芝加哥艺术博物馆', home: 'https://www.artic.edu/', n: 1 }] }));
+  fs.writeFileSync(GAL + 'items-impressionism.json', JSON.stringify({ v: 1, style: 'impressionism', items: [aitem] })); fs.writeFileSync(GAL + 'hot.json', JSON.stringify({ v: 1, items: [aitem] }));
+  await fresh('watch/gallery/'); await relayReset('ok');
+  const gs = await J(`[...document.querySelectorAll('.gl-groups .cg-tab')].map(x=>x.textContent)`);
+  ok('the groups come in the order of the page (自然风光, 城市生活, 摄影, 设计, 艺术, 绘画风格, 概念设计, 游戏, 人物) whatever the order of the table', JSON.stringify(gs.slice(1)) === JSON.stringify(['自然风光', '城市生活', '摄影', '设计', '艺术', '绘画风格', '概念设计', '游戏', '人物']), gs);
+  const k4 = await J(`state.gl.list.findIndex(x=>x.id==='ai-100')`);
+  await click(`[data-gl-open="${k4}"]`, 600);
+  const cap = await J(`document.querySelector('#glCap').textContent`);
+  ok('the viewer names the museum as the source of the picture', /芝加哥艺术博物馆/.test(cap), cap);
+  await J(`document.querySelector('#glHd').click()`); await sleep(900);
+  r = (await relay()).log;
+  b = await hd();
+  ok('the museum\'s 1686-pixel picture (its "高清") is asked for through the relay first (no width: it is not an original), and it is shown', r.includes(ART(1686)) && b.on === '1', [r, b]);
+  ok('the standard picture of the museum comes through the relay too (the host is only denied to mainland China)', (await J(`document.querySelector('#glImg').src`)) === SVC + '/api/img?u=' + encodeURIComponent(ART(843)), await J(`document.querySelector('#glImg').src`));
+
   ok('no error in the page', errs.length === 0, errs);
   fs.rmSync(GAL, { recursive: true, force: true });                                              // (the made-up galleries are taken away: the demo goes back to what it was)
   console.log(`\n${pass} passed, ${fail} failed`);
