@@ -112,8 +112,9 @@ const writeGal = () => {
   await open(0); await J(`document.querySelector('#glHd').click()`); await sleep(500);
   b = await hd();
   ok('the same picture again: it is shown at once and nothing more is asked of the source', b.on === '1' && (await hdLog()).log.length === n0, [b, n0]);
-  await open(1); await J(`document.querySelector('#glHd').click()`); await sleep(1300);
-  b = await hd();
+  const counting = async () => { for (let k = 0; k < 12; k++) { const x = await hd(); if (/^加载中… \d+ s$/.test(x.text)) return x; await sleep(250); } return hd(); };          // (the first tick of the count is a second after the press: wait for it instead of looking at a fixed moment)
+  await open(1); await J(`document.querySelector('#glHd').click()`); await sleep(500);
+  b = await counting();
   ok('picture 1 (takes 2.5 s): while it comes the button is off and counts the seconds', b.off && /^加载中… \d+ s$/.test(b.text) && b.loading, b);
   await sleep(2600); b = await hd();
   ok('… and then it is there', b.on === '1' && b.text === '高清 ✓' && !b.loading, b);
@@ -129,9 +130,9 @@ const writeGal = () => {
   const op = await J(`window.__opened`);
   ok('pressed again it opens the page of the picture at its source in a page of its own, and asks nothing', op.length === 1 && op[0][0] === 'https://example.org/p/2' && /noopener/.test(op[0][2]) && (await hdLog()).log.length === n2, op);
   await open(3);
-  await J(`document.querySelector('#glHd').click()`); await sleep(1500);
-  b = await hd();
-  ok('picture 3 (nothing comes): after a second or two the seconds are counted', b.off && /^加载中… [12] s$/.test(b.text) && b.loading, b);
+  await J(`document.querySelector('#glHd').click()`); await sleep(500);
+  b = await counting();
+  ok('picture 3 (nothing comes): after a second or two the seconds are counted', b.off && /^加载中… [123] s$/.test(b.text) && b.loading, b);
   await sleep(3200); b = await hd();
   ok('… and when the waiting time (3 s here, 90 s by default) is over the button says 重试 again, the canvas is not waiting', !b.off && b.text === '重试' && b.fails === '1' && !b.loading, b);
   await J(`document.querySelector('#glHd').click()`); await sleep(600);
