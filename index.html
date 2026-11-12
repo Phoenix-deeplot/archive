@@ -3024,7 +3024,7 @@ const I18N = {
     fsSubscribed:name=>`已订阅「${name}」`, fsLinkSaved:name=>`已存成链接：「${name}」`, fsSaveSelf:'读不到这个地址，也可以直接把它存成一条链接。', fsSaveSelfBtn:'直接存成链接',
     feedBadge:'订阅', feedNew:'新', feedNewN:n=>`${n} 篇新`, feedRefreshAll:'刷新全部订阅', feedRefresh:'刷新', feedUnsub:'取消订阅', feedMarkRead:'全部标为已读',
     feedAsk:(name,n)=>`取消订阅「${name}」？\n已存的 ${n} 条也会清除（只存在这个浏览器里）。`, feedUnsubbed:'已取消订阅。',
-    feedChecked:ago=>`上次更新 ${ago}`, feedNever:'还没有更新过', feedErr:m=>`更新失败：${m}`, feedRefreshing:'正在更新订阅…',
+    feedChecked:ago=>`上次更新 ${ago}`, feedNever:'还没有更新过', feedErr:m=>`更新失败：${m}`, feedRefreshing:'正在更新订阅…', feedOlder:'更早的', feedOlderDone:n=>`加载了 ${n} 篇更早的`, feedOlderNone:'没有更早的了',
     feedDone:(subs,n)=>n?`订阅已更新：${subs} 个源，${n} 篇新文章。`:`订阅已更新：${subs} 个源，没有新文章。`,
     feedExport:'导出订阅清单（OPML）', feedImport:'导入订阅清单…', feedCopy:'复制清单链接', feedCopied:'已复制。在另一台设备上打开这个链接，就能导入同样的订阅。',
     feedImported:n=>`导入了 ${n} 个订阅，正在读取…`, feedImportAsk:(n,names)=>`导入 ${n} 个订阅？\n${names}`, feedNoneToImport:'清单里没有新的订阅可以导入。', feedBadList:'这个清单读不出来。',
@@ -3224,7 +3224,7 @@ const I18N = {
     fsSubscribed:name=>`Subscribed to “${name}”`, fsLinkSaved:name=>`Saved as a link: “${name}”`, fsSaveSelf:'This address could not be read; you can still save it as a link.', fsSaveSelfBtn:'Save as a link anyway',
     feedBadge:'Feed', feedNew:'New', feedNewN:n=>`${n} new`, feedRefreshAll:'Refresh all', feedRefresh:'Refresh', feedUnsub:'Unsubscribe', feedMarkRead:'Mark all read',
     feedAsk:(name,n)=>`Unsubscribe from “${name}”?\nThe ${n} saved item(s) are removed too (they live in this browser only).`, feedUnsubbed:'Unsubscribed.',
-    feedChecked:ago=>`Updated ${ago}`, feedNever:'Not updated yet', feedErr:m=>`Update failed: ${m}`, feedRefreshing:'Updating subscriptions…',
+    feedChecked:ago=>`Updated ${ago}`, feedNever:'Not updated yet', feedErr:m=>`Update failed: ${m}`, feedRefreshing:'Updating subscriptions…', feedOlder:'Older', feedOlderDone:n=>`${n} older loaded`, feedOlderNone:'No older ones',
     feedDone:(subs,n)=>n?`Subscriptions updated: ${subs} feed(s), ${n} new article(s).`:`Subscriptions updated: ${subs} feed(s), nothing new.`,
     feedExport:'Export subscriptions (OPML)', feedImport:'Import a list…', feedCopy:'Copy a link to the list', feedCopied:'Copied. Open this link on another device to import the same subscriptions.',
     feedImported:n=>`Imported ${n} subscription(s); reading them…`, feedImportAsk:(n,names)=>`Import ${n} subscription(s)?\n${names}`, feedNoneToImport:'Nothing new to import in this list.', feedBadList:'This list could not be read.',
@@ -3954,7 +3954,7 @@ async function renderColDlg(){
     if(!c.feed) return `<div class="col-item" data-id="${esc(c.id)}"><input type="text" value="${esc(c.name)}" maxlength="40" aria-label="${esc(t('colLabel'))}"><span class="n">${n}</span><button class="btn danger" type="button" data-del="${esc(c.id)}">${esc(t('colDelete'))}</button></div>`;
     const u=mine.filter(x=>x.unread).length, st = c.feed.error ? t('feedErr',c.feed.error) : c.feed.checked ? t('feedChecked',ago(c.feed.checked)) : t('feedNever');
     return `<div class="col-item is-feed" data-id="${esc(c.id)}"><input type="text" value="${esc(c.name)}" maxlength="40" aria-label="${esc(t('colLabel'))}"><span class="n">${n}</span>`
-      + `<button class="btn" type="button" data-refresh="${esc(c.id)}"${subBusy?' disabled':''}>${esc(t('feedRefresh'))}</button>${u?`<button class="btn" type="button" data-readall="${esc(c.id)}">${esc(t('feedMarkRead'))}</button>`:''}<button class="btn danger" type="button" data-del="${esc(c.id)}">${esc(t('feedUnsub'))}</button>`
+      + `<button class="btn" type="button" data-refresh="${esc(c.id)}"${subBusy?' disabled':''}>${esc(t('feedRefresh'))}</button>${c.feed.end?'':`<button class="btn" type="button" data-older="${esc(c.id)}"${subBusy?' disabled':''}>${esc(t('feedOlder'))}</button>`}${u?`<button class="btn" type="button" data-readall="${esc(c.id)}">${esc(t('feedMarkRead'))}</button>`:''}<button class="btn danger" type="button" data-del="${esc(c.id)}">${esc(t('feedUnsub'))}</button>`
       + `<div class="col-sub${c.feed.error?' bad':''}"><span>${esc(hostOf(c.feed.home||c.feed.url))} · ${esc(subBusy?t('feedRefreshing'):st)}${u?` · ${esc(t('feedNewN',u))}`:''}</span>${submitApi()?`<button class="btn" type="button" data-source-submit="${esc(c.id)}">${esc(t('sourceApply'))}</button>`:''}</div></div>`;
   }).join('');
   let line=t('colStorageNone');
@@ -3976,6 +3976,7 @@ $('#colList').addEventListener('change',e=>{                                    
 });
 $('#colList').addEventListener('click',async e=>{                                     // delete the collection and the files in it (they exist nowhere else); for a subscription: unsubscribe
   const rf=e.target.closest('[data-refresh]'); if(rf){ refreshSubs({ids:[rf.dataset.refresh],force:true,manual:true}); return; }
+  const ol=e.target.closest('[data-older]'); if(ol){ loadOlder(ol.dataset.older); return; }
   const ra=e.target.closest('[data-readall]'); if(ra){ markAllRead(ra.dataset.readall); return; }
   const sr=e.target.closest('[data-source-submit]'); if(sr){ const c=colById(sr.dataset.sourceSubmit); if(c&&c.feed){ colDlg.close(); openSourceApplication({url:c.feed.home||c.feed.url,feed_url:c.feed.url,homepage_url:c.feed.home||'',name:c.name}); } return; }
   const b=e.target.closest('[data-del]'); if(!b) return;
@@ -3995,7 +3996,8 @@ $('#colTools').addEventListener('click',e=>{
    One feed = one collection (c.feed: {url, home, etag, modified, checked, error, fails, gone}). What arrives is kept as saved links (title, summary, address, date), so search, stars, pins,
    hiding and deleting work as they do for any link; a click goes to the original site. The list lives in this browser. The site only *reads* the feeds for the reader (a page cannot read
    somebody else's feed itself: the directory's /api/feed does, and keeps nothing). A web page cannot update in the background: the update happens while the page is open. */
-const MAX_SUBS=30, FEED_KEEP_LOCAL=60, REFRESH_MS=3*3600*1000, REFRESH_CHUNK=10;
+const MAX_SUBS=30, FEED_KEEP_LOCAL=200, FEED_KEEP_MAX=500, FEED_FIRST=200, REFRESH_MS=3*3600*1000, REFRESH_CHUNK=10;          // (a subscription keeps its newest 200 articles; a new one asks the service for 200; "更早的" can raise what is kept to 500; a refresh asks for the usual 50 only)
+const feedKeep = c => Math.max(FEED_KEEP_LOCAL, Math.min(FEED_KEEP_MAX, +c.feed.keep||0));
 let subBusy=false;
 function feedApi(){
   const d=state.dirData, own=String((d&&d.feed_api)||''), s=String((d&&d.submit_api)||''), a=own || (/\/submit\/?$/.test(s) ? s.replace(/\/submit\/?$/,'/feed') : '');
@@ -4034,9 +4036,10 @@ function feedRecord(c, i, unread){
           ...(typeof i.content==='string' && i.content ? {content:i.content.slice(0,FEED_CONTENT_MAX), ...(i.content_cut?{contentCut:true}:{})} : {})};
 }
 /* what the service sent for one feed -> the collection: new articles added (unread, except the very first reading), the oldest dropped (never what was starred or pinned) */
-async function applyFeed(c, r){
+async function applyFeed(c, r, opts){
+  opts=opts||{};                                                                         // opts.older: the answer to "更早的": the articles are older than all that is held, they are not new (read), and the feed's own state (validators, time of the reading) is not touched
   if(String(r.image||'').startsWith('https://')) c.feed.image=String(r.image).slice(0,500);
-  const mine=feedItems(c), byKey=new Map(mine.map(x=>[urlKey(x.url),x])), gone=new Set(c.feed.gone||[]), first=!mine.length;
+  const mine=feedItems(c), byKey=new Map(mine.map(x=>[urlKey(x.url),x])), gone=new Set(c.feed.gone||[]), first=!mine.length || !!opts.older;
   let added=0;
   const keep=it=>{ const rec={...it}; delete rec.source; return idb.put(rec); };
   for(const i of (r.items||[])){
@@ -4056,8 +4059,10 @@ async function applyFeed(c, r){
   }
   const all=feedItems(c).sort((a,b)=>String(b.date).localeCompare(String(a.date)) || (b.added||0)-(a.added||0));
   for(const it of all.slice(FEED_CONTENT_KEEP)){ if(it.content && !isFeatured(it) && !pinRank(it)){ delete it.content; delete it.contentCut; await keep(it); } }       // the text of the newest ones only: the oldest keep their link
-  for(const it of all.slice(FEED_KEEP_LOCAL)){ if(isFeatured(it) || pinRank(it)) continue; await idb.del(it.id); state.items=state.items.filter(x=>x!==it); }
-  Object.assign(c.feed,{etag:r.etag||'',modified:r.modified||'',checked:Date.now(),tried:Date.now(),error:'',fails:0}); if(httpUrl(r.home)) c.feed.home=r.home;
+  let trimmed=false;
+  for(const it of all.slice(feedKeep(c))){ if(isFeatured(it) || pinRank(it)) continue; await idb.del(it.id); state.items=state.items.filter(x=>x!==it); trimmed=true; }
+  if(!opts.older){ c.feed.end=trimmed ? false : (c.feed.end || !r.more); Object.assign(c.feed,{etag:r.etag||'',modified:r.modified||'',checked:Date.now(),tried:Date.now(),error:'',fails:0}); }          // (end: the feed has nothing older than what the service gave; a refresh that says there is more opens "更早的" again)
+  if(httpUrl(r.home)) c.feed.home=r.home;
   if(String(r.image||'').startsWith('https://')) c.feed.image=String(r.image).slice(0,500);
   if(r.content_mode) c.feed.cv=CONTENT_V;                                              // the service looked for the text: no need to ask for it again from scratch
   return added;
@@ -4075,7 +4080,7 @@ async function refreshSubs(opts){
   try{
     for(let i=0;i<list.length;i+=REFRESH_CHUNK){
       const chunk=list.slice(i,i+REFRESH_CHUNK);
-      let d; try{ d=await callFeed({action:'update',feeds:chunk.map(c=>{ const same=c.feed.cv===CONTENT_V; return {url:c.feed.url, etag:same?(c.feed.etag||''):'', modified:same?(c.feed.modified||''):'', content:true}; })}); }          // a feed not yet read for its text is read in full
+      let d; try{ d=await callFeed({action:'update',feeds:chunk.map(c=>{ const same=c.feed.cv===CONTENT_V; return {url:c.feed.url, etag:same?(c.feed.etag||''):'', modified:same?(c.feed.modified||''):'', content:true, ...(feedItems(c).length ? {} : {limit:FEED_FIRST})}; })}); }          // (a subscription with nothing yet asks for 200)          // a feed not yet read for its text is read in full
       catch(e){ chunk.forEach(c=>{ c.feed.error=e.message; c.feed.tried=Date.now(); }); stopped=e.message; break; }
       if(!d.ok){ const m=(state.lang==='zh'?d.message:d.message_en)||'?'; chunk.forEach(c=>{ c.feed.error=m; c.feed.tried=Date.now(); }); stopped=m; continue; }
       for(const r of d.results||[]){
@@ -4089,6 +4094,30 @@ async function refreshSubs(opts){
   finally{ subBusy=false; saveCols(); render(); if(colDlg.open) renderColDlg(); }
   if(opts.manual) toast(stopped && !ok ? stopped : t('feedDone',ok,fresh)); else if(fresh) toast(t('feedDone',ok,fresh));
   if(ok) prefetchTexts();
+}
+/* "更早的": the next 50 articles older than the oldest one that is held (the service finds the place in the whole feed by the address of that article); the subscription then keeps that many more, up to FEED_KEEP_MAX */
+async function loadOlder(id){
+  const c=subCols().find(x=>x.id===id); if(!c || subBusy || !feedApi()) return;
+  if(navigator.onLine===false){ toast(t('fsOffline')); return; }
+  const mine=feedItems(c).slice().sort((a,b)=>String(b.date).localeCompare(String(a.date)));          // (the sort is stable: the ones of one day stay in the order the feed gave them)
+  if(!mine.length){ refreshSubs({ids:[id],force:true,manual:true}); return; }
+  if(mine.length>=FEED_KEEP_MAX){ c.feed.end=true; saveCols(); if(colDlg.open) renderColDlg(); toast(t('feedOlderNone')); return; }
+  subBusy=true; if(colDlg.open) renderColDlg();
+  let say='';
+  try{
+    const d=await callFeed({action:'update',feeds:[{url:c.feed.url, before:mine[mine.length-1].url}]});
+    const r=d.ok ? (d.results||[])[0] : null;
+    if(!r) say=(state.lang==='zh'?d.message:d.message_en)||'?';
+    else if(r.status!=='ok') say=(state.lang==='zh'?r.message:r.message_en)||r.message||'?';
+    else {
+      c.feed.keep=Math.min(FEED_KEEP_MAX, Math.max(feedKeep(c), mine.length+(r.items||[]).length));          // (raised before the articles are added, or the oldest of them would be the first to be dropped)
+      const added=await applyFeed(c,r,{older:true});
+      c.feed.end=!r.more || feedItems(c).length>=FEED_KEEP_MAX;
+      say=added ? t('feedOlderDone',added) : t('feedOlderNone');
+    }
+  }catch(e){ say=e.message||String(e); }
+  finally{ subBusy=false; saveCols(); render(); if(colDlg.open) renderColDlg(); }
+  toast(say);
 }
 function markRead(id, card){
   const it=state.items.find(x=>x.id===id); if(!it || !it.unread) return;
@@ -6353,7 +6382,7 @@ async function fsPoolSearch(raw){
 state.gl={idx:undefined, busy:false, loading:false, seq:0, painted:'', group:'', style:'', sort:LS.get('glSort','hot')==='new' ? 'new' : 'hot', files:new Map(), shown:40, list:[], view:-1, found:null, mature:LS.get('glMature',false)===true, mIdx:null,
   likes:(()=>{ const v=LS.get('glLikes',{}); return v && typeof v==='object' && !Array.isArray(v) ? v : {}; })()};          // (mature: the reader switched the 18+ galleries on, in this browser; likes: the pictures this reader hearted, kept here)
 const GL_PAGE=40, GL_HD=1920, GL_LIKES_MAX=120, GL_STAT_MIN=5;                                          // GL_HD: from this length of the long side a picture is "high definition": its download is for readers who are signed in (not there yet)
-const GL_GROUPS={nature:['自然风光','Nature'], city:['城市生活','City & life'], design:['设计','Design'], art:['艺术','Art'], people:['人物','People']};
+const GL_GROUPS={nature:['自然风光','Nature'], city:['城市生活','City & life'], photo:['摄影','Photography'], design:['设计','Design'], art:['艺术','Art'], paint:['绘画风格','Painting'], concept:['概念设计','Concept design'], games:['游戏','Games'], people:['人物','People']};          // (in this order)
 const glGroupName = g => (GL_GROUPS[g]||[g,g])[state.lang==='en' ? 1 : 0];
 const GL_ICON={dl:'<svg class="icon" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14"/></svg>', lock:'<svg class="icon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>', eye:'<svg class="icon" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/></svg>'};
 Object.assign(I18N.zh,{
@@ -6379,7 +6408,7 @@ const glFeedUrl = (f, m) => { const b=poolBase(); try{ return b ? new URL('feeds
 const glName = s => state.lang==='en' ? s.en : s.zh;
 /* the relay of the thumbnails (the service of the directory, /api/img): on a network that cannot reach the picture host (wallhaven's thumbnails time out in mainland China) the pictures come through it; the tile and the
    standard picture only, never the high-definition one. Without a relay, or when it does not answer, the picture's own address is used. */
-const GL_RELAY=['th.wallhaven.cc','konachan.net'];
+const GL_RELAY=['th.wallhaven.cc','konachan.net','www.artic.edu'], GL_HD_RELAY=['www.artic.edu'];          // (GL_HD_RELAY: the high-definition picture of these is itself a derived width of the museum's picture (1686 px), so the relay may carry it; the originals of the others never go through it)
 function imgApi(){ const d=state.dirData||{}, s=String(d.submit_api||''), a=typeof d.img_api==='string' ? d.img_api : (/\/submit\/?$/.test(s) ? s.replace(/\/submit\/?$/,'/img') : ''); return /^https:\/\//.test(a) || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(a) ? a : ''; }
 function glImg(u){ try{ const api=imgApi(); return api && GL_RELAY.includes(new URL(u).hostname) ? api+'?u='+encodeURIComponent(u) : u; }catch(e){ return u; } }
 const GL_SIZED=['w.wallhaven.cc'], GL_STD_W=1280;                                                       // (the originals of these hosts are made smaller by the relay of the service: wallhaven has nothing between its 432-pixel thumbnail and the original, so this is the "standard picture" of the viewer)
@@ -6445,7 +6474,7 @@ async function glMatureLoad(){                                                  
 }
 const glAllStyles = () => { const G=state.gl; return (G.idx ? G.idx.styles : []).concat(G.mature && G.mIdx ? G.mIdx.styles.map(s=>({...s, id:'m:'+s.id, mature:true})) : []); };
 const glStylesOf = g => glAllStyles().filter(s=>s.group===g);
-const glGroups = () => { const out=[]; (state.gl.idx ? state.gl.idx.styles : []).forEach(s=>{ if(s.group && !out.includes(s.group)) out.push(s.group); }); return out; };
+const glGroups = () => { const out=[], rank=g=>{ const k=Object.keys(GL_GROUPS).indexOf(g); return k<0 ? 99 : k; }; (state.gl.idx ? state.gl.idx.styles : []).forEach(s=>{ if(s.group && !out.includes(s.group)) out.push(s.group); }); return out.sort((a,b)=>rank(a)-rank(b)); };          // (the groups in the order of GL_GROUPS, a group the page does not know after them)
 const glGroupOf = id => (glAllStyles().find(s=>s.id===id)||{}).group||'';
 const glStyleFile = id => id.startsWith('m:') ? 'mature/items-'+id.slice(2)+'.json' : 'items-'+id+'.json';
 async function glMatureToggle(){
@@ -6566,7 +6595,7 @@ function glDraw(im){                                                            
 function glOpen(i){
   const G=state.gl, x=G.list[i]; if(!x) return;
   G.view=i; const d=$('#glView'); if(!d.open) d.showModal();
-  const sty=G.idx && G.idx.styles.find(s=>s.id===x.st) || glAllStyles().find(s=>s.id==='m:'+x.st), adapter={wh:'wallhaven',kc:'konachan',nasa:'nasa',dt:'duitang'}[x.id.split('-')[0]], src=G.idx && G.idx.sources.find(s=>s.id===adapter);
+  const sty=G.idx && G.idx.styles.find(s=>s.id===x.st) || glAllStyles().find(s=>s.id==='m:'+x.st), adapter={wh:'wallhaven',kc:'konachan',nasa:'nasa',dt:'duitang',ai:'artic'}[x.id.split('-')[0]], src=G.idx && G.idx.sources.find(s=>s.id===adapter);
   const img=$('#glImg'), cv=$('#glCv'), seq=++glOpenSeq; img.referrerPolicy='no-referrer'; glLast=null; cv.getContext('2d').clearRect(0,0,cv.width,cv.height); cv.classList.add('loading'); cv.setAttribute('aria-label',x.title||'');
   const tile=new Image(); tile.referrerPolicy='no-referrer'; tile.onload=()=>{ if(seq===glOpenSeq && !glLast) glDraw(tile); }; tile.onerror=()=>{ if(glImg(x.src)!==x.src){ tile.onerror=null; tile.src=x.src; } }; tile.src=glImg(x.src);          // (the tile's own picture at once, enlarged; the big one replaces it when it has come: a big picture can take its time; through the relay of the service where there is one, the picture's own address when that does not answer)
   const tries=[glSized(x), glImg(x.mid), x.mid].filter((u,k,a)=>u && a.indexOf(u)===k); let ti=0;          // (the standard picture: the original made smaller by the relay; if that does not answer the thumbnail through the relay; then the picture's own address)
@@ -6607,7 +6636,9 @@ function glHdShow(){                                                            
     const n=(+b.dataset.fails||0)+1; b.dataset.fails=String(n); b.disabled=false; b.textContent=t(n>=2 ? 'glHdSource' : 'glHdRetry'); toast(t('glHdFail'));
   };
   glHdTimer=setInterval(()=>{ const s=Math.floor((Date.now()-t0)/1000); if(seq!==glOpenSeq){ clearInterval(glHdTimer); return; } if(s>=wait){ end(false); return; } b.textContent=t('glHdLoading')+' '+s+' s'; },1000);
-  im.onload=()=>end(true); im.onerror=()=>end(false); im.src=x.hd;
+  let viaRelay=''; try{ viaRelay=GL_HD_RELAY.includes(new URL(x.hd).hostname) ? glImg(x.hd) : ''; }catch(e){}          // (the museum's 1686-pixel picture comes through the relay first where there is one; then its own address)
+  const tries=[viaRelay, x.hd].filter((u,k,a)=>u && a.indexOf(u)===k); let ti=0;
+  im.onload=()=>end(true); im.onerror=()=>{ if(over) return; if(++ti<tries.length){ im.src=tries[ti]; return; } end(false); }; im.src=tries[0];
 }
 async function glDownload(){                                                                         // a standard picture can be saved; a high-definition one is for readers who are signed in (not there yet): the button says so
   const G=state.gl, x=G.list[G.view]; if(!x) return;

@@ -738,7 +738,7 @@ class H(BaseHTTPRequestHandler):
             IMG['log'].append(u + ('|w=' + w if w else ''))                  # (a width asked for: the original of a listed host is made smaller; without it only a thumbnail is relayed; mode=nosize: the relay cannot shrink, a 501 as without Pillow)
             if w and IMG['mode'] == 'nosize':
                 return self.reply(501, {'ok': False, 'error': 'resize'})
-            if IMG['mode'] == 'fail' or urlsplit(u).hostname not in (('th.wallhaven.cc', 'konachan.net', 'w.wallhaven.cc') if w else ('th.wallhaven.cc', 'konachan.net')):
+            if IMG['mode'] == 'fail' or urlsplit(u).hostname not in (('th.wallhaven.cc', 'konachan.net', 'www.artic.edu', 'w.wallhaven.cc') if w else ('th.wallhaven.cc', 'konachan.net', 'www.artic.edu')):
                 return self.reply(502, {'ok': False, 'error': 'upstream'})
             self.send_response(200); self.send_header('Content-Type', 'image/png'); self.send_header('Access-Control-Allow-Origin', '*'); self.send_header('Content-Length', str(len(PNG1))); self.end_headers(); self.wfile.write(PNG1)
             return
