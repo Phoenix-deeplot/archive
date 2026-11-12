@@ -1230,8 +1230,8 @@
      "name_en": "黑鲨诡话",
      "zh": "网友讲自己遇到的诡异经历。",
      "en": "Listeners tell the strange things that happened to them.",
-     "home": "https://podcasts.apple.com/cn/podcast/id1603371127",
-     "feed": "http://rss.lizhi.fm/rss/3528895.xml",
+     "home": "https://www.lizhi.fm/",
+     "feed": "https://rss.lizhi.fm/rss/3528895.xml",
      "lang": "zh",
      "tags": [
       "故事",
@@ -1243,7 +1243,8 @@
      ],
      "rank": 0,
      "full": false,
-     "podcast": true
+     "podcast": true,
+     "img": "https://cdn.lizhi.fm/podcast_cover/2023/08/23/3027028682804047943.jpg"
     },
     {
      "id": "pod-st-nvwang",
@@ -1329,6 +1330,65 @@
      "rank": 0,
      "full": false,
      "podcast": true
+    }
+   ]
+  },
+  {
+   "id": "audiobooks-zh",
+   "zh": "中文有声书 · 小说与故事节目",
+   "en": "Chinese audiobooks · novels and story shows",
+   "podcast": true,
+   "items": [
+    {
+     "id": "ab-zh-hongloumeng",
+     "name": "红楼梦 · 全本有声书",
+     "name_en": "红楼梦 · 全本有声书",
+     "zh": "曹雪芹长篇小说，分回收听。订阅获取节目源中已有的章节；音频由喜马拉雅提供。",
+     "en": "A chapter-by-chapter reading of Cao Xueqin’s classic. Subscribe to the episodes available in the Ximalaya feed; the audio stays on Ximalaya.",
+     "home": "https://www.ximalaya.com/album/78660042",
+     "feed": "https://www.ximalaya.com/album/78660042.xml",
+     "lang": "zh",
+     "tags": ["有声书", "古典文学"],
+     "tags_en": ["audiobook", "classics"],
+     "rank": 0,
+     "full": false,
+     "starter": true,
+     "podcast": true,
+     "img": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts126/v4/5e/5c/fb/5e5cfba2-f519-420b-38bd-191c0801965a/mza_8273398758381137911.jpeg/600x600bb.jpg"
+    },
+    {
+     "id": "ab-zh-xiyouji",
+     "name": "西游记 · 全本有声书",
+     "name_en": "西游记 · 全本有声书",
+     "zh": "吴承恩经典长篇，按节目章节收听。订阅后在我的书架持续查看源站提供的节目。",
+     "en": "A chapter-by-chapter reading of Wu Cheng’en’s classic, with episodes served by Ximalaya in your shelf.",
+     "home": "https://www.ximalaya.com/album/78633443",
+     "feed": "https://www.ximalaya.com/album/78633443.xml",
+     "lang": "zh",
+     "tags": ["有声书", "古典文学"],
+     "tags_en": ["audiobook", "classics"],
+     "rank": 0,
+     "full": false,
+     "starter": true,
+     "podcast": true,
+     "img": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts116/v4/1f/8a/6e/1f8a6eae-7ea8-8dcc-4bc2-da57fc8a2dd5/mza_9832274745394698870.jpeg/600x600bb.jpg"
+    },
+    {
+     "id": "ab-zh-minguo-history",
+     "name": "民国风云史",
+     "name_en": "民国风云史",
+     "zh": "从孙中山到北洋乱局，按人物讲近代史；目录信息标注为持续更新。",
+     "en": "A serialized history show about people and events from Sun Yat-sen to the Beiyang era; the catalogue describes it as ongoing.",
+     "home": "https://www.ximalaya.com/album/77592357",
+     "feed": "https://www.ximalaya.com/album/77592357.xml",
+     "lang": "zh",
+     "tags": ["有声书", "历史", "连载"],
+     "tags_en": ["audiobook", "history", "series"],
+     "rank": 0,
+     "full": false,
+     "starter": true,
+     "podcast": true,
+     "img": "https://is1-ssl.mzstatic.com/image/thumb/Podcasts211/v4/c3/6d/ea/c36dea13-cc0c-7684-41de-0d3f90938881/mza_2187974460966246624.jpeg/600x600bb.jpg"
     }
    ]
   },

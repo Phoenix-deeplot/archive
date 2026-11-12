@@ -3465,6 +3465,8 @@ Object.assign(I18N.en,{sortBy:v=>`Sort: ${v}`, sortBooks:'Picks'});
     Object.assign(I18N.en,{plDataL:'Say so on mobile data', plDataD:'When a big file (lossless, 30–50 MB) plays on mobile data the bar says so in small letters; a small source of the song, if there is one, comes first', plCellular:v=>`Mobile data · ${v}`});
     Object.assign(I18N.zh,{abTab:'有声书', abTitle:'有声书', abIntro:'有头有尾的书，一章一章往后听，记住听到哪里。这里只收公版和电台自己的节目。', abNone:'有声书暂时看不了', abChapters:n=>`${n} 章`, abHours:h=>`${h} 小时`, abMins:m=>`${m} 分钟`, abGoLast:n=>`接着听 · 第 ${n} 章`, abGoStart:'从头听', abAt:n=>`听到第 ${n} 章`, abResume:(b,n)=>`接着听《${b}》第 ${n} 章`, abHot:'热门', abErr:'这本书现在读不到', abStale:'这本书现在读不到最新的，先用上次读到的。', abRtP:'公版：文字已进入公共领域', abRtB:'电台自己的节目', abFrom:v=>`声音来自 ${v}`, abGlobal:'海外', abGlobalTip:'声音在国外的服务器上，在中国大陆可能很慢', abChFail:v=>`《${v}》这一章放不了`, abRetry:'重试'});
     Object.assign(I18N.en,{abTab:'Audiobooks', abTitle:'Audiobooks', abIntro:'Books with a beginning and an end, heard chapter after chapter, picking up where you left. Only public domain and a broadcaster\'s own programmes.', abNone:'Audiobooks are not available right now', abChapters:n=>`${n} chapters`, abHours:h=>`${h} h`, abMins:m=>`${m} min`, abGoLast:n=>`Carry on · chapter ${n}`, abGoStart:'From the start', abAt:n=>`at chapter ${n}`, abResume:(b,n)=>`Carry on with ${b}, chapter ${n}`, abHot:'Popular', abErr:'This book cannot be read right now', abStale:'The newest cannot be read right now; what was read last time is used.', abRtP:'Public domain: the text belongs to everybody', abRtB:'The broadcaster\'s own programme', abFrom:v=>`Sound from ${v}`, abGlobal:'Overseas', abGlobalTip:'The sound is on a server abroad and may be slow in mainland China', abChFail:v=>`“${v}” does not play`, abRetry:'Try again'});
+    Object.assign(I18N.zh,{abRtSource:'公开节目源：音频由原站提供'});
+    Object.assign(I18N.en,{abRtSource:'Public feed; audio is served by its source'});
     Object.assign(I18N.zh,{lfTip:(a,b)=>`内容语言：${a}（点一下换成 ${b}）`, lfToast:a=>`内容语言：${a}`, sortMix:'综合', span_day:'今天', span_week:'本周', span_month:'本月', span_all:'全部', spanLabel:'时间范围', newTag:'新',
       spanWiden:(n,w)=>`${w}只有 ${n} 条，已补上更早的内容`, spanWidenShort:'已扩展', lastUpd:(d,n)=>`内容最近更新于 ${d}（${n} 天前）`, lastUpdShort:d=>`更新 ${d}`});
     Object.assign(I18N.en,{lfTip:(a,b)=>`Content language: ${a} (tap for ${b})`, lfToast:a=>`Content language: ${a}`, sortMix:'Hot & new', span_day:'Today', span_week:'This week', span_month:'This month', span_all:'All', spanLabel:'Time span', newTag:'New',
@@ -8024,10 +8026,10 @@ function setAddTab(tab){
   if(sub){
     h.textContent=state.lang==='zh' ? '添加订阅' : 'Add a subscription';
     $('#addSubPane .sub-hint').textContent=state.lang==='zh' ? '粘贴节目、频道或网站链接，查找订阅源。确认后，新内容会更新到你的书架。' : 'Paste a show, channel or website link to find its feed. New content will appear in your shelf after you subscribe.';
-    $('#fsUrl').placeholder=state.lang==='zh' ? 'RSS、博客、播客节目或频道链接' : 'RSS, blog, podcast show or channel link';
+    $('#fsUrl').placeholder=state.lang==='zh' ? 'RSS、博客、播客/有声书专辑或频道链接' : 'RSS, blog, podcast/audiobook album or channel link';
     let help=$('#fsSupport');
     if(!help){ help=document.createElement('details'); help.id='fsSupport'; help.className='fs-note'; $('#fsUrl').closest('.fs-row').after(help); }
-    help.innerHTML='<summary>'+esc(state.lang==='zh' ? '支持哪些链接？' : 'Which links are supported?')+'</summary><p>'+esc(state.lang==='zh' ? '支持 RSS、Atom、JSON Feed，以及可发现订阅源的博客、播客、YouTube 频道/歌单、GitHub 版本发布。配置 RSSHub 后，可尝试 B站 UP、X 作者、知乎用户/收藏夹、小红书作者；这些平台可能需要站长在自己的实例中配置访问权限。请勿把密码或 Cookie 粘贴到这里。音乐分享链接和单篇内容可仅收录。订阅清单保存在当前浏览器，可在设置里同步或备份。' : 'RSS, Atom, JSON Feed, blogs with feeds, podcast shows, YouTube channels/playlists and GitHub releases are supported. With RSSHub configured, Bilibili creators, X users, Zhihu users/collections and Xiaohongshu creators can be tried; the owner may need to configure access on their own instance. Never paste passwords or cookies here. Music shares and single posts can be saved as links. Subscriptions stay in this browser; sync or back up in settings.')+'</p>';
+    help.innerHTML='<summary>'+esc(state.lang==='zh' ? '支持哪些链接？' : 'Which links are supported?')+'</summary><p>'+esc(state.lang==='zh' ? '支持 RSS、Atom、JSON Feed，以及可发现订阅源的博客、播客、公开的喜马拉雅专辑/荔枝节目、YouTube 频道/歌单和 GitHub 版本发布。配置 RSSHub 后，可尝试 B站 UP、X 作者、知乎用户/收藏夹、小红书作者；这些平台可能需要站长在自己的实例中配置访问权限。登录或付费节目不会绕过限制。请勿把密码或 Cookie 粘贴到这里。音乐分享链接和单篇内容可仅收录。订阅清单保存在当前浏览器，可在设置里同步或备份。' : 'RSS, Atom, JSON Feed, blogs with feeds, podcasts, public Ximalaya albums and Lizhi shows, YouTube channels/playlists and GitHub releases are supported. With RSSHub configured, Bilibili creators, X users, Zhihu users/collections and Xiaohongshu creators can be tried; the owner may need to configure access on their own instance. Login or paid shows are not unlocked. Never paste passwords or cookies here. Music shares and single posts can be saved as links. Subscriptions stay in this browser; sync or back up in settings.')+'</p>';
     renderStarter(); $('#fsUrl').focus();
   }
 }
@@ -9920,7 +9922,7 @@ function abCleanBook(b){
   const s=v=>typeof v==='string' ? v : '';
   if(!b || typeof b!=='object' || !/^[a-z0-9-]{2,24}$/.test(s(b.id)) || !s(b.title)) return null;
   return {id:b.id, title:cut(s(b.title),80), title_en:cut(s(b.title_en)||s(b.title),100), author:cut(s(b.author),60), narrator:cut(s(b.narrator),60), lang:b.lang==='zh'?'zh':'en', style:(Array.isArray(b.style)?b.style:[]).map(String).filter(x=>/^[a-z]{2,12}$/.test(x)).slice(0,3),
-          rights:b.rights==='broadcaster'?'broadcaster':'public-domain', net:b.net==='global'?'global':'cn', source:cut(s(b.source),30), cover:s(b.cover).startsWith('https://')?s(b.cover):'', summary:cut(s(b.summary),200), n:Math.max(0,Math.floor(+b.n)||0), secs:Math.max(0,Math.floor(+b.secs)||0), hot:Math.max(0,Math.floor(+b.hot)||0), url:httpUrl(b.url)};
+          rights:['broadcaster','source-feed'].includes(b.rights)?b.rights:'public-domain', net:b.net==='global'?'global':'cn', source:cut(s(b.source),30), cover:s(b.cover).startsWith('https://')?s(b.cover):'', summary:cut(s(b.summary),200), n:Math.max(0,Math.floor(+b.n)||0), secs:Math.max(0,Math.floor(+b.secs)||0), hot:Math.max(0,Math.floor(+b.hot)||0), url:httpUrl(b.url)};
 }
 function abCleanChapters(a){
   return (Array.isArray(a) ? a : []).slice(0,600).map((c,i)=>{ if(!c || typeof c!=='object') return null; const au=httpUrl(c.audio); return au ? {n:Math.max(1,Math.floor(+c.n)||i+1), title:cut(String(c.title||''),120)||('#'+(i+1)), audio:au, dur:Math.max(0,Math.floor(+c.dur)||0)} : null; }).filter(Boolean);
@@ -9935,7 +9937,7 @@ async function abIndex(){                                                       
       const r=await fetch(api+'?books=1&lang='+state.lang,{credentials:'omit'}), d=await r.json().catch(()=>null);
       if(!d || d.ok!==true || !Array.isArray(d.books)) throw new Error('books');
       const books=d.books.slice(0,80).map(abCleanBook).filter(Boolean); if(!books.length) throw new Error('none');
-      A.idx={books, styles:(Array.isArray(d.styles) ? d.styles : []).slice(0,12).filter(x=>x && typeof x==='object' && /^[a-z]{2,12}$/.test(String(x.id)) && typeof x.name==='string').map(x=>({id:x.id, name:cut(x.name,20), name_en:cut(String(x.name_en||x.name),40)}))};
+      A.idx={books:books.slice(0,100), styles:(Array.isArray(d.styles) ? d.styles : []).slice(0,12).filter(x=>x && typeof x==='object' && /^[a-z]{2,12}$/.test(String(x.id)) && typeof x.name==='string').map(x=>({id:x.id, name:cut(x.name,20), name_en:cut(String(x.name_en||x.name),40)}))};
     }catch(e){ A.idx=false; }
     A.at=Date.now(); A.busy=false; return !!A.idx;
   })();
@@ -9943,7 +9945,7 @@ async function abIndex(){                                                       
 }
 function abEnsure(){ const A=state.ab; if(A.idx===null && !A.busy && listenApi()) abIndex().then(ok=>{ if(ok && booksPage()){ if(state.dGenre==='audio') render(); else renderDirBar(); } }); }
 async function abLoadBook(id, force){                                                               // the chapters of one book (a copy of the last visit is shown at once, the service is asked meanwhile)
-  const A=state.ab, api=listenApi(), old=A.books.get(id); if(!api) return;
+  const A=state.ab, api=listenApi(), old=A.books.get(id), meta=A.idx && A.idx.books.find(b=>b.id===id); if(!api) return;
   if(old && (old.state==='load' || (old.state==='ok' && !force && Date.now()-old.t<600000))) return;
   A.books.set(id,{...(old||{}), state:'load', t:Date.now()});
   if(!old) lpKeptGet(api,'ab|b|'+id).then(k=>{ const cur=A.books.get(id), chs=k ? abCleanChapters(k.chapters) : []; if(!chs.length || !cur || (cur.chapters && cur.chapters.length)) return; A.books.set(id,{...cur, chapters:chs, kept:true}); abPaint(); });
@@ -9962,7 +9964,8 @@ function abNote(pid){                                                           
 }
 function abMark(){ const A=state.ab, cur=pl.i>=0 ? pl.q[pl.i] : '', on=plPlaying(); document.querySelectorAll('#abRoot [data-ab-ch]').forEach(r=>{ const pid='tmp:ls:ab:'+A.open+':'+r.dataset.abCh; r.classList.toggle('is-cur',cur===pid); r.classList.toggle('is-playing',on && cur===pid); }); }
 function abSong(b, c){                                                                              // a chapter as the player takes it: an episode (speed, back 15 / on 30) of the book
-  return {id:'ab:'+b.id+':'+c.n, title:c.title, artist:abTitle(b), cover:b.cover, dur:c.dur, mode:'stream', audio:c.audio, url:'', lic:t(b.rights==='broadcaster' ? 'abRtB' : 'abRtP'), from:b.source || abTitle(b), net:'any', preview:false, need:false, cands:[], pod:true, date:'', show:''};
+  const lic=b.rights==='broadcaster'?'abRtB':b.rights==='source-feed'?'abRtSource':'abRtP';
+  return {id:'ab:'+b.id+':'+c.n, title:c.title, artist:abTitle(b), cover:b.cover, dur:c.dur, mode:'stream', audio:c.audio, url:'', lic:t(lic), from:b.source || abTitle(b), net:'any', preview:false, need:false, cands:[], pod:true, date:'', show:''};
 }
 function abPlay(id, n, fromStart){
   const A=state.ab, meta=A.idx && A.idx.books.find(b=>b.id===id), e=A.books.get(id); if(!meta || !e || !e.chapters || !e.chapters.length) return;
@@ -9996,7 +9999,7 @@ function abBookHTML(id){
     : `<ol class="ab-chs">${chs.map(c=>{ const p=abProg(id,c.n), pid='tmp:ls:ab:'+id+':'+c.n; return `<li class="ab-ch${pid===cur ? ' is-cur' : ''}${pid===cur && on ? ' is-playing' : ''}" data-ab-ch="${c.n}"><button type="button" data-ab-play="${c.n}"><span class="ab-n">${c.n}</span><span class="ab-ct">${esc(c.title)}</span><span class="ab-d">${p.done ? '✓' : c.dur ? esc(fmtDur(c.dur)) : ''}</span>${p.pct && !p.done ? `<i class="ab-pg" style="--p:${p.pct}%"></i>` : ''}</button></li>`; }).join('')}</ol>`;
   return `<section class="ab-book"><header class="ab-bh"><button class="plp-ic lp-back" type="button" data-ab-back aria-label="${esc(t('lpBack'))}">${LP_BACK}</button></header>`
     + `<div class="ab-hero"><span class="ab-cv">${cover}</span><div class="ab-ht"><h3>${esc(abTitle(meta))}</h3><p class="ab-by">${esc([meta.author,meta.narrator].filter(Boolean).join(' · '))}</p><p class="ab-m">${esc(abMeta(meta,chs))}</p><div class="ab-acts">${go}</div></div></div>`
-    + (meta.summary ? `<p class="ab-sum">${esc(meta.summary)}</p>` : '') + `<p class="ab-rt">${esc(t(meta.rights==='broadcaster' ? 'abRtB' : 'abRtP'))}${meta.source ? ' · '+esc(t('abFrom',meta.source)) : ''}${meta.net==='global' ? ' · '+esc(t('abGlobalTip')) : ''}</p>` + (e.stale ? `<p class="dr-note">${esc(t('abStale'))}</p>` : '') + body + `</section>`;
+    + (meta.summary ? `<p class="ab-sum">${esc(meta.summary)}</p>` : '') + `<p class="ab-rt">${esc(t(meta.rights==='broadcaster' ? 'abRtB' : meta.rights==='source-feed' ? 'abRtSource' : 'abRtP'))}${meta.source ? ' · '+esc(t('abFrom',meta.source)) : ''}${meta.net==='global' ? ' · '+esc(t('abGlobalTip')) : ''}</p>` + (e.stale ? `<p class="dr-note">${esc(t('abStale'))}</p>` : '') + body + `</section>`;
 }
 function abHTML(){
   const A=state.ab;

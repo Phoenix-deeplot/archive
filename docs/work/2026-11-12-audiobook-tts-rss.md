@@ -1,12 +1,15 @@
 # 有声书、TTS 与音频 RSS（2026-11-12）
 
-状态：规划中
+状态：实现中（用户已确认）
 
 ## 1. 任务清单（用户）
 
 - [ ] 扩展现有有声书：支持识别和预览可公开访问的有声书链接。
 - [ ] 增加不同类型的可听内容，包含中文、英文有声书，以及非成人向 ASMR、助眠与英语听力节目。
 - [ ] 支持将有授权的电子书按章节转成语音，并生成可供播客客户端订阅的 RSS。
+- [ ] 在通用“添加 → 订阅”中添加公开中文有声书节目，添加后作为订阅显示在“我的书架”。
+- [ ] 在“推荐订阅”增加喜马拉雅、荔枝 FM 等中文有声书/故事节目，并在 shelf-directory 公共空间收录相同的可更新 feed。
+- [ ] 移除有声书页面单独的链接解析/添加表单，避免与通用订阅流程重复。
 - [ ] 保留现有阅读进度、章节顺序和播放器，不复制或镜像无权再分发的音频。
 
 ## 2. 规划（Codex）
@@ -22,12 +25,12 @@
 
 | 任务 | 负责 | 分支 / worktree（用户确认后创建） | 会改的文件 | 不许碰 |
 |---|---|---|---|---|
-| 前端有声书链接、音频类型筛选与展示 | Codex | `codex/audiobook-tts-rss` · `E:\Ztree\wt\codex-audiobook-tts-rss-my-archive` | my-archive：`index.html` | `manifest.js`、`manifest.json` 及其他未列文件 |
-| 有声书 URL 解析、音频节目来源与 TTS/RSS 工具 | Codex | `codex/audiobook-tts-rss` · `E:\Ztree\wt\codex-audiobook-tts-rss-shelf-directory` | shelf-directory：`audiobooks.py`、`stories.py`、`listen.py`、`feedresolver.py`、`feedapi.py`、相关 registry、`devtools/build_audiobook_rss.py`、配套文档 | 数据库结构、Vercel 路由数量、线上环境变量、音频代理/镜像、未列文件 |
+| 有声书目录页、通用添加入口的推荐节目 | Codex | `codex/audiobook-tts-rss` · `E:\Ztree\wt\codex-audiobook-tts-rss-my-archive` | my-archive：`index.html`、`recommended.json` | `manifest.js`、`manifest.json` 及其他未列文件 |
+| 有声书 API、订阅解析与公共目录节目源 | Codex | `codex/audiobook-tts-rss` · `E:\Ztree\wt\codex-audiobook-tts-rss-shelf-directory` | shelf-directory：`audiobooks.py`、`stories.py`、`listen.py`、`feedresolver.py`、`feedapi.py`、`registry/shelves.json`、`registry/curated.json`、`registry/catalog_taxonomy.json`、`registry/snapshots/` 中本轮新源快照、`docs/catalog/catalog.json`、`docs/catalog/index.json`、`docs/directory.json`、`docs/feed/`、`docs/index.html`、`docs/shelves.opml`、其他相关 registry、`devtools/build_audiobook_rss.py`、配套文档 | 数据库结构、Vercel 路由数量、线上环境变量、音频代理/镜像、未列文件 |
 
 ### 接入内容与解析规则
 
-1. 保持现有两个有声书 API 的响应兼容；新增公开 LibriVox 书页/RSS 的按书解析入口，返回统一的书目元数据与有序章节。普通 Apple/Podcast/RSS 链接继续作为播客节目解析，不自动冒充整本书。
+1. 保持现有两个有声书 API 的响应兼容。公开 RSS/Atom 节目统一通过普通“添加 → 订阅”解析并进入用户自己的书架；订阅卡片按音频 enclosure 显示播放控件。书架有声书页只浏览现有精选书目和播放章节，不提供单独的添加/解析框。
 2. 外链优先支持公开 HTTPS RSS/Atom、Apple/pod.link 节目链接，以及 LibriVox 书页/RSS。登录、付费墙、私有 Cookie、被平台封锁的链接明确说明原因；单个 MP3/音频链接不能提供自动更新。
 3. 播客/节目目录增加单独的 ASMR/助眠类别。首批候选源：中文“40dB 的 ASMR-助眠”（Podcast ID 1770052057）和英文“ASMR by GentleWhispering”或“Sleep Podcast by Slow”。实现时逐个确认 RSS 可读、音频 enclosure 可达、更新/语言/内容适合；不通过验证的候选不进入目录。
 4. 继续使用现有 LibriVox 英文公版书目；新增书目必须逐条确认语言、章节顺序、音频可播放和权利信息。避免把“标题公版”误当成“任何录音均可再分发”。
@@ -43,7 +46,8 @@
 
 - 保留：`GET /api/listen?books=1&lang=zh|en` → `{ok, styles, books}`。
 - 保留：`GET /api/listen?book=<id>` → `{ok, book, chapters:[{n,title,audio,dur}]}`。
-- 新增：`GET /api/listen?book_url=<url>`，只处理安全校验通过的公开 LibriVox 书页/RSS，返回与单本书相同的规范化字段；不识别时返回可读原因，并由前端引导到普通订阅解析。
+- 不新增 `book_url` 路由。Ximalaya/Lizhi 的公开 feed 由现有 `/api/feed` discover/update 流程处理；普通订阅和有声书推荐共用这一接口。
+- 推荐节目同步维护在 my-archive `recommended.json` 与 shelf-directory `registry/shelves.json`；只有 feed 地址、来源说明和公共目录元数据，不镜像音频。更新型节目标为动态，已完结书目注明全集/完结，不暗示会持续更新。
 - ASMR/助眠复用现有播客节目接口与 registry；只添加经过验证的 feed，不改公共目录的数据库模型。
 - CLI 只写本地文件，不开放匿名生成接口。任何后续云端托管需另行配置对象存储并单独确认。
 
@@ -67,8 +71,9 @@
 
 - [x] 盘点现有有声书/播客接口与 registry。
 - [x] 核对 LibriVox API、播客 RSS 技术要求和 ASMR 候选来源。
-- [ ] 等待用户确认本计划。
-- [ ] 确认后创建两个独立 worktree，按接口约定开发。
+- [x] 计划已获用户确认。
+- [x] 用户确认开始后，在两个独立 worktree 开发。
+- [x] 在推荐订阅中加入中文有声书节目；移除有声书页单独解析入口。
 
 ## 4. 合并记录
 
