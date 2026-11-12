@@ -1844,13 +1844,28 @@ button.au:hover,button.au:focus-visible{text-decoration:underline;text-underline
 .bkp-name{font:700 15px/1.35 var(--serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bkp-n{font-size:12.5px;color:var(--muted)}
 .bkp-lists .dt-more{margin-top:4px}
+.bkp-sources{margin:12px 0 0;padding:12px;border:1px solid var(--rule);border-radius:14px;background:var(--surface)}
+.bkp-sources-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:9px}
+.bkp-sources-head strong{font:700 14px/1.4 var(--serif)}
+.bkp-sources-note{color:var(--muted);font-size:11.5px;line-height:1.45}
+.bkp-source-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.bkp-source-card{display:flex;flex-direction:column;gap:6px;min-width:0}
+.bkp-source{display:flex;flex:1;flex-direction:column;gap:4px;min-width:0;padding:9px 10px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink);text-decoration:none}
+.bkp-source:hover,.bkp-source:focus-visible{border-color:var(--accent);outline:none}
+.bkp-source-follow{align-self:flex-start;min-height:30px;padding:4px 9px;border:1px solid var(--rule);border-radius:8px;background:transparent;color:var(--ink);font:inherit;font-size:11.5px;cursor:pointer}
+.bkp-source-follow:hover,.bkp-source-follow:focus-visible{border-color:var(--accent);color:var(--accent);outline:none}
+.bkp-source-name{font-size:13px;font-weight:650;line-height:1.4}
+.bkp-source-summary{color:var(--muted);font-size:11.5px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bkp-source-kind{color:var(--accent);font-size:10.5px}
 .bkp-tabs{padding-top:12px}
 .bkp-head>.bkp-lists+.bkp-tabs{padding-top:8px}
 .bkp-au{margin:10px 0 0}
 .bkp-back{border:0;background:none;padding:6px 0;font:inherit;font-size:14px;font-weight:600;color:var(--accent);cursor:pointer;min-height:36px}
 .bkp-back:hover,.bkp-back:focus-visible{text-decoration:underline;text-underline-offset:3px;outline:none}
 @media (max-width:900px){.bkp-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){.bkp-source-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:420px){.bkp-list{padding:9px 10px;gap:9px}.bkp-stack{width:42px}.bkp-stack i{width:24px}.bkp-stack i:nth-child(2){left:9px}.bkp-stack i:nth-child(3){left:18px}.bkp-name{font-size:14px}}
+@media (max-width:420px){.bkp-sources{padding:10px}.bkp-sources-head{align-items:flex-start;flex-direction:column;gap:3px}.bkp-source-grid{grid-template-columns:1fr}.bkp-source{padding:9px 10px}}
 body.has-player .rc-act{bottom:calc(var(--pl-h) + 34px + env(safe-area-inset-bottom,0px))}          /* the bar of the recommended page sticks above the player (and the tab on its edge), not under it */
 body.has-player.pl-folded .rc-act{bottom:calc(78px + env(safe-area-inset-bottom,0px))}              /* ... or above the round button of a folded one */
 /* the bar folds: a tab on its top edge (or a swipe down) turns it into a round button in the corner (the cover and play / pause, nothing that closes); the cover unfolds it again */
@@ -3408,8 +3423,10 @@ Object.assign(I18N.en,{plMode_list:'Repeat the list', plMode_one:'Repeat one', p
 Object.assign(I18N.zh,{newVer:'有新版本了', newVerGo:'刷新', newVerLater:'以后再说', updBusy:'更新中…', pullDown:'下拉刷新', pullGo:'松开刷新', pullOk:'已更新', pullOff:'没连上网，还是上次的'});
 Object.assign(I18N.en,{newVer:'A new version is ready', newVerGo:'Refresh', newVerLater:'Not now', updBusy:'Updating…', pullDown:'Pull to refresh', pullGo:'Release to refresh', pullOk:'Updated', pullOff:'No connection: still the last one'});
 Object.assign(I18N.zh,{bkSub:'人工挑选、可以免费读的书和刊物', bkLists:'书单', bkListN:n=>`${n} 本`, bkListsMore:n=>`全部 ${n} 张书单 ▾`, bkListsLess:'收起 ▴', bkBackAll:'‹ 精选图书', bkAuthorChip:'作者：',
+  bkSources:'中文书目与阅读入口', bkSourcesNote:'目录只提供书目信息；全文权限以来源网站为准。', bkSourcesMore:n=>`全部 ${n} 个入口 ▾`, bkSourcesLess:'收起 ▴', bkSourceCatalog:'新书目录', bkSourceReading:'荐读入口', bkSourceWeekly:'每周更新', bkSourcePeriodic:'不定期更新', bkSourceOngoing:'持续收录', bkSourceFeed:'RSS 订阅', bkSourceSubscribe:'订阅并预览',
   bgn_novel:'小说', bgn_philosophy:'哲学', bgn_history:'历史', bgn_verse:'诗文', bgn_science:'科学', bgn_tech:'技术', bgn_magazine:'杂志', bgn_library:'书库'});
 Object.assign(I18N.en,{bkSub:'Hand-picked books and journals that are free to read', bkLists:'Book lists', bkListN:n=>n===1?'1 book':`${n} books`, bkListsMore:n=>`All ${n} book lists ▾`, bkListsLess:'Fewer ▴', bkBackAll:'‹ Book picks', bkAuthorChip:'Author: ',
+  bkSources:'Chinese catalogs and reading portals', bkSourcesNote:'Catalogs provide bibliographic records only; full-text access depends on each source.', bkSourcesMore:n=>`All ${n} sources ▾`, bkSourcesLess:'Fewer ▴', bkSourceCatalog:'New arrivals', bkSourceReading:'Reading picks', bkSourceWeekly:'Weekly', bkSourcePeriodic:'Periodic', bkSourceOngoing:'Ongoing collection', bkSourceFeed:'RSS feed', bkSourceSubscribe:'Subscribe & preview',
   bgn_novel:'Fiction', bgn_philosophy:'Philosophy', bgn_history:'History', bgn_verse:'Verse & essays', bgn_science:'Science', bgn_tech:'Tech', bgn_magazine:'Magazines', bgn_library:'Libraries'});
     Object.assign(I18N.zh,{fbGroup:'也可以加共读群（QQ 群号）：', fbGroupCopy:'复制群号', fbGroupCopied:'已复制群号'});
     Object.assign(I18N.en,{fbGroup:'Or join the reading group (QQ group number):', fbGroupCopy:'Copy the number', fbGroupCopied:'Number copied'});
@@ -5014,7 +5031,7 @@ async function prefetchTexts(){                                                 
 }
 let prefetching=false;
 function dirReadable(d){
-  return !!d && (d.type==='article' || d.type==='note' || (d.type==='book' && !!httpUrl(d.url) && (d.tags||[]).some(x=>/^(在线书籍|小说|online books?|novels?)$/i.test(x))));
+  return !!d && (d.type==='article' || d.type==='note' || (d.type==='book' && !!httpUrl(d.url) && d.readable===true));
 }
 function dirReaderId(did){ return state.items.some(x=>x.id==='local:link:'+did) ? 'local:link:'+did : 'tmp:'+did; }
 function dirReaderOrder(){                                                                     // only articles actually shown in this public view, in their on-screen order
@@ -5043,7 +5060,7 @@ const LIC_NAMES=new Set(['public-domain','cc0','cc-by','cc-by-sa','cc-by-nc','cc
 const licName = l => LIC_NAMES.has(l) ? t('lic_'+l) : '';
 const bookChs = d => d && d.type==='book' && d.ch && typeof d.ch.s==='string' && Array.isArray(d.ch.n) && d.ch.n.length ? d.ch : null;
 const chName = n => String(n).replace(/第0+(?=\d)/,'第');                                    // (第001回 is read as 第1回)
-const bookChUrl = (ch,i) => `${/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(ch.s)?'http':'https'}://${ch.s}/wiki/${encodeURIComponent((String(ch.p||'')+ch.n[i]).replace(/ /g,'_')).replace(/%2F/g,'/')}`;       // (a wiki writes a space as _; a site on this computer is http: for the test rig)
+const bookChUrl = (ch,i) => `${/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(ch.s)?'http':'https'}://${ch.s}/${/^zh\.wikisource\.org$/i.test(ch.s)?'zh-hans/':'wiki/'}${encodeURIComponent((String(ch.p||'')+ch.n[i]).replace(/ /g,'_')).replace(/%2F/g,'/')}`; // Chinese Wikisource uses its zh-hans path; other wikis keep /wiki/.
 const bookT = (ch,i) => ch && Array.isArray(ch.t) && typeof ch.t[i]==='string' ? ch.t[i].trim() : '';            // the title of chapter i, when the list has titles
 const chLabel = (ch,i) => chName(ch.n[i]) + (bookT(ch,i) ? '　'+bookT(ch,i) : '');                         // "第1回　甄士隱夢幻識通靈 賈雨村風塵懷閨秀", or just "第1回" / "Chapter 1"
 /* Where a reader is in a book: state.progress['bk:<book>'] = {i: the chapter, pct: how far into it, at: when, done: [the chapters read to the end]}: it is part of the progress, so the sync carries it to another device.
@@ -5100,7 +5117,7 @@ function bookCoverInner(it){                                                    
   const [bg,mid,ink]=coverLook(it).pal, n=[...String(it.title||'')].length, size=n<=4?'s1':n<=8?'s2':n<=14?'s3':'s4';
   return `<span class="bk-book ${size}" style="--bb:${ink};--bf:${bg};--bm:${mid}"><span class="bk-t">${esc(it.title)}</span>${it.author?`<span class="bk-a">${esc(it.author)}</span>`:''}</span>`;
 }
-const bookCanRead = it => !!feedApi() && !!httpUrl(it.url) && (!!bookChs(it) || dirReadable(it));    // read in the page: chapters, or one page that the service can read
+const bookCanRead = it => !!feedApi() && !!httpUrl(it.url) && (!!bookChs(it) || (it.type==='book' && it.readable===true)); // only show an in-site reading action for a verified chapter list or an explicitly readable page
 function bookGoHTML(it){                                                                           // "试读" (the first chapter) or "继续阅读" (where the reader was): straight into the book, no window
   if(!bookCanRead(it)) return '';
   const lbl=t(bookStarted(bookPlace(it.id)) ? 'bkContinueBtn' : 'bkTrialBtn');
@@ -10526,14 +10543,14 @@ $('#dirReco').addEventListener('click',e=>{
 /* The public directory is kept in this browser (Cache API "zt-dir"): the page opens with the copy of the last visit at once, and only then asks the network. What is kept is what the network said (the text of directory.json,
    the data of /api/ops, the heat), so that one function (dirBuild) makes the form that the page uses, from the copy or from the network; an answer that is the same as what is shown changes nothing on the screen.
    DIR_KEEP_V: raise it when dirBuild would read an old copy wrongly. */
-const DIR_KEEP='zt-dir', DIR_KEEP_V=1, DIR_KEEP_AGE=30*86400000;
+const DIR_KEEP='zt-dir', DIR_KEEP_V=2, DIR_KEEP_AGE=30*86400000;                  // v2 drops catalog-only books that were kept by older directory copies
 const dirKeepKey = (base,kind) => 'https://dir.cache/'+(kind?kind+'/':'')+encodeURIComponent(base);
 async function dirKeptGet(base,kind){ try{ const c=await caches.open(DIR_KEEP), r=await c.match(dirKeepKey(base,kind)), o=r ? await r.json() : null; return o && o.v===DIR_KEEP_V && o.base===base && Date.now()-(+o.at||0)<DIR_KEEP_AGE ? o : null; }catch(e){ return null; } }
 async function dirKeptPut(base,kind,o){ try{ const c=await caches.open(DIR_KEEP); await c.put(dirKeepKey(base,kind),new Response(JSON.stringify({v:DIR_KEEP_V, base, at:Date.now(), ...o}))); }catch(e){} }
 const dirOpsParse = text => { try{ const b=JSON.parse(text); return b && b.ok && b.data && +b.data.version>=1 ? b.data : null; }catch(e){ return null; } };
 function dirBuild(d,opsRaw){                                                                           // d: a fresh parse of directory.json (it is changed here), opsRaw: the data of /api/ops or null -> state.dirData, the form that the page uses
   if(!d || d.spec!==1 || !Array.isArray(d.items)) throw new Error('directory.json');
-  d.items=d.items.filter(i=>i && typeof i==='object' && i.id && httpUrl(i.url)).map(i=>({...i, id:String(i.id), title:String(i.title||i.url), summary:String(i.summary||''), url:httpUrl(i.url),
+  d.items=d.items.filter(i=>i && typeof i==='object' && i.id && httpUrl(i.url) && (i.type!=='book' || (i.readable===true || (i.ch && typeof i.ch.s==='string' && Array.isArray(i.ch.n) && i.ch.n.length>0)))).map(i=>({...i, id:String(i.id), title:String(i.title||i.url), summary:String(i.summary||''), url:httpUrl(i.url), readable:i.readable===true,
     image:String(i.image||'').startsWith('https://')?String(i.image):'', date:String(i.date||''), lang:String(i.lang||''), shelf:String(i.shelf||''),
     type:DIR_TYPES.includes(i.type)?i.type:'article', tags:Array.isArray(i.tags)?i.tags.map(String):[], audio:feedAudio(i),
     author:String(i.author||'').slice(0,60), pages:Math.max(0,Math.min(99999,Math.floor(+i.pages)||0)), toc:Array.isArray(i.toc)?i.toc.slice(0,40).map(x=>String(x).slice(0,80)):[]}));          // (what a book's own doc.json says)
@@ -10542,9 +10559,11 @@ function dirBuild(d,opsRaw){                                                    
   d.topics=mergeTopics((Array.isArray(d.topics)?d.topics:[]).filter(x=>x && /^[a-z0-9-]{1,20}$/.test(String(x.id||'')) && Array.isArray(x.tags)).slice(0,30).map(x=>({id:String(x.id), zh:String(x.zh||x.en||x.id).slice(0,20), en:String(x.en||x.zh||x.id).slice(0,24), tags:x.tags.slice(0,60).map(y=>String(y).toLowerCase())})));
   d.tags=(Array.isArray(d.tags)?d.tags:[]).filter(g=>g && g.name).map(g=>({name:String(g.name), slug:String(g.slug||''), n:+g.n||0}));
   applyPublicOps(d,opsRaw);
-  { const ids=new Set(d.items.map(i=>i.id)), bt=o => o && typeof o==='object' ? {zh:String(o.zh||o.en||'').slice(0,120), en:String(o.en||o.zh||'').slice(0,120)} : {zh:'',en:''};          // the book lists: the books they name that the directory has (a list with fewer than two is not shown)
+  const bt=o => o && typeof o==='object' ? {zh:String(o.zh||o.en||'').slice(0,120), en:String(o.en||o.zh||'').slice(0,120)} : {zh:'',en:''};
+  { const ids=new Set(d.items.map(i=>i.id));          // the book lists: the books they name that the directory has (a list with fewer than two is not shown)
     d.booklists=(Array.isArray(d.booklists)?d.booklists:[]).filter(l=>l && /^[a-z0-9-]{1,41}$/.test(String(l.id||''))).slice(0,12).map(l=>({id:String(l.id), name:bt(l.name), blurb:bt(l.blurb),
       books:(Array.isArray(l.books)?l.books:[]).filter(b=>b && ids.has(String(b.id))).slice(0,60).map(b=>({id:String(b.id), why:bt(b.why)}))})).filter(l=>l.name.zh && l.books.length>=2); }
+  d.book_sources=(Array.isArray(d.book_sources)?d.book_sources:[]).filter(s=>s && /^[a-z0-9-]{1,41}$/.test(String(s.id||'')) && ['catalog','reading-source','feed'].includes(s.kind)).slice(0,20).map(s=>({id:String(s.id),name:bt(s.name),summary:bt(s.summary),url:httpUrl(s.url),feed:httpUrl(s.feed),kind:s.kind,frequency:['weekly','periodic','ongoing'].includes(s.frequency)?s.frequency:'periodic'})).filter(s=>s.name.zh && s.url.startsWith('https://') && (s.kind!=='feed'||s.feed.startsWith('https://')));
   state.shelfMap=new Map(d.shelves.map(s=>[s.id,s]));
   DIR_COLS=dirColumns(d.columns); d.columns=DIR_COLS; migratePickT();
   dirPrepare(d); d.items.forEach(i=>dirMeta(i,d.topics));
