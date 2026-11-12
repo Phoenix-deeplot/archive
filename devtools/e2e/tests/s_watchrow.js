@@ -39,9 +39,10 @@ const writeGal = (host) => {
     await c.goto(BASE + path, 0); await settle(3200);
   };
   const click = async sel => { await J(`document.querySelector(${JSON.stringify(sel)}).click()`); await settle(700); };
+  const setSpan = async k => { for (let n = 0; n < 5; n++) { const cur = await J(`(document.querySelector('#watchSeg .tbtn')||{dataset:{}}).dataset.dspanNow`); if (cur === k) break; await J(`document.querySelector('#watchSeg .tbtn').click()`); await settle(500); } await settle(300); };          // (the time is ONE button: a tap goes to the next span; go round until it says the one that is wanted)
   const row = () => J(`(()=>{ const R=e=>{ const r=e.getBoundingClientRect(); return {l:Math.round(r.left), r:Math.round(r.right), t:Math.round(r.top), b:Math.round(r.bottom)}; };
     const w=document.querySelector('#watchSeg'), seg=w.querySelector('.gl-seg'), sp=w.querySelector('.dspans'), h=document.querySelector('#viewTitle');
-    return { hidden:w.hidden, seg:seg&&R(seg), spans:sp&&R(sp), title:R(h), titleText:h.textContent, tabs:[...w.querySelectorAll('.gl-seg a')].map(a=>a.textContent+':'+a.getAttribute('aria-selected')).join(), chips:sp?[...sp.querySelectorAll('button')].map(b=>b.textContent+(b.getAttribute('aria-pressed')==='true'?'*':'')+(b.getAttribute('aria-current')==='true'?'^':'')).join():'',
+    return { hidden:w.hidden, seg:seg&&R(seg), spans:sp&&R(sp), title:R(h), titleText:h.textContent, tabs:[...w.querySelectorAll('.gl-seg a')].map(a=>a.textContent+':'+a.getAttribute('aria-selected')).join(), chips:(()=>{ const b=w.querySelector('.tbtn'); return b ? b.querySelector('b').textContent+(b.querySelector('.tb-dot')?'^':'') : ''; })(), nb:w.querySelectorAll('[data-dspan]').length,
       sub:document.querySelector('#viewSub').querySelectorAll('.dspans').length, over:document.documentElement.scrollWidth-document.documentElement.clientWidth }; })()`);
   const wall = () => J(`({ list: state.gl.list.length, shown: document.querySelectorAll('.gl-wall .gl-tile:not(.sk)').length, busy: !!document.querySelector('.gl-wall.is-busy'), sk: !!document.querySelector('.gl-wall.is-sk'), none: !!document.querySelector('.gl-state'), span: state.gl.spanNow })`);
   const img = () => fetch(SVC + '/__img').then(r => r.json());
@@ -56,11 +57,17 @@ const writeGal = (host) => {
   await click('.gl-seg a[data-dlanding="watch"]'); await settle(1200);
   const V1 = await row();
   ok('one heading: 看什么 on both tabs, in the same place', G1.titleText === '看什么' && V1.titleText === '看什么' && G1.title.t === V1.title.t && G1.title.l === V1.title.l, [G1.title, V1.title]);
-  ok('one row: 视频 | 图集 at the left and the time tabs at the right, in the same place on both tabs (the same top, the seg at the same left, the tabs at the same right)', !G1.hidden && !V1.hidden && G1.seg.t === V1.seg.t && G1.seg.l === V1.seg.l && G1.spans.r === V1.spans.r && G1.spans.t === V1.spans.t && G1.seg.r < G1.spans.l, [G1, V1]);
-  ok('the row says which tab is on, and the four time tabs are there on both (今天 本周 本月 全部)', G1.tabs === '视频:false,图集:true' && V1.tabs === '视频:true,图集:false' && /^今天\*?\^?,本周\*?\^?,本月\*?\^?,全部/.test(G1.chips) && /^今天/.test(V1.chips) && V1.chips.split(',').length === 4 && G1.chips.split(',').length === 4, [G1.chips, V1.chips]);
+  ok('one row: 视频 | 图集 at the left and the time tabs at the right, in the same place on both tabs (the same top, the seg at the same left, the tabs at the same right)', !G1.hidden && !V1.hidden && G1.seg.t === V1.seg.t && G1.seg.l === V1.seg.l && Math.abs(G1.spans.t - V1.spans.t) <= 4 && G1.seg.r < G1.spans.l, [G1, V1]);          // (the videos have the sort and the view in the same row, to the right of the time: the right edge of the time is not the same on both)
+  ok('the row says which tab is on, and the time is ONE button there on both (a clock, the span that is on, the arrows)', G1.tabs === '视频:false,图集:true' && V1.tabs === '视频:true,图集:false' && /^(今天|本周|本月|全部)\^?$/.test(G1.chips) && /^(今天|本周|本月|全部)\^?$/.test(V1.chips) && G1.nb === 1 && V1.nb === 1, [G1.chips, V1.chips, G1.nb, V1.nb]);
   ok('the videos have no time tabs beside the heading any more (they are in the row)', V1.sub === 0 && G1.sub === 0, [V1.sub, G1.sub]);
-  await click('.watch-seg .dspans [data-dspan="month"]');
-  ok('a time tab of the videos: it is pressed and the page keeps it (the row is not drawn again with another one)', /本月\*/.test((await row()).chips) && await J(`state.dSpans.video`) === 'month');
+  const VR = await J(`(()=>{ const T=s=>{ const e=document.querySelector(s); return e && e.offsetParent ? Math.round(e.getBoundingClientRect().top) : null; }; return { seg:T('#watchSeg .gl-seg'), time:T('.tbtn'), sort:T('#sortBtn'), view:T('#viewBtn'), line:getComputedStyle(document.querySelector('.dir-line')).display }; })()`);
+  ok('the videos: the segment, the time, the sort and the view are ONE row (no row of its own for the sort and the view), and the empty row under it is gone', VR.seg !== null && [VR.time, VR.sort, VR.view].every(v => v !== null && Math.abs(v - VR.seg) <= 8) && VR.line === 'none', VR);
+  // a page of one program under "what to watch": no time button (a program has no span), but the sort and the view are in the row of the segment too, and no row of its own
+  const SH = await J(`(()=>{ const id=[...state.shelfMap.keys()][0]; state.dShelf=id; render(); const T=s=>{ const e=document.querySelector(s); return e && e.offsetParent ? Math.round(e.getBoundingClientRect().top) : null; }; const r={ seg:T('#watchSeg .gl-seg'), sort:T('#sortBtn'), view:T('#viewBtn'), line:getComputedStyle(document.querySelector('.dir-line')).display, chip:!!document.querySelector('#viewSub [data-clear="dshelf"]'), time:!!document.querySelector('.tbtn') }; return r; })()`);
+  ok('a page of one program (under the videos): the segment, the sort and the view are ONE row, the empty row is gone, and no name-tag under the heading', SH.seg !== null && [SH.sort, SH.view].every(v => v !== null && Math.abs(v - SH.seg) <= 8) && SH.line === 'none' && SH.chip === false && SH.time === false, SH);
+  await J(`(()=>{ state.dShelf=''; render(); })()`); await sleep(400);
+  await setSpan('month');
+  ok('the time button of the videos: it says 本月 and the page keeps it (the row is not drawn again with another one)', /^本月\^?$/.test((await row()).chips) && await J(`state.dSpans.video`) === 'month');          // (a dot on it: the videos of a month are fewer than twelve, so the page shows more than was asked)
   // the row does not blink when the tab changes: the box of the row is the same one
   await click('.gl-seg a[data-dlanding="gallery"]'); await settle(1200);
   const B1 = await row();
@@ -69,17 +76,17 @@ const writeGal = (host) => {
   // ------------------------------------------------ the time windows of the galleries
   await click('[data-gl-group="nature"]'); await click('[data-gl-style="landscape"]');
   const sizes = {};
-  for (const k of ['day', 'week', 'month', 'all']) { await click(`.watch-seg .dspans [data-dspan="${k}"]`); await settle(300); sizes[k] = await wall(); sizes[k].chips = (await row()).chips; }
-  ok('landscape: today 14, this week 28, this month 44, all 60 (the windows nest), the pressed tab is the one that is shown (no ring)', sizes.day.list === 14 && sizes.week.list === 28 && sizes.month.list === 44 && sizes.all.list === 60 && sizes.day.chips === '今天*,本周,本月,全部' && sizes.week.chips === '今天,本周*,本月,全部', sizes);
+  for (const k of ['day', 'week', 'month', 'all']) { await setSpan(k); await settle(300); sizes[k] = await wall(); sizes[k].chips = (await row()).chips; }
+  ok('landscape: today 14, this week 28, this month 44, all 60 (the windows nest), the button says the span that is shown (no dot)', sizes.day.list === 14 && sizes.week.list === 28 && sizes.month.list === 44 && sizes.all.list === 60 && sizes.day.chips === '今天' && sizes.week.chips === '本周', sizes);
   ok('the wall shows the first 40 at most and changes with the tab (14 tiles for today)', sizes.day.shown === 14 && sizes.all.shown === 40, [sizes.day.shown, sizes.all.shown]);
   await click('[data-gl-style="mountain"]');
-  await click('.watch-seg .dspans [data-dspan="day"]');
+  await setSpan('day');
   const M = await wall(), Mc = (await row()).chips;
-  ok('mountain: today holds 3 and this week 8 and this month 8: fewer than 12 each, so the wall shows all 20 (the next wider one that holds enough), and the ring is on 全部 while 今天 is the one pressed', M.list === 20 && M.span === 'all' && Mc === '今天*,本周,本月,全部^', [M, Mc]);
-  await click('.watch-seg .dspans [data-dspan="all"]');
-  ok('pressing 全部 takes the ring away', (await row()).chips === '今天,本周,本月,全部*');
+  ok('mountain: today holds 3 and this week 8 and this month 8: fewer than 12 each, so the wall shows all 20 (the next wider one that holds enough), and the button says 今天 (what was asked) with a dot on it', M.list === 20 && M.span === 'all' && Mc === '今天^', [M, Mc]);
+  await setSpan('all');
+  ok('going round to 全部 takes the dot away', (await row()).chips === '全部');
   // a search and my likes are not narrowed by the time
-  await click('.watch-seg .dspans [data-dspan="day"]');
+  await setSpan('day');
   await click('[data-gl-style="landscape"]'); await settle(500);
   ok('landscape under 今天 is 14 again', (await wall()).list === 14);
   await J(`const i=document.querySelector('#q'); i.value='风景'; i.dispatchEvent(new Event('input',{bubbles:true}))`); await settle(1500);
@@ -91,11 +98,11 @@ const writeGal = (host) => {
   ok('my likes are not narrowed by the time either (the one liked picture has no window), the tabs are dimmed', (await wall()).list === 1 && await J(`document.querySelector('#watchSeg .dspans').getAttribute('aria-disabled')`) === 'true');
   await J(`state.gl.likes={}; LS.set('glLikes',{}); 1`);
   // what the reader chose stays
-  await click('[data-gl-group="nature"]'); await click('.watch-seg .dspans [data-dspan="week"]'); await settle(500);
+  await click('[data-gl-group="nature"]'); await setSpan('week'); await settle(500);
   const keep = await J(`JSON.stringify(LS.get('dirSpan',{}))`);
   ok('the tab that was chosen is kept in this browser (with the ones of the other pages)', /"gallery":"week"/.test(keep), keep);
   await c.goto(BASE + 'watch/gallery/', 0); await settle(3200);
-  ok('after a reload: the same tab is pressed', /本周\*/.test((await row()).chips) && await J(`state.dSpans.gallery`) === 'week');
+  ok('after a reload: the button says the same span', (await row()).chips === '本周' && await J(`state.dSpans.gallery`) === 'week');
 
   // ------------------------------------------------ no blank while the pictures of another style come
   await click('[data-gl-group="nature"]');
@@ -119,7 +126,7 @@ const writeGal = (host) => {
   ok('a phone: 视频 | 图集 and the time tabs are in ONE row (the same top), nothing wider than the screen', !P.hidden && Math.abs(P.seg.t - P.spans.t) <= 6 && P.over <= 0 && P.spans.r <= 375, P);
   await click('.gl-seg a[data-dlanding="watch"]'); await settle(1200);
   const PV = await row();
-  ok('a phone: the same row on the videos, in the same place', JSON.stringify(PV.seg) === JSON.stringify(P.seg) && PV.spans.r === P.spans.r, [P, PV]);
+  ok('a phone: the same row on the videos (the segment in the same place, the time in the same row, nothing wider than the screen); the sort and the view have moved up into it', JSON.stringify(PV.seg) === JSON.stringify(P.seg) && Math.abs(PV.spans.t - P.spans.t) <= 4 && PV.over <= 0 && PV.spans.r <= 375, [P, PV]);
 
   // ------------------------------------------------ the relay of the thumbnails
   writeGal(WH); await imgReset();
@@ -148,7 +155,7 @@ const writeGal = (host) => {
   writeGal(PIC);
   await fresh('watch/gallery/', 1280, 900, false, 'en');
   const E = await row();
-  ok('English: the same row (Videos | Galleries, and the four tabs), the same heading', E.titleText === 'What to watch' && /^Videos/.test(E.tabs) && E.chips.split(',').length === 4, E);
+  ok('English: the same row (Videos | Galleries, and the four tabs), the same heading', E.titleText === 'What to watch' && /^Videos/.test(E.tabs) && /^(Today|This week|This month|All)\^?$/.test(E.chips) && E.nb === 1, E);
 
   ok('no script errors in the whole run', errs.length === 0, errs);
   fs.rmSync(GAL, { recursive: true, force: true });                                              // (the made-up galleries are taken away: the demo goes back to what it was)

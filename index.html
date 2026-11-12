@@ -1314,6 +1314,15 @@ body.in-dir #sort,#langFilter[hidden],#sort[hidden],#sortBtn[hidden],#ctlBox[hid
 .dspans{display:inline-flex;flex-wrap:wrap;gap:6px;vertical-align:middle}
 .dspans button{border:1px solid var(--rule);background:transparent;color:var(--muted);border-radius:999px;padding:4px 14px;min-height:40px;font:inherit;font-size:13px;cursor:pointer}
 .dspans button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.dspans .tbtn{display:inline-flex;align-items:center;gap:6px;position:relative;color:var(--ink);padding:4px 12px;white-space:nowrap}
+.dspans .tbtn b{font-weight:600}.dspans .tbtn .icon{width:16px;height:16px;flex:none}.tbtn .tb-cy{display:inline-flex}.tbtn .tb-cy .icon{color:var(--muted)}
+.tbtn .tb-dot{position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--heat,#d9822b)}
+body.sh-phone .tbtn .tb-w{display:none}body.sh-phone .dspans .tbtn{padding:4px 10px;gap:4px}
+body.sh-phone #stripIn .cat-btn .n{display:none}          /* (a phone: the strip has no counts) */
+body.watch-row .dir-line{display:none}.watch-seg .ws-r #ctlBox{margin:0;flex-wrap:nowrap}          /* (the videos: one row; what the row under it held has moved up into it) */
+body.sh-phone .tbtn .tb-cy{display:none}body.sh-phone .dir-line #lfBtn.lf-all span{display:none}body.sh-phone .dir-line #lfBtn.lf-all{padding:0;width:40px;justify-content:center}          /* (a phone: the row is lighter: the time has no arrows, the language is a globe until a language is chosen) */
+body.shell2.side-off.in-dir header.top #topTabs{flex:0 1 auto;margin-right:20px}body.shell2.side-off header.top > .seg{flex-shrink:0}body.shell2.side-off:not(.sh-phone) header.top > .th-top{display:inline-flex;align-items:center;justify-content:center;flex:none}          /* (the side list folded: its language switch (自动 | 中, the one of the whole site) stands in the bar, 30 px after the last section (20 and the 10 px gap of the bar); the subscribe and add buttons stay at the far end) */
+.tipb{position:fixed;z-index:9999;max-width:min(280px,86vw);padding:6px 10px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:12.5px;line-height:1.4;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.22)}
 .dspans button[aria-current="true"]:not([aria-pressed="true"]){border-color:var(--ink);color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
 .upd{font-size:12.5px;color:var(--muted)}
 .upd.stale{color:var(--heat)}
@@ -2010,6 +2019,15 @@ html.ptr{overscroll-behavior-y:contain}
   .lp-modes button[aria-selected="true"],#dirBar .seg button[aria-pressed="true"]{font-weight:600}
   .hot-mode,.lp-tab,.dir-tabs button{min-height:36px;padding-top:0;padding-bottom:0;padding-inline:14px;font-size:13.5px}
 }
+/* ONE segment on every page and every platform: the pill of 视频 | 图集, the same height, the same type (栏目 | 平台, 音乐 | 播客, 图书 | 有声书); the chips and the strip are their own kind */
+#dirBar #dTabsMode,.lp-modes.seg,.gl-seg{border-radius:999px}
+#dirBar #dTabsMode button,.lp-modes button,.gl-seg a{min-height:40px;padding:0 18px;font-size:14.5px;white-space:nowrap}
+.gl-seg a[aria-selected="true"],.lp-modes button[aria-selected="true"],#dirBar #dTabsMode button[aria-pressed="true"]{font-weight:600}
+body.sh-phone #dirBar #dTabsMode button,body.sh-phone .lp-modes button,body.sh-phone .gl-seg a{padding:0 10px;font-size:14px;min-width:0}
+body.sh-phone .dir-line{flex-wrap:nowrap;gap:3px}body.sh-phone .dir-line .ctl-box{flex-wrap:nowrap;gap:3px;margin-left:auto}
+body.sh-phone .dir-line #lfBtn{padding:0 6px;min-height:40px}          /* (a finger: every button of the row is still 40 px high; the row is one line) */
+body.sh-phone .dspans .tbtn{padding:3px 6px;gap:3px;min-height:40px}body.sh-phone .dspans .tbtn .icon{width:15px;height:15px}
+body.sh-phone .lp-bar{flex-wrap:wrap}body.sh-phone .lp-bar .lp-tabs{flex:1 1 100%}          /* (a phone: the music | podcast segment, and under it the chips) */
 @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
 
 /* ---------- v2 additions ---------- */
@@ -2358,7 +2376,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
     <section class="view-head">
       <div class="vh-txt"><h1 id="viewTitle">全部</h1>
       <p id="viewSub"></p></div>
-      <div class="vh-ctl" id="vhCtl"><span class="ctl-box" id="ctlBox"></span></div>
+      <div class="vh-ctl" id="vhCtl"><span class="ctl-box" id="ctlBox"><span id="spanSlot"></span></span></div>
     </section>
     <section class="shelf-type-filters" id="shelfTypeFilters" aria-label="内容类型" hidden></section>
     <div class="watch-seg" id="watchSeg" hidden></div>
@@ -3469,6 +3487,8 @@ Object.assign(I18N.en,{sortBy:v=>`Sort: ${v}`, sortBooks:'Picks'});
       spanWiden:(n,w)=>`${w}只有 ${n} 条，已补上更早的内容`, spanWidenShort:'已扩展', lastUpd:(d,n)=>`内容最近更新于 ${d}（${n} 天前）`, lastUpdShort:d=>`更新 ${d}`});
     Object.assign(I18N.en,{lfTip:(a,b)=>`Content language: ${a} (tap for ${b})`, lfToast:a=>`Content language: ${a}`, sortMix:'Hot & new', span_day:'Today', span_week:'This week', span_month:'This month', span_all:'All', spanLabel:'Time span', newTag:'New',
       spanWiden:(n,w)=>`Only ${n} ${w.toLowerCase()}; older items have been added`, spanWidenShort:'Expanded', lastUpd:(d,n)=>`Last updated ${d} (${n} days ago)`, lastUpdShort:d=>`Updated ${d}`});
+    Object.assign(I18N.zh,{spanWord:'时间', spanTip:(a,b)=>`时间：${a}，点一下切换到${b}`, spanToast:a=>`时间：${a}`, spanWideTip:(a,w)=>`${a}的内容太少，显示${w}`, viewNow:a=>`显示方式：${a}`, viewCards:'卡片', viewRows:'列表', bkSegBooks:'图书', bkSegAudio:'有声书'});
+    Object.assign(I18N.en,{spanWord:'Time', spanTip:(a,b)=>`Time: ${a}; tap for ${b}`, spanToast:a=>`Time: ${a}`, spanWideTip:(a,w)=>`${a} has too little; showing ${w}`, viewNow:a=>`View: ${a}`, viewCards:'cards', viewRows:'list', bkSegBooks:'Books', bkSegAudio:'Audiobooks'});
 const t = (k,...a) => { const v=(I18N[state.lang]||I18N.zh)[k]; return typeof v==='function'?v(...a):(v==null?k:v); };
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const catName = c => (['all','featured','books','tools','notes','hidden'].includes(c)? t(c) : c);
@@ -3499,6 +3519,37 @@ function toast(msg, actLabel, fn){
   $('#toastMsg').textContent=msg; b.textContent=actLabel||''; b.onclick = fn ? ()=>{ el.classList.remove('show'); fn(); } : null;
   el.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(()=>el.classList.remove('show'), fn?6000:2800);
 }
+/* the name of a button that has no word on it (or one that turns): a small bubble with its title. A mouse: after a moment over it. A finger: held for 0.4 s, and then the tap that follows is not a tap (let go and nothing happens). The title is taken off while the bubble is up, so that the browser does not show its own as well. */
+(function(){
+  const SEL='button[title],a[title],[role="button"][title]'; let bub=null, tm=0, cur=null, held=false, heldAt=0;
+  const hide=()=>{ clearTimeout(tm); if(bub){ bub.remove(); bub=null; } if(cur && cur.dataset.tipT!==undefined){ cur.title=cur.dataset.tipT; delete cur.dataset.tipT; } cur=null; };
+  const show=el=>{
+    const txt=el.getAttribute('title') || el.getAttribute('aria-label') || ''; if(!txt) return;
+    hide(); cur=el; el.dataset.tipT=txt; el.removeAttribute('title');
+    bub=document.createElement('div'); bub.className='tipb'; bub.setAttribute('role','tooltip'); bub.textContent=txt; document.body.appendChild(bub);
+    const r=el.getBoundingClientRect(), w=bub.offsetWidth, h=bub.offsetHeight; let x=Math.min(Math.max(8,r.left+r.width/2-w/2),innerWidth-w-8), y=r.top-h-8; if(y<8) y=r.bottom+8;
+    bub.style.left=x+'px'; bub.style.top=y+'px';
+  };
+  document.addEventListener('pointerover',e=>{ if(e.pointerType!=='mouse') return; const el=e.target.closest && e.target.closest(SEL); if(!el || el===cur) return; clearTimeout(tm); tm=setTimeout(()=>show(el),450); });
+  document.addEventListener('pointerout',e=>{ if(e.pointerType!=='mouse') return; const el=e.target.closest && e.target.closest(SEL+',[data-tip-t]'); if(el && !(e.relatedTarget && el.contains(e.relatedTarget))) hide(); });          // (the title is off while the bubble is up: the button is found by the copy of it)
+  document.addEventListener('pointerdown',e=>{ if(e.pointerType==='mouse') return; const el=e.target.closest && e.target.closest(SEL); held=false; hide(); if(!el) return; tm=setTimeout(()=>{ held=true; heldAt=Date.now(); show(el); },400); },true);
+  const rel=()=>{ clearTimeout(tm); if(held){ setTimeout(hide,1600); } };
+  document.addEventListener('pointerup',rel,true); document.addEventListener('pointercancel',()=>{ clearTimeout(tm); hide(); held=false; },true);
+  document.addEventListener('click',e=>{ if(held && Date.now()-heldAt<4000){ held=false; e.preventDefault(); e.stopPropagation(); } else if(cur && e.pointerType!=='touch') hide(); },true);          // (held: the press only asked for the name)
+  document.addEventListener('contextmenu',e=>{ if(held || (e.target.closest && e.target.closest(SEL) && matchMedia('(pointer:coarse)').matches)) e.preventDefault(); });
+  addEventListener('scroll',hide,{passive:true});
+})();
+/* a phone: a swipe across the page changes the segment of the page (视频 | 图集, 音乐 | 播客, 图书 | 有声书, 栏目 | 平台) as a tap on it does; it does not count when it starts in a row that slides itself (the strip, the chips, the bars), in a window or in the viewer */
+(function(){
+  let sx=0, sy=0, st=0, skip=true;
+  const slides=el=>{ for(let n=el; n && n!==document.body; n=n.parentElement){ const o=getComputedStyle(n).overflowX; if((o==='auto' || o==='scroll') && n.scrollWidth>n.clientWidth+2) return true; } return false; };
+  const SEGS=[['.watch-seg .gl-seg a[role="tab"]','aria-selected'], ['.lp-modes button[role="tab"]','aria-selected'], ['#dTabsMode:not([hidden]) button','aria-pressed']];
+  document.addEventListener('touchstart',e=>{ const p=e.touches[0]; sx=p.clientX; sy=p.clientY; st=Date.now(); skip=e.touches.length>1 || !document.body.classList.contains('sh-phone') || !!(e.target.closest && (e.target.closest('dialog[open],#reader:not([hidden]),#glView') || slides(e.target))); },{passive:true});
+  document.addEventListener('touchend',e=>{
+    if(skip) return; const p=e.changedTouches[0], dx=p.clientX-sx, dy=p.clientY-sy; if(Date.now()-st>700 || Math.abs(dx)<70 || Math.abs(dx)<Math.abs(dy)*2) return;
+    for(const [sel,attr] of SEGS){ const bs=[...document.querySelectorAll(sel)].filter(b=>b.offsetParent!==null); if(bs.length<2) continue; const i=bs.findIndex(b=>b.getAttribute(attr)==='true'); if(i<0) continue; const j=i+(dx<0 ? 1 : -1); if(j>=0 && j<bs.length) bs[j].click(); return; }
+  },{passive:true});
+})();
 
 /* ================= metadata extraction (browser side) ================= */
 const clean = s => String(s||'').replace(/\s+/g,' ').trim();
@@ -4554,6 +4605,8 @@ function allCats(){
   return ['all','featured'].concat(CAT_ORDER, extra.sort());
 }
 const ICON = {
+  clock:'<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/></svg>',
+  cycle:'<svg class="icon" viewBox="0 0 24 24"><path d="M19 8a7.5 7.5 0 0 0-13.5 1.5M5 4v5.5h5.5M5 16a7.5 7.5 0 0 0 13.5-1.5M19 20v-5.5h-5.5"/></svg>',
   pin:'<svg class="icon" viewBox="0 0 24 24"><path d="M9 3.5h6l-.9 5.2 3.4 3.3v1.5H6.5V12l3.4-3.3zM12 13.5V21"/></svg>',
   star:'<svg class="icon" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/></svg>',
   hide:'<svg class="icon" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 6.2A9.7 9.7 0 0 1 12 6c5 0 8.5 4.5 9.5 6-.5.8-1.6 2.3-3.2 3.6M6.3 7.6C4.4 8.9 3.1 10.8 2.5 12c1 1.5 4.5 6 9.5 6 1.6 0 3-.4 4.3-1.1M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>',
@@ -4715,11 +4768,12 @@ function openShelfGallery(id, images){
 }
 function render(){
   document.documentElement.lang = state.lang==='zh'?'zh-CN':'en';
+  { const sl=$('#spanSlot'); if(sl && sl.firstChild) sl.textContent=''; }                  // (the time button is made again by the page that has one)
   document.querySelectorAll('[data-i]').forEach(el=>{ el.textContent=t(el.dataset.i); });
   document.querySelectorAll('[data-i-aria]').forEach(el=>{ el.setAttribute('aria-label',t(el.dataset.iAria)); el.title=t(el.dataset.iAria); });
   document.querySelectorAll('[data-i-ph]').forEach(el=>{ el.placeholder=t(el.dataset.iPh); });
   $('#langBtn').textContent=$('#langTop').textContent=state.lang==='zh' ? '中' : 'EN'; document.querySelector('[data-lang="auto"]').setAttribute('aria-pressed',String(state.langAuto));          // ("auto" follows the system; the button shows the language and switches it to the other one)
-  { const lb=$('#lfBtn'), cur=state.lf, nxt=LF_NEXT[cur]||'zh', nm=k=>k==='zh' ? t('langZh') : k==='en' ? t('langEn') : t('lfAll'); lb.innerHTML = ICON.globe+`<span>${esc(cur==='zh' ? '中' : cur==='en' ? 'EN' : t('lfAll'))}</span>`; lb.setAttribute('aria-pressed',String(cur!=='all')); const tip=t('lfTip',nm(cur),nm(nxt)); lb.title=tip; lb.setAttribute('aria-label',tip); }          // (one button: it says the language that is on, and the tooltip says what the next tap gives)
+  { const lb=$('#lfBtn'), cur=state.lf, nxt=LF_NEXT[cur]||'zh', nm=k=>k==='zh' ? t('langZh') : k==='en' ? t('langEn') : t('lfAll'); lb.innerHTML = ICON.globe+`<span>${esc(cur==='zh' ? '中' : cur==='en' ? 'EN' : t('lfAll'))}</span>`; lb.classList.toggle('lf-all',cur==='all'); lb.setAttribute('aria-pressed',String(cur!=='all')); const tip=t('lfTip',nm(cur),nm(nxt)); lb.title=tip; lb.setAttribute('aria-label',tip); }          // (one button: it says the language that is on, and the tooltip says what the next tap gives)
   const dm=dirOn(), heatOn=heatAvailable(), sel=$('#sort');                                                // my shelf: added / published / read / title; the directory: newest / read here / heat / title
   [...sel.options].forEach(o=>{ o.hidden=o.disabled = dm ? o.value==='date' : (o.value==='heat' || o.value==='mix'); if(o.value==='heat' && !heatOn) o.hidden=o.disabled=true; if(o.value==='recent') o.textContent=t(dm?'sortNewest':'sortRecent'); });
   { const cs=dm ? state.dsort : state.sort; sel.value = dm ? (['mix','recent','heat','read','title'].includes(cs) && !(cs==='heat' && !heatOn) ? cs : 'mix') : (cs==='heat' || cs==='mix' ? 'recent' : cs); }          // (the directory's own choice, "composite" at first; my shelf keeps its own)
@@ -4762,7 +4816,7 @@ function render(){
   $('#viewTitle').textContent=reco?t('recoTitle'):catName(state.cat);
   const dkey = ['all','featured','books','tools','notes','hidden'].includes(cat)?cat:'other';
   const subTxt = tk.length ? t('matchCount',list.length,state.q.trim()) : t('desc_'+dkey)+(state.lang==='zh'?'，':', ')+t('count',list.length);
-  $('#viewSub').innerHTML = esc(reco?t('recoSub',recoCount()):subTxt) + (state.mediaFilter!=='all' ? `<br><button class="chip" type="button" data-clear="shelfType" title="${esc(t('clearTag'))}"><b>${esc(t(SHELF_MEDIA_TYPES.find(([id])=>id===state.mediaFilter)?.[1]||'shelfMediaAll'))}</b><em>✕</em></button>` : '');
+  $('#viewSub').innerHTML = esc(reco?t('recoSub',recoCount()):subTxt);                       // (no tag for the type of media that is chosen: the row of types above shows it)
 
   const groups = cat==='all' ? CAT_ORDER.concat(['featured'], cats.filter(c=>!['all','featured',...CAT_ORDER].includes(c))) : [cat];
   const dirRow = it => {
@@ -6423,9 +6477,15 @@ function glSpanFilter(list){                                                    
   state.gl.spanNow=DIR_SPANS[i];                                                                      // (the window that is shown: a ring on its tab when it is not the one that was pressed)
   return cur;
 }
-function glSpansHTML(){                                                                               // the four tabs, the same as the videos': they do not apply to a search or to my likes (they are dimmed there)
-  const want=glSpanWant(), off=!!glWords(state.q).length || state.gl.group==='mine', now=state.gl.spanNow || want;
-  return updChipHTML(state.gl.idx && state.gl.idx.generated || '')+`<span class="dspans" role="group" aria-label="${esc(t('spanLabel'))}"${off ? ' aria-disabled="true"' : ''}>`+DIR_SPANS.map(k=>`<button type="button" data-dspan="${k}" data-dspan-kind="gallery" aria-pressed="${k===want}"${k===now && now!==want ? ' aria-current="true"' : ''}>${esc(t('span_'+k))}</button>`).join('')+`</span>`;
+/* the time of a page is ONE button on every platform: it says what it is (a clock, and on a wide screen the word 时间), which span is on, and that it turns (the arrows); a tap goes to the next of today / this week / this month / all. The span that is shown is another one when the chosen one held too little: a dot, and the bubble says so. */
+function spanBtnHTML(kind, want, shown, off, extra){
+  const next=DIR_SPANS[(DIR_SPANS.indexOf(want)+1)%DIR_SPANS.length], widened=!!shown && shown!==want;
+  const tip=t('spanTip',t('span_'+want),t('span_'+next))+(widened ? ' · '+t('spanWideTip',t('span_'+want),t('span_'+shown)) : '')+(extra ? ' · '+extra : '');
+  return `<span class="dspans" role="group" aria-label="${esc(t('spanLabel'))}"${off ? ' aria-disabled="true"' : ''}><button type="button" class="tbtn" data-dspan="${next}" data-dspan-kind="${kind}" data-dspan-now="${want}" title="${esc(tip)}" aria-label="${esc(tip)}">${ICON.clock}<span class="tb-w">${esc(t('spanWord'))} · </span><b>${esc(t('span_'+want))}</b><span class="tb-cy">${ICON.cycle}</span>${widened ? '<i class="tb-dot" aria-hidden="true"></i>' : ''}</button></span>`;
+}
+function glSpansHTML(){                                                                               // the time of the galleries: the same button as the videos'; it does not apply to a search or to my likes (it is dimmed there)
+  const want=glSpanWant(), off=!!glWords(state.q).length || state.gl.group==='mine', now=state.gl.spanNow || want, gen=state.gl.idx && state.gl.idx.generated || '', d=Math.floor((dirNowMs()-Date.parse(gen))/86400000);
+  return spanBtnHTML('gallery',want,now,off, gen && !isNaN(d) && d>DIR_FRESH_DAYS ? t('lastUpd',String(gen).slice(5),d) : '');
 }
 const glIdOk = v => /^[a-z0-9_-]{1,48}$/.test(String(v||'')) ? String(v) : '';                       // (the id of a gallery feed: wallhaven-portrait-mature is longer than the 24 that the ids of the catalogue may be)
 function glClean(x, style, m){                                                                          // one picture of a file (what the file says is checked here)
@@ -8764,14 +8824,21 @@ const short7 = s => { const a=[...String(s)]; return a.length>7 ? a.slice(0,6).j
 const LF_NEXT = {all:'zh', zh:'en', en:'all'};                                              // (the language button: all (mixed) -> 中 -> EN -> all)
 const langOnPage = () => booksPage() || state.dLanding==='articles' || (!state.dLanding && state.dBrowse && state.dType==='all');
 const dirLf = () => langOnPage() ? state.lf : 'all';
+const DTABS_MODE_HTML=$('#dTabsMode').innerHTML;                                                  // (栏目 | 平台: the segment of the pages of articles and the whole list; the picked books make it "图书 | 有声书" and give it back)
 function renderDirBar(){                                                                          // desktop platform tabs fold after two rows; mobile keeps the horizontal strip
   $('#dirBar').hidden=false;
-  const bkp=booksPage(); $('#dTabsMode').hidden=bkp || state.dLanding==='watch';                  // ("what to watch": the videos show their platforms, there is no switch between columns and platforms)
-  if(bkp){                                                                                         // the picked books: the genres are the tabs
+  const bkp=booksPage(), seg=$('#dTabsMode');
+  if(bkp) abEnsure();                                                                              // (the service is asked once whether it has audiobooks: the switch "图书 | 有声书" comes with the answer)
+  if(bkp && state.ab.idx){                                                                         // the picked books: ONE segment in the row of the controls, books or audiobooks, each with its own chips below
+    const au=state.dGenre==='audio';
+    seg.innerHTML=`<button type="button" data-bgenre="" aria-pressed="${!au}">${esc(t('bkSegBooks'))}</button><button type="button" data-bgenre="audio" aria-pressed="${au}">${esc(t('bkSegAudio'))}</button>`; seg.dataset.books='1'; seg.hidden=false;
+  } else {
+    if(seg.dataset.books){ seg.innerHTML=DTABS_MODE_HTML; delete seg.dataset.books; }
+    seg.hidden=bkp || state.dLanding==='watch';                                                    // ("what to watch": the videos show their platforms, there is no switch between columns and platforms)
+  }
+  if(bkp){                                                                                         // the picked books: the genres are the chips (the audiobooks have their own chips in the page)
     const have=new Set(dirList('genre').map(bookGenre));
-    abEnsure();                                                                                    // (the service is asked once whether it has audiobooks: the tab "有声书" comes with the answer)
-    const abTab=state.ab.idx ? `<button type="button" role="tab" data-bgenre="audio" aria-selected="${state.dGenre==='audio'}">${esc(t('abTab'))}</button>` : '';
-    $('#dTabs').innerHTML = !state.dList && (have.size>=2 || state.dGenre || abTab) ? `<button type="button" role="tab" data-bgenre="" aria-selected="${!state.dGenre}">${esc(t('all'))}</button>`+BOOK_GENRES.filter(g=>have.has(g) || g===state.dGenre).map(g=>`<button type="button" role="tab" data-bgenre="${g}" aria-selected="${state.dGenre===g}">${esc(t('bgn_'+g))}</button>`).join('')+abTab : '';
+    $('#dTabs').innerHTML = !state.dList && state.dGenre!=='audio' && (have.size>=2 || state.dGenre) ? `<button type="button" role="tab" data-bgenre="" aria-selected="${!state.dGenre}">${esc(t('all'))}</button>`+BOOK_GENRES.filter(g=>have.has(g) || g===state.dGenre).map(g=>`<button type="button" role="tab" data-bgenre="${g}" aria-selected="${state.dGenre===g}">${esc(t('bgn_'+g))}</button>`).join('') : '';
     $('#dSubs').hidden=true; $('#dSubs').innerHTML='';
     return;
   }
@@ -10027,8 +10094,7 @@ function abListHTML(){
   const A=state.ab, lf=dirLf(), all=A.idx.books, books=all.filter(b=>(lf==='all' || b.lang===lf) && (!A.style || b.style.includes(A.style))).slice().sort((a,b)=>(a.hot||1e6)-(b.hot||1e6));
   const sts=[{id:'', name:t('all'), name_en:t('all')}].concat(A.idx.styles.filter(x=>all.some(b=>b.style.includes(x.id))));
   const lastId=Object.keys(abLast()).sort((a,b)=>abLast()[b].at-abLast()[a].at).find(id=>all.some(b=>b.id===id)), lb=lastId ? all.find(b=>b.id===lastId) : null;
-  return `<p class="dr-note ab-intro">${esc(t('abIntro'))}</p>`
-    + (lb ? `<button class="btn dr-act ab-resume" type="button" data-ab-open="${esc(lb.id)}" data-ab-resume="1">${ICON.play}<span>${esc(t('abResume',abTitle(lb),abLast()[lb.id].n))}</span></button>` : '')
+  return (lb ?`<button class="btn dr-act ab-resume" type="button" data-ab-open="${esc(lb.id)}" data-ab-resume="1">${ICON.play}<span>${esc(t('abResume',abTitle(lb),abLast()[lb.id].n))}</span></button>` : '')
     + `<div class="dr-pickcols ab-styles" role="tablist" aria-label="${esc(t('abTab'))}">${sts.map(x=>`<button class="dr-chip" type="button" role="tab" data-ab-style="${esc(x.id)}" aria-pressed="${x.id===A.style}">${esc(state.lang==='zh' ? x.name : x.name_en)}</button>`).join('')}</div>`
     + (books.length ? `<div class="ab-grid">${books.map(abCardHTML).join('')}</div>` : `<p class="hot-state">${esc(t('hotEmpty'))}</p>`);
 }
@@ -10597,10 +10663,10 @@ function dirOpenClick(e){                                                       
   return true;
 }
 $('#dTabsMode').addEventListener('click',e=>{ const b=e.target.closest('[data-dtabs]'); if(!b) return; state.dTabs=b.dataset.dtabs; LS.set('dirTabs',state.dTabs); state.dTab=''; state.dSub=''; render(); });
-$('#dTabs').addEventListener('click',e=>{ if(e.target.closest('[data-dplatmore]')){ state.dPlatMore=!state.dPlatMore; render(); return; } const b=e.target.closest('[data-dtab]'); if(!b) return; state.dTab=b.dataset.dtab; state.dSub=''; state.dLimit=DIR_PAGE; render(); });
+$('#dTabs').addEventListener('click',e=>{ if(e.target.closest('[data-dplatmore]')){ state.dPlatMore=!state.dPlatMore; render(); return; } const b=e.target.closest('[data-dtab]'); if(!b) return; state.dTab=b.dataset.dtab===state.dTab ? '' : b.dataset.dtab; state.dSub=''; state.dLimit=DIR_PAGE; render(); });          // (the chip that is on, tapped again: back to "全部")
 new MutationObserver(()=>document.body.classList.toggle('vh-text',!!$('#viewSub').textContent.trim())).observe($('#viewSub'),{childList:true,characterData:true,subtree:true});          // (a line under the strip, such as a filter that is on, is shown; an empty one takes no room)
 document.addEventListener('wheel',e=>{ const r=e.target.closest && e.target.closest('#dirBar .dir-tabs'); if(!r || r.scrollWidth<=r.clientWidth+2 || Math.abs(e.deltaX)>Math.abs(e.deltaY)) return; r.scrollLeft+=e.deltaY; e.preventDefault(); },{passive:false});          // (a mouse wheel over the row slides it sideways)
-$('#dSubs').addEventListener('click',e=>{ const g=e.target.closest('[data-hot-go]'); if(g){ dirGoHome(); state.dHot=true; state.hot.want=g.dataset.hotGo; state.hot.view='boards'; state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); return; } const b=e.target.closest('[data-dsub]'); if(!b) return; state.dSub=b.dataset.dsub; state.dLimit=DIR_PAGE; render(); });
+$('#dSubs').addEventListener('click',e=>{ const g=e.target.closest('[data-hot-go]'); if(g){ dirGoHome(); state.dHot=true; state.hot.want=g.dataset.hotGo; state.hot.view='boards'; state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); return; } const b=e.target.closest('[data-dsub]'); if(!b) return; state.dSub=b.dataset.dsub===state.dSub ? '' : b.dataset.dsub; state.dLimit=DIR_PAGE; render(); });
 $('#dirReco').addEventListener('change',e=>{
   const cg=e.target.closest('[data-lp-cg]'); if(cg){ state.lp.cg=cg.value; state.lp.shown=LP_PAGE; lpPaint(); lpEnsure(); }
 });
@@ -10761,9 +10827,10 @@ function watchSegSync(spans){                                                   
   const el=$('#watchSeg'), on=state.dLanding==='watch' ? 'watch' : state.dLanding==='gallery' ? 'gallery' : '';
   if(on) glIndex();
   const show=!!on && state.gl.idx!==null;                                                          // (idx undefined: the index is still being read; the row is there already, so that nothing moves when it comes)
-  const html=show ? glSegHTML(on)+(spans ? `<span class="ws-r">${spans}</span>` : '') : '';
+  const html=show ? glSegHTML(on)+(spans || on==='watch' ? `<span class="ws-r">${spans||''}</span>` : '') : '';          // (the videos always have the place at the right of the segment, with or without a time button: a page of one program has the sort and the view there too)
   if(el.hidden!==!show) el.hidden=!show;
-  if(el.dataset.h!==html){ el.dataset.h=html; el.innerHTML=html; }                                  // (the same row is not drawn again: it does not blink)
+  if(el.dataset.h!==html){ const box=$('#ctlBox'); if(box && el.contains(box)) $('#vhCtl').appendChild(box); el.dataset.h=html; el.innerHTML=html; }          // (the same row is not drawn again: it does not blink; the box of the controls that lives in it is taken out first, or it would go with the old html)
+  shLayout();                                                                                      // (the box of the controls goes into this row on the page of the videos, and back out of it on the others)
 }
 function renderDir(){
   if(state.dLanding==='watch'){ if(state.dTabsPrev===null){ state.dTabsPrev=state.dTabs; state.dTabs='plat'; } }          // (the videos are shown by platform; what the reader chose elsewhere comes back when they leave)
@@ -10829,28 +10896,23 @@ function renderDir(){
     let i=DIR_SPANS.indexOf(want), cur=within(want); const wantN=cur.length;
     while(cur.length<DIR_SPAN_MIN && i<DIR_SPANS.length-1){ i++; cur=within(DIR_SPANS[i]); }
     list=cur; state.dSpanNow=DIR_SPANS[i];
-    spanHTML=`<span class="dspans" role="group" aria-label="${esc(t('spanLabel'))}">`+DIR_SPANS.map(k=>`<button type="button" data-dspan="${k}" data-dspan-kind="${spanKind}" aria-pressed="${k===want}"${k===DIR_SPANS[i] && k!==want ? ' aria-current="true"' : ''}>${esc(t('span_'+k))}</button>`).join('')+`</span>`;          // (a ring on the tab that is shown when the pressed one held too little and the next wider one took its place)
+    const nw=dirNewestDate(found), od=nw ? Math.floor((dirNowMs()-Date.parse(nw))/86400000) : 0;
+    spanHTML=spanBtnHTML(spanKind,want,DIR_SPANS[i],false, nw && !isNaN(od) && od>DIR_FRESH_DAYS ? t('lastUpd',String(nw).slice(5),od) : '');          // (one button; a dot on it when the chosen span held too little and the next wider one is shown; the day of the last news, when it is old, is in its bubble)
   }
   const newest=dirNewestDate(found), oldDays=newest ? Math.floor((dirNowMs()-Date.parse(newest))/86400000) : 0;
-  let updHTML=spanKind && newest ? updChipHTML(newest) : '';
-  if(spanKind==='video' && !$('#watchSeg').hidden){ watchSegSync(updHTML+spanHTML); spanHTML=''; updHTML=''; }            // ("what to watch": the time tabs, and the day of the last news when it is old, are in the row of 视频 | 图集, not beside the heading: the heading line is the same on both tabs)
+  let updHTML='';
+  if(spanKind==='video' && !$('#watchSeg').hidden){ watchSegSync(spanHTML); spanHTML=''; }            // ("what to watch": the time button is in the row of 视频 | 图集, not beside the heading: the heading line is the same on both tabs)
+  if(spanHTML){ $('#spanSlot').innerHTML=spanHTML; spanHTML=''; }                                    // (the other pages: in the box of the controls, with the sort and the language)
   const sh=state.dShelf?state.shelfMap.get(state.dShelf):null;
-  $('#viewTitle').textContent = sh ? sh.name : curList ? bkText(curList.name) : state.dLanding ? publicLabel(state.dLanding) : state.dType!=='all' ? t('ty_'+state.dType) : discover ? t('dirDiscover') : t('dirTitle');
+  $('#viewTitle').textContent = curList ? bkText(curList.name) : state.dLanding ? publicLabel(state.dLanding) : state.dType!=='all' ? t('ty_'+state.dType) : discover ? t('dirDiscover') : t('dirTitle');
   let sub = tk.length ? t('matchCount',list.length,state.q.trim()) : curList ? bkText(curList.blurb) : '';                                // (no count of the whole directory: the page does not need it)
-  if(sh && sh.description) sub = sh.description + (state.lang==='zh'?'。':'. ') + sub;
   let html = esc(sub);
   if(spanHTML) html += (html ? ' ' : '') + spanHTML;
   if(updHTML) html += (html ? ' ' : '') + updHTML;          // (the day of the last news, a short one: the longer sentence is its tooltip)
-  if(sh && sh.home) html += ` <a href="${esc(sh.home)}" target="_blank" rel="nofollow ugc noopener noreferrer">${esc(t('visitSite'))} ↗</a>`;
   const clr=(k,label)=>`<button class="chip" type="button" data-clear="${k}" title="${esc(t('clearTag'))}"><b>${esc(label)}</b><em>✕</em></button>`;
-  const cl=[], colL=state.dTab.startsWith('col:') ? colName(state.dTab.slice(4)) : '', pltL=state.dTab.startsWith('plat:') ? platName(state.dTab.slice(5)) : '';
-  if(colL) cl.push(clr('dtab',t('scCol')+colL)); if(pltL) cl.push(clr('dtab',t('scPlat')+pltL));
-  if(state.dSub){ const tp=dirTopics().find(x=>x.id===state.dSub)||{}; cl.push(clr('dsub',t('scSub')+((state.lang==='zh'?tp.zh:tp.en)||state.dSub))); }
-  if(state.dType!=='all' && !state.dLanding) cl.push(clr('dtype',t('scType')+t('ty_'+state.dType)));
-  if(dirLf()!=='all') cl.push(clr('dlf',t('scLang')+(state.lf==='zh'?t('langZh'):t('langEn'))));
-  if(state.q.trim()) cl.push(clr('dq',t('scQ')+state.q.trim()));
+  const cl=[];                                                                                    // (no tag for what the strip, the chips and the buttons already say is chosen: a platform, a column, a type, the language, the words of a search; the chosen chip is lit, and a tap on it again lets it go)
   if(state.q.trim() && ['books','audiobooks','articles','video'].includes(qKind())) cl.push(`<button class="chip q-wide" type="button" data-qwide>${esc(t('qWide'))}</button>`);
-  if(sh) cl.push(clr('dshelf',sh.name)); if(!bkp && (pickOn() || topicPickOn()) && !sh) cl.push(clr('dpick',t(state.dTabs==='plat' ? 'dpSum' : 'dpSumT',pickCount())));          // (the tag chip is gone with the tags: master)
+  if(!bkp && (pickOn() || topicPickOn()) && !sh) cl.push(clr('dpick',t(state.dTabs==='plat' ? 'dpSum' : 'dpSumT',pickCount())));          // (the tag chip is gone with the tags: master)
   $('#viewSub').innerHTML = html + (cl.length ? '<br>'+cl.join('') : '');
 
   { const pr=dirProfile(); state.dirInt = pr.n>=3 ? new Set([...pr.col].filter(([,w])=>w>=2).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0])) : new Set(); }          // (the columns this browser has really read, saved, liked or followed: said on a recommendation, never made up)
@@ -11759,7 +11821,8 @@ $('#cats').addEventListener('click',e=>{
   const db=e.target.closest('[data-dbrowse]');                       // public directory: the discovery page / the whole directory
   if(db){ e.preventDefault(); if(db.dataset.dbrowse==='1'){ dirGoHome(); state.dBrowse=true; history.pushState({},'','/'); } else { publicGo('discover'); return; } state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); document.body.classList.remove('drawer'); return; }
   const dt=e.target.closest('[data-dtype]');                         // public directory: a type
-  if(dt){ if(publicRouteFromPath()) history.pushState({},'','/'); state.dType=dt.dataset.dtype; state.dLanding=''; state.dBrowse=true; state.dHot=false; state.dListen=false; state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); document.body.classList.remove('drawer'); return; }
+  if(dt){ if(publicRouteFromPath()) history.pushState({},'','/'); state.dType=dt.dataset.dtype; state.dShelf=''; state.dLanding='';          // (a section of the bar leaves the page of one program: the name-tag that did it is gone)
+ state.dBrowse=true; state.dHot=false; state.dListen=false; state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); document.body.classList.remove('drawer'); return; }
   const b=e.target.closest('[data-cat]'); if(!b) return; if((b.dataset.cat==='reco')!==(state.cat==='reco') && state.q){ state.q=''; $('#q').value=''; } state.cat=b.dataset.cat; render(); window.scrollTo({top:0}); document.body.classList.remove('drawer');
 });
 $('#shelfTypeFilters').addEventListener('click',e=>{
@@ -11773,8 +11836,10 @@ const spanClick=e=>{                                                      // a t
   if(sp.closest('[aria-disabled="true"]')) return true;
   state.dSpans[sp.dataset.dspanKind]=sp.dataset.dspan; LS.set('dirSpan',state.dSpans); state.dLimit=DIR_PAGE;
   if(sp.dataset.dspanKind==='gallery') glLoadList(); else render();                       // (the galleries: the wall changes, the page is not drawn again)
+  toast(t('spanToast',t('span_'+sp.dataset.dspan)));                                       // (the one button says what it is now: a tap changes it, and the new state is said once)
   return true;
 };
+$('#ctlBox').addEventListener('click',e=>{ if(spanClick(e)) e.stopPropagation(); });          // (stopped here: the heading's own handler below would take the same tap a second time where the box has not been moved)                              // (the time button of an article page lives in the box of the controls, wherever the layout moves that box)
 $('#watchSeg').addEventListener('click',e=>{
   const a=e.target.closest('a[data-dlanding]');                                                        // 视频 | 图集 are links, but the page changes inside the page: a link would load it all again, and the page would be drawn as the home first and then as the one that was asked for
   if(a){ if(e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); if(state.dLanding!==a.dataset.dlanding) publicGo(a.dataset.dlanding); return; }          // (a click with a key or the middle button is left to the browser: a page of its own)
@@ -11934,7 +11999,7 @@ $('#sortBtn').addEventListener('click',()=>{                                    
   const sel=$('#sort'), ways=[...sel.options].filter(o=>!o.disabled && !o.hidden); if(ways.length<2) return;
   const n=ways[(ways.findIndex(o=>o.value===sel.value)+1)%ways.length]; setSortKey(n.value); state.dLimit=DIR_PAGE; render(); toast(t('sortBy',dirSortLabel(n.value)));
 });
-$('#viewBtn').addEventListener('click',()=>{ state.view=state.view==='grid'?'list':'grid'; LS.set('view',state.view); render(); });
+$('#viewBtn').addEventListener('click',()=>{ state.view=state.view==='grid'?'list':'grid'; LS.set('view',state.view); render(); toast(t('viewNow',t(state.view==='grid' ? 'viewCards' : 'viewRows'))); });          // (a button that turns says what it is now)
 function setLang(v){                                                                          // "auto": follow the system; zh / en: that language, remembered
   if(v==='auto'){ try{ localStorage.removeItem('archive.lang'); }catch(e){} state.langAuto=true; state.lang=sysLang(); }
   else { state.langAuto=false; state.lang=v; LS.set('lang',v); }
@@ -11993,11 +12058,18 @@ function shLayout(){
   const fold=on && !phone && b.classList.contains('side-off') && dirOn();          // (the side list is hidden in the public space: its sections go to the top bar)
   shMove($('#cats'), phone ? $('#stripIn') : fold ? $('#topTabs') : $('.side-scroll'), phone ? $('#colChip') : fold ? null : lab);
   shMove($('#colNav'), phone ? $('#colPop') : $('.side-scroll'), phone ? null : $('#cats'));
+  { const seg=$('#langBtn').parentElement, folded=on && !phone && b.classList.contains('side-off');          // (the side list is folded: its language switch has no place there, it goes to the bar, before the buttons at the far end, and back when the list is shown)
+    if(folded) shMove(seg, $('header.top'), $('header.top > .toolbar')); else shMove(seg, $('#themeBtn').parentElement, $('#themeBtn'));
+    const hd=$('header.top'), tt=$('#themeTop'), at=folded ? $('header.top > .toolbar') : $('#setBtn');          // (and its theme switch: the icon of the phone, after the language; its tip says the theme that is on and the tap goes round the three)
+    if(tt.nextElementSibling!==at) hd.insertBefore(tt,at); }
   b.classList.toggle('in-dir',dirOn());
   shMove($('#dirBar'), $('.main'), $('#recoBanner'));
   const lf=$('#langFilter'), so=$('#sort'), srt=$('#sortBtn'), vb=$('#viewBtn'), bar=$('#dirBar'), tb=$('.toolbar'), box0=$('#ctlBox');
   if(phone && !dirOn()){ shMove(so,$('#flSort')); shMove(lf,$('#flLang')); shMove(vb,$('#flView')); }          // (my shelf on a phone: the filter panel; the public space has no panel: its one row has them)
-  else if(on){ const to=bar && !bar.hidden ? bar.querySelector('.dir-line') : $('#vhCtl'); shMove(box0,to); [lf,so,srt,vb].forEach(e=>shMove(e,box0)); }
+  else if(on){
+    const ws=$('#watchSeg'), wsr=dirOn() && state.dLanding==='watch' && ws && !ws.hidden ? ws.querySelector('.ws-r') : null;          // ("what to watch", the videos: 视频 | 图集, the time, the sort and the view are ONE row; the row under it has nothing left in it)
+    const to=wsr || (bar && !bar.hidden ? bar.querySelector('.dir-line') : $('#vhCtl')); shMove(box0,to); [lf,so,srt,vb].forEach(e=>shMove(e,box0)); b.classList.toggle('watch-row',!!wsr);
+  }
   else { [lf,so,vb].forEach(e=>shMove(e,tb,$('#noteBtn'))); }
   if(on){ box0.hidden=dirOn() && (!bar || bar.hidden); lf.hidden=dirOn() && !langOnPage(); so.hidden=dirOn(); srt.hidden=!dirOn(); }
   if(!on) return;
