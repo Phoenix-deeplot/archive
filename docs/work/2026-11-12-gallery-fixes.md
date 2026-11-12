@@ -1,6 +1,6 @@
 # 图集的三个问题：美女分类、视频 | 图集切换整页刷新、高清图加载（2026-11-12）
 
-状态：已确认（用户 2026-11-12 回“可以”：按推荐，即“美女”风格 + 切换页内化 + 高清 A + C，不做 B；并要求“推荐图片增加到 600”，我理解为每个风格至少 600 张；“多加摄影、游戏、绘画风格、概念设计”另立规划 `2026-11-12-more-styles.md`，不在这份里）
+状态：已合并到 master（2026-11-12，见第 6 节；没有推送、没有部署）。已确认（用户 2026-11-12 回“可以”：按推荐，即“美女”风格 + 切换页内化 + 高清 A + C，不做 B；并要求“推荐图片增加到 600”，我理解为每个风格至少 600 张；“多加摄影、游戏、绘画风格、概念设计”另立规划 `2026-11-12-more-styles.md`，不在这份里）
 
 ## 1. 任务清单（用户）
 
@@ -104,6 +104,10 @@
 
 ## 6. 合并记录
 
-- 合并顺序：
-- 合并后的测试结果：
-- 删除的分支和 worktree：
+- 合并顺序（2026-11-12，用户说“合并”）：三条线叠在一起，先把 master 并进 `claude/gallery-fixes`，再依次把它并进 `claude/more-styles`、`claude/mobile-tabs`（都没有冲突，master 只多了规划文件和 Codex 的 `submission.py` 修复），然后在 master 上 `--no-ff` 依次合并。
+  - shelf-directory：`3b67962`（claude/gallery-fixes）→ `f7b06e0`（claude/more-styles）。
+  - my-archive：`a942628`（claude/gallery-fixes）→ `1f002ce`（claude/more-styles）→ `26a484d`（claude/mobile-tabs）。
+- 合并后的测试结果：合并后的 master 和 `claude/mobile-tabs` 的文件完全一样（`git diff` 为空），所以在这条分支上跑的就是合并后的结果。
+  - my-archive 浏览器测试全部 54 个（40 分钟）：我的测试全过（`s_galfix` 32、`s_gallery` 60、`s_watchrow` 29、`s_older` 16、`s_phonebar` 35、`s_public_bar` 28、`s_sidefold` 25、`s_audiobook` 32、`s_search_scope` 20、`s_lang` 13 等）；不通过的 15 个（`s_mobile`、`s_first`、`s_dir`、`s_fresh`、`s_hotpage`、`s_rich`、`s_player` 一项、`s_listen` 一项、`s_books`、`s_bookcache`、`s_bookcards`、`s_bookpage`、`s_dirkeep` 一项、`s_music_list`、`s_music_lyrics`）在合并前的 master 上用同样的顺序重跑，**同样不通过**，不是这次合并带来的；只有 `s_fresh` 不同：原来 4 项不过，现在在第一项就停了，因为它读的“四个时间标签”已经是一个按钮（要改成读按钮，还没改）。
+  - shelf-directory 全部 45 个测试模块：不通过的 `test_api_router` 1、`test_bookapi` 5、`test_booklists`、`test_books`、`test_submission` 2 个错误在合并前的 master 上一样（Codex 负责的部分）；我的 `test_gallery` 37、`test_img` 19、`test_feedapi` 43，Codex 的 `test_public_sources` 8，以及 `test_workflows`、`test_catalog`、`test_pool` 在合并后的 master 上重跑全过。
+- 删除的分支和 worktree：shelf-directory 的 `claude/gallery-fixes`、`claude/more-styles` 和 `E:\Ztree\wt\claude-gallery-fixes-sd`、`...-more-styles-sd` 已删；my-archive 的 `claude/gallery-fixes`、`claude/more-styles`、`claude/mobile-tabs` 和 `E:\Ztree\wt\claude-gallery-fixes`、`...-more-styles`、`...-mobile-tabs` 也已删。**没有推送、没有部署。**

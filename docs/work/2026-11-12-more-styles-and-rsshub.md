@@ -1,6 +1,6 @@
 # 更多风格（摄影、游戏、绘画风格、概念设计）、订阅的往期、RSSHub 图片订阅、图片中转与原图（2026-11-12）
 
-状态：已确认（用户 2026-11-12 回“按推荐”：18 个新风格 + 4 个新分组、20 个订阅推荐、往期第一步 A、RSSHub 名单去掉 7 个站、图片代理和知乎登录先不做、芝加哥的图片经中转）
+状态：已合并到 master（2026-11-12，见 `2026-11-12-gallery-fixes.md` 第 6 节；没有推送、没有部署）。已确认（用户 2026-11-12 回“按推荐”：18 个新风格 + 4 个新分组、20 个订阅推荐、往期第一步 A、RSSHub 名单去掉 7 个站、图片代理和知乎登录先不做、芝加哥的图片经中转）
 分支说明：`claude/gallery-fixes` 还没合并，所以 `claude/more-styles` 两个仓库都是从 `claude/gallery-fixes` 开出来的（不是从 master）；合并时先合 gallery-fixes，再合 more-styles。
 
 ## 1. 任务清单（用户）
@@ -137,6 +137,5 @@
 
 ## 6. 合并记录
 
-- 合并顺序：
-- 合并后的测试结果：
-- 删除的分支和 worktree：
+- 合并顺序、测试结果、删除的分支和 worktree：三条线一起合并，记录写在 `2026-11-12-gallery-fixes.md` 的第 6 节（shelf-directory `3b67962` → `f7b06e0`；my-archive `a942628` → `1f002ce` → `26a484d`）。
+- 合并后要用户自己做的（我没做）：推送两个仓库；shelf-directory 在 Vercel 上 `vercel --prod`（图片中转、Pillow、订阅往期、博物馆图片都靠它；Pillow 和香港节点能不能读到芝加哥的图还没实测）；页面 `vercel --prod`；GitHub Actions → Gallery 手动跑一次（不然北京时间明天 02:30 才自动跑，在这之前线上的 `docs/gallery` 还是旧的）；Pixiv、Instagram 的令牌在 RSSHub 实例上设（值不要贴给我）。
