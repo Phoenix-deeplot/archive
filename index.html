@@ -872,7 +872,7 @@ body.dir-listen #sort,body.dir-listen #viewBtn,body.dir-listen #langFilter,body.
 .lp-moreb2{margin:10px 0 0;min-height:44px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:999px;padding:0 18px;font:inherit;font-size:14px;cursor:pointer}
 .lp-back{margin-left:-10px}
 .lp-rows{grid-template-columns:minmax(0,1fr);max-width:820px}
-@media (min-width:900px){.lp-rows.lp-forrows{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none;gap:0 28px}}          /* (songs for you: two columns, nothing blank at the right; a chart is read down, one column) */
+@media (min-width:900px){.lp-rows.lp-forrows{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none;gap:0 28px}}          /* (the songs of "for you", of a chart and of a play list: two columns on a wide screen, nothing blank at the right, the rank 1 | 2 in one row; a phone and the episodes of a podcast chart: one) */
 .lp-songs-h h3{font-family:var(--sans);font-weight:600}
 @media(max-width:620px){.lp-tab{max-width:none}.lp-gg{grid-template-columns:repeat(3,minmax(0,1fr))}.lp-mine{gap:6px}.lp-mc{padding:8px 10px}}
 .lsm-head{display:flex;align-items:center;gap:12px;padding:16px 18px 10px;border-bottom:1px solid var(--rule)}
@@ -9446,7 +9446,7 @@ function lpSongsHTML(cur, groups){
   if(info.state==='none' || (info.state==='load' && !info.items.length)) return `<section class="lp-songs" aria-busy="true"><p class="hot-state">${esc(t('lpLoading'))}</p></section>`;
   if(info.state==='err' && !info.items.length) return `<section class="lp-songs"><p class="hot-state">${esc(info.msg||t('lpErr'))}<br><button class="btn" type="button" data-lp-retry>${esc(t('dirRetry'))}</button></p></section>`;
   const items=lpSorted(info.items, cur), rows=!isPod || lpIsRows();
-  const body=!items.length ? `<p class="hot-state">${esc(t(cur.startsWith('my:') ? 'lpEmptyList' : 'hotEmpty'))}</p>` : rows ? `<ol class="ls-rows lp-rows">${lpItemsHTML(items,0,L.shown)}</ol>` : `<div class="lp-grid">${lpItemsHTML(items,0,L.shown)}</div>`;
+  const body=!items.length ? `<p class="hot-state">${esc(t(cur.startsWith('my:') ? 'lpEmptyList' : 'hotEmpty'))}</p>` : rows ? `<ol class="ls-rows lp-rows${isPod ? '' : ' lp-forrows'}">${lpItemsHTML(items,0,L.shown)}</ol>` : `<div class="lp-grid">${lpItemsHTML(items,0,L.shown)}</div>`;          // (the songs of a chart, a play list of the discover tab or one of mine: two columns on a wide screen like "for you"; the episodes of a podcast chart stay in one)
   return `<section class="lp-songs"><header class="lp-songs-h">${back}<h3>${esc(title)}</h3><span class="lp-acts">${isPod ? `<button class="btn dr-act" type="button" data-lp-focus="${esc(cur)}">${esc(t('focusBtn'))}</button>` : ''}${ops}<button class="btn dr-act primary" type="button" data-lp-all="${esc(cur)}">${ICON.play}<span>${esc(t('lpPlayAll'))}</span></button></span>`
     + `<p class="lp-info"><span class="lp-n">${esc(t(isPod ? 'lpEps' : 'lpCount', items.length))}</span>${info.sub ? `<span class="lp-sub">${esc(info.sub)}</span>` : ''}</p></header>` + body + lpEndHTML(items.length, L.shown) + `</section>`;
 }
