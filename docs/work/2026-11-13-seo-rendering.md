@@ -1,0 +1,56 @@
+# SEO 页面渲染与抓取修复（2026-11-13）
+
+状态：已确认
+
+## 1. 任务清单（用户）
+
+- [x] 对照 Google Search Console 的收录状态检查 Sitemap 页面。
+- [x] 核查首页与 Discover 的抓取、索引、canonical 和 robots 信号。
+- [ ] 修复页面渲染必需的 manifest 资源被 robots.txt 屏蔽的问题。
+- [ ] 构建后验证 robots.txt、Sitemap 和公开页面输出。
+
+## 2. 规划（Codex）
+
+### 分工
+
+| 任务 | 负责 | 分支 / worktree | 会改的文件 | 不许碰 |
+|---|---|---|---|---|
+| 允许 Googlebot 读取页面数据资源，并核对 SEO 构建产物 | Codex | `codex/seo-rendering` · `E:\\Ztree\\wt\\codex-seo-rendering` | `seo.py` | `index.html`、`manifest.js`、`manifest.json`、Vercel 配置、Search Console 账户、线上部署 |
+
+### 接口约定
+
+- 不改变页面 API 或 manifest 格式。
+- 生成的 robots.txt 允许抓取 `/manifest.js` 与 `/manifest.json`，因为页面通过它们读取公开内容和公共目录入口。
+- manifest 资源不加入 XML Sitemap；Sitemap 仍只列页面 URL。
+- 保持当前规范域名 `https://books.zhitree.cn` 和栏目 canonical 不变。
+
+### 验收
+
+- 使用现有 SEO 构建命令生成 `dist/`。
+- 验证 `dist/robots.txt` 不再禁止 manifest 资源，且仍包含正确的 Sitemap 地址。
+- 验证 Sitemap 中包含首页、`/discover/` 等规范地址，不包含 manifest 资源，且 sitemap 检查通过。
+- 检查生成的首页与 Discover HTML 保留页面标题、描述和 canonical。
+- 提供本地预览与检查结果；GSC 的线上渲染检查须在部署后由用户执行，不在本任务中部署或合并。
+
+### 端口
+
+- Codex：8900–8999、9450–9459；如需本地预览，使用空闲端口。
+
+### 风险和要避开的冲突点
+
+- robots.txt 不是访问控制。允许抓取只暴露网站本来公开、页面已经使用的内容元数据。
+- 改动不能保证 Google 一定收录；它用于修正可确认的渲染阻断。若 GSC 渲染后仍无正文，需要再单独评估静态渲染方案。
+- master 上已有用户暂存的 `manifest.js`、`manifest.json`，不得暂存、覆盖或提交这些改动。
+
+## 3. 进度
+
+### Codex
+
+- 已完成只读审计：SEO 生成器屏蔽了页面依赖的 `manifest.js` 与 `manifest.json`。
+- 已确认按最小范围修复，尚未修改代码。
+
+## 4. 合并记录
+
+- 合并顺序：待用户决定。
+- 合并后的测试结果：待定。
+- 删除的分支和 worktree：待定。
