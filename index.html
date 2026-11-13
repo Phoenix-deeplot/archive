@@ -2152,7 +2152,6 @@ body.shell2 #noteBtn{display:none}                                          /* (
 .vh-txt{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px}
 .ctl-box{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 body.dir-listen .ctl-box,body.dir-hot .ctl-box,body.dir-audio .ctl-box{display:none}
-body.dir-audio .dir-line{display:none}                          /* (its only content on this page was those controls: no empty row) */
 @media (min-width:981px){
   body.shell2 .side-toggle{display:inline-flex}
   body.shell2.side-off .app{grid-template-columns:minmax(0,1fr)}
@@ -5277,7 +5276,7 @@ document.addEventListener('click',e=>{                                          
   const d=b.dataset;
   if('blmore' in d){ state.dListsOpen=!state.dListsOpen; render(); return; }
   if(!booksPage()){ history.pushState({publicRoute:'books'},'',PUBLIC_ROUTES.books); publicRouteApply('books'); }
-  if('bgenre' in d) state.dGenre=state.dGenre===d.bgenre ? '' : d.bgenre;
+  if('bgenre' in d) state.dGenre = b.closest('#dTabsMode') ? (d.bgenre==='audio' ? 'audio' : state.dGenre==='audio' ? '' : state.dGenre) : (state.dGenre===d.bgenre ? '' : d.bgenre);          // (the segment "图书 | 有声书" is a switch: one side is always on, a tap on it again changes nothing; a genre chip lets go when tapped again)
   else if('blist' in d){ state.dList=d.blist; state.dGenre=''; state.dAuthor=''; }
   else { state.dAuthor=d.bauthor; state.dList=''; state.dGenre=''; }
   state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); document.body.classList.remove('drawer');
@@ -10122,7 +10121,7 @@ function abHTML(){
 function abPaint(){ const r=$('#abRoot'); if(r){ r.innerHTML=abHTML(); abMark(); } }
 function renderAudioPage(){
   $('#grid').innerHTML=''; $('#empty').hidden=true; $('#moreRow').hidden=true; state.dirAbove=null; if($('#reader').hidden) state.visible=[];
-  $('#viewTitle').textContent=t('abTitle'); $('#viewSub').textContent=''; $('#dirReco').hidden=false; $('#dirReco').innerHTML='<div id="abRoot"></div>'; abPaint();
+  $('#viewTitle').textContent=publicLabel('books'); $('#viewSub').textContent=''; $('#dirReco').hidden=false; $('#dirReco').innerHTML='<div id="abRoot"></div>'; abPaint();          // (the heading is the books page's own: "图书 | 有声书" is a switch inside ONE page, and it stays)
   abIndex().then(()=>{ if(booksPage() && state.dGenre==='audio'){ const A=state.ab; if(A.open && A.idx) abLoadBook(A.open); abPaint(); } });
 }
 document.addEventListener('click',e=>{
