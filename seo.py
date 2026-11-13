@@ -33,13 +33,13 @@ FEED_TOC = {}                           # item id -> the headings of its content
 FEED_TOC_MAX, FEED_TOC_TITLE = 30, 60
 CONVERTED = 'converted'                # the readable HTML / data of PDFs and articles (convert.py): copied per published item, never as a whole folder
 PUBLIC_SECTIONS = (
-    ('discover', 'discover', '发现', '发现适合今天阅读的文章、节目与来源，在公共目录浏览最新推荐。', True),
-    ('hot', 'hot', '今日精选与平台热榜', '浏览微博、知乎、B站、抖音等中文及海外平台榜单，查看跨平台今日精选与持续追踪的热点事件。', True),
-    ('listen', 'listen', '今日听什么', '每天发现音乐歌单与播客节目；可用的试听和播放方式以来源授权为准。', True),
-    ('picks/books', 'books', '精选图书', '查看公共目录审核过的图书推荐。书目尚未上线，暂不收录空栏目。', False),
-    ('picks/articles', 'articles', '精选文章', '文章页先展示精选文章，再浏览全部文章；卡片仍按文章类型、来源和标签分类。', True),
-    ('watch', 'watch', '看什么', '看什么页面先展示推荐视频，再浏览全部视频；卡片仍按视频类型、来源和标签分类。', True),
-    ('watch/gallery', 'gallery', '图集', '按风格浏览各来源里最热门的图片：风景、二次元、插画、极简、人像……；点图看大图，可订阅一个风格，也能用关键词筛选。', True),
+    ('discover', 'discover', '发现', '发现来自不同订阅源的文章、图文、视频与音频内容，浏览公共目录中的精选推荐。', True),
+    ('hot', 'hot', '今日精选与平台热榜', '查看国内外平台榜单与今日精选，快速发现社交、科技、财经和国际时事热点。', True),
+    ('listen', 'listen', '今日听什么', '浏览音乐推荐、歌单与播客节目，查看曲目来源和节目更新，在知树阅读发现每天值得听的内容。', True),
+    ('picks/books', 'books', '精选图书', '浏览知树阅读精选的中文图书、电子书与阅读书单；公开书目持续整理中。', False),
+    ('picks/articles', 'articles', '精选文章', '浏览精选文章、订阅更新与值得阅读的网页内容，查看来源、主题和可用的站内正文。', True),
+    ('watch', 'watch', '看什么', '发现精选视频与创作者更新；支持站内播放的内容可直接观看，其余可前往来源平台。', True),
+    ('watch/gallery', 'gallery', '图集', '浏览图片与图文合集，查看图片、说明和来源，发现风景、插画、人像等视觉内容。', True),
 )
 
 
@@ -754,7 +754,7 @@ def _inject(text, name, content):
 
 
 def _public_section_page(home, rel, title, desc, indexable, base, brand):
-    """Use the same app shell and layout; only route metadata and the no-JS fallback differ."""
+    """Use the existing app shell while giving each public route its own search metadata."""
     url = base + '/' + rel + '/' if base else '/' + rel + '/'
     page = re.sub(r'<title>.*?</title>', '<title>%s｜%s</title>' % (esc(title, quote=False), esc(brand, quote=False)), home, count=1, flags=re.S)
     page = re.sub(r'(<meta name="description" content=")[^"]*(")', lambda m: m.group(1) + esc(desc) + m.group(2), page, count=1)
@@ -765,11 +765,21 @@ def _public_section_page(home, rel, title, desc, indexable, base, brand):
     # A nested URL must still load the existing root assets, scripts and directory snapshot.
     if '<base href="/">' not in page:
         page = page.replace('<head>', '<head>\n<base href="/">', 1)
-    # The root canonical is injected inside this marker, so replace it rather than adding a second canonical.
-    head = ['<link rel="canonical" href="%s">' % esc(url), '<meta property="og:url" content="%s">' % esc(url)] if indexable and base else []
+
+    head = []
+    if indexable and base:
+        head += ['<link rel="canonical" href="%s">' % esc(url), '<meta property="og:url" content="%s">' % esc(url)]
+    head += ['<meta name="twitter:title" content="%s">' % esc(title + '｜' + brand),
+             '<meta name="twitter:description" content="%s">' % esc(desc)]
+    if indexable and base:
+        page_type = 'CollectionPage'
+        page_data = {'@context': 'https://schema.org', '@type': page_type, 'name': title, 'description': desc, 'url': url,
+                     'inLanguage': 'zh-CN', 'isPartOf': {'@type': 'WebSite', 'name': brand, 'url': base + '/'}}
+        head.append('<script type="application/ld+json">%s</script>' % json.dumps(page_data, ensure_ascii=False).replace('</', '<\\/'))
     page = _inject(page, 'head', '\n'.join(head))
-    links = ''.join('<li><a href="/%s/">%s</a></li>' % (p, esc(n, quote=False)) for p, _, n, _, _ in PUBLIC_SECTIONS)
-    fallback = '<noscript><h1>%s</h1><p>%s</p><ul>%s</ul><p><a href="/">%s</a></p></noscript>' % (esc(title, quote=False), esc(desc, quote=False), links, esc(brand, quote=False))
+
+    links = ''.join('<li><a href="/%s/">%s</a></li>' % (p, esc(n, quote=False)) for p, _, n, _, indexed in PUBLIC_SECTIONS if indexed)
+    fallback = '<noscript><main><h1>%s</h1><p>%s</p><nav aria-label="公共栏目"><ul>%s</ul></nav><p><a href="/all.html">浏览全部公开内容</a> · <a href="/">%s</a></p></main></noscript>' % (esc(title, quote=False), esc(desc, quote=False), links, esc(brand, quote=False))
     page = _inject(page, 'body', fallback)
     page = page.replace('<h1 id="viewTitle">全部</h1>', '<h1 id="viewTitle">%s</h1>' % esc(title, quote=False), 1)
     page = page.replace('<p id="viewSub"></p>', '<p id="viewSub">%s</p>' % esc(desc, quote=False), 1)
@@ -930,6 +940,42 @@ def verify_site(out):
             problems.append('the readable page of "%s" (%s/%s/body.html) is not in the site' % (it.get('id'), CONVERTED, c.get('id')))
     return problems
 
+
+
+def verify_public_sections(out, base):
+    """Catch missing route metadata/canonicals and sitemap drift before a deployment is built."""
+    problems = []
+    sitemap_path = os.path.join(out, 'sitemap.xml')
+    sitemap_urls = set()
+    if os.path.isfile(sitemap_path):
+        try:
+            sitemap_urls = set(re.findall(r'<loc>(.*?)</loc>', _read(sitemap_path)))
+        except OSError:
+            pass
+    for rel, _, title, desc, indexable in PUBLIC_SECTIONS:
+        path = os.path.join(out, *rel.split('/'), 'index.html')
+        if not os.path.isfile(path):
+            problems.append('public section page is missing: /%s/' % rel)
+            continue
+        html = _read(path)
+        if '<title>%s｜' % esc(title, quote=False) not in html:
+            problems.append('public section has no unique title: /%s/' % rel)
+        if 'name="description" content="%s"' % esc(desc) not in html:
+            problems.append('public section has no expected description: /%s/' % rel)
+        if indexable:
+            canonical = '<link rel="canonical" href="%s/%s/">' % (base, rel) if base else ''
+            if canonical and canonical not in html:
+                problems.append('public section canonical is missing or wrong: /%s/' % rel)
+            if 'name="robots" content="noindex' in html:
+                problems.append('indexable public section is marked noindex: /%s/' % rel)
+            if base and base + '/' + rel + '/' not in sitemap_urls:
+                problems.append('indexable public section is missing from sitemap: /%s/' % rel)
+        else:
+            if 'name="robots" content="noindex, follow"' not in html:
+                problems.append('empty/non-indexable public section needs noindex: /%s/' % rel)
+            if base and base + '/' + rel + '/' in sitemap_urls:
+                problems.append('non-indexable public section is in sitemap: /%s/' % rel)
+    return problems
 
 def publish(items, base, root, library, front_matter, write_manifest, out_name='dist'):
     """Build the site that gets deployed into <root>/<out_name>/ and leave every source file alone.
@@ -1272,4 +1318,4 @@ def publish(items, base, root, library, front_matter, write_manifest, out_name='
         _write_if_changed(index_path, home)
 
     return {'converted': conv_copied, 'urls': len(entries) + 2 + sum(indexed for _, _, _, _, indexed in PUBLIC_SECTIONS) + len(legal) + len(alt_rows) if base else 0, 'alternates': n_alt, 'moved': moved, 'pages': len(pages), 'patched': patched, 'skipped': skipped,
-            'problems': problems, 'sitemap_problems': sitemap_problems, 'verify': verify_site(out), 'notice': notice, 'out': out_name, 'legal': len(legal), 'feeds': make_feeds, 'owner': bool(owner), 'contact': bool(str(cfg.get('contact') or '').strip())}
+            'problems': problems, 'sitemap_problems': sitemap_problems, 'verify': verify_site(out) + verify_public_sections(out, base), 'notice': notice, 'out': out_name, 'legal': len(legal), 'feeds': make_feeds, 'owner': bool(owner), 'contact': bool(str(cfg.get('contact') or '').strip())}

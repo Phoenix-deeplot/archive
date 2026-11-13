@@ -55,3 +55,12 @@
 - 合并顺序：待用户决定。
 - 合并后的测试结果：待定。
 - 删除的分支和 worktree：待定。
+
+
+## 5. 用户确认的扩展范围（2026-11-13）
+
+- 已确认按全站公开页面优化。更新首页定位与描述，补齐栏目页独立的分享 metadata、CollectionPage 结构化数据和无脚本入口，并在 SEO 构建中校验栏目 canonical、robots 与 sitemap 一致。
+- 保留首页“现在想看什么？”弹窗、现有导航和版面，不改交互流程。
+- 空的“精选图书”仍为 `noindex`，在有可公开浏览的精选书目后再加入 Sitemap；不将私人书架内容作为公共索引内容。
+- 修改文件：`index.html`（仅 SEO metadata）、`seo.py`（公开栏目 metadata/结构化数据/校验）、本规划文件。禁止改公共 UI、manifest 数据、Vercel 线上设置、Search Console 账户。
+- 验收：全量 `--seo` 构建；核对每个公开栏目唯一 title/description/canonical 与 robots；Sitemap XML 中的栏目链接必须存在且只包含可索引栏目；确认首页弹窗标记/文案保留。
