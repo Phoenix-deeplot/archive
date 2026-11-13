@@ -1,13 +1,13 @@
 # SEO 页面渲染与抓取修复（2026-11-13）
 
-状态：已确认
+状态：待合并
 
 ## 1. 任务清单（用户）
 
 - [x] 对照 Google Search Console 的收录状态检查 Sitemap 页面。
 - [x] 核查首页与 Discover 的抓取、索引、canonical 和 robots 信号。
-- [ ] 修复页面渲染必需的 manifest 资源被 robots.txt 屏蔽的问题。
-- [ ] 构建后验证 robots.txt、Sitemap 和公开页面输出。
+- [x] 修复页面渲染必需的 manifest 资源被 robots.txt 屏蔽的问题。
+- [x] 构建后验证 robots.txt、Sitemap 和公开页面输出。
 
 ## 2. 规划（Codex）
 
@@ -47,7 +47,8 @@
 ### Codex
 
 - 已完成只读审计：SEO 生成器屏蔽了页面依赖的 `manifest.js` 与 `manifest.json`。
-- 已确认按最小范围修复，尚未修改代码。
+- 已在 `seo.py` 移除对 `/manifest.js`、`/manifest.json` 的 robots 屏蔽；两者仍未加入 Sitemap。`python build_index.py --keep-dates --seo --site-url https://books.zhitree.cn` 在隔离副本通过，sitemap 校验和 canonical/robots 定向核验均通过。`converted/` 用户数据未改动。
+- 本地预览：`http://127.0.0.1:8913/robots.txt`、`http://127.0.0.1:8913/discover/`。GSC 线上验证待部署后执行。
 
 ## 4. 合并记录
 

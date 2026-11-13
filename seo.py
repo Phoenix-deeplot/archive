@@ -1208,7 +1208,8 @@ def publish(items, base, root, library, front_matter, write_manifest, out_name='
                 xml.append('    <xhtml:link rel="alternate" hreflang="%s" href="%s" />' % (h, xml_escape(u)))
             xml.append('  </url>')
         xml.append('</urlset>')
-        robots = ['# ' + GENERATED, 'User-agent: *', 'Allow: /', 'Disallow: /manifest.json', 'Disallow: /manifest.js']
+        # manifest.js and manifest.json supply public page data; Googlebot needs them to render the listing.
+        robots = ['# ' + GENERATED, 'User-agent: *', 'Allow: /']
         if conv_items:
             robots.append('Disallow: /%s/' % CONVERTED)                   # the readable pages and data are for the page's own reader and search, not for a search engine
         robots += ['Disallow: /' + _quote(new_path(i, file_map, proj_map)) for i in visible if i.get('noindex')]
