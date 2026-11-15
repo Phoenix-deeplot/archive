@@ -1,10 +1,10 @@
 # 今日听什么：榜单的歌曲列表改为两列（2026-11-13）
 
-状态：开发中
+状态：已合并到 master
 
 ## 1. 任务清单（用户）
 
-- [ ] 今日听什么 → 榜单：歌曲列表为两列。
+- [x] 今日听什么 → 榜单：歌曲列表为两列。
 
 ## 2. 规划（Claude）
 
@@ -40,8 +40,13 @@
 
 ### claude
 
+- 11-13 完成：`lpSongsHTML()` 里音乐一侧（榜单、发现里的歌单、我的歌单）的歌曲行加 `lp-forrows`，宽屏（900 px 以上）两列，一行一行排；手机、窄屏、播客一侧仍一列。预览里 1280 px 下“华语热歌”两列、30 首。
+- 新测试 `s_chartcols` 7 条（已加进 `run_all.ps1` 的总列表）。
+- 发现：`s_listen.js` 在 master 上从第 97 行起就是坏的（一条检查失败后在第 109 行崩溃），后面的检查都没跑；不是这次引起的，没动它。往那里加检查走不到，新检查另放在 `s_chartcols.js`。
+- 文档：README 的“今日听什么”条、中英文使用指南各加了一句列数说明。
+
 ## 4. 合并记录
 
-- 合并顺序：
-- 合并后的测试结果：
-- 删除的分支和 worktree：
+- 合并顺序：`claude/chart-columns` 合并到 master。
+- 合并后的测试结果：`s_chartcols` 7、`s_music_data` 11、`s_music_core` 27、`s_quality` 4、`s_focus` 53、`s_player2` 11、`s_music_search` 43、`s_artist` 18、`s_music_modes` 17、`s_phonebar` 35、`s_audiobook` 36，全过；`s_listen` 仍是原来的坏法。
+- 删除的分支和 worktree：`claude/chart-columns`、`E:\Ztree\wt\claude-chart-columns`。
