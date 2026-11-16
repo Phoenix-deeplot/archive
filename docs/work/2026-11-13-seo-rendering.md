@@ -1,6 +1,6 @@
 # SEO 页面渲染与抓取修复（2026-11-13）
 
-状态：已合并到 master（81d0871），未部署
+状态：已合并到 master（b26cccb），未部署
 
 ## 1. 任务清单（用户）
 
@@ -54,7 +54,7 @@
 
 - 合并顺序：Codex 分支先同步最新 master，再于 2026-11-16 快进合并；合并后 master 为 `81d0871`。
 - 合并后的测试结果：隔离构建 21 个 sitemap URL 通过；20 个 HTML Sitemap 页面均有 title、description、canonical；栏目 canonical/robots/Sitemap 校验通过；首页弹窗逻辑保持不变。
-- 删除的分支和 worktree：待清理。
+- 删除的分支和 worktree：已删除 `codex/seo-rendering` 与 `E:\\Ztree\\wt\\codex-seo-rendering`。
 
 
 ## 5. 用户确认的扩展范围（2026-11-13）
