@@ -2332,6 +2332,28 @@ body.dir-listen .ctl-box,body.dir-hot .ctl-box,body.dir-audio .ctl-box{display:n
 #accountDlg .acc-notice-empty{margin:0;padding:12px 3px;border-top:1px solid var(--rule);color:var(--muted);font-size:12.5px}
 #accountDlg .acc-service-note{margin:9px 0 0;color:var(--muted);font-size:11.5px;line-height:1.5}
 #accountOpenBtn{width:100%;justify-content:flex-start;gap:8px;min-height:44px}
+#accountDlg .acc-profile{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 14px;padding:13px 15px;border:1px solid var(--rule);border-radius:13px;background:var(--surface)}
+#accountDlg .acc-profile-main{display:flex;align-items:center;gap:11px;min-width:0}
+#accountDlg .acc-avatar{display:grid;place-items:center;flex:none;width:40px;height:40px;border-radius:50%;background:color-mix(in srgb,var(--accent) 13%,var(--surface));color:var(--accent);font-weight:700}
+#accountDlg .acc-profile-copy{display:grid;min-width:0;gap:2px}
+#accountDlg .acc-profile-copy b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+#accountDlg .acc-profile-copy small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:12px}
+#accountDlg .acc-auth-note{display:block;margin-top:3px;color:var(--muted);font-size:11px;line-height:1.35}
+#accountDlg .acc-profile-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex:none}
+#accountDlg .acc-profile-actions .btn{min-height:36px;padding:0 11px;font-size:12px}
+#authDlg{width:min(460px,calc(100vw - 28px));max-width:none;border-radius:16px}
+#authDlg .dlg{width:100%;max-width:none}
+#authDlg .auth-field{display:grid;gap:5px;margin:12px 0}
+#authDlg .auth-field label{font-size:13px;font-weight:600}
+#authDlg input{width:100%;min-height:44px;margin:0;padding:9px 11px}
+#authDlg .auth-code-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+#authDlg .auth-code-row .auth-field{min-width:0}
+#authDlg #authSendCode{min-height:44px;white-space:nowrap}
+#authDlg .auth-status{min-height:1.5em;margin:8px 0 0}
+#authDlg .dlg-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#authDlg .dlg-head h2{margin:0}
+#authDlg .dlg-foot{flex-wrap:wrap}
+@media(max-width:760px){#accountDlg .acc-profile{align-items:flex-start;flex-direction:column;padding:11px}#accountDlg .acc-profile-actions{width:100%;justify-content:flex-start}#authDlg{width:calc(100vw - 24px);max-height:90dvh}#authDlg .auth-code-row{grid-template-columns:minmax(0,1fr)}#authDlg #authSendCode{width:100%}}
 @media(max-width:760px){
  #accountDlg.account-dlg{position:fixed;inset:0;width:100vw;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0}
  #accountDlg .acc-shell{height:100dvh;max-height:100dvh}
@@ -2845,6 +2867,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
       <button class="ibtn acc-close" type="button" id="accountClose" aria-label="关闭"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </header>
     <div class="acc-body">
+      <section class="acc-profile" id="accountProfile" aria-live="polite"></section>
       <div class="acc-overview" id="accountOverview" aria-live="polite"></div>
       <div class="acc-layout">
         <section class="acc-panel" aria-label="个人内容">
@@ -2864,6 +2887,24 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
           </section>
         </aside>
       </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="authDlg" aria-labelledby="authTitle">
+  <div class="dlg">
+    <div class="dlg-head"><h2 id="authTitle"></h2><button class="ibtn" type="button" id="authClose" aria-label="Close">×</button></div>
+    <div class="dlg-body">
+      <p class="sub-hint" id="authIntro"></p>
+      <div class="auth-field" id="authEmailField"><label for="authEmail" id="authEmailLabel"></label><input id="authEmail" type="email" inputmode="email" autocomplete="email" maxlength="254"></div>
+      <div class="auth-code-row" id="authCodeField" hidden><div class="auth-field"><label for="authCode" id="authCodeLabel"></label><input id="authCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div><button class="btn" type="button" id="authSendCode"></button></div>
+      <div class="auth-field" id="authNicknameField" hidden><label for="authNickname" id="authNicknameLabel"></label><input id="authNickname" autocomplete="nickname" maxlength="32"></div>
+      <p class="sub-hint auth-status" id="authStatus" role="status" aria-live="polite"></p>
+    </div>
+    <div class="dlg-foot">
+      <button class="btn primary" type="button" id="authVerify"></button>
+      <button class="btn primary" type="button" id="authSaveNickname" hidden></button>
+      <button class="btn danger" type="button" id="authLogout" hidden></button>
     </div>
   </div>
 </dialog>
@@ -4169,7 +4210,8 @@ $('#colTools').addEventListener('click',e=>{
    One feed = one collection (c.feed: {url, home, etag, modified, checked, error, fails, gone}). What arrives is kept as saved links (title, summary, address, date), so search, stars, pins,
    hiding and deleting work as they do for any link; a click goes to the original site. The list lives in this browser. The site only *reads* the feeds for the reader (a page cannot read
    somebody else's feed itself: the directory's /api/feed does, and keeps nothing). A web page cannot update in the background: the update happens while the page is open. */
-const MAX_SUBS=30, FEED_KEEP_LOCAL=200, FEED_KEEP_MAX=500, FEED_FIRST=200, REFRESH_MS=3*3600*1000, REFRESH_CHUNK=10;          // (a subscription keeps its newest 200 articles; a new one asks the service for 200; "更早的" can raise what is kept to 500; a refresh asks for the usual 50 only)
+const MAX_SUBS=30; function subscriptionCap(){ return accountAuth.user&&accountAuth.user.permissions&&accountAuth.user.permissions.subscriptions_unlimited ? Number.MAX_SAFE_INTEGER : MAX_SUBS; }
+const FEED_KEEP_LOCAL=200, FEED_KEEP_MAX=500, FEED_FIRST=200, REFRESH_MS=3*3600*1000, REFRESH_CHUNK=10;          // (a subscription keeps its newest 200 articles; a new one asks the service for 200; "更早的" can raise what is kept to 500; a refresh asks for the usual 50 only)
 const feedKeep = c => Math.max(FEED_KEEP_LOCAL, Math.min(FEED_KEEP_MAX, +c.feed.keep||0));
 let subBusy=false;
 function feedApi(){
@@ -4329,7 +4371,7 @@ function parseOpml(text){
 async function importSubs(list){
   const have=new Set(subCols().map(c=>urlKey(c.feed.url))), ids=[];
   for(const [u,name] of list){
-    const url=httpUrl(u); if(!url || have.has(urlKey(url)) || subCols().length>=MAX_SUBS) continue;
+    const url=httpUrl(u); if(!url || have.has(urlKey(url)) || subCols().length>=subscriptionCap()) continue;
     have.add(urlKey(url));
     const id=addCollection(uniqueColName(name||hostOf(url))); colById(id).feed={url,home:'',etag:'',modified:'',checked:0,error:'',fails:0}; ids.push(id);
   }
@@ -4340,7 +4382,7 @@ async function importSubs(list){
 function takeSubscribeLink(){                                                          // #subscribe=… : the list another device made
   const m=location.hash.match(/^#subscribe=([\w-]+)$/); if(!m) return;
   history.replaceState(null,'',location.pathname+location.search);
-  let list=[]; try{ const raw=JSON.parse(b64u.dec(m[1])); list=(Array.isArray(raw)?raw:[]).slice(0,MAX_SUBS).filter(x=>Array.isArray(x) && httpUrl(x[0])).map(x=>[String(x[0]),String(x[1]||'').slice(0,40)]); }catch(e){}
+  let list=[]; try{ const raw=JSON.parse(b64u.dec(m[1])); list=(Array.isArray(raw)?raw:[]).slice(0,subscriptionCap()).filter(x=>Array.isArray(x) && httpUrl(x[0])).map(x=>[String(x[0]),String(x[1]||'').slice(0,40)]); }catch(e){}
   if(!list.length){ toast(t('feedBadList')); return; }
   if(confirm(t('feedImportAsk',list.length,list.slice(0,6).map(x=>'· '+(x[1]||hostOf(x[0]))).join('\n')+(list.length>6?'\n…':'')))) importSubs(list);
 }
@@ -6317,9 +6359,9 @@ async function recoPlay(id){                                                    
 }
 const cgStat = (type, r) => { if(r && r.cg && r.hub!=='podcastindex') statSend(type,'src',r.id); };          // (anonymous: once a day per reader and source; only the sources of the catalogue)
 async function recoSubscribe(only){                                                                 // `only`: the ids of one source (its own button); without it the whole selection
-  const room=MAX_SUBS-subCols().length, st=recoDone(), all=recoItems(), pick=(Array.isArray(only) ? only.map(id=>all.find(x=>x.id===id)).filter(Boolean) : all.filter(r=>state.recoSel.sub.has(r.id))).filter(r=>!st(r).sub);
+  const room=subscriptionCap()-subCols().length, st=recoDone(), all=recoItems(), pick=(Array.isArray(only) ? only.map(id=>all.find(x=>x.id===id)).filter(Boolean) : all.filter(r=>state.recoSel.sub.has(r.id))).filter(r=>!st(r).sub);
   if(!pick.length) return;
-  if(pick.length>room){ recoMsg(t('recoMaxSubs',MAX_SUBS),true); return; }
+  if(pick.length>room){ recoMsg(t('recoMaxSubs',subscriptionCap()),true); return; }
   let last='', done=0; const failed=[], found=state.q.trim().length>0;
   for(const r of pick){                                                                      // (no await for an ordinary source: nothing waits, as before; a RSSHub route is resolved by the service first)
     let url=r.feed;
@@ -6351,7 +6393,7 @@ async function recoPush(){
 function cgToggle(id){                                                                              // a card pressed in the multi-select mode
   const r=recoItems().find(x=>x.id===id); if(!r || recoDone()(r).sub) return;
   if(state.recoSel.sub.has(id)) state.recoSel.sub.delete(id);
-  else { if(state.recoSel.sub.size+1>MAX_SUBS-subCols().length){ recoMsg(t('recoMaxSubs',MAX_SUBS),true); return; } state.recoSel.sub.add(id); recoMsg(''); }
+  else { if(state.recoSel.sub.size+1>subscriptionCap()-subCols().length){ recoMsg(t('recoMaxSubs',subscriptionCap()),true); return; } state.recoSel.sub.add(id); recoMsg(''); }
   const el=document.querySelector(`.cg-card[data-rid="${CSS.escape(id)}"]`); if(el){ const on=state.recoSel.sub.has(id); el.classList.toggle('sel',on); el.setAttribute('aria-checked',String(on)); const ck=el.querySelector('.cg-chk'); if(ck) ck.classList.toggle('on',on); }
   updateRecoBar();
 }
@@ -6379,7 +6421,7 @@ function cgSet(patch){ Object.assign(state.cg,patch); state.cg.shown=CG_PAGE; st
     if(q('[data-cg-filters]')){ state.cg.filters=!state.cg.filters; renderReco(); return; }
     if(q('[data-cg-clear]')){ LS.set('cgLang',''); cgSet({lang:'', fresh:false, src:'', form:''}); return; }
     if(q('[data-cg-multi]')){ state.cg.multi=!state.cg.multi; if(!state.cg.multi){ state.recoSel.sub.clear(); recoMsg(''); } renderReco(); return; }
-    if(q('[data-cg-selall]')){ const st=recoDone(), room=MAX_SUBS-subCols().length; pane.querySelectorAll('.cg-card').forEach(el=>{ const r=recoItems().find(x=>x.id===el.dataset.rid); if(r && !st(r).sub && !state.recoSel.sub.has(r.id) && state.recoSel.sub.size<room) state.recoSel.sub.add(r.id); }); renderReco(); return; }
+    if(q('[data-cg-selall]')){ const st=recoDone(), room=subscriptionCap()-subCols().length; pane.querySelectorAll('.cg-card').forEach(el=>{ const r=recoItems().find(x=>x.id===el.dataset.rid); if(r && !st(r).sub && !state.recoSel.sub.has(r.id) && state.recoSel.sub.size<room) state.recoSel.sub.add(r.id); }); renderReco(); return; }
     if(q('[data-cg-selnone]')){ state.recoSel.sub.clear(); recoMsg(''); renderReco(); return; }
     if(q('[data-cg-more]')){ state.cg.shown+=CG_PAGE; renderReco(); return; }
     if(q('[data-cg-look]')){ const raw=state.q.trim(); openAdd(null,'sub'); $('#fsUrl').value=raw; fsFind(); return; }
@@ -7700,7 +7742,7 @@ async function bkApply(b, progress){
     const e=cols.find(x=>x.id===c.id) || (furl ? cols.find(x=>x.feed && urlKey(x.feed.url)===urlKey(furl)) : cols.find(x=>!x.feed && !c.feed && x.name.trim().toLowerCase()===name.toLowerCase()));
     const gone=c.feed && Array.isArray(c.feed.gone) ? c.feed.gone.map(String).slice(-400) : [];
     if(e){ remap.set(c.id,e.id); if(e.feed && gone.length) e.feed.gone=[...new Set((e.feed.gone||[]).concat(gone))].slice(-400); continue; }
-    if(c.feed && (!furl || cols.filter(x=>x.feed).length>=MAX_SUBS)) continue;
+    if(c.feed && (!furl || cols.filter(x=>x.feed).length>=subscriptionCap())) continue;
     const ne={id:c.id, name:free(name), at:bkNum(c.at,4e12)||Date.now()};
     if(furl) ne.feed={url:furl, home:httpUrl(c.feed.home)||'', etag:'', modified:'', checked:0, tried:0, error:'', fails:0, gone};          // read again on the next visit
     cols.push(ne); remap.set(c.id,c.id);
@@ -7813,7 +7855,7 @@ async function syncCall(body){
   const a=syncApi(); if(!a) throw new Error(t('syncNoApi'));
   const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),30000);
   try{
-    const r=await fetch(a,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:syncSt.keys.id,auth:syncSt.keys.auth,...body}),signal:ctl.signal});
+    const r=await fetch(a,{method:'POST',headers:{'Content-Type':'application/json'},credentials:'include',body:JSON.stringify({id:syncSt.keys.id,auth:syncSt.keys.auth,...body}),signal:ctl.signal});
     const d=await r.json().catch(()=>null);
     if(!d) throw Object.assign(new Error('HTTP '+r.status),{status:r.status});
     if(!d.ok){ const e=new Error((state.lang==='zh'?d.message:d.message_en)||d.error||'?'); e.status=r.status; e.code=d.error; throw e; }
@@ -8039,6 +8081,7 @@ async function syncEnable(code, joining){
   return true;
 }
 $('#syncStart').addEventListener('click',async()=>{
+  if(!accountAuth.user){ authOpen('login'); return; }
   const code=syncNewCode(); if(!(await syncEnable(code,false))) return;
   $('#syncCodeShow').textContent=code; $('#syncNew').hidden=false; syncMsg(''); syncPanels(); syncUI();
 });
@@ -8403,7 +8446,7 @@ $('#fsGo').addEventListener('click',async ()=>{
   const d=fsFound; if(!d) return;
   try{
     if(d.kind==='feed'){
-      if(subCols().length>=MAX_SUBS){ fsMsg(t('fsMax',MAX_SUBS)); return; }
+      if(subCols().length>=subscriptionCap()){ fsMsg(t('fsMax',subscriptionCap())); return; }
       if(subCols().some(c=>urlKey(c.feed.url)===urlKey(d.feed))){ fsMsg(t('fsDup')); return; }
       const name=uniqueColName(($('#fsName')&&$('#fsName').value.trim())||d.title||hostOf(d.feed)), id=addCollection(name);
       colById(id).feed={url:d.feed,home:d.home||'',etag:'',modified:'',checked:0,error:'',fails:0}; saveCols();
@@ -8437,7 +8480,7 @@ function flushFirst(){ if(!firstQueue.length) return; if(subBusy){ setTimeout(fl
 $('#fsStarterList').addEventListener('click',e=>{
   const b=e.target.closest('[data-st]'); if(!b || b.disabled) return;
   const s=starterShelves().find(x=>x.id===b.dataset.st); if(!s) return;
-  if(subCols().length>=MAX_SUBS){ fsMsg(t('fsMax',MAX_SUBS)); return; }
+  if(subCols().length>=subscriptionCap()){ fsMsg(t('fsMax',subscriptionCap())); return; }
   if(subCols().some(c=>urlKey(c.feed.url)===urlKey(s.feed))){ renderStarter(); return; }
   fsMsg('');
   const id=addCollection(uniqueColName(cut(s.name,40)));
@@ -8454,7 +8497,7 @@ $('#fsOpml').addEventListener('change',async e=>{
   const f=e.target.files&&e.target.files[0]; e.target.value=''; if(!f) return;
   let list=null; try{ list=parseOpml(await f.text()); }catch(err){}
   if(!list||!list.length){ fsMsg(t('feedBadList')); return; }
-  dlg.close(); importSubs(list.slice(0,MAX_SUBS));
+  dlg.close(); importSubs(list.slice(0,subscriptionCap()));
 });
 $('#fsExport').addEventListener('click',()=>{ if(!subCols().length){ toast(t('feedNoneToImport')); return; } exportSubs(); });
 $('#fsCopy').addEventListener('click',()=>{ if(!subCols().length){ toast(t('feedNoneToImport')); return; } copySubsLink(); });
@@ -8929,7 +8972,7 @@ function markDirRead(did){
 /* subscribe to a feed at once (the strip's button): a collection, its first reading queued. -> its id, or '' (limit / already / no service) */
 function subscribeNow(name, feed, home){
   if(!feedApi() || !httpUrl(feed)) return '';
-  if(subCols().length>=MAX_SUBS){ toast(t('fsMax',MAX_SUBS)); return ''; }
+  if(subCols().length>=subscriptionCap()){ toast(t('fsMax',subscriptionCap())); return ''; }
   if(subCols().some(c=>urlKey(c.feed.url)===urlKey(feed))){ toast(t('fsDup')); return ''; }
   const id=addCollection(uniqueColName(cut(name,40))); colById(id).feed={url:feed,home:httpUrl(home)||'',etag:'',modified:'',checked:0,error:'',fails:0}; saveCols();
   firstQueue.push(id); flushFirst(); return id;
@@ -12351,6 +12394,23 @@ async function takeInbox(){
 
 
 /* ================= account center: local saves, likes, reading progress and existing service shortcuts ================= */
+const accountAuth={user:null,configured:false,ready:false,busy:false,mode:'login',codeSent:false,needsNickname:false,status:''};
+const AUTH_I18N={
+ zh:{loginTitle:'邮箱登录',loginIntro:'登录后可跨设备同步书架，并添加不限数量的订阅。验证码 10 分钟内有效。',email:'邮箱地址',code:'邮箱验证码',nickname:'个人昵称',send:'发送验证码',sendAgain:'重新发送',verify:'验证并登录',saveNickname:'保存昵称',editNickname:'修改昵称',logout:'退出登录',member:'已登录',guest:'本机访客',guestHint:'浏览和本地收藏无需登录。登录后可同步书架，订阅不再受 30 个上限限制。',serviceOff:'登录服务尚未配置，暂时不能发送验证码。',serviceBusy:'账户服务暂时不可用，请稍后重试。',sent:'如果邮箱可用，验证码已发送。',needNickname:'这是新账户，请设置昵称后继续。',updated:'昵称已更新。',loggedOut:'已退出登录。',sending:'正在发送…',checking:'正在验证…',saving:'正在保存…',emailFirst:'请先填写邮箱。',codeFirst:'请填写验证码。'},
+ en:{loginTitle:'Email sign in',loginIntro:'Sign in to sync your shelf across devices and add subscriptions without the guest cap. The code expires in 10 minutes.',email:'Email address',code:'Email code',nickname:'Nickname',send:'Send code',sendAgain:'Resend code',verify:'Verify and sign in',saveNickname:'Save nickname',editNickname:'Edit nickname',logout:'Sign out',member:'Signed in',guest:'On this device',guestHint:'Browse and save locally without an account. Sign in to sync your shelf and remove the 30-subscription cap.',serviceOff:'Sign-in is not configured yet, so codes cannot be sent.',serviceBusy:'Account service is temporarily unavailable. Try again shortly.',sent:'If the address can receive mail, a code has been sent.',needNickname:'This is a new account. Choose a nickname to continue.',updated:'Nickname updated.',loggedOut:'You have signed out.',sending:'Sending…',checking:'Checking…',saving:'Saving…',emailFirst:'Enter your email first.',codeFirst:'Enter the code.'}
+};
+const authT=k=>(AUTH_I18N[state.lang]||AUTH_I18N.zh)[k]||AUTH_I18N.zh[k]||k;
+function authApi(){const d=state.dirData||{},own=String(d.auth_api||''),s=String(d.submit_api||''),a=own||(/\/submit\/?$/.test(s)?s.replace(/\/submit\/?$/,'/auth'):'');return /^https:\/\//.test(a)||/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(a)?a:'';}
+async function authFetch(payload){const a=authApi();if(!a)throw new Error(authT('serviceOff'));const r=await fetch(a,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({...payload,lang:state.lang})});const d=await r.json().catch(()=>null);if(!d)throw new Error(authT('serviceBusy'));if(!r.ok||!d.ok){const e=new Error((state.lang==='zh'?d.message:d.message_en)||authT('serviceBusy'));e.code=d.error;throw e;}return d;}
+async function authInit(){accountAuth.ready=false;accountAuth.configured=false;accountAuth.user=null;const a=authApi();if(!a){accountAuth.ready=true;authProfileRender();return;}try{const health=await fetch(a,{cache:'no-store'}),hd=await health.json();accountAuth.configured=!!(health.ok&&hd&&hd.configured);if(accountAuth.configured){const r=await fetch(a+'?action=me',{cache:'no-store',credentials:'include'}),d=await r.json();accountAuth.user=d&&d.ok?d.user:null;}}catch(e){accountAuth.configured=false;}accountAuth.ready=true;if($('#accountDlg')&&$('#accountDlg').open)accountRender();else authProfileRender();syncUI();}
+function authProfileRender(){const root=$('#accountProfile');if(!root)return;const u=accountAuth.user;if(u){root.innerHTML='<div class="acc-profile-main"><span class="acc-avatar" aria-hidden="true">'+esc((u.nickname||'U').slice(0,1))+'</span><span class="acc-profile-copy"><b>'+esc(u.nickname||authT('member'))+'</b><small>'+esc(u.email||'')+' · '+esc(authT('member'))+'</small></span></div><div class="acc-profile-actions"><button class="btn" type="button" data-auth-profile="nickname">'+esc(authT('editNickname'))+'</button><button class="btn" type="button" data-auth-profile="logout">'+esc(authT('logout'))+'</button></div>';}else{root.innerHTML='<div class="acc-profile-main"><span class="acc-avatar" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c.8-3.5 3.2-5.3 7-5.3s6.2 1.8 7 5.3"/></svg></span><span class="acc-profile-copy"><b>'+esc(authT('guest'))+'</b><small>'+esc(authT('guestHint'))+'</small></span></div>'+(accountAuth.configured?'':'<small class="acc-auth-note">'+esc(authT('serviceOff'))+'</small>')+'<div class="acc-profile-actions"><button class="btn primary" type="button" data-auth-profile="login"'+(accountAuth.configured?'':' disabled')+'>'+esc(authT('loginTitle'))+'</button></div>';} }
+function authDialogRender(){const mode=accountAuth.mode,login=mode==='login';$('#authTitle').textContent=login?authT('loginTitle'):authT('editNickname');$('#authIntro').textContent=login?(accountAuth.configured?authT('loginIntro'):authT('serviceOff')):'';$('#authEmailLabel').textContent=authT('email');$('#authCodeLabel').textContent=authT('code');$('#authNicknameLabel').textContent=authT('nickname');$('#authEmailField').hidden=!login;$('#authCodeField').hidden=!login||!accountAuth.codeSent;$('#authNicknameField').hidden=login?!accountAuth.needsNickname:false;$('#authSendCode').textContent=accountAuth.codeSent?authT('sendAgain'):authT('send');$('#authSendCode').disabled=accountAuth.busy||!accountAuth.configured;$('#authVerify').hidden=!login;$('#authVerify').textContent=accountAuth.busy?authT('checking'):authT('verify');$('#authVerify').disabled=accountAuth.busy||!accountAuth.configured||(login&&!accountAuth.codeSent);$('#authSaveNickname').hidden=login;$('#authSaveNickname').textContent=accountAuth.busy?authT('saving'):authT('saveNickname');$('#authLogout').hidden=login;$('#authLogout').textContent=authT('logout');$('#authStatus').textContent=accountAuth.status;$('#authEmail').disabled=accountAuth.busy;$('#authCode').disabled=accountAuth.busy;$('#authNickname').disabled=accountAuth.busy;if(mode==='nickname')$('#authNickname').value=accountAuth.user&&accountAuth.user.nickname||'';}
+function authOpen(mode){accountAuth.mode=mode||'login';accountAuth.busy=false;accountAuth.status='';if(accountAuth.mode==='login'){accountAuth.codeSent=false;accountAuth.needsNickname=false;$('#authEmail').value='';$('#authCode').value='';$('#authNickname').value='';}authDialogRender();$('#authDlg').showModal();if(accountAuth.mode==='login')$('#authEmail').focus();else $('#authNickname').focus();}
+async function authSendCode(){if(accountAuth.busy)return;const email=$('#authEmail').value.trim();if(!email){accountAuth.status=authT('emailFirst');authDialogRender();return;}accountAuth.busy=true;accountAuth.status=authT('sending');authDialogRender();try{const d=await authFetch({action:'send_code',email});accountAuth.codeSent=true;accountAuth.status=d.message||authT('sent');$('#authCode').focus();}catch(e){accountAuth.status=e.message;}finally{accountAuth.busy=false;authDialogRender();}}
+async function authVerify(){if(accountAuth.busy)return;const email=$('#authEmail').value.trim(),code=$('#authCode').value.trim();if(!email||!code){accountAuth.status=!email?authT('emailFirst'):authT('codeFirst');authDialogRender();return;}if(accountAuth.needsNickname&&!$('#authNickname').value.trim()){accountAuth.status=authT('needNickname');authDialogRender();$('#authNickname').focus();return;}accountAuth.busy=true;accountAuth.status=authT('checking');authDialogRender();try{const d=await authFetch({action:'verify',email,code,...(accountAuth.needsNickname?{nickname:$('#authNickname').value.trim()}:{})});if(d.needs_nickname){accountAuth.needsNickname=true;accountAuth.status=authT('needNickname');}else if(d.user){accountAuth.user=d.user;accountAuth.status='';accountAuth.ready=true;$('#authDlg').close();accountRender();syncUI();toast(state.lang==='zh'?'登录成功':'Signed in');}}catch(e){accountAuth.status=e.message;}finally{accountAuth.busy=false;authDialogRender();}}
+async function authSaveNickname(){if(accountAuth.busy)return;const nickname=$('#authNickname').value.trim();if(!nickname){accountAuth.status=authT('nickname')+' required';authDialogRender();return;}accountAuth.busy=true;accountAuth.status=authT('saving');authDialogRender();try{const d=await authFetch({action:'update_nickname',nickname});accountAuth.user=d.user;accountAuth.status='';$('#authDlg').close();accountRender();toast(authT('updated'));}catch(e){accountAuth.status=e.message;}finally{accountAuth.busy=false;authDialogRender();}}
+async function authLogout(){if(accountAuth.busy)return;accountAuth.busy=true;accountAuth.status='';authDialogRender();try{await authFetch({action:'logout'});accountAuth.user=null;$('#authDlg').close();accountRender();syncUI();toast(authT('loggedOut'));}catch(e){accountAuth.status=e.message;}finally{accountAuth.busy=false;if($('#authDlg').open)authDialogRender();}}
+
 const ACC_I18N={
  zh:{open:'个人空间',title:'个人空间',subtitle:'当前设备上的收藏、阅读进度和订阅更新。开启同步后可在设备间使用。',local:'本机资料',saved:'收藏',liked:'喜欢',continue:'继续阅读',unread:'未读更新',allTypes:'全部类型',emptySaved:'还没有收藏内容。浏览卡片时点星标即可收藏。',emptyLiked:'喜欢的内容会显示在这里。',emptyContinue:'有阅读进度的书籍和文章会显示在这里。',all:'全部',book:'书籍 / PDF',article:'文章 / 笔记',audio:'音频',video:'视频',web:'网页',image:'图集',remove:'取消收藏',openItem:'打开',readItem:'继续阅读',playItem:'播放',noticeTitle:'订阅更新',noneUnread:'目前没有未读订阅。',tools:'偏好与帮助',sync:'同步设置',syncOn:'已开启',syncOff:'未开启',theme:'主题',lang:'界面语言',feedback:'意见反馈',feedbackOff:'暂不可用',feedbackReady:'告诉我们你的想法',deviceOnly:'内容保存在当前浏览器；可在同步设置中连接其他设备。',syncStatusOn:'同步已开启，可管理设备与同步码。',langAuto:'跟随系统',zhLang:'中文',enLang:'English',light:'浅色',dark:'深色',cloud:'云红',autoTheme:'自动',noticeFrom:'订阅',progress:'已读',feedbackUnavailable:'反馈服务暂不可用。',syncUnavailable:'同步服务暂不可用。'},
  en:{open:'My space',title:'My space',subtitle:'Your saved items, reading progress and subscription updates on this device. Sync can connect your devices.',local:'On this device',saved:'Saved',liked:'Liked',continue:'Continue reading',unread:'Unread updates',allTypes:'All types',emptySaved:'Nothing saved yet. Tap the star on a card to save it.',emptyLiked:'Items you like will appear here.',emptyContinue:'Books and articles with reading progress will appear here.',all:'All',book:'Books / PDF',article:'Articles / Notes',audio:'Audio',video:'Video',web:'Web pages',image:'Galleries',remove:'Remove save',openItem:'Open',readItem:'Continue',playItem:'Play',noticeTitle:'Subscription updates',noneUnread:'No unread subscription items.',tools:'Preferences & help',sync:'Sync settings',syncOn:'On',syncOff:'Off',theme:'Theme',lang:'Interface language',feedback:'Feedback',feedbackOff:'Unavailable',feedbackReady:'Share an idea',deviceOnly:'Items stay in this browser. Use Sync settings to connect another device.',syncStatusOn:'Sync is on. Manage your devices and sync code.',langAuto:'Follow system',zhLang:'中文',enLang:'English',light:'Light',dark:'Dark',cloud:'Cloud red',autoTheme:'Auto',noticeFrom:'Subscription',progress:'Read',feedbackUnavailable:'Feedback is temporarily unavailable.',syncUnavailable:'Sync is temporarily unavailable.'}
@@ -12407,6 +12467,7 @@ function accountCard(x){
 }
 function accountNoticeRows(){return state.items.filter(it=>it.unread&&!isHidden(it)).sort((a,b)=>(b.added||0)-(a.added||0));}
 function accountRender(){
+ authProfileRender();
  const saved=accountSavedItems(),liked=accountLikedItems(),cont=accountContinueItems(),unread=accountNoticeRows();
  $('#accountTitle').textContent=accT('title');$('#accountOpenLabel').textContent=accT('open');$('#accountClose').setAttribute('aria-label',state.lang==='zh'?'关闭':'Close');$('#accountTypeFilter').setAttribute('aria-label',accT('allTypes'));
  $('#accountSubtitle').textContent=accT('subtitle')+' · '+accT('local');
@@ -12435,6 +12496,14 @@ function accountRender(){
 }
 function accountOpen(){document.body.classList.remove('drawer');accountType='all';accountRender();const d=$('#accountDlg');if(!d.open)d.showModal();}
 $('#accountOpenBtn').addEventListener('click',accountOpen);
+$('#accountProfile').addEventListener('click',e=>{const b=e.target.closest('[data-auth-profile]');if(!b)return;const action=b.dataset.authProfile;if(action==='login')authOpen('login');else if(action==='nickname')authOpen('nickname');else if(action==='logout')authLogout();});
+$('#authClose').addEventListener('click',()=>$('#authDlg').close());
+$('#authSendCode').addEventListener('click',authSendCode);
+$('#authVerify').addEventListener('click',authVerify);
+$('#authSaveNickname').addEventListener('click',authSaveNickname);
+$('#authLogout').addEventListener('click',authLogout);
+$('#authCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();authVerify();}});
+$('#authNickname').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();accountAuth.mode==='nickname'?authSaveNickname():authVerify();}});
 $('#accountClose').addEventListener('click',()=>$('#accountDlg').close());
 $('#accountDlg').addEventListener('click',e=>{
  const d=$('#accountDlg');if(e.target===d){d.close();return;}
@@ -12468,7 +12537,7 @@ window.addEventListener('languagechange',()=>{if($('#accountDlg').open)accountRe
   await loadAll();
   plRestore();
   takeInbox().catch(()=>{});                                          // something shared to this app from another app, if there is
-  (state.dirCfg ? loadDirectory() : Promise.resolve()).then(()=>{ loadReco(); takeSubscribeLink(); refreshSubs(); syncInit(); setTimeout(introBoot,500); }).catch(()=>{});      // also in my own shelf: the directory tells which of my pages are in it, where posts are sent, and where subscriptions are read
+  (state.dirCfg ? loadDirectory() : Promise.resolve()).then(()=>{ loadReco(); takeSubscribeLink(); refreshSubs(); syncInit(); authInit(); setTimeout(introBoot,500); }).catch(()=>{});      // also in my own shelf: the directory tells which of my pages are in it, where posts are sent, and where subscriptions are read
   const m=location.hash.match(/^#read\/(.+)$/);
   if(m){ const id=decodeURIComponent(m[1]); history.replaceState(null,'',location.pathname+location.search); openReader(id); }
 })();
