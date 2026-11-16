@@ -1,6 +1,6 @@
 # SEO 页面渲染与抓取修复（2026-11-13）
 
-状态：待合并
+状态：已合并到 master（81d0871），未部署
 
 ## 1. 任务清单（用户）
 
@@ -15,7 +15,7 @@
 
 | 任务 | 负责 | 分支 / worktree | 会改的文件 | 不许碰 |
 |---|---|---|---|---|
-| 允许 Googlebot 读取页面数据资源，并核对 SEO 构建产物 | Codex | `codex/seo-rendering` · `E:\\Ztree\\wt\\codex-seo-rendering` | `seo.py` | `index.html`、`manifest.js`、`manifest.json`、Vercel 配置、Search Console 账户、线上部署 |
+| 修复 manifest 抓取并优化全站公开页面 SEO | Codex | `codex/seo-rendering` · `E:\\Ztree\\wt\\codex-seo-rendering` | `index.html`（仅 metadata）、`seo.py`、本规划文件 | `manifest.js`、`manifest.json`、Vercel 配置、Search Console 账户、线上部署 |
 
 ### 接口约定
 
@@ -30,7 +30,7 @@
 - 验证 `dist/robots.txt` 不再禁止 manifest 资源，且仍包含正确的 Sitemap 地址。
 - 验证 Sitemap 中包含首页、`/discover/` 等规范地址，不包含 manifest 资源，且 sitemap 检查通过。
 - 检查生成的首页与 Discover HTML 保留页面标题、描述和 canonical。
-- 提供本地预览与检查结果；GSC 的线上渲染检查须在部署后由用户执行，不在本任务中部署或合并。
+- 提供本地预览与检查结果；本任务合并但不部署，GSC 的线上渲染检查须在部署后由用户执行。
 
 ### 端口
 
@@ -48,13 +48,13 @@
 
 - 已完成只读审计：SEO 生成器屏蔽了页面依赖的 `manifest.js` 与 `manifest.json`。
 - 已在 `seo.py` 移除对 `/manifest.js`、`/manifest.json` 的 robots 屏蔽；两者仍未加入 Sitemap。`python build_index.py --keep-dates --seo --site-url https://books.zhitree.cn` 在隔离副本通过，sitemap 校验和 canonical/robots 定向核验均通过。`converted/` 用户数据未改动。
-- 本地预览：`http://127.0.0.1:8913/robots.txt`、`http://127.0.0.1:8913/discover/`。GSC 线上验证待部署后执行。
+- 本地预览：`http://127.0.0.1:8915/`。GSC 线上验证待部署后执行。
 
 ## 4. 合并记录
 
-- 合并顺序：待用户决定。
-- 合并后的测试结果：待定。
-- 删除的分支和 worktree：待定。
+- 合并顺序：Codex 分支先同步最新 master，再于 2026-11-16 快进合并；合并后 master 为 `81d0871`。
+- 合并后的测试结果：隔离构建 21 个 sitemap URL 通过；20 个 HTML Sitemap 页面均有 title、description、canonical；栏目 canonical/robots/Sitemap 校验通过；首页弹窗逻辑保持不变。
+- 删除的分支和 worktree：待清理。
 
 
 ## 5. 用户确认的扩展范围（2026-11-13）
