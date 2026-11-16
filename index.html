@@ -2341,6 +2341,11 @@ body.dir-listen .ctl-box,body.dir-hot .ctl-box,body.dir-audio .ctl-box{display:n
 #accountDlg .acc-auth-note{display:block;margin-top:3px;color:var(--muted);font-size:11px;line-height:1.35}
 #accountDlg .acc-profile-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex:none}
 #accountDlg .acc-profile-actions .btn{min-height:36px;padding:0 11px;font-size:12px}
+#accountDlg .acc-profile-side{display:grid;justify-items:end;gap:7px;min-width:0}
+#accountDlg .acc-preview-control{display:grid;justify-items:end;gap:3px;color:var(--muted);font-size:11px}
+#accountDlg .acc-preview-control label{display:flex;align-items:center;gap:6px}
+#accountDlg .acc-preview-control select{min-height:30px;padding:3px 8px;border:1px solid var(--rule);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit}
+#accountDlg .acc-preview-control small{font-size:10.5px}
 #authDlg{width:min(460px,calc(100vw - 28px));max-width:none;border-radius:16px}
 #authDlg .dlg{width:100%;max-width:none}
 #authDlg .auth-field{display:grid;gap:5px;margin:12px 0}
@@ -2353,7 +2358,7 @@ body.dir-listen .ctl-box,body.dir-hot .ctl-box,body.dir-audio .ctl-box{display:n
 #authDlg .dlg-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 #authDlg .dlg-head h2{margin:0}
 #authDlg .dlg-foot{flex-wrap:wrap}
-@media(max-width:760px){#accountDlg .acc-profile{align-items:flex-start;flex-direction:column;padding:11px}#accountDlg .acc-profile-actions{width:100%;justify-content:flex-start}#authDlg{width:calc(100vw - 24px);max-height:90dvh}#authDlg .auth-code-row{grid-template-columns:minmax(0,1fr)}#authDlg #authSendCode{width:100%}}
+@media(max-width:760px){#accountDlg .acc-profile{align-items:flex-start;flex-direction:column;padding:11px}#accountDlg .acc-profile-actions{width:100%;justify-content:flex-start}#accountDlg .acc-profile-side{width:100%;justify-items:start}#accountDlg .acc-preview-control{justify-items:start}#authDlg{width:calc(100vw - 24px);max-height:90dvh}#authDlg .auth-code-row{grid-template-columns:minmax(0,1fr)}#authDlg #authSendCode{width:100%}}
 @media(max-width:760px){
  #accountDlg.account-dlg{position:fixed;inset:0;width:100vw;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0}
  #accountDlg .acc-shell{height:100dvh;max-height:100dvh}
@@ -3231,7 +3236,7 @@ const I18N = {
     payTitle:'你觉得这个功能值得付费吗？', payText:'你已经用了一会儿了。目前同步是免费的，同步书单、链接、订阅和少量文本。我们在考虑：如果以后加上“大文件同步”（PDF 等，空间更大），你愿意付费使用吗？',
     payNote:'你的回答只会作为一个匿名计数发给同步服务，不含任何能认出你的信息，也不会再用来打扰你。', payYes:'愿意', payNo:'不愿意', payLater:'以后再问我', payThanks:'谢谢，已记下。',
     fullText:'全文', readOriginal:'阅读原文', contentCut:'这篇较长，这里只保存了前面一部分，全文请打开原文。',
-    saveThis:'保存这一篇', saveHtml:'下载网页（HTML）', savePdf:'打印 / 存为 PDF', printFail:'这一页现在不能打印',
+    saveThis:'保存这一篇', saveHtml:'下载网页（HTML，付费会员）', savePdf:'打印 / 存为 PDF（付费会员）', printFail:'这一页现在不能打印',
     introTitle:'这是什么？', introLink:'这是什么', introMore:'看图文教程', introClose:'知道了',
     introQ1:'它是什么：', introA1:'一个放在浏览器里的阅读书架：读 PDF、Markdown、HTML，收藏你自己的文件，订阅喜欢的博客。不用注册。',
     introQ2:'东西存在哪：', introA2:'站点自带的书由站长发布在网站上；你添加的文件、订阅和阅读进度只存在你自己的浏览器里，不会上传。',
@@ -3431,7 +3436,7 @@ const I18N = {
     payTitle:'Is this worth paying for?', payText:'You have been here a while. Sync is free for now: your list, links, subscriptions and a little text. We are wondering: if “large-file sync” (PDFs and more, with more room) were added later, would you pay for it?',
     payNote:'Your answer goes to the sync service only as an anonymous count, with nothing that could identify you, and it is not used to pester you.', payYes:'Yes, I would', payNo:'No', payLater:'Ask me later', payThanks:'Thank you, noted.',
     fullText:'Full text', readOriginal:'Read the original', contentCut:'This one is long: only the first part is kept here. Open the original for all of it.',
-    saveThis:'Save this one', saveHtml:'Download as a web page (HTML)', savePdf:'Print / save as PDF', printFail:'This page cannot be printed right now',
+    saveThis:'Save this one', saveHtml:'Download as a web page (paid)', savePdf:'Print / save as PDF (paid)', printFail:'This page cannot be printed right now',
     introTitle:'What is this?', introLink:'What is this?', introMore:'Read the guide', introClose:'Got it',
     introQ1:'What it is:', introA1:'A reading shelf in your browser: read PDF, Markdown and HTML, keep your own files, follow the blogs you like. No sign-up.',
     introQ2:'Where things are kept:', introA2:'The site’s own books are published by the site owner. The files you add, your subscriptions and your reading places stay in your own browser and are never uploaded.',
@@ -5541,8 +5546,8 @@ function applyReader(){
 function saveReader(){ LS.set('reader',state.rs); applyReader(); eyeSync(); rbSync(); }
 function syncSave(){ const doc=state.rkind==='doc'; $('#rSaveHtml').hidden=!doc; $('#rSaveNote').hidden=doc; }          // a page shown as it is can only be printed; a PDF is the browser's own (the button is off then)
 const saveName = () => { const it=itemById(state.readingId); return String((it&&it.title)||'article').replace(/[\\/:*?"<>|\u0000-\u001f]+/g,' ').replace(/\s+/g,' ').trim().slice(0,80)||'article'; };
-$('#rSaveHtml').addEventListener('click',()=>{ const fd=frameDoc(); if(!fd) return toast(t('printFail')); bkDownload(new Blob(['<!DOCTYPE html>\n'+fd.d.documentElement.outerHTML],{type:'text/html;charset=utf-8'}), saveName()+'.html'); closePanels(); });
-$('#rPrint').addEventListener('click',()=>{ const fd=frameDoc(); if(!fd) return toast(t('printFail')); closePanels(); try{ fd.w.focus(); fd.w.print(); }catch(e){ toast(t('printFail')); } });
+$('#rSaveHtml').addEventListener('click',()=>{ if(!authRequire('material_download')) return; const fd=frameDoc(); if(!fd) return toast(t('printFail')); bkDownload(new Blob(['<!DOCTYPE html>\n'+fd.d.documentElement.outerHTML],{type:'text/html;charset=utf-8'}), saveName()+'.html'); closePanels(); });
+$('#rPrint').addEventListener('click',()=>{ if(!authRequire('material_download')) return; const fd=frameDoc(); if(!fd) return toast(t('printFail')); closePanels(); try{ fd.w.focus(); fd.w.print(); }catch(e){ toast(t('printFail')); } });
 const PANELS={toc:['#rTocPanel','#readerToc'], save:['#rSavePanel','#readerSave'], tr:['#trMenu','#readerTrans']};
 const tocDocked = () => matchMedia('(min-width:1200px)').matches && !!LS.get('tocPin',0);                  // the contents / chapters panel stays at the left of the page (a wide screen, when the reader pinned it)
 const panelsOpen = () => Object.values(PANELS).some(p=>!$(p[0]).hidden && !(p[0]==='#rTocPanel' && tocDocked()));
@@ -5868,7 +5873,7 @@ const trPKey = (to,sha) => 'https://translate.cache/p/'+to+'/'+sha;
 async function trCacheGetMany(to,shas){ try{ const c=await caches.open(TR_PCACHE); return await Promise.all(shas.map(async s=>{ const r=await c.match(trPKey(to,s)); return r ? await r.text() : null; })); }catch(e){ return shas.map(()=>null); } }
 async function trCachePutMany(to,pairs){ try{ const c=await caches.open(TR_PCACHE); await Promise.all(pairs.map(([s,x])=>c.put(trPKey(to,s),new Response(x)))); const ks=await c.keys(); if(ks.length>TR_PKEEP) for(let i=0;i<ks.length-TR_PKEEP+300;i++) await c.delete(ks[i]); }catch(e){} }
 async function trCall(api,to,texts){
-  const r=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({to,from:'auto',texts}),credentials:'omit'});
+  const r=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({to,from:'auto',texts}),credentials:'include'});
   const d=await r.json().catch(()=>null);
   if(!d || !d.ok){ const e=new Error((d && (state.lang==='zh' ? d.message : d.message_en || d.message)) || 'HTTP '+r.status); e.code=(d&&d.error)||''; throw e; }
   if(!Array.isArray(d.texts) || d.texts.length!==texts.length) throw new Error('?');
@@ -6609,7 +6614,7 @@ Object.assign(I18N.zh,{
   glSubbed:'✓ 已订阅这个风格', glLike:'喜欢', glLiked:'取消喜欢', glFrom:'来自', glHome:'图集', glHomeMore:'看更多图集 ›', qGallery:'图集', qp_gallery:'搜图集：风格或关键词，比如 山、二次元、极简',
   glMatureOn:'显示成人内容（18+）', glMatureOff:'隐藏成人内容', glMatureAsk:'成人内容（18+）包括擦边的写真、泳装等，不含露骨内容。确认你已满 18 岁并愿意看吗？（只记在这台设备上，随时可以关闭。）', glMatureNone:'这一类内容暂时读不出来。',
   glSort:'排序', glSortHot:'热度', glSortNew:'最新', glMine:'我喜欢的', glMineNone:'还没有喜欢的图。点图上的 ♥，就会放到这里（只存在这台设备上）。',
-  glDownload:'下载', glHd:'高清', glHdLoading:'加载中…', glHdOn:'高清 ✓', glHdFail:'高清图没加载出来，你的网络可能连不上它的来源站。',glHdRetry:'重试',glHdSource:'去原站看', glHdBtn:'下载高清（需登录）', glHdLocked:'高清原图要登录后才能下载（还没开放）。点“高清”可以先看大图。', glDownloaded:'已开始下载。', glSaveHint:'已在新页面打开：长按或右键保存。',
+  glDownload:'下载', glHd:'高清', glHdLoading:'加载中…', glHdOn:'高清 ✓', glHdFail:'高清图没加载出来，你的网络可能连不上它的来源站。',glHdRetry:'重试',glHdSource:'去原站看', glHdBtn:'下载高清（需登录）', glHdBtnMember:'下载高清', glHdLocked:'登录会员可下载高清原图。', glDownloaded:'已开始下载。', glSaveHint:'已在新页面打开：长按或右键保存。',
   glQ_4k:'4K', glQ_2k:'2K', glQ_hd:'高清', glQ_std:'标准', glStatViews:n=>`${n} 人看过`, glStatDl:n=>`${n} 次下载`, glStatLikes:n=>`${n} 个喜欢`
 });
 Object.assign(I18N.en,{
@@ -6618,7 +6623,7 @@ Object.assign(I18N.en,{
   glSubbed:'✓ Subscribed to this style', glLike:'Like', glLiked:'Take the like back', glFrom:'from', glHome:'Galleries', glHomeMore:'More galleries ›', qGallery:'Galleries', qp_gallery:'Search galleries: a style or a word, such as mountain, anime, minimal',
   glMatureOn:'Show adult content (18+)', glMatureOff:'Hide adult content', glMatureAsk:'Adult content (18+) means suggestive pictures such as glamour and swimwear; nothing explicit. Are you 18 or older, and do you want to see it? (Kept on this device only; you can switch it off at any time.)', glMatureNone:'This kind of content cannot be read right now.',
   glSort:'Sort', glSortHot:'Hot', glSortNew:'Newest', glMine:'My likes', glMineNone:'No likes yet. Press ♥ on a picture and it is kept here (on this device only).',
-  glDownload:'Download', glHd:'HD', glHdLoading:'Loading…', glHdOn:'HD ✓', glHdFail:'The HD picture could not be loaded; your network may not reach its source.',glHdRetry:'Try again',glHdSource:'See it at the source', glHdBtn:'Download HD (sign in)', glHdLocked:'High-definition originals can be downloaded after signing in (not open yet). Press “HD” to look at it big meanwhile.', glDownloaded:'The download has started.', glSaveHint:'Opened in a new page: press and hold, or right-click, to save.',
+  glDownload:'Download', glHd:'HD', glHdLoading:'Loading…', glHdOn:'HD ✓', glHdFail:'The HD picture could not be loaded; your network may not reach its source.',glHdRetry:'Try again',glHdSource:'See it at the source', glHdBtn:'Download HD (sign in)', glHdBtnMember:'Download HD', glHdLocked:'Sign in to download the high-resolution original.', glDownloaded:'The download has started.', glSaveHint:'Opened in a new page: press and hold, or right-click, to save.',
   glQ_4k:'4K', glQ_2k:'2K', glQ_hd:'HD', glQ_std:'Standard', glStatViews:n=>`${n} views`, glStatDl:n=>`${n} downloads`, glStatLikes:n=>`${n} likes`
 });
 const glUrl = f => { const b=poolBase(); try{ return b ? new URL('gallery/'+f, b).href : ''; }catch(e){ return ''; } };
@@ -6836,7 +6841,7 @@ function glViewSync(){
   const row=x.f && !x.m ? recoItems().find(r=>r.id==='gal-'+x.f) : null, subbed=row ? recoDone()(row).sub : !!x.f && subCols().some(c=>urlKey(c.feed.url)===urlKey(glFeedUrl(x.f,x.m))), liked=!!G.likes[x.id];
   const b=$('#glSub'); b.hidden=!x.f || !feedApi(); b.textContent=subbed ? t('glSubbed') : t('glSub'); b.setAttribute('aria-pressed',String(subbed));
   const l=$('#glLike'); l.textContent=liked ? '♥' : '♡'; l.setAttribute('aria-pressed',String(liked)); l.title=t(liked?'glLiked':'glLike'); l.setAttribute('aria-label',t(liked?'glLiked':'glLike'));
-  const hd=glIsHD(x), dl=$('#glDl'); dl.innerHTML=(hd ? GL_ICON.lock : GL_ICON.dl)+`<span>${esc(t(hd ? 'glHdBtn' : 'glDownload'))}</span>`; dl.classList.toggle('locked',hd); dl.dataset.hd=hd ? '1' : '';
+  const hd=glIsHD(x), hdAllowed=authHas('image_hd_download'), dl=$('#glDl'), label=hd?(hdAllowed?'glHdBtnMember':'glHdBtn'):'glDownload'; dl.innerHTML=(hd&&!hdAllowed?GL_ICON.lock:GL_ICON.dl)+'<span>'+esc(t(label))+'</span>'; dl.classList.toggle('locked',hd&&!hdAllowed); dl.dataset.hd=hd ? '1' : '';
   const h=state.heat && state.heat.pictures && state.heat.pictures[x.id], bits=[];
   if(h && h.o>=GL_STAT_MIN) bits.push(`<span>${GL_ICON.eye}${esc(t('glStatViews',kfmt(h.o)))}</span>`);
   if(h && h.dl>=GL_STAT_MIN) bits.push(`<span>${GL_ICON.dl}${esc(t('glStatDl',kfmt(h.dl)))}</span>`);
@@ -6864,16 +6869,18 @@ function glHdShow(){                                                            
   const tries=[viaRelay, x.hd].filter((u,k,a)=>u && a.indexOf(u)===k); let ti=0;
   im.onload=()=>end(true); im.onerror=()=>{ if(over) return; if(++ti<tries.length){ im.src=tries[ti]; return; } end(false); }; im.src=tries[0];
 }
-async function glDownload(){                                                                         // a standard picture can be saved; a high-definition one is for readers who are signed in (not there yet): the button says so
+async function glDownload(){
   const G=state.gl, x=G.list[G.view]; if(!x) return;
-  if(glIsHD(x)){ toast(t('glHdLocked')); return; }
+  const hd=glIsHD(x); if(hd&&!authRequire('image_hd_download')) return;
   statSend('dl','pic',x.id); glBump(x.id,'dl',1);
-  const sized=glSized(x), std=sized || glImg(x.mid), ext=sized ? 'jpg' : (String(x.mid).split('?')[0].match(/\.(jpe?g|png|webp|gif)$/i)||['','jpg'])[1].toLowerCase(), name=x.id+'.'+ext;          // (what is saved is the standard picture the viewer shows)
+  const sized=glSized(x), std=sized || glImg(x.mid), target=hd?x.hd:std;
+  const ext=String(target).split('?')[0].match(/\.(jpe?g|png|webp|gif)$/i);
+  const name=x.id+'.'+(sized?'jpg':(ext?ext[1].toLowerCase():'jpg'));
   try{
-    const r=await fetch(std,{mode:'cors',referrerPolicy:'no-referrer',credentials:'omit'}); if(!r.ok) throw new Error(r.status);
+    const r=await fetch(target,{mode:'cors',referrerPolicy:'no-referrer',credentials:'omit'}); if(!r.ok) throw new Error(r.status);
     const blob=await r.blob(), a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000);
     toast(t('glDownloaded'));
-  }catch(e){ window.open(std,'_blank','noopener'); toast(t('glSaveHint')); }                       // (a host that does not allow another site to read its pictures: the picture opens in a page of its own to be saved from)
+  }catch(e){ window.open(target,'_blank','noopener'); toast(t('glSaveHint')); }
   glViewSync();
 }
 async function glSubscribe(){                                                                       // the same button again unsubscribes (the catalogue knows the gallery as a source: gal-<feed>)
@@ -8081,7 +8088,7 @@ async function syncEnable(code, joining){
   return true;
 }
 $('#syncStart').addEventListener('click',async()=>{
-  if(!accountAuth.user){ authOpen('login'); return; }
+  if(accountAuth.preview){ toast(state.lang==='zh'?'本地预览账户不会创建真实同步空间。':'The preview account cannot create a real sync vault.'); return; } if(!accountAuth.user){ authOpen('login'); return; }
   const code=syncNewCode(); if(!(await syncEnable(code,false))) return;
   $('#syncCodeShow').textContent=code; $('#syncNew').hidden=false; syncMsg(''); syncPanels(); syncUI();
 });
@@ -12394,22 +12401,66 @@ async function takeInbox(){
 
 
 /* ================= account center: local saves, likes, reading progress and existing service shortcuts ================= */
-const accountAuth={user:null,configured:false,ready:false,busy:false,mode:'login',codeSent:false,needsNickname:false,status:''};
+const accountAuth={user:null,configured:false,ready:false,busy:false,mode:'login',codeSent:false,needsNickname:false,status:'',preview:false,previewRole:''};
 const AUTH_I18N={
  zh:{loginTitle:'邮箱登录',loginIntro:'登录后可跨设备同步书架，并添加不限数量的订阅。验证码 10 分钟内有效。',email:'邮箱地址',code:'邮箱验证码',nickname:'个人昵称',send:'发送验证码',sendAgain:'重新发送',verify:'验证并登录',saveNickname:'保存昵称',editNickname:'修改昵称',logout:'退出登录',member:'已登录',guest:'本机访客',guestHint:'浏览和本地收藏无需登录。登录后可同步书架，订阅不再受 30 个上限限制。',serviceOff:'登录服务尚未配置，暂时不能发送验证码。',serviceBusy:'账户服务暂时不可用，请稍后重试。',sent:'如果邮箱可用，验证码已发送。',needNickname:'这是新账户，请设置昵称后继续。',updated:'昵称已更新。',loggedOut:'已退出登录。',sending:'正在发送…',checking:'正在验证…',saving:'正在保存…',emailFirst:'请先填写邮箱。',codeFirst:'请填写验证码。'},
  en:{loginTitle:'Email sign in',loginIntro:'Sign in to sync your shelf across devices and add subscriptions without the guest cap. The code expires in 10 minutes.',email:'Email address',code:'Email code',nickname:'Nickname',send:'Send code',sendAgain:'Resend code',verify:'Verify and sign in',saveNickname:'Save nickname',editNickname:'Edit nickname',logout:'Sign out',member:'Signed in',guest:'On this device',guestHint:'Browse and save locally without an account. Sign in to sync your shelf and remove the 30-subscription cap.',serviceOff:'Sign-in is not configured yet, so codes cannot be sent.',serviceBusy:'Account service is temporarily unavailable. Try again shortly.',sent:'If the address can receive mail, a code has been sent.',needNickname:'This is a new account. Choose a nickname to continue.',updated:'Nickname updated.',loggedOut:'You have signed out.',sending:'Sending…',checking:'Checking…',saving:'Saving…',emailFirst:'Enter your email first.',codeFirst:'Enter the code.'}
 };
 const authT=k=>(AUTH_I18N[state.lang]||AUTH_I18N.zh)[k]||AUTH_I18N.zh[k]||k;
+function authPreviewRoleFromUrl(){
+  if(!['localhost','127.0.0.1','::1'].includes(location.hostname.toLowerCase())) return '';
+  const q=new URLSearchParams(location.search); if(q.get('authLive')==='1') return '';
+  const role=q.get('previewRole')||'member'; return ['guest','member','paid'].includes(role)?role:'member';
+}
+function authPreviewPermissions(role){
+  const member=role!=='guest', paid=role==='paid';
+  return {subscriptions_unlimited:member,sync_enabled:member,sync_quota:12000000,feedback:true,
+    image_hd_download:member,material_download:paid,translate_chars_per_day:paid?100000:member?30000:3000,
+    offline_cache:paid,batch_export:paid};
+}
+function authPreviewSet(role){
+  role=['guest','member','paid'].includes(role)?role:'member';
+  accountAuth.preview=true; accountAuth.previewRole=role; accountAuth.configured=false; accountAuth.ready=true;
+  accountAuth.user=role==='guest'?null:{id:'local-preview-'+role,email:'preview-'+role+'@example.invalid',
+    nickname:role==='paid'?'预览付费会员':'预览会员',role,permissions:authPreviewPermissions(role)};
+  authProfileRender(); syncUI();
+}
+function authRoleLabel(user){
+  return user&&user.role==='paid'?(state.lang==='zh'?'付费会员':'Paid member'):authT('member');
+}
+function authHas(permission){
+  const p=accountAuth.user&&accountAuth.user.permissions||{}; return !!p[permission];
+}
+function authPermissionNotice(kind){
+  if(accountAuth.preview) return state.lang==='zh'?'本地预览可在账户卡片中切换身份。':'Change the preview role in the account card.';
+  if(kind==='image') return state.lang==='zh'?'登录会员可下载高清原图。':'Sign in to download high-resolution originals.';
+  return state.lang==='zh'?'资料下载是付费会员功能，目前尚未开放。':'Material downloads are reserved for paid accounts and are not open yet.';
+}
+function authRequire(permission){
+  if(authHas(permission)) return true;
+  if(!accountAuth.user){
+    if(accountAuth.preview){toast(authPermissionNotice('image'));return false;}
+    if(accountAuth.configured){authOpen('login');return false;}
+    toast(authT('serviceOff'));return false;
+  }
+  toast(authPermissionNotice('paid')); return false;
+}
+
 function authApi(){const d=state.dirData||{},own=String(d.auth_api||''),s=String(d.submit_api||''),a=own||(/\/submit\/?$/.test(s)?s.replace(/\/submit\/?$/,'/auth'):'');return /^https:\/\//.test(a)||/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(a)?a:'';}
 async function authFetch(payload){const a=authApi();if(!a)throw new Error(authT('serviceOff'));const r=await fetch(a,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({...payload,lang:state.lang})});const d=await r.json().catch(()=>null);if(!d)throw new Error(authT('serviceBusy'));if(!r.ok||!d.ok){const e=new Error((state.lang==='zh'?d.message:d.message_en)||authT('serviceBusy'));e.code=d.error;throw e;}return d;}
-async function authInit(){accountAuth.ready=false;accountAuth.configured=false;accountAuth.user=null;const a=authApi();if(!a){accountAuth.ready=true;authProfileRender();return;}try{const health=await fetch(a,{cache:'no-store'}),hd=await health.json();accountAuth.configured=!!(health.ok&&hd&&hd.configured);if(accountAuth.configured){const r=await fetch(a+'?action=me',{cache:'no-store',credentials:'include'}),d=await r.json();accountAuth.user=d&&d.ok?d.user:null;}}catch(e){accountAuth.configured=false;}accountAuth.ready=true;if($('#accountDlg')&&$('#accountDlg').open)accountRender();else authProfileRender();syncUI();}
-function authProfileRender(){const root=$('#accountProfile');if(!root)return;const u=accountAuth.user;if(u){root.innerHTML='<div class="acc-profile-main"><span class="acc-avatar" aria-hidden="true">'+esc((u.nickname||'U').slice(0,1))+'</span><span class="acc-profile-copy"><b>'+esc(u.nickname||authT('member'))+'</b><small>'+esc(u.email||'')+' · '+esc(authT('member'))+'</small></span></div><div class="acc-profile-actions"><button class="btn" type="button" data-auth-profile="nickname">'+esc(authT('editNickname'))+'</button><button class="btn" type="button" data-auth-profile="logout">'+esc(authT('logout'))+'</button></div>';}else{root.innerHTML='<div class="acc-profile-main"><span class="acc-avatar" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c.8-3.5 3.2-5.3 7-5.3s6.2 1.8 7 5.3"/></svg></span><span class="acc-profile-copy"><b>'+esc(authT('guest'))+'</b><small>'+esc(authT('guestHint'))+'</small></span></div>'+(accountAuth.configured?'':'<small class="acc-auth-note">'+esc(authT('serviceOff'))+'</small>')+'<div class="acc-profile-actions"><button class="btn primary" type="button" data-auth-profile="login"'+(accountAuth.configured?'':' disabled')+'>'+esc(authT('loginTitle'))+'</button></div>';} }
+async function authInit(){const preview=authPreviewRoleFromUrl();if(preview){authPreviewSet(preview);return;}accountAuth.preview=false;accountAuth.previewRole='';accountAuth.ready=false;accountAuth.configured=false;accountAuth.user=null;const a=authApi();if(!a){accountAuth.ready=true;authProfileRender();return;}try{const health=await fetch(a,{cache:'no-store'}),hd=await health.json();accountAuth.configured=!!(health.ok&&hd&&hd.configured);if(accountAuth.configured){const r=await fetch(a+'?action=me',{cache:'no-store',credentials:'include'}),d=await r.json();accountAuth.user=d&&d.ok?d.user:null;}}catch(e){accountAuth.configured=false;}accountAuth.ready=true;if($('#accountDlg')&&$('#accountDlg').open)accountRender();else authProfileRender();syncUI();}
+function authProfileRender(){
+ const root=$('#accountProfile');if(!root)return;const u=accountAuth.user,preview=accountAuth.preview,role=accountAuth.previewRole;
+ const switcher=preview?'<div class="acc-preview-control"><label>'+esc(state.lang==='zh'?'调试预览身份':'Preview role')+' <select id="authPreviewRole" aria-label="'+esc(state.lang==='zh'?'切换预览身份':'Change preview role')+'"><option value="guest"'+(role==='guest'?' selected':'')+'>'+esc(state.lang==='zh'?'访客':'Guest')+'</option><option value="member"'+(role==='member'?' selected':'')+'>'+esc(state.lang==='zh'?'登录会员':'Member')+'</option><option value="paid"'+(role==='paid'?' selected':'')+'>'+esc(state.lang==='zh'?'付费会员':'Paid')+'</option></select></label><small>'+esc(state.lang==='zh'?'本地模拟，不代表真实登录':'Local simulation; not a real session')+'</small></div>':'';
+ if(u){root.innerHTML='<div class="acc-profile-main"><span class="acc-avatar" aria-hidden="true">'+esc((u.nickname||'U').slice(0,1))+'</span><span class="acc-profile-copy"><b>'+esc(u.nickname||authT('member'))+'</b><small>'+esc(preview?(state.lang==='zh'?'本地模拟账户': 'Local preview account'):u.email+' · '+authRoleLabel(u))+'</small></span></div><div class="acc-profile-side"><div class="acc-profile-actions"><button class="btn" type="button" data-auth-profile="nickname">'+esc(authT('editNickname'))+'</button><button class="btn" type="button" data-auth-profile="logout">'+esc(authT('logout'))+'</button></div>'+switcher+'</div>';}
+ else{root.innerHTML='<div class="acc-profile-main"><span class="acc-avatar" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c.8-3.5 3.2-5.3 7-5.3s6.2 1.8 7 5.3"/></svg></span><span class="acc-profile-copy"><b>'+esc(authT('guest'))+'</b><small>'+esc(authT('guestHint'))+'</small></span></div><div class="acc-profile-side">'+(preview?switcher:'<small class="acc-auth-note">'+esc(authT('serviceOff'))+'</small><div class="acc-profile-actions"><button class="btn primary" type="button" data-auth-profile="login"'+(accountAuth.configured?'':' disabled')+'>'+esc(authT('loginTitle'))+'</button></div>')+'</div>';}
+}
 function authDialogRender(){const mode=accountAuth.mode,login=mode==='login';$('#authTitle').textContent=login?authT('loginTitle'):authT('editNickname');$('#authIntro').textContent=login?(accountAuth.configured?authT('loginIntro'):authT('serviceOff')):'';$('#authEmailLabel').textContent=authT('email');$('#authCodeLabel').textContent=authT('code');$('#authNicknameLabel').textContent=authT('nickname');$('#authEmailField').hidden=!login;$('#authCodeField').hidden=!login||!accountAuth.codeSent;$('#authNicknameField').hidden=login?!accountAuth.needsNickname:false;$('#authSendCode').textContent=accountAuth.codeSent?authT('sendAgain'):authT('send');$('#authSendCode').disabled=accountAuth.busy||!accountAuth.configured;$('#authVerify').hidden=!login;$('#authVerify').textContent=accountAuth.busy?authT('checking'):authT('verify');$('#authVerify').disabled=accountAuth.busy||!accountAuth.configured||(login&&!accountAuth.codeSent);$('#authSaveNickname').hidden=login;$('#authSaveNickname').textContent=accountAuth.busy?authT('saving'):authT('saveNickname');$('#authLogout').hidden=login;$('#authLogout').textContent=authT('logout');$('#authStatus').textContent=accountAuth.status;$('#authEmail').disabled=accountAuth.busy;$('#authCode').disabled=accountAuth.busy;$('#authNickname').disabled=accountAuth.busy;if(mode==='nickname')$('#authNickname').value=accountAuth.user&&accountAuth.user.nickname||'';}
 function authOpen(mode){accountAuth.mode=mode||'login';accountAuth.busy=false;accountAuth.status='';if(accountAuth.mode==='login'){accountAuth.codeSent=false;accountAuth.needsNickname=false;$('#authEmail').value='';$('#authCode').value='';$('#authNickname').value='';}authDialogRender();$('#authDlg').showModal();if(accountAuth.mode==='login')$('#authEmail').focus();else $('#authNickname').focus();}
 async function authSendCode(){if(accountAuth.busy)return;const email=$('#authEmail').value.trim();if(!email){accountAuth.status=authT('emailFirst');authDialogRender();return;}accountAuth.busy=true;accountAuth.status=authT('sending');authDialogRender();try{const d=await authFetch({action:'send_code',email});accountAuth.codeSent=true;accountAuth.status=d.message||authT('sent');$('#authCode').focus();}catch(e){accountAuth.status=e.message;}finally{accountAuth.busy=false;authDialogRender();}}
 async function authVerify(){if(accountAuth.busy)return;const email=$('#authEmail').value.trim(),code=$('#authCode').value.trim();if(!email||!code){accountAuth.status=!email?authT('emailFirst'):authT('codeFirst');authDialogRender();return;}if(accountAuth.needsNickname&&!$('#authNickname').value.trim()){accountAuth.status=authT('needNickname');authDialogRender();$('#authNickname').focus();return;}accountAuth.busy=true;accountAuth.status=authT('checking');authDialogRender();try{const d=await authFetch({action:'verify',email,code,...(accountAuth.needsNickname?{nickname:$('#authNickname').value.trim()}:{})});if(d.needs_nickname){accountAuth.needsNickname=true;accountAuth.status=authT('needNickname');}else if(d.user){accountAuth.user=d.user;accountAuth.status='';accountAuth.ready=true;$('#authDlg').close();accountRender();syncUI();toast(state.lang==='zh'?'登录成功':'Signed in');}}catch(e){accountAuth.status=e.message;}finally{accountAuth.busy=false;authDialogRender();}}
-async function authSaveNickname(){if(accountAuth.busy)return;const nickname=$('#authNickname').value.trim();if(!nickname){accountAuth.status=authT('nickname')+' required';authDialogRender();return;}accountAuth.busy=true;accountAuth.status=authT('saving');authDialogRender();try{const d=await authFetch({action:'update_nickname',nickname});accountAuth.user=d.user;accountAuth.status='';$('#authDlg').close();accountRender();toast(authT('updated'));}catch(e){accountAuth.status=e.message;}finally{accountAuth.busy=false;authDialogRender();}}
-async function authLogout(){if(accountAuth.busy)return;accountAuth.busy=true;accountAuth.status='';authDialogRender();try{await authFetch({action:'logout'});accountAuth.user=null;$('#authDlg').close();accountRender();syncUI();toast(authT('loggedOut'));}catch(e){accountAuth.status=e.message;}finally{accountAuth.busy=false;if($('#authDlg').open)authDialogRender();}}
+async function authSaveNickname(){if(accountAuth.busy)return;const nickname=$('#authNickname').value.trim();if(!nickname){accountAuth.status=authT('nickname')+' required';authDialogRender();return;}if(accountAuth.preview&&accountAuth.user){accountAuth.user.nickname=nickname;accountAuth.status='';$('#authDlg').close();accountRender();toast(authT('updated'));return;}accountAuth.busy=true;accountAuth.status=authT('saving');authDialogRender();try{const d=await authFetch({action:'update_nickname',nickname});accountAuth.user=d.user;accountAuth.status='';$('#authDlg').close();accountRender();toast(authT('updated'));}catch(e){accountAuth.status=e.message;}finally{accountAuth.busy=false;authDialogRender();}}
+async function authLogout(){if(accountAuth.busy)return;if(accountAuth.preview){authPreviewSet('guest');$('#authDlg').close();accountRender();return;}accountAuth.busy=true;accountAuth.status='';authDialogRender();try{await authFetch({action:'logout'});accountAuth.user=null;$('#authDlg').close();accountRender();syncUI();toast(authT('loggedOut'));}catch(e){accountAuth.status=e.message;}finally{accountAuth.busy=false;if($('#authDlg').open)authDialogRender();}}
 
 const ACC_I18N={
  zh:{open:'个人空间',title:'个人空间',subtitle:'当前设备上的收藏、阅读进度和订阅更新。开启同步后可在设备间使用。',local:'本机资料',saved:'收藏',liked:'喜欢',continue:'继续阅读',unread:'未读更新',allTypes:'全部类型',emptySaved:'还没有收藏内容。浏览卡片时点星标即可收藏。',emptyLiked:'喜欢的内容会显示在这里。',emptyContinue:'有阅读进度的书籍和文章会显示在这里。',all:'全部',book:'书籍 / PDF',article:'文章 / 笔记',audio:'音频',video:'视频',web:'网页',image:'图集',remove:'取消收藏',openItem:'打开',readItem:'继续阅读',playItem:'播放',noticeTitle:'订阅更新',noneUnread:'目前没有未读订阅。',tools:'偏好与帮助',sync:'同步设置',syncOn:'已开启',syncOff:'未开启',theme:'主题',lang:'界面语言',feedback:'意见反馈',feedbackOff:'暂不可用',feedbackReady:'告诉我们你的想法',deviceOnly:'内容保存在当前浏览器；可在同步设置中连接其他设备。',syncStatusOn:'同步已开启，可管理设备与同步码。',langAuto:'跟随系统',zhLang:'中文',enLang:'English',light:'浅色',dark:'深色',cloud:'云红',autoTheme:'自动',noticeFrom:'订阅',progress:'已读',feedbackUnavailable:'反馈服务暂不可用。',syncUnavailable:'同步服务暂不可用。'},
@@ -12496,7 +12547,8 @@ function accountRender(){
 }
 function accountOpen(){document.body.classList.remove('drawer');accountType='all';accountRender();const d=$('#accountDlg');if(!d.open)d.showModal();}
 $('#accountOpenBtn').addEventListener('click',accountOpen);
-$('#accountProfile').addEventListener('click',e=>{const b=e.target.closest('[data-auth-profile]');if(!b)return;const action=b.dataset.authProfile;if(action==='login')authOpen('login');else if(action==='nickname')authOpen('nickname');else if(action==='logout')authLogout();});
+$('#accountProfile').addEventListener('click',e=>{const b=e.target.closest('[data-auth-profile]');if(!b)return;const action=b.dataset.authProfile;if(action==='login'){if(accountAuth.preview)authPreviewSet('member');else authOpen('login');}else if(action==='nickname')authOpen('nickname');else if(action==='logout')authLogout();});
+$('#accountProfile').addEventListener('change',e=>{if(e.target.id==='authPreviewRole')authPreviewSet(e.target.value);});
 $('#authClose').addEventListener('click',()=>$('#authDlg').close());
 $('#authSendCode').addEventListener('click',authSendCode);
 $('#authVerify').addEventListener('click',authVerify);
