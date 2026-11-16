@@ -2273,6 +2273,95 @@ body.dir-listen .ctl-box,body.dir-hot .ctl-box,body.dir-audio .ctl-box{display:n
 </style>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9444360386337348"
      crossorigin="anonymous"></script>
+<style id="account-center-style">
+#accountDlg.account-dlg{width:min(1060px,calc(100vw - 32px));max-width:none;max-height:min(92dvh,920px);border-radius:18px;box-shadow:0 24px 80px rgba(0,0,0,.24)}
+#accountDlg .acc-shell{display:flex;flex-direction:column;max-height:min(92dvh,920px);overflow:hidden;background:var(--bg)}
+#accountDlg .acc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding:24px 28px 16px;border-bottom:1px solid var(--rule);background:var(--surface)}
+#accountDlg .acc-head h2{margin:0;font:700 25px/1.25 var(--serif);color:var(--ink)}
+#accountDlg .acc-subtitle{margin:6px 0 0;color:var(--muted);font-size:13.5px;line-height:1.5}
+#accountDlg .acc-close{flex:none;width:42px;height:42px}
+#accountDlg .acc-body{overflow:auto;padding:20px 28px 24px}
+#accountDlg .acc-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 18px}
+#accountDlg .acc-stat{display:flex;align-items:center;gap:12px;min-width:0;padding:13px 15px;border:1px solid var(--rule);border-radius:12px;background:var(--surface)}
+#accountDlg .acc-stat strong{font:700 23px/1 var(--serif);font-variant-numeric:tabular-nums;color:var(--ink)}
+#accountDlg .acc-stat span{font-size:13px;color:var(--muted)}
+#accountDlg .acc-layout{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(245px,.8fr);gap:16px;align-items:start}
+#accountDlg .acc-panel{min-width:0;padding:16px;border:1px solid var(--rule);border-radius:14px;background:var(--surface)}
+#accountDlg .acc-tabs{display:flex;gap:5px;overflow-x:auto;padding:0 0 12px;border-bottom:1px solid var(--rule);scrollbar-width:thin}
+#accountDlg .acc-tabs button{flex:none;min-height:38px;padding:0 13px;border:1px solid transparent;border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:13.5px;cursor:pointer}
+#accountDlg .acc-tabs button[aria-selected=true]{border-color:var(--ink);background:var(--ink);color:var(--bg);font-weight:650}
+#accountDlg .acc-list-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 0 9px}
+#accountDlg .acc-list-head h3{margin:0;font-size:15px;line-height:1.3}
+#accountDlg .acc-list-head select{width:auto;min-width:120px;max-width:45%;min-height:34px;margin:0;padding:4px 8px;font:inherit;font-size:12.5px}
+#accountDlg .acc-list{display:grid;gap:8px}
+#accountDlg .acc-card{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;min-width:0;padding:9px;border:1px solid var(--rule);border-radius:11px;background:var(--bg)}
+#accountDlg .acc-cover{display:flex;align-items:center;justify-content:center;width:92px;height:82px;overflow:hidden;border-radius:8px;background:var(--surface);color:var(--accent)}
+#accountDlg .acc-cover>img{width:100%;height:100%;object-fit:cover}
+#accountDlg .acc-cover>svg{width:32px;height:32px}
+#accountDlg .acc-cover>span{max-width:100%;max-height:100%}
+#accountDlg .acc-cover img{max-width:100%;max-height:100%;object-fit:cover}
+#accountDlg .acc-cover .pdf-stage,#accountDlg .acc-cover .web-window,#accountDlg .acc-cover .shelf-book-stage,#accountDlg .acc-cover .reading-stage{width:100%;height:100%;min-height:0}
+#accountDlg .acc-info{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+#accountDlg .acc-meta{display:flex;align-items:center;gap:7px;max-width:100%;margin:0 0 3px;color:var(--muted);font-size:11.5px;line-height:1.35}
+#accountDlg .acc-kind{flex:none;color:var(--accent);font-weight:650}
+#accountDlg .acc-title{display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin:0;color:var(--ink);font-size:14px;font-weight:650;line-height:1.45;overflow-wrap:anywhere}
+#accountDlg .acc-summary{display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical;margin:3px 0 0;color:var(--muted);font-size:12.5px;line-height:1.45}
+#accountDlg .acc-progress{width:100%;height:3px;margin:7px 0 0;overflow:hidden;border-radius:4px;background:var(--rule)}
+#accountDlg .acc-progress i{display:block;height:100%;background:var(--accent)}
+#accountDlg .acc-actions{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:7px}
+#accountDlg .acc-actions button{min-height:32px;padding:0 10px;font-size:12px}
+#accountDlg .acc-empty{padding:26px 14px;text-align:center;color:var(--muted);font-size:13.5px;line-height:1.6}
+#accountDlg .acc-aside{display:grid;gap:12px}
+#accountDlg .acc-aside-card{padding:15px;border:1px solid var(--rule);border-radius:14px;background:var(--surface)}
+#accountDlg .acc-aside-card h3{margin:0 0 10px;font-size:14px}
+#accountDlg .acc-shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#accountDlg .acc-shortcuts button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:62px;padding:9px 11px;text-align:left}
+#accountDlg .acc-shortcuts button b{font-size:12.5px}
+#accountDlg .acc-shortcuts button span{color:var(--muted);font-size:11.5px;line-height:1.3}
+#accountDlg .acc-footnote{margin:10px 0 0;color:var(--muted);font-size:11.5px;line-height:1.5}
+#accountDlg .acc-details{overflow:hidden;border:1px solid var(--rule);border-radius:14px;background:var(--surface)}
+#accountDlg .acc-details summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:0 14px;cursor:pointer;font-size:13.5px;font-weight:650;list-style:none}
+#accountDlg .acc-details summary::-webkit-details-marker{display:none}
+#accountDlg .acc-details summary:after{content:"⌄";color:var(--muted);font-size:16px}
+#accountDlg .acc-details[open] summary:after{content:"⌃"}
+#accountDlg .acc-details summary small{margin-left:auto;color:var(--muted);font-size:11.5px;font-weight:400}
+#accountDlg .acc-notices{display:grid;gap:0;padding:0 12px 8px}
+#accountDlg .acc-notice{display:block;width:100%;padding:9px 3px;border:0;border-top:1px solid var(--rule);background:none;color:var(--ink);text-align:left;cursor:pointer}
+#accountDlg .acc-notice b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px;font-weight:600}
+#accountDlg .acc-notice span{display:block;margin-top:2px;color:var(--muted);font-size:11.5px}
+#accountDlg .acc-notice-empty{margin:0;padding:12px 3px;border-top:1px solid var(--rule);color:var(--muted);font-size:12.5px}
+#accountDlg .acc-service-note{margin:9px 0 0;color:var(--muted);font-size:11.5px;line-height:1.5}
+#accountOpenBtn{width:100%;justify-content:flex-start;gap:8px;min-height:44px}
+@media(max-width:760px){
+ #accountDlg.account-dlg{position:fixed;inset:0;width:100vw;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0}
+ #accountDlg .acc-shell{height:100dvh;max-height:100dvh}
+ #accountDlg .acc-head{position:sticky;top:0;z-index:2;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 12px}
+ #accountDlg .acc-head h2{font-size:21px}
+ #accountDlg .acc-body{padding:13px 12px calc(18px + env(safe-area-inset-bottom,0px))}
+ #accountDlg .acc-overview{gap:6px;margin-bottom:12px}
+ #accountDlg .acc-stat{flex-direction:column;align-items:flex-start;gap:4px;padding:10px 9px;border-radius:10px}
+ #accountDlg .acc-stat strong{font-size:20px}
+ #accountDlg .acc-stat span{font-size:11px;line-height:1.25}
+ #accountDlg .acc-layout{grid-template-columns:minmax(0,1fr);gap:11px}
+ #accountDlg .acc-panel{padding:10px;border-radius:12px}
+ #accountDlg .acc-tabs{gap:2px;padding-bottom:8px}
+ #accountDlg .acc-tabs button{min-height:40px;padding:0 11px}
+ #accountDlg .acc-list-head{padding:10px 0 7px}
+ #accountDlg .acc-list-head h3{font-size:14px}
+ #accountDlg .acc-list-head select{min-width:96px;font-size:12px}
+ #accountDlg .acc-card{grid-template-columns:76px minmax(0,1fr);gap:9px;padding:7px;border-radius:10px}
+ #accountDlg .acc-cover{width:76px;height:76px}
+ #accountDlg .acc-title{font-size:13px}
+ #accountDlg .acc-summary{font-size:11.5px;-webkit-line-clamp:1}
+ #accountDlg .acc-actions{gap:6px;padding-top:6px}
+ #accountDlg .acc-actions button{min-height:36px;padding:0 9px}
+ #accountDlg .acc-aside{gap:9px}
+ #accountDlg .acc-aside-card{padding:12px;border-radius:12px}
+ #accountDlg .acc-shortcuts{gap:7px}
+ #accountDlg .acc-shortcuts button{min-height:60px}
+}
+@media(max-width:360px){#accountDlg .acc-card{grid-template-columns:66px minmax(0,1fr)}#accountDlg .acc-cover{width:66px;height:70px}#accountDlg .acc-actions button{padding:0 7px}}
+</style>
 </head>
 <script defer src="/_vercel/insights/script.js"></script>
 <body>
@@ -2310,6 +2399,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
       <div class="foot-row"><button class="btn" type="button" id="installBtn" hidden data-i="installApp">安装到主屏幕</button></div>
       <div class="foot-row"><button class="btn" type="button" id="bkBtn" data-i="bkBtn">备份与恢复</button><button class="btn" type="button" id="syncBtn" hidden data-i="syncBtn">同步</button></div>
       <p class="sync-stat" id="syncStat" hidden></p>
+      <div class="foot-row account-foot-row"><button class="btn" type="button" id="accountOpenBtn" aria-haspopup="dialog" aria-controls="accountDlg"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c.8-3.5 3.2-5.3 7-5.3s6.2 1.8 7 5.3"/></svg><span id="accountOpenLabel">个人空间</span></button></div>
       <div class="foot-row">
         <div class="seg" role="group" aria-label="Language">
           <button type="button" data-lang="auto" aria-pressed="false" data-i="langAuto">自动</button>
@@ -2744,6 +2834,37 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
       <p class="sub-hint" id="syncMsg" role="status" aria-live="polite"></p>
     </div>
     <div class="dlg-foot"><button class="btn" type="button" id="syncClose" data-i="close">关闭</button></div>
+  </div>
+</dialog>
+
+
+<dialog id="accountDlg" class="account-dlg" aria-labelledby="accountTitle">
+  <div class="acc-shell">
+    <header class="acc-head">
+      <div><h2 id="accountTitle">个人空间</h2><p class="acc-subtitle" id="accountSubtitle"></p></div>
+      <button class="ibtn acc-close" type="button" id="accountClose" aria-label="关闭"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </header>
+    <div class="acc-body">
+      <div class="acc-overview" id="accountOverview" aria-live="polite"></div>
+      <div class="acc-layout">
+        <section class="acc-panel" aria-label="个人内容">
+          <div class="acc-tabs" id="accountTabs" role="tablist"></div>
+          <div class="acc-list-head"><h3 id="accountListTitle"></h3><select id="accountTypeFilter" aria-label="内容类型"></select></div>
+          <div class="acc-list" id="accountItems" role="tabpanel"></div>
+        </section>
+        <aside class="acc-aside">
+          <details class="acc-details" id="accountNoticeDetails">
+            <summary><span id="accountNoticeTitle">订阅更新</span><small id="accountNoticeCount"></small></summary>
+            <div class="acc-notices" id="accountNotices"></div>
+          </details>
+          <section class="acc-aside-card">
+            <h3 id="accountToolsTitle"></h3>
+            <div class="acc-shortcuts" id="accountShortcuts"></div>
+            <p class="acc-service-note" id="accountServiceNote"></p>
+          </section>
+        </aside>
+      </div>
+    </div>
   </div>
 </dialog>
 
@@ -3945,7 +4066,7 @@ async function loadAll(){
   if(!primary){ primary=await loadStatic(); if(primary) state.mode='static'; }
   let folder=[]; if(state.dir && state.mode!=='server'){ try{ folder=await scanFolder(state.dir); }catch(e){ state.dir=null; } }
   const local = (await idb.all()).map(x=>({type:'html',...x, source:'local'}));
-  state.items = (primary||[]).concat(folder, local, shelfDemoItems()); applyItemLang(); state.loaded=true; render();
+  state.items = (primary||[]).concat(folder, local, shelfDemoItems()); applyItemLang(); state.loaded=true; render(); if($('#accountDlg')&&$('#accountDlg').open) accountRender();
 }
 /* Where "Add" writes: the site's own library when running serve.py; otherwise the visitor's connected folder, or else this browser. Never a deployed server. */
 const addMode = () => state.mode==='server' ? 'server' : state.dir ? 'folder' : 'local';
@@ -7890,6 +8011,7 @@ function syncUI(){
     st.innerHTML = syncSt.busy ? esc(t('syncStatBusy')) : c.err ? `${esc(t('syncStatErr'))} · <button type="button" data-syncopen>${esc(t('syncStatDetail'))}</button>` : c.last ? esc(t('syncStatOk',ago(c.last))) : '';
   }
   if(syncDlg.open) syncPanels();
+  if($('#accountDlg')&&$('#accountDlg').open) accountRender();
 }
 function syncPanels(){
   const c=syncCfg(), on=!!(c && c.code), showNew=!$('#syncNew').hidden;
@@ -7936,7 +8058,7 @@ $('#syncWipe').addEventListener('click',async()=>{
    The entry is a link at the foot of the side list, a link from the guide (#feedback), and ONE light line (a toast, once) after the first thing saved to the shelf or the first chapter read to its end: no window of its own, nothing over a text. */
 const fbSt={ready:false, kind:'idea', busy:false, context:''};
 function fbApi(){ const d=state.dirData||{},s=String(d.submit_api||''),a=String(d.feedback_api||(/\/submit\/?$/.test(s)?s.replace(/\/submit\/?$/,'/feedback'):'')); return /^https:\/\//.test(a) || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(a) ? a : ''; }
-function fbUI(){ $('#fbSpan').hidden=!fbSt.ready; }
+function fbUI(){ $('#fbSpan').hidden=!fbSt.ready; if($('#accountDlg')&&$('#accountDlg').open) accountRender(); }
 async function fbProbe(){
   fbSt.ready=false; const a=fbApi();
   if(a){ try{ const r=await fetch(a,{cache:'no-store'}), d=await r.json(); fbSt.ready=!!(d && d.configured); }catch(e){} }
@@ -10731,7 +10853,7 @@ function dirBuild(d,opsRaw){                                                    
   state.shelfMap=new Map(d.shelves.map(s=>[s.id,s]));
   DIR_COLS=dirColumns(d.columns); d.columns=DIR_COLS; migratePickT();
   dirPrepare(d); d.items.forEach(i=>dirMeta(i,d.topics));
-  state.dirData=d; state.dirState='ok'; state.dirKeys=new Set(d.items.map(i=>urlKey(i.url)));
+  state.dirData=d; state.dirState='ok'; state.dirKeys=new Set(d.items.map(i=>urlKey(i.url))); if($('#accountDlg')&&$('#accountDlg').open) accountRender();
 }
 async function loadDirectory(force){
   if(!state.dirCfg || state.dirBusy || (state.dirData && !force)) return;
@@ -12226,6 +12348,116 @@ async function takeInbox(){
   for(const l of links){ try{ await saveSharedLink(l); }catch(e){ toast(t('saveFail')+e.message); } }
   if(files.length){ openAdd(); await takeFiles(files); note(t('shareGot',files.length)); }
 }
+
+
+/* ================= account center: local saves, likes, reading progress and existing service shortcuts ================= */
+const ACC_I18N={
+ zh:{open:'个人空间',title:'个人空间',subtitle:'当前设备上的收藏、阅读进度和订阅更新。开启同步后可在设备间使用。',local:'本机资料',saved:'收藏',liked:'喜欢',continue:'继续阅读',unread:'未读更新',allTypes:'全部类型',emptySaved:'还没有收藏内容。浏览卡片时点星标即可收藏。',emptyLiked:'喜欢的内容会显示在这里。',emptyContinue:'有阅读进度的书籍和文章会显示在这里。',all:'全部',book:'书籍 / PDF',article:'文章 / 笔记',audio:'音频',video:'视频',web:'网页',image:'图集',remove:'取消收藏',openItem:'打开',readItem:'继续阅读',playItem:'播放',noticeTitle:'订阅更新',noneUnread:'目前没有未读订阅。',tools:'偏好与帮助',sync:'同步设置',syncOn:'已开启',syncOff:'未开启',theme:'主题',lang:'界面语言',feedback:'意见反馈',feedbackOff:'暂不可用',feedbackReady:'告诉我们你的想法',deviceOnly:'内容保存在当前浏览器；可在同步设置中连接其他设备。',syncStatusOn:'同步已开启，可管理设备与同步码。',langAuto:'跟随系统',zhLang:'中文',enLang:'English',light:'浅色',dark:'深色',cloud:'云红',autoTheme:'自动',noticeFrom:'订阅',progress:'已读',feedbackUnavailable:'反馈服务暂不可用。',syncUnavailable:'同步服务暂不可用。'},
+ en:{open:'My space',title:'My space',subtitle:'Your saved items, reading progress and subscription updates on this device. Sync can connect your devices.',local:'On this device',saved:'Saved',liked:'Liked',continue:'Continue reading',unread:'Unread updates',allTypes:'All types',emptySaved:'Nothing saved yet. Tap the star on a card to save it.',emptyLiked:'Items you like will appear here.',emptyContinue:'Books and articles with reading progress will appear here.',all:'All',book:'Books / PDF',article:'Articles / Notes',audio:'Audio',video:'Video',web:'Web pages',image:'Galleries',remove:'Remove save',openItem:'Open',readItem:'Continue',playItem:'Play',noticeTitle:'Subscription updates',noneUnread:'No unread subscription items.',tools:'Preferences & help',sync:'Sync settings',syncOn:'On',syncOff:'Off',theme:'Theme',lang:'Interface language',feedback:'Feedback',feedbackOff:'Unavailable',feedbackReady:'Share an idea',deviceOnly:'Items stay in this browser. Use Sync settings to connect another device.',syncStatusOn:'Sync is on. Manage your devices and sync code.',langAuto:'Follow system',zhLang:'中文',enLang:'English',light:'Light',dark:'Dark',cloud:'Cloud red',autoTheme:'Auto',noticeFrom:'Subscription',progress:'Read',feedbackUnavailable:'Feedback is temporarily unavailable.',syncUnavailable:'Sync is temporarily unavailable.'}
+};
+const accT=k=>(ACC_I18N[state.lang]||ACC_I18N.zh)[k]||ACC_I18N.zh[k]||k;
+let accountTab='saved', accountType='all';
+function accountSavedItems(){
+ return state.items.filter(it=>!isHidden(it)&&it.category!=='featured'&&(((state.flags[it.id]||{}).featured===true)||(it.source!=='static'&&it.featured===true)))
+  .sort((a,b)=>(state.lastRead[b.id]||b.added||0)-(state.lastRead[a.id]||a.added||0));
+}
+function accountContinueItems(){
+ return state.items.map(it=>({it:it,pct:Math.round((state.progress[it.id]||{}).pct||0),at:(state.lastRead[it.id]||((state.progress[it.id]||{}).at)||0)}))
+  .filter(x=>!isHidden(x.it)&&x.pct>0&&x.pct<100).sort((a,b)=>b.at-a.at).slice(0,40);
+}
+function accountDirKind(it){
+ const k=String(it&&it.type||'').toLowerCase();
+ if(k.includes('audio')||k.includes('podcast')||k.includes('music'))return 'audio';
+ if(k.includes('video'))return 'video';
+ if(k.includes('book')||k==='pdf'||k==='epub')return 'book';
+ if(k.includes('image')||k.includes('gallery')||k.includes('photo'))return 'image';
+ if(k.includes('article')||k.includes('note'))return 'article';
+ return 'web';
+}
+function accountLikedItems(){
+ const rows=[];
+ lpLikes().forEach(x=>rows.push({key:'song:'+x.id,source:'song',id:x.id,kind:'audio',title:x.title||x.id,summary:x.artist||x.from||'',cover:x.cover||'',payload:x,at:x.at||0}));
+ Object.values(state.gl&&state.gl.likes||{}).forEach(x=>{if(x&&x.id)rows.push({key:'gallery:'+x.id,source:'gallery',id:x.id,kind:'image',title:x.title||x.id,summary:x.d||'',cover:x.src||x.mid||'',url:x.link||'',payload:x,at:x.at||0});});
+ if(state.dirData&&Array.isArray(state.dirData.items))state.dirData.items.forEach(x=>{if(state.vote[x.id]===1)rows.push({key:'dir:'+x.id,source:'directory',id:x.id,kind:accountDirKind(x),title:x.title||x.id,summary:x.summary||'',cover:x.image||'',url:x.url||'',payload:x,at:0});});
+ return rows.sort((a,b)=>b.at-a.at);
+}
+function accountEntryType(x){if(x.source==='shelf'){const k=shelfMediaFilterKey(x.item);return k==='note'?'article':k==='pdf'?'book':k;}return x.source==='directory'?accountDirKind(x.payload):(x.kind||'web');}
+function accountKindLabel(k){
+ const keys={book:'book',pdf:'book',epub:'book',article:'article',note:'article',audio:'audio',video:'video',web:'web',image:'image',gallery:'image'};
+ return accT(keys[k]||'article');
+}
+function accountEntries(tab){
+ if(tab==='saved')return accountSavedItems().map(it=>({key:it.id,source:'shelf',id:it.id,item:it,kind:shelfMediaFilterKey(it),title:it.title||it.id,summary:shelfCardSummary(it)||it.summary||'',at:state.lastRead[it.id]||it.added||0}));
+ if(tab==='continue')return accountContinueItems().map(x=>({key:x.it.id,source:'shelf',id:x.it.id,item:x.it,kind:shelfMediaFilterKey(x.it),title:x.it.title||x.it.id,summary:shelfCardSummary(x.it)||x.it.summary||'',pct:x.pct,at:x.at}));
+ return accountLikedItems();
+}
+function accountCard(x){
+ let cover='';
+ if(x.source==='shelf')cover=coverHTML(x.item,false,shelfMediaOf(x.item));
+ else if(x.source==='song'||x.source==='gallery'||x.cover){
+  const src=String(x.cover||'');
+  cover=/^https:/i.test(src)?'<img src="'+esc(src)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9 16V7l7-2v9M9 10l7-2"/></svg>';
+ }else cover='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v13H4zM7 15l3.2-3.4 2.4 2.3 2.2-2.1 3.2 3.2"/><circle cx="9" cy="9" r="1"/></svg>';
+ const kind=accountKindLabel(accountEntryType(x)),summary=String(x.summary||'').trim();
+ const progress=x.pct?'<span class="acc-progress" aria-label="'+x.pct+'%"><i style="width:'+Math.max(0,Math.min(100,x.pct))+'%"></i></span>':'';
+ const action=x.source==='song'?'play':x.source==='gallery'?'gallery':x.source==='directory'?'directory':'open';
+ const cta=x.source==='song'?accT('playItem'):x.source==='shelf'&&x.pct?accT('readItem'):accT('openItem');
+ const remove=x.source==='shelf'&&accountTab==='saved'?'<button class="btn" type="button" data-acc-action="unsave" data-acc-id="'+esc(x.id)+'">'+accT('remove')+'</button>':'';
+ return '<article class="acc-card"><div class="acc-cover">'+cover+'</div><div class="acc-info"><p class="acc-meta"><span class="acc-kind">'+esc(kind)+'</span></p><h4 class="acc-title">'+esc(x.title)+'</h4>'+(summary?'<p class="acc-summary">'+esc(summary)+'</p>':'')+progress+'<div class="acc-actions"><button class="btn primary" type="button" data-acc-action="'+action+'" data-acc-id="'+esc(x.id)+'">'+cta+'</button>'+remove+'</div></div></article>';
+}
+function accountNoticeRows(){return state.items.filter(it=>it.unread&&!isHidden(it)).sort((a,b)=>(b.added||0)-(a.added||0));}
+function accountRender(){
+ const saved=accountSavedItems(),liked=accountLikedItems(),cont=accountContinueItems(),unread=accountNoticeRows();
+ $('#accountTitle').textContent=accT('title');$('#accountOpenLabel').textContent=accT('open');$('#accountClose').setAttribute('aria-label',state.lang==='zh'?'关闭':'Close');$('#accountTypeFilter').setAttribute('aria-label',accT('allTypes'));
+ $('#accountSubtitle').textContent=accT('subtitle')+' · '+accT('local');
+ $('#accountOverview').innerHTML='<div class="acc-stat"><strong>'+saved.length+'</strong><span>'+accT('saved')+'</span></div><div class="acc-stat"><strong>'+liked.length+'</strong><span>'+accT('liked')+'</span></div><div class="acc-stat"><strong>'+cont.length+'</strong><span>'+accT('continue')+'</span></div>';
+ const tabs=[['saved',accT('saved'),saved.length],['liked',accT('liked'),liked.length],['continue',accT('continue'),cont.length]];
+ $('#accountTabs').innerHTML=tabs.map(x=>'<button type="button" role="tab" data-acc-tab="'+x[0]+'" aria-selected="'+(accountTab===x[0])+'">'+esc(x[1])+' <span>'+x[2]+'</span></button>').join('');
+ $('#accountListTitle').textContent=accT(accountTab);
+ const entries=accountEntries(accountTab),counts={all:entries.length};entries.forEach(x=>{const k=accountEntryType(x);counts[k]=(counts[k]||0)+1;});
+ const typeKeys=['all','article','book','audio','video','image','web'];
+ $('#accountTypeFilter').innerHTML=typeKeys.filter(k=>k==='all'||counts[k]).map(k=>'<option value="'+k+'"'+(accountType===k?' selected':'')+'>'+esc(accT(k==='all'?'allTypes':k))+' · '+(counts[k]||0)+'</option>').join('');
+ if(!(accountType==='all'||counts[accountType])){accountType='all';$('#accountTypeFilter').value='all';}
+ const filtered=entries.filter(x=>accountType==='all'||accountEntryType(x)===accountType);
+ const empty=accountTab==='saved'?'emptySaved':accountTab==='liked'?'emptyLiked':'emptyContinue';
+ $('#accountItems').innerHTML=filtered.length?filtered.map(accountCard).join(''):'<div class="acc-empty">'+esc(accT(empty))+'</div>';
+ $('#accountNoticeTitle').textContent=accT('noticeTitle');
+ $('#accountNoticeCount').textContent=unread.length?accT('unread')+' · '+unread.length:accT('noneUnread');
+ $('#accountNotices').innerHTML=unread.length?unread.map(it=>'<button class="acc-notice" type="button" data-acc-notice="'+esc(it.id)+'"><b>'+esc(it.title||it.id)+'</b><span>'+esc(it.from||hostOf(it.url)||accT('noticeFrom'))+'</span></button>').join(''):'<p class="acc-notice-empty">'+esc(accT('noneUnread'))+'</p>';
+ $('#accountToolsTitle').textContent=accT('tools');
+ const syncLabel=accT('sync')+' · '+accT(syncOn()?'syncOn':'syncOff'),syncAvailable=syncSt.ready===true||syncOn(),langLabel=accT('lang')+' · '+accT(state.langAuto?'langAuto':state.lang==='zh'?'zhLang':'enLang');
+ const th=themeNow(),themeLabel=accT(th==='light'?'light':th==='dark'?'dark':th==='cloud'?'cloud':'autoTheme');
+ $('#accountShortcuts').innerHTML='<button class="btn" type="button" data-acc-setting="sync"'+(syncAvailable?'':' disabled')+'><b>'+esc(syncLabel)+'</b><span>'+esc(syncOn()?accT('syncStatusOn'):syncAvailable?accT('deviceOnly'):accT('syncUnavailable'))+'</span></button>'+
+  '<button class="btn" type="button" data-acc-setting="theme"><b>'+esc(accT('theme'))+'</b><span>'+esc(themeLabel)+'</span></button>'+
+  '<button class="btn" type="button" data-acc-setting="lang"><b>'+esc(accT('lang'))+'</b><span>'+esc(langLabel)+'</span></button>'+
+  '<button class="btn" type="button" data-acc-setting="feedback"'+(fbSt.ready?'':' disabled')+'><b>'+esc(accT('feedback'))+'</b><span>'+esc(fbSt.ready?accT('feedbackReady'):accT('feedbackOff'))+'</span></button>';
+ $('#accountServiceNote').textContent=syncOn()?accT('syncStatusOn'):syncAvailable?accT('deviceOnly'):accT('syncUnavailable');
+}
+function accountOpen(){document.body.classList.remove('drawer');accountType='all';accountRender();const d=$('#accountDlg');if(!d.open)d.showModal();}
+$('#accountOpenBtn').addEventListener('click',accountOpen);
+$('#accountClose').addEventListener('click',()=>$('#accountDlg').close());
+$('#accountDlg').addEventListener('click',e=>{
+ const d=$('#accountDlg');if(e.target===d){d.close();return;}
+ const tab=e.target.closest('[data-acc-tab]');if(tab){accountTab=tab.dataset.accTab;accountType='all';accountRender();return;}
+ const b=e.target.closest('[data-acc-action]');if(!b)return;
+ const id=b.dataset.accId,action=b.dataset.accAction;
+ if(action==='open'){d.close();setTimeout(()=>openReader(id),0);}
+ else if(action==='unsave'){setFlag(id,'featured',false).then(ok=>{if(ok){render();accountRender();}});}
+ else if(action==='play'){const songs=lpLikes(),x=songs.find(y=>y.id===id);if(x){d.close();listenGo(id,songs);}}
+ else if(action==='gallery'){const x=state.gl&&state.gl.likes&&state.gl.likes[id];if(!x)return;d.close();const i=(state.gl.list||[]).findIndex(y=>y.id===id);if(i>=0)glOpen(i);else if(x.link)window.open(x.link,'_blank','noopener,noreferrer');else if(x.src)window.open(x.src,'_blank','noopener,noreferrer');}
+ else if(action==='directory'){const x=state.dirData&&state.dirData.items.find(y=>y.id===id);if(!x||!httpUrl(x.url))return;d.close();statSend('open','item',id);markDirRead(id);if(x.audio)dirPlay(x);else if(!richOpen({title:x.title,url:x.url,img:x.image,body:x.summary,from:(state.shelfMap.get(x.shelf)||{}).name||hostOf(x.url),lang:x.lang,date:x.date}))window.open(x.url,'_blank','noopener,noreferrer');}
+});
+$('#accountTypeFilter').addEventListener('change',e=>{accountType=e.target.value;accountRender();});
+$('#accountNotices').addEventListener('click',e=>{const b=e.target.closest('[data-acc-notice]');if(!b)return;const id=b.dataset.accNotice;markRead(id);accountRender();$('#accountDlg').close();setTimeout(()=>openReader(id),0);});
+$('#accountShortcuts').addEventListener('click',e=>{
+ const b=e.target.closest('[data-acc-setting]');if(!b)return;
+ const k=b.dataset.accSetting;
+ if(k==='sync'){document.body.classList.remove('drawer');syncMsg(syncSt.msg);syncPanels();$('#syncDlg').showModal();}
+ else if(k==='theme'){cycleTheme();accountRender();}
+ else if(k==='lang'){if(state.langAuto)setLang(state.lang==='zh'?'en':'zh');else $('#langBtn').click();accountRender();}
+ else if(k==='feedback'){if(fbSt.ready)fbOpen('idea','account');else toast(accT('feedbackUnavailable'));}
+});
+window.addEventListener('languagechange',()=>{if($('#accountDlg').open)accountRender();});
 
 /* ================= boot ================= */
 (async function boot(){
