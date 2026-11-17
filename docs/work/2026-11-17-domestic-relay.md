@@ -1,6 +1,6 @@
 # 国内中转：线上服务连不上的站，改走广州的中转兜底（2026-11-17）
 
-状态：开发中（用户 11-17 确认简化设计：**中转只做兜底**，并说“直接修改”）
+状态：待合并（用户 11-17 确认简化设计：**中转只做兜底**，并说“直接修改”；代码在 shelf-directory 分支 `claude/domestic-relay`，本机测试通过；未推送、未部署；等用户部署真中转验证后说“合并”）
 
 前情和全部实测数据在 `2026-11-16-sources-interview-study-deals-skills.md` 的“进度”里，以及本文第 3 节。一句话：线上服务（Vercel 香港）读国内站时好时坏，坏的时候站内读和订阅更新要白等约 14 秒再报“连不上”；广州的中转函数（EdgeOne Pages 云函数）读同样的站只要零点几秒。测试包在 `E:\Ztree\promo\edgeone-probe\`（不进仓库）。
 
@@ -26,7 +26,7 @@
 
 | 任务 | 负责 | 分支 / worktree | 会改的文件 | 不许碰 |
 |---|---|---|---|---|
-| A. 服务端兜底 | claude | shelf-directory：`claude/domestic-relay` · `E:\Ztree\wt\claude-domestic-relay-sd` | `aggregate.py`（`fetch` 拆出 `_fetch_direct`，外层加兜底；新增中转客户端和主机记忆的几个小函数）、`feedapi.py`（`reading` 里打开兜底开关）、新增 `tests/test_relay.py`、`.env.example`（末尾加 `RELAY_URL`、`RELAY_KEY`） | `feedresolver.py`、`api/rsshub.js`（RSSHub 这一版不走中转）、`hotapi.py`、`listen.py`、数据库迁移、线上环境变量和部署、Codex 的三个分支 |
+| A. 服务端兜底 | claude | shelf-directory：`claude/domestic-relay` · `E:\Ztree\wt\claude-domestic-relay-sd` | `aggregate.py`（`fetch` 拆出 `_fetch_direct`，外层加兜底；新增中转客户端和主机记忆的几个小函数）、`feedapi.py`（`reading` 里打开兜底开关）、新增 `tests/test_relay.py`、`.env.example`（末尾加 `RELAY_URL`、`RELAY_KEY`）、`package.json`（加 `test:relay` 脚本） | `feedresolver.py`、`api/rsshub.js`（RSSHub 这一版不走中转）、`hotapi.py`、`listen.py`、数据库迁移、线上环境变量和部署、Codex 的三个分支 |
 | B. 中转函数（仓库里的正式版） | claude | 同上 | 新增 `relay/edgeone/cloud-functions/api/relay.js`、`relay/edgeone/index.html`、`relay/README.md`（部署和配置步骤）、`tests/relay-function.test.mjs` | 同上 |
 | 页面 | 不改 | | `index.html` 不动 | |
 
@@ -38,7 +38,7 @@ Codex：无任务。核对过：`codex/public-source-protocols`、`codex/legado-
 
 - 请求：`GET {RELAY_URL}?u=<目标网址，百分号编码>&t=<秒，默认 8，最大 20>&max=<字节，默认 3 MB，最大 5 MB>`
 - 请求头：`x-key: <KEY>`（必须，**只认请求头**）。转发给目标站的：`User-Agent`、`Accept`、`Accept-Language`、`If-None-Match`、`If-Modified-Since`（用调用方的，没带才用默认）。不转发 Cookie 和 Authorization。
-- 成功（**哪怕目标站自己回了 404 或 403**）：状态码与目标站一致；最多跟 4 次跳转，每一跳都重新校验；响应头 `x-relay: 1`、`x-relay-final-url`、`x-relay-ms`，并给出目标站的 `content-type`、`etag`、`last-modified`；正文最多 `max+1` 字节。
+- 成功（**哪怕目标站自己回了 404 或 403**）：状态码与目标站一致；最多跟 4 次跳转，每一跳都重新校验；响应头 `x-relay: 1`、`x-relay-final-url`、`x-relay-ms`，并给出目标站的 `content-type`、`etag`、`last-modified`；正文最多 `max` 字节（服务请求自己的上限加 1，用来发现超限）。
 - 中转自己的错误：状态码加头 `x-relay-error: <代码>`，正文为 JSON。代码：`forbidden`（KEY 不对）、`bad_url`、`blocked_host`（IP 地址、内网名、非 https、非 443、带账号、解析到非公网地址、不在 `RELAY_ALLOW`）、`connect_failed`、`timeout`、`body_failed`。
 - 响应里**没有 `x-relay: 1`** 就当“中转不可用”（包括平台自己的 502 网页）。只 GET；`Cache-Control: no-store`。
 
@@ -97,6 +97,7 @@ Codex：无任务。核对过：`codex/public-source-protocols`、`codex/legado-
 - 11-17 做了配对采样脚本 `E:\Ztree\promo\rsshub-test\sampler.py` 和 71 篇覆盖测试 `build_corpus.py`、`coverage.py`（语料：目录里的国内订阅源 43 篇、热榜 28 篇）。
 - **11-17 覆盖测试结果（09:39～09:58，线上、家宽直连、经中转（本机副本）三路用同一套站内读代码）**：线上 **20/71**（连不上 28、robots 10、没找到正文 7、要脚本渲染 3、要登录 2）；家宽直连 **38/71**；经中转 **38/71**（出口是家宽，不能代表广州机房 IP）。线上读不了而经中转读到的 **20 篇**：游研社、产品经理、少数派、机核、博客园 2、极客公园 2、InfoQ 2、36 氪 2、雪球 1、个人博客 5，另有掘金 2 篇线上是 `needs_js`（拿到的是脚本页）而中转能读，说明位置还会影响拿到什么内容。线上能读而中转反而不行：V2EX 2 篇（国内线路读不到 V2EX），所以**只在直连失败时才用中转**。同一批站 09:17 线上全是通的，09:39 起 28 篇连不上：线上读取在 20 分钟内就能好坏切换，不是只有晚高峰。中转取得到的上限就是家宽的 38/71，其余 33 篇是站点自己的限制：robots 12（知乎、小红书、微信、头条、虎扑、知乎日报，均为热榜）、没找到正文 12（含 Solidot、HelloGitHub 这类正常文章页，更像是我们的正文提取器的问题，另议）、要脚本渲染 3、连不上 3（含 V2EX、一个 feed 里写着 127.0.0.1 的博客）、要登录 2（微博）、出错 1（链接里有未编码的中文字符，线上返回 HTTP 500，另议）。
 - 11-17 用户决定“中转只做线上连不上的订阅的兜底”、“直接修改”：设计改为失败驱动的兜底（见 2.0）。下一步：建 worktree 和分支，写代码和测试，只在本机验证，不推送、不部署。
+- **11-17 实现完成，提交在 shelf-directory 分支 `claude/domestic-relay`（`390a922`，worktree `E:\Ztree\wt\claude-domestic-relay-sd`）**：`aggregate.fetch` 拆出 `_fetch_direct`，外层 `fetch` 加兜底（只在 `feedapi.reading()` 里、设了 `RELAY_URL` 和 `RELAY_KEY`、直连是连接类失败时试中转一次；主机记忆 10 分钟/2 分钟，熔断 3 次/60 秒）；`Refused` 加 `network` 标记；正式版中转函数 `relay/edgeone/`（只认请求头里的 KEY、公网地址校验并在连接时钉住、每一跳重新校验、可选 `RELAY_ALLOW`、转发服务自己的 UA）；`relay/README.md`（部署和配置步骤）。**测试**：新增 24 个 Python 测试和 12 个 Node 测试全部通过；全套 1093 个、失败 15、错误 11，**和主干基线（1069 个、15、11）完全相同**，是原有的失败（书单、书章节、记录、提交、解析器、路由几个模块），与本次无关。真实站点冒烟：正式版函数读少数派、产品经理、游研社、机核、InfoQ feed、IT之家 feed 正常，解析到本机的域名（`localtest.me`、`127.0.0.1.nip.io`）被拦。端到端（Python 兜底客户端对正式版函数，直连被强制失败）：一次订阅更新读 6 个源 1.4 秒，其中 5 个读到；InfoQ 的 feed 因我们诚实的 User-Agent 被它回 404（直连同样 404，换浏览器 UA 就 200，与中转无关）；5 个站的站内读全部成功，图片数和直连一致；日志里没有 KEY 也没有网址路径。另发现：`cnblogs.com/rss` 会先跳到 http 的地址，直连和中转都拒绝 http 的跳转，所以这个地址本来就读不了。**未做**：robots 快速失败；Vercel 预览验证；文档（README、使用指南、CHANGELOG 合并前再写）；页面不改。另有两个与中转无关的发现，另议：链接里带未编码中文字符的文章线上返回 HTTP 500；正文提取器对 Solidot、HelloGitHub 这类正常文章页判成“没找到正文”。
 
 ### codex
 
