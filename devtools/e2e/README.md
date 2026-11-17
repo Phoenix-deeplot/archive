@@ -9,6 +9,7 @@ node devtools/e2e/tests/s_listen.js                  run one test (it prints PAS
 powershell -File devtools/e2e/run_all.ps1            all of them, 25-40 minutes (start it detached; the result is in .rig/all.out, every line says how long the test took; at the end: how many new / known failing lines, and the five slowest)
 powershell -File devtools/e2e/run_all.ps1 -Quick     the short list for every day, about 5 minutes (the whole list is for before a merge);  -Only a,b  just these;  -Skip a,b  without these
 python -X utf8 devtools/e2e/books_preview.py         (set E2E_REAL_BOOKS=1 before rig.ps1 to let /api/book read the real chapters instead of the fake site) put the real picked books (shelf-directory's registry/books.json) into the demo directory, to look at them (a test that writes its own directory replaces them)
+python -X utf8 devtools/e2e/wizard_preview.py        (SHELF_DIRECTORY=<the directory folder>; start the rig with E2E_RSSHUB_BASE=https://adminbook.zhitree.cn/rsshub) put the REAL table of the subscription wizard into the demo, to look at it with real options; tests/real_wizard_smoke.js then clicks through it on the real RSSHub
 python -X utf8 devtools/e2e/dup_funcs.py             the page is ONE script: a function declared twice silently overrides the first (run it after every edit of index.html)
 python -X utf8 devtools/e2e/syntax_check.py          the script of the page parses
 ```
