@@ -53,6 +53,22 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   const sspai = await J(`!document.querySelector('#fsResult').hidden`);
   console.log(sspai ? '  sspai index: read' : '  sspai index: NOT read now (' + await J(`document.querySelector('#fsMsg').textContent`) + ') - the domestic sites are sometimes slow from the RSSHub; not a fault of the page');
 
+  // a link pasted instead of a platform picked: the options of the link (the demo's service asks the real RSSHub for its rules; needs the rig started with SHELF_DIRECTORY at a folder that has linkoptions.py)
+  await J(`document.querySelectorAll('dialog[open]').forEach(d=>d.close()); document.querySelector('#addBtn').click(); document.querySelector('[data-atab="sub"]').click()`);
+  await typeIn('#fsUrl', 'https://space.bilibili.com/2267573'); await click('#fsFind'); await lookup();
+  const bili = await J(`[...document.querySelectorAll('#fsResult .wz-opt')].map(r=>r.querySelector('.st-name').textContent+(r.querySelector('.st-sub')?' ['+r.querySelector('.st-sub').textContent+']':''))`);
+  console.log('  bilibili options:', bili.join(' | '));
+  ok('a Bilibili creator link: a list of what can be followed, some of it marked', bili.length >= 6 && bili.some(x => /需要登录|暂不支持|可能/.test(x)), bili);
+  await c.shot(path.join(SHOTS, 'wizard-real-4-options.png'));
+  await typeIn('#fsUrl', 'https://github.com/DIYgod'); await click('#fsFind'); await lookup();
+  const gh = await J(`[...document.querySelectorAll('#fsResult .wz-opt')].map(r=>r.querySelector('.st-name').textContent)`);
+  console.log('  github options:', gh.join(' | '));
+  ok('a GitHub user link: a list', gh.length >= 5, gh);
+  await click('#fsResult [data-opt-go="0"]'); await lookup();
+  ok('choosing the first reads it (the usual card)', await J(`!document.querySelector('#fsResult').hidden && document.querySelectorAll('#fsResult li').length>=3 && !!document.querySelector('#fsResult [data-opt-back]')`), await J(`document.querySelector('#fsMsg').textContent`));
+  await typeIn('#fsUrl', 'https://www.ruanyifeng.com/blog/'); await click('#fsFind'); await lookup();
+  ok('a blog with one declared feed: no list, the usual card (as before)', await J(`!document.querySelector('#fsResult').hidden && !document.querySelector('#fsResult [data-opt-go]') && document.querySelectorAll('#fsResult li').length>=3`), await J(`document.querySelector('#fsMsg').textContent`));
+
   console.log(`\n${pass} passed, ${fail} failed`);
   c.close(); process.exit(fail ? 1 : 0);
 })().catch(e => { console.log('FAIL (crash)', e && e.stack || e); process.exit(2); });

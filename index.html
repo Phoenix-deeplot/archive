@@ -8238,6 +8238,7 @@ function openAdd(dropped, tab){
 }
 /* the second tab: subscribe to somebody's feed (or save an article's address) */
 let fsFound=null, fsLookupVersion=0;
+let fsOpt=null;                                                                       // the options found for the link that was pasted: {d: the answer of the service, raw: the link}
 const wz={sites:null, loading:null, site:'', open:'', vals:{}};                              // the subscription wizard (see "the subscription wizard" below): the table, the platform shown, the option that is open, what was typed
 Object.assign(I18N.zh,{fsAuthHint:n=>`这个 ${n} 链接可能需要平台登录或 RSSHub 实例权限。知树不会索取或保存你的密码、Cookie 或令牌。你希望以后支持通过平台官方授权跳转来订阅吗？`,fsAuthYes:'希望支持授权',fsAuthNo:'暂时不需要',fsAuthFeedbackOff:'反馈通道暂不可用。你仍可先仅收录这个原站链接。',fsAuthPrefill:n=>`希望知树阅读未来支持通过 ${n} 的官方授权跳转来订阅作者/合集。` ,fsAuthDismissed:'已收起；当前可以仅收录原站链接。'});
 Object.assign(I18N.en,{fsAuthHint:n=>`This ${n} link may need a platform sign-in or RSSHub instance permission. Zhitree will not ask for or store your password, cookie, or token. Would you like official sign-in authorization to be supported for subscriptions later?`,fsAuthYes:'I want this',fsAuthNo:'Not now',fsAuthFeedbackOff:'Feedback is unavailable. You can still save this as a link.',fsAuthPrefill:n=>`I would like Zhitree Reading to support official sign-in authorization for following ${n} creators/collections in the future.`,fsAuthDismissed:'Hidden. You can still save the original link.',fsRouteAuthNote:'Updates are read by the configured RSSHub instance; availability depends on that instance’s access and platform permissions. You do not need to provide sign-in details.'});
@@ -8269,7 +8270,7 @@ function setAddTab(tab){
   }
 }
 const fsMsg = m => { const w=$('#fsMsg'); w.textContent=m||''; w.hidden=!m; };
-function fsReset(){ fsLookupVersion++; fsFound=null; stAdded=[]; wz.site=''; wz.open=''; wz.vals={}; $('#fsUrl').value=''; $('#fsResult').hidden=true; $('#fsResult').innerHTML=''; fsMsg(''); $('#fsGo').disabled=true; $('#fsGo').hidden=true; $('#fsPublicSubmit').hidden=true; $('#fsFind').disabled=false; $('#fsFind').textContent=t('fsFind'); setFinish(false); renderStarter(); }
+function fsReset(){ fsLookupVersion++; fsFound=null; fsOpt=null; stAdded=[]; wz.site=''; wz.open=''; wz.vals={}; $('#fsUrl').value=''; $('#fsResult').hidden=true; $('#fsResult').innerHTML=''; fsMsg(''); $('#fsGo').disabled=true; $('#fsGo').hidden=true; $('#fsPublicSubmit').hidden=true; $('#fsFind').disabled=false; $('#fsFind').textContent=t('fsFind'); setFinish(false); renderStarter(); }
 function renderFound(d){
   const feed=d.kind==='feed', dup=feed && subCols().some(c=>urlKey(c.feed.url)===urlKey(d.feed));
   const name=d.title||hostOf(d.feed||d.url);
@@ -8383,13 +8384,19 @@ async function fsLookup(raw,wiz){                                               
   const version=++fsLookupVersion;
   fsMsg(''); fsFound=null; $('#fsResult').hidden=true; $('#fsGo').disabled=true; $('#fsGo').hidden=true; $('#fsPublicSubmit').hidden=true; $('#fsFind').disabled=true; $('#fsFind').textContent=t('fsFinding');
   try{
+    if(!wiz && fsAsksOptions(raw)){                                                     // a link the reader pasted: what can be followed there? A list to choose from; nothing found: the lookup below, as always
+      const o=await fsOptions(raw);
+      if(version!==fsLookupVersion || !dlg.open) return;
+      if(o){ renderOptions(o,raw); return; }
+    }
     const d=await callFeed({action:'discover',url:raw});
     if(version!==fsLookupVersion || !dlg.open) return;
-    if(d.ok){ fsFound=d; renderFound(d); if(wiz) wzBackRow(wiz); }
+    if(d.ok){ fsFound=d; renderFound(d); if(wiz) (wiz.options ? optBackRow() : wzBackRow(wiz)); }
     else{                                                                              // could not be read: say why, and let the address be kept as a plain link
       fsMsg(wiz && ['rsshub_unavailable','unreachable'].includes(d.error)                  // (an option of ours, not an address the reader typed: "check the address" would be wrong)
         ? (state.lang==='zh'?'这个来源现在读不到（对方网站没有回应），稍后再试，或换一个。':'This source cannot be read right now (the site did not answer). Try again later, or pick another.')
         : t('fsFail')+((state.lang==='zh'?d.message:d.message_en)||d.message||'?'));
+      if(wiz && wiz.options && fsOpt) renderOptions(fsOpt.d,fsOpt.raw);                // (an option that could not be read: the list is still there to pick another)
       const u=httpUrl(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw)?raw:'https://'+raw);
       if(!wiz && u && ['unreachable','rsshub_required','platform_adapter','feed_missing','feed_invalid','api_adapter','login','login_required','restricted','access_restricted','cookie_required','auth_required'].includes(d.error) && !/^(\d|\[)/.test(hostOf(u))){ fsFound={ok:true,kind:'link',url:u,title:hostOf(u),summary:'',manual:true,authPlatform:fsAuthPlatform(raw,d)}; renderFound(fsFound); }
     }
@@ -8528,6 +8535,44 @@ $('#wzBox').addEventListener('keydown',e=>{
 $('#fsResult').addEventListener('click',e=>{                                            // "back" on the card of a lookup that came from the wizard: to the options again
   if(!e.target.closest('[data-wz-results]')) return;
   fsLookupVersion++; fsFound=null; $('#fsResult').hidden=true; $('#fsResult').innerHTML=''; $('#fsGo').hidden=true; $('#fsPublicSubmit').hidden=true; fsMsg(''); renderStarter();
+});
+/* a link pasted into 添加 → 订阅: what can be followed there? The service says (action "options": the wizard's table, every matching RSSHub rule, the feeds the page declares) and the reader
+   chooses; then the usual lookup of the address of the choice. Nothing found, or only one thing that can be tried: the usual lookup of the link, as before. */
+const fsAsksOptions = raw => !eleduckAddr(raw) && (/^https?:\/\//i.test(raw) || (!/^[a-z][a-z0-9+.-]*:/i.test(raw) && fsIsAddress(raw)));
+async function fsOptions(raw){
+  try{
+    const d=await callFeed({action:'options',url:raw},15000), list=d && d.ok && d.kind==='options' && Array.isArray(d.options) ? d.options : [];
+    const ok=list.filter(o=>o && typeof o.address==='string' && /^(rsshub:\/\/|https:\/\/)/.test(o.address) && o.name && typeof o.name==='object').slice(0,24).map(o=>({name:{zh:String(o.name.zh||o.name.en||'').slice(0,80),en:String(o.name.en||o.name.zh||'').slice(0,80)}, address:o.address.slice(0,600), source:String(o.source||'').slice(0,10), auth:['none','maybe','instance','unsupported'].includes(o.auth)?o.auth:'none'}));
+    const usable=ok.filter(o=>o.auth==='none'||o.auth==='maybe');
+    if(!ok.length || (ok.length===1 && usable.length===1)) return null;        // (one thing to try: the usual lookup does that, and it is what it always did)
+    return {site:d.site&&d.site.id&&d.site.name?{id:String(d.site.id).slice(0,32),name:{zh:String(d.site.name.zh||'').slice(0,60),en:String(d.site.name.en||d.site.name.zh||'').slice(0,60)}}:null, options:ok, more:Math.max(0,+d.more||0)};
+  }catch(e){ return null; }                                                    // (an old service, no network, too slow: the usual lookup)
+}
+function renderOptions(d,raw){
+  fsOpt={d,raw}; fsFound=null;
+  const zh=state.lang==='zh', nm=o=>o.name[state.lang]||o.name.zh||o.name.en;
+  const row=(o,i)=>{
+    const tag=o.auth==='maybe'?(zh?'可能需要登录':'May need a login'):o.auth==='instance'?(zh?'需要登录':'Needs login'):o.auth==='unsupported'?(zh?'暂不支持':'Not supported'):'';
+    const act=o.auth==='none'||o.auth==='maybe' ? `<button class="btn st-go" type="button" data-opt-go="${i}">${esc(t('poolNameLook'))}</button>` : o.auth==='instance' ? `<button class="btn st-go" type="button" data-opt-want>${esc(t('fsAuthYes'))}</button>` : '';
+    return `<div class="st-row wz-opt"><div class="st-info"><b class="st-name">${esc(nm(o))}</b>${tag?`<span class="st-sub">${esc(tag)}</span>`:''}</div>${act}</div>`;
+  };
+  const rows=d.options.map(row), head=rows.slice(0,6).join(''), rest=rows.slice(6);
+  let path=''; try{ const u=new URL(/^https?:/i.test(raw)?raw:'https://'+raw); path=(u.pathname+u.search).replace(/\/$/,''); }catch(e){}
+  $('#fsResult').innerHTML=`<div class="fs-card"><h3>${esc(d.site?wzName(d.site.name):hostOf(raw))}</h3><p class="fs-meta">${esc(cut(hostOf(raw)+path,70))}</p><div class="st-list">${head}</div>`
+    +(rest.length?`<details class="fs-more"><summary>${esc(zh?'更多 '+rest.length+' 个':rest.length+' more')}</summary><div class="st-list">${rest.join('')}</div></details>`:'')
+    +(d.site?`<p><button class="btn" type="button" data-opt-site="${esc(d.site.id)}">${esc(zh?wzName(d.site.name)+' · 全部选项':'All options of '+wzName(d.site.name))}</button></p>`:'')+'</div>';
+  $('#fsResult').hidden=false; $('#fsGo').hidden=true; $('#fsGo').disabled=true; $('#fsPublicSubmit').hidden=true;
+}
+function optBackRow(){ $('#fsResult').insertAdjacentHTML('afterbegin',`<button class="btn fs-wizback" type="button" data-opt-back>${esc(t('back'))}</button>`); }
+$('#fsResult').addEventListener('click',e=>{
+  let b;
+  if((b=e.target.closest('[data-opt-go]')) && fsOpt){ const o=fsOpt.d.options[+b.dataset.optGo]; if(o) fsLookup(o.address,{options:true}); return; }
+  if(e.target.closest('[data-opt-want]') && fsOpt){
+    if(!fbSt.ready){ fsMsg(t('fsAuthFeedbackOff')); return; }
+    dlg.close(); fbOpen('idea','sub-auth'); $('#fbMsg').value=t('fsAuthPrefill',fsOpt.d.site?wzName(fsOpt.d.site.name):hostOf(fsOpt.raw)); fbCount(); return;
+  }
+  if(e.target.closest('[data-opt-back]') && fsOpt){ fsLookupVersion++; fsFound=null; fsMsg(''); $('#fsGo').hidden=true; $('#fsPublicSubmit').hidden=true; renderOptions(fsOpt.d,fsOpt.raw); renderStarter(); return; }
+  if((b=e.target.closest('[data-opt-site]'))){ fsLookupVersion++; fsFound=null; fsOpt=null; $('#fsUrl').value=''; $('#fsResult').hidden=true; $('#fsResult').innerHTML=''; fsMsg(''); wz.site=b.dataset.optSite; wz.open=''; renderStarter(); }
 });
 /* "try these": the shelves of the public directory that its owner marked as starters (feeds only): one click subscribes, the first reading follows at once */
 let stAdded=[];

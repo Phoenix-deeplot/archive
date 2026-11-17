@@ -256,6 +256,36 @@
 - 选项多的时候（B 站 9 个）要排序和折叠，不能一屏全是 RSSHub 的名字。
 - 规则的取得（`/api/radar/rules/<域名>`）依赖我们 RSSHub 的函数，最慢 2.5 秒（`feedresolver` 里已有的上限）；整张表 `/api/radar/rules` 在我们的实例上回 502，只能按域名取。
 
+### 8A 进度（11-17 用户回“可以”：先做单选；`feedapi.py` 加分支可以）
+
+- **做完了，两个仓库的 `claude/sub-wizard` 都已提交，没推送、没部署**：
+  - shelf-directory：`linkoptions.py`（三处来源合并、去重、排序；国内外链接都走同一个函数）、`feedapi.py` 里**一个新分支** `options` 和一行限流（`options` 每 10 分钟 30 次）；`registry/route_flags.json`（434 条路由，由 `devtools/recipes_cli.py flags` 从 RSSHub 自己的 `routes.json` 生成：要配置 `c`、要浏览器 `p`）；`tests/test_linkoptions.py` 22 项，不联网。`feedresolver.py` 没有改，只读它的规则函数。**要告诉 Codex 的**：`feedapi.py` 加了 `options` 一个分支；`linkoptions.py` 用了 `feedresolver` 的几个下划线函数（`_radar_rules`、`_radar_match`、`_radar_fill`、`_rsshub_route`、`_rsshub_base`、`_radar_domains`），改名时要一起改。
+  - my-archive：`index.html`（`fsLookup` 里先问 `options`；列表 `renderOptions`；前六个展开，其余折叠；选一个走原来的查找、预览、订阅；单个能试的、没找到的、旧服务（回 400）都走原来的查找）、`devtools/e2e/tests/s_options.js`（19 项）。没有加翻译词条，没有改订阅存储格式。
+- **标记的规则**：RSSHub 说“要配置”的路由标“可能需要登录”（照样能试：我们的实例上知乎热榜、YouTube 都标了要配置却能读）；“要浏览器”的标“暂不支持”，不给按钮；选项表里标了 `instance` 的标“需要登录”，给“希望支持授权”。
+- **实测（真实 RSSHub 规则 + 真实网页）**：B 站 UP 主页 9 个选项、GitHub 用户 7 个、GitHub 仓库 10+ 个、Pixiv 3 个、知乎 3 个、掘金 3 个、少数派 2 个、阮一峰的博客 1 个（页面声明的订阅源）、YouTube @名字 1 个；StackOverflow、Flickr 没有（见 8B）。
+
+## 8B. 追加：检索入口（用户 11-17 提出；设计草案，待用户确认，没有写代码）
+
+用户的话：不一定是图床；目的是**快速检索或筛选，确定重要的内容入口和内容类型，再给出选项**，比如 StackOverflow：检索出分类、话题，然后得到正文内容。
+
+### 查到的事实（11-17 实测，StackOverflow 为例）
+
+- StackOverflow 的订阅源（`/feeds/tag?tagnames=python`）：我这里读得到（30 条，带全文），但**线上服务读不到**（Vercel 香港节点回 403 `restricted`，网页本身也是 403）；订阅源**不允许网页跨域读**。所以 8A 的“粘贴 `stackoverflow.com/questions/tagged/python`”得不到选项。
+- StackExchange 的接口（`api.stackexchange.com/2.3`）**允许任何网页跨域读**（`Access-Control-Allow-Origin: *`）：搜标签（`/tags?inname=pyth` → python 220 万、python-3.x 34 万…）、问题列表**带正文**（`filter=withbody`：每个问题 2–3 千字 HTML）、问题的回答带正文；每个 IP 每天 300 次（读者自己的网络，各算各的）。同一个接口覆盖 StackExchange 整个网络（几百个站：superuser、serverfault、askubuntu、math…，用 `site=` 区分）。
+- 这和电鸭是同一类：**由读者的浏览器自己读**，不经过我们的服务。
+
+### 设计（两层）
+
+1. **可检索的参数**：选项表里的参数多一种 `search`：读者打几个字，页面马上列出候选（名字 + 数量），选一个就填好参数（和现在的“选择”并列）。候选由页面里的“检索器”提供（浏览器直接问对方的接口，允许跨域的才用）。试点：StackExchange 的标签（再加用户）；后面能接的：Hacker News（Algolia 搜索）、GitHub 话题 / 仓库搜索、DEV 标签、Lemmy 社区。国内平台的接口基本不允许跨域，仍走服务端和固定选项。
+2. **StackExchange 读取器**（和电鸭的适配器同一个做法，接在 `callFeed` 上）：订阅 = 一个标签或一个用户在某个站上的最新 / 最热 / 最多票的问题；订阅后每条带问题全文；点开一条站内读：问题 + 票数最高的几个回答。订阅里存的是我们规范的接口地址（和电鸭一样，导出、同步、导入都照常）。
+3. **内容类型**：每个选项带一个小标签（问答、文章、视频、图集、播客、代码、榜单）。选项表里的我手写；RSSHub 规则的选项用路由表里的 `categories`（`social-media`、`programming`、`picture`、`multimedia`…）映射，生成进 `route_flags.json`。
+
+### 取舍
+
+- 先做 StackExchange 一个试点（读取器 + 标签检索 + 内容全文 + 站内读），**不先做通用检索器框架**；第二个平台（比如 Hacker News）来的时候再抽出来。
+- 每个读者每天 300 次的额度，对订阅刷新够用（每个订阅每次刷新 1–2 次请求）；接口返回 `backoff` 时要听，页面要处理。
+- 读者的 IP 被对方限流时（300 次用完），订阅刷新失败，提示读不到，不影响别的订阅。
+
 ## 9. 合并记录
 
 - 合并顺序：（预定）电鸭适配器 → 向导（两个仓库同名分支 `claude/sub-wizard`）；文档（README、使用指南、CHANGELOG）合并前再写。
