@@ -4007,7 +4007,7 @@ async function renderColDlg(){
     const u=mine.filter(x=>x.unread).length, st = c.feed.error ? t('feedErr',c.feed.error) : c.feed.checked ? t('feedChecked',ago(c.feed.checked)) : t('feedNever');
     return `<div class="col-item is-feed" data-id="${esc(c.id)}"><input type="text" value="${esc(c.name)}" maxlength="40" aria-label="${esc(t('colLabel'))}"><span class="n">${n}</span>`
       + `<button class="btn" type="button" data-refresh="${esc(c.id)}"${subBusy?' disabled':''}>${esc(t('feedRefresh'))}</button>${c.feed.end?'':`<button class="btn" type="button" data-older="${esc(c.id)}"${subBusy?' disabled':''}>${esc(t('feedOlder'))}</button>`}${u?`<button class="btn" type="button" data-readall="${esc(c.id)}">${esc(t('feedMarkRead'))}</button>`:''}<button class="btn danger" type="button" data-del="${esc(c.id)}">${esc(t('feedUnsub'))}</button>`
-      + `<div class="col-sub${c.feed.error?' bad':''}"><span>${esc(hostOf(c.feed.home||c.feed.url))} · ${esc(subBusy?t('feedRefreshing'):st)}${u?` · ${esc(t('feedNewN',u))}`:''}</span>${submitApi()?`<button class="btn" type="button" data-source-submit="${esc(c.id)}">${esc(t('sourceApply'))}</button>`:''}</div></div>`;
+      + `<div class="col-sub${c.feed.error?' bad':''}"><span>${esc(hostOf(c.feed.home||c.feed.url))} · ${esc(subBusy?t('feedRefreshing'):st)}${u?` · ${esc(t('feedNewN',u))}`:''}</span>${submitApi()&&!eleduckAddr(c.feed.url)?`<button class="btn" type="button" data-source-submit="${esc(c.id)}">${esc(t('sourceApply'))}</button>`:''}</div></div>`;
   }).join('');
   let line=t('colStorageNone');
   try{ const e=await navigator.storage.estimate(), p=navigator.storage.persisted ? await navigator.storage.persisted() : false; line=t('colStorage',fmtMB(e.usage||0),fmtMB(e.quota||0),p); }catch(err){}
@@ -4061,7 +4061,125 @@ function bookApi(){                                                             
 }
 const subCols = () => state.cols.filter(c=>c.feed);
 const feedItems = c => state.items.filter(x=>x.source==='local' && x.collection===c.id);
+/* ================= sources this browser reads itself ===================
+   The service reads feeds for the reader because a page cannot read somebody else's: the other site must say "any page may" (Access-Control-Allow-Origin). Eleduck's API says it
+   (checked 2026-11-17: its list, its categories and its posts with the full text, the preflight too). For Eleduck the reader's own browser asks, over the reader's own network:
+   no service, no RSSHub, no relay (the service reaches Eleduck badly from Hong Kong). callFeed() answers discover / update / read for such an address in the shape the service
+   uses, so everything after it (the subscription, the reading, the storing, the cleaning) is unchanged. Not a general way: of 42 domestic feeds only 8 allow it, and no page of a site does. */
+const ELEDUCK_API='https://svc.eleduck.com/api/v1/', ELEDUCK_HOME='https://eleduck.com/', ELEDUCK_PAGE=25;
+const eleduckErr=(zh,en)=>({ok:false, error:'unreachable', message:zh, message_en:en});
+const eleduckFeedUrl=cid=>ELEDUCK_API+'posts?category='+encodeURIComponent(cid||'')+'&sort=-published_at&page=1';
+/* {cid} for an address that is Eleduck's posts (rsshub://eleduck/posts[/id], the same path on a RSSHub instance, or the API address this page keeps in the subscription), else null */
+function eleduckAddr(raw){
+  const s=String(raw||'').trim(); let m;
+  if((m=/^rsshub:\/\/eleduck\/posts(?:\/(\d+))?\/?$/i.exec(s))) return {cid:m[1]||''};
+  try{
+    const u=new URL(s);
+    if(u.protocol==='https:' && u.hostname==='svc.eleduck.com' && u.pathname==='/api/v1/posts'){ const c=u.searchParams.get('category')||''; return /^\d*$/.test(c) ? {cid:c} : null; }
+    const viaRsshub=/(^|[.-])rsshub([.-]|$)/i.test(u.hostname) || /(?:^|\/)rsshub(?:\/|$)/i.test(u.pathname);
+    if(/^https?:$/.test(u.protocol) && viaRsshub && (m=/(?:^|\/)eleduck\/posts(?:\/(\d+))?\/?$/i.exec(u.pathname))) return {cid:m[1]||''};
+  }catch(e){}
+  return null;
+}
+const eleduckPostId=u=>{ const m=/^https:\/\/eleduck\.com\/posts\/([A-Za-z0-9_-]{3,32})\/?(?:[?#].*)?$/.exec(String(u||'')); return m ? m[1] : ''; };
+async function eleduckGet(path){
+  const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(), 15000);
+  try{
+    const r=await fetch(ELEDUCK_API+path,{signal:ctl.signal,credentials:'omit',headers:{Accept:'application/json'}});          // (no custom header, no credentials: a plain request, no preflight)
+    if(r.status===404) return {status:404};
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return {status:200, data:await r.json()};
+  }catch(e){
+    if(e.name==='AbortError') throw new Error(t('fsSlow'));
+    if(e instanceof TypeError) throw new Error(navigator.onLine===false ? t('fsOffline') : t('fsSlow'));
+    throw e;
+  }finally{ clearTimeout(timer); }
+}
+let eleduckCats=null;
+async function eleduckCategory(cid){                                                    // {name} ('' for all of them), or null when there is no such category
+  if(!cid) return {name:''};
+  if(!eleduckCats){ const r=await eleduckGet('categories'); eleduckCats=(r.data && r.data.categories) || []; }
+  const c=eleduckCats.find(x=>String(x.id)===String(cid));
+  return c ? {name:String(c.name||'')} : null;
+}
+function eleduckItem(p){
+  const id=String((p&&p.id)||''); if(!/^[A-Za-z0-9_-]{3,32}$/.test(id)) return null;
+  const tags=[p.category&&p.category.name, ...(Array.isArray(p.tags)?p.tags.map(x=>x&&x.name):[])].filter(Boolean).map(x=>String(x).slice(0,24));
+  return {url:'https://eleduck.com/posts/'+id, title:cut(p.title||p.full_title,140), summary:cut(p.summary,220), date:/^\d{4}-\d{2}-\d{2}/.test(p.published_at||'')?String(p.published_at).slice(0,10):'', tags:[...new Set(tags)].slice(0,8), lang:'zh'};
+}
+async function eleduckList(cid, pages){
+  const out=[];
+  for(let n=1;n<=pages;n++){
+    const r=await eleduckGet('posts?category='+encodeURIComponent(cid||'')+'&sort=-published_at&page='+n), d=r.data||{};
+    for(const p of d.posts||[]){ const it=eleduckItem(p); if(it) out.push(it); }
+    if(!(d.pager && d.pager.next_page)) break;
+  }
+  return out;
+}
+async function eleduckDiscover(a){
+  const cat=await eleduckCategory(a.cid);
+  if(!cat) return eleduckErr('电鸭没有这个分类','Eleduck has no such category');
+  const items=await eleduckList(a.cid,1);
+  if(!items.length) return eleduckErr('电鸭这个分类下没有读到文章','No articles were found in this Eleduck category');
+  return {ok:true, kind:'feed', feed:eleduckFeedUrl(a.cid), home:ELEDUCK_HOME, title:(state.lang==='zh'?'电鸭社区':'Eleduck')+(cat.name?' · '+cat.name:''), description:'', found:items.length, items:items.slice(0,8), browser:true};
+}
+async function eleduckUpdate(spec){
+  const a=eleduckAddr(spec.url);
+  if(spec.before) return {url:spec.url, status:'ok', items:[], more:false};              // "更早的": nothing older is offered (the answer of a first reading says so: more:false)
+  try{
+    const items=await eleduckList(a.cid, +spec.limit>ELEDUCK_PAGE ? 2 : 1);               // a new subscription asks for 200: two pages, 50 articles; a refresh asks for the newest page
+    if(!items.length) return {url:spec.url, status:'error', message:'没有读到文章', message_en:'No articles were found', code:0};
+    return {url:spec.url, status:'ok', home:ELEDUCK_HOME, items, more:false, etag:'', modified:'', content_mode:true};
+  }catch(e){ return {url:spec.url, status:'error', message:e.message||'?', message_en:e.message||'?', code:0}; }
+}
+const ELEDUCK_TAGS=new Set('p br hr h1 h2 h3 h4 h5 h6 ul ol li blockquote pre code em strong b i u s del ins sub sup small mark a img figure figcaption table thead tbody tfoot tr th td caption span div'.split(' '));
+const ELEDUCK_DROP=new Set('script style noscript template iframe frame frameset object embed applet svg math canvas audio video source track form select option optgroup textarea button input link meta base'.split(' '));
+/* the text of a post (HTML from outside): only text, headings, lists, quotes, code, tables, links (http/https) and https pictures stay; no script, style, frame or form, no attribute but the few that are needed;
+   the first heading is dropped when it is the title (the reader shows the title itself). The reader's own DOMPurify pass comes after this one. */
+function eleduckHtml(html, title){
+  if(typeof html!=='string' || !html.trim()) return '';
+  const doc=new DOMParser().parseFromString('<div id="r">'+html+'</div>','text/html'), root=doc.getElementById('r');
+  const walk=el=>{
+    for(const k of [...el.children]){
+      const tag=k.tagName.toLowerCase();
+      if(ELEDUCK_DROP.has(tag)){ k.remove(); continue; }
+      walk(k);
+      if(!ELEDUCK_TAGS.has(tag)){ k.replaceWith(...k.childNodes); continue; }          // a tag that is not known goes, what is inside it stays
+      for(const a of [...k.attributes]){ const n=a.name.toLowerCase(); if(!((tag==='a'&&n==='href') || (tag==='img'&&(n==='src'||n==='alt')) || ((tag==='td'||tag==='th')&&(n==='colspan'||n==='rowspan')))) k.removeAttribute(a.name); }
+      if(tag==='a'){ if(httpUrl(k.getAttribute('href'))){ k.setAttribute('rel','noopener noreferrer nofollow'); k.setAttribute('target','_blank'); } else k.removeAttribute('href'); }
+      if(tag==='img'){ if(!/^https:\/\//i.test(k.getAttribute('src')||'')){ k.remove(); continue; } k.setAttribute('loading','lazy'); k.setAttribute('referrerpolicy','no-referrer'); }
+    }
+  };
+  walk(root);
+  const h1=root.firstElementChild; if(h1 && h1.tagName==='H1' && title && clean(h1.textContent)===clean(title)) h1.remove();
+  return root.innerHTML.trim();
+}
+async function eleduckRead(id){
+  const r=await eleduckGet('posts/'+id);
+  if(r.status===404) return {ok:false, error:'unreadable', reason:'gone', message:'这个页面已经不存在了', message_en:'This page no longer exists'};
+  const p=(r.data&&r.data.post)||{}, content=eleduckHtml(p.content, p.full_title||p.title);
+  if(!content){
+    const paid=p.paid_type && p.paid_type!=='free';
+    return {ok:false, error:'unreadable', reason:paid?'paywall':'empty', message:paid?'这个页面只给订阅用户看，这里读不了':'在这个页面上没有找到可以读的正文', message_en:paid?'This page is for subscribers only, so it cannot be read here':'No article text was found on this page'};
+  }
+  return {ok:true, kind:'article', title:cut(p.full_title||p.title,140), content, lang:'zh', url:'https://eleduck.com/posts/'+id};
+}
+/* null when the request is not for a source of this kind: then callFeed asks the service as before */
+async function localFeed(body, ms){
+  if(!body) return null;
+  const fail=e=>eleduckErr(e.message||'?', e.message||'?');
+  if(body.action==='discover'){ const a=eleduckAddr(body.url); return a ? eleduckDiscover(a).catch(fail) : null; }
+  if(body.action==='read'){ const id=eleduckPostId(body.url); return id ? eleduckRead(id).catch(fail) : null; }
+  if(body.action==='update' && Array.isArray(body.feeds)){
+    const mine=body.feeds.filter(f=>f && eleduckAddr(f.url)); if(!mine.length) return null;
+    const rest=body.feeds.filter(f=>!(f && eleduckAddr(f.url)));                          // the others are read by the service as always; if it fails, Eleduck is still updated
+    const [done, remote]=await Promise.all([Promise.all(mine.map(eleduckUpdate)), rest.length ? callFeed({...body,feeds:rest},ms).catch(e=>({ok:false,message:e.message,message_en:e.message})) : {ok:true,results:[]}]);
+    return {ok:true, results:[...done, ...(remote.ok ? (remote.results||[]) : rest.map(f=>({url:f.url, status:'error', message:remote.message||'?', message_en:remote.message_en||remote.message||'?', code:0})))]};
+  }
+  return null;
+}
 async function callFeed(body, ms){
+  const mine=await localFeed(body, ms); if(mine) return mine;                           // a source this browser reads itself: not the service
   const api=feedApi(); if(!api) throw new Error(t('fsNoApi'));
   const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(), ms||28000);
   try{
@@ -8147,13 +8265,13 @@ function renderFound(d){
   const routeAuthNote=d.resolution&&d.resolution.auth_required?`<p class="fs-note">${esc(t('fsRouteAuthNote'))}</p>`:'';
   const authAsk=d.authPlatform?`<div class="fs-auth"><p>${esc(t('fsAuthHint',d.authPlatform))}</p><div class="fs-auth-actions"><button class="btn" type="button" data-fs-auth="yes">${esc(t('fsAuthYes'))}</button><button class="btn" type="button" data-fs-auth="no">${esc(t('fsAuthNo'))}</button></div><p class="fs-auth-status" role="status" aria-live="polite"></p></div>`:'';
   $('#fsResult').innerHTML=`<div class="fs-card"><h3>${esc(name)}</h3><p class="fs-meta">${esc(t(feed?'fsKindFeed':'fsKindLink'))} · ${esc(hostOf(d.home||d.feed||d.url))}${feed&&d.found?' · '+esc(state.lang==='zh'?'已读取最近 '+d.found+' 条':'Read '+d.found+' recent items'):''}</p>`
-    + (scopeText ? `<p class="fs-note">${esc(scopeText)}</p>` : '') + (feed&&submitApi()?`<p class="fs-note">${esc(t('sourceNote'))}</p>`:'') + routeAuthNote
+    + (scopeText ? `<p class="fs-note">${esc(scopeText)}</p>` : '') + (feed&&submitApi()&&!d.browser?`<p class="fs-note">${esc(t('sourceNote'))}</p>`:'') + routeAuthNote
     + (feed ? `<ul>${(d.items||[]).slice(0,4).map(i=>`<li>${esc(cut(i.title,70))}${i.date?` <span>(${esc(String(i.date).slice(0,10))})</span>`:''}</li>`).join('')}</ul>`
               + `<label for="fsName">${esc(t('fsName'))}</label><input type="text" id="fsName" maxlength="40" value="${esc(uniqueColName(name))}" autocomplete="off">`
             : (d.summary?`<p class="sum">${esc(cut(d.summary,200))}</p>`:'') + `<p class="fs-note">${esc(d.manual?t('fsSaveSelf'):t('fsLinkNote'))}</p>`
               + (d.readable===true ? `<p class="fs-note">${esc(t('fsReadable'))}</p>` : d.readable===false ? `<p class="fs-note">${esc(t('fsUnreadable',(state.lang==='zh'?d.reason_message:d.reason_message_en)||d.reason||'?'))}</p>` : ''))
     + (dup?`<p class="fs-note">${esc(t('fsDup'))}</p>`:'') + authAsk + '</div>';
-  $('#fsResult').hidden=false; $('#fsGo').hidden=false; $('#fsGo').textContent=t(feed?'fsGo':'fsSaveLink'); $('#fsGo').disabled=!!dup; $('#fsPublicSubmit').hidden=!(feed&&submitApi());
+  $('#fsResult').hidden=false; $('#fsGo').hidden=false; $('#fsGo').textContent=t(feed?'fsGo':'fsSaveLink'); $('#fsGo').disabled=!!dup; $('#fsPublicSubmit').hidden=!(feed&&submitApi()&&!d.browser);      // (a source read in this browser cannot be read by the service: no public review for it)
 }
 let sourceSubmitBusy=false;
 async function submitPublicSource(payload,button){

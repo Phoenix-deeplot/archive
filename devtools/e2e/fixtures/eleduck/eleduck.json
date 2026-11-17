@@ -1,0 +1,27 @@
+{
+  "categories": { "categories": [
+    { "id": 4, "code": "story", "name": "访谈故事", "kind": "talk" },
+    { "id": 5, "code": "jd", "name": "社区帖子招聘", "kind": "work" },
+    { "id": 33, "code": "remote", "name": "远程", "kind": "talk" }
+  ] },
+  "posts": {
+    "4:1": { "posts": [
+      { "id": "aB1cD2", "title": "一个独立开发者的第三年", "full_title": "一个独立开发者的第三年", "summary": "三年下来，收入、心态和时间分配都变了。这里记录几件没想到的事。", "published_at": "2026-11-16T21:05:00.000+08:00", "category": { "id": 4, "name": "访谈故事" }, "tags": [ { "id": 1, "name": "独立开发" }, { "id": 2, "name": "访谈" } ], "paid_type": "free", "visibility": "public" },
+      { "id": "eF3gH4", "title": "从大厂到远程：一年后的账本", "full_title": "从大厂到远程：一年后的账本", "summary": "收入少了一些，睡眠多了一些。", "published_at": "2026-11-15T09:30:00.000+08:00", "category": { "id": 4, "name": "访谈故事" }, "tags": [ { "id": 3, "name": "远程" } ], "paid_type": "free", "visibility": "public" },
+      { "id": "iJ5kL6", "title": "我为什么删掉了所有通知", "full_title": "我为什么删掉了所有通知", "summary": "", "published_at": "2026-11-14T23:59:59.000+08:00", "category": { "id": 4, "name": "访谈故事" }, "tags": [], "paid_type": "free", "visibility": "public" }
+    ], "pager": { "total_pages": 2, "current_page": 1, "next_page": 2, "prev_page": null, "total_count": 5, "limit_value": 3 } },
+    "4:2": { "posts": [
+      { "id": "mN7oP8", "title": "做了五年自由职业之后", "full_title": "做了五年自由职业之后", "summary": "客户、报价和边界。", "published_at": "2026-11-10T12:00:00.000+08:00", "category": { "id": 4, "name": "访谈故事" }, "tags": [ { "id": 4, "name": "自由职业" } ], "paid_type": "free", "visibility": "public" },
+      { "id": "qR9sT0", "title": "第一份远程工作的三个坑", "full_title": "第一份远程工作的三个坑", "summary": "沟通、时区、自律。", "published_at": "2026-11-08T08:00:00.000+08:00", "category": { "id": 4, "name": "访谈故事" }, "tags": [], "paid_type": "free", "visibility": "public" }
+    ], "pager": { "total_pages": 2, "current_page": 2, "next_page": null, "prev_page": 1, "total_count": 5, "limit_value": 3 } },
+    "all:1": { "posts": [
+      { "id": "uV1wX2", "title": "全部分类里的最新一篇", "full_title": "全部分类里的最新一篇", "summary": "概要", "published_at": "2026-11-17T10:00:00.000+08:00", "category": { "id": 1, "name": "职场讨论" }, "tags": [], "paid_type": "free", "visibility": "public" }
+    ], "pager": { "total_pages": 1, "current_page": 1, "next_page": null, "prev_page": null, "total_count": 1, "limit_value": 25 } }
+  },
+  "details": {
+    "aB1cD2": { "post": { "id": "aB1cD2", "title": "一个独立开发者的第三年", "full_title": "一个独立开发者的第三年", "paid_type": "free",
+      "content": "<h1>一个独立开发者的第三年</h1>\n<p>第一段，<strong>加粗</strong>的字。</p>\n<p>带脚本<script>window.__pwn=1</script>的段落<img src=\"https://img.example.cn/a.png\" onerror=\"window.__pwn=2\" alt=\"配图\"><img src=\"http://insecure.example/b.png\"></p>\n<iframe src=\"https://evil.example/\"></iframe>\n<p><a href=\"javascript:window.__pwn=3\">坏链接</a> <a href=\"https://example.com/ok\" onclick=\"window.__pwn=4\" style=\"color:red\">好链接</a></p>\n<custom-tag>自定义标签里的字</custom-tag>\n<table><tr><td colspan=\"2\" style=\"x\">表格里的格</td></tr></table>" } },
+    "pAy001": { "post": { "id": "pAy001", "title": "付费内容", "paid_type": "ele", "content": "" } },
+    "emp001": { "post": { "id": "emp001", "title": "空内容", "paid_type": "free", "content": "  " } }
+  }
+}
