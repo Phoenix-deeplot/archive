@@ -2331,18 +2331,34 @@ body.dir-listen .ctl-box,body.dir-hot .ctl-box,body.dir-audio .ctl-box{display:n
 #accountDlg .acc-notice span{display:block;margin-top:2px;color:var(--muted);font-size:11.5px}
 #accountDlg .acc-notice-empty{margin:0;padding:12px 3px;border-top:1px solid var(--rule);color:var(--muted);font-size:12.5px}
 #accountDlg .acc-service-note{margin:9px 0 0;color:var(--muted);font-size:11.5px;line-height:1.5}
-#accountOpenBtn{width:100%;justify-content:flex-start;gap:8px;min-height:44px}
-@media(max-width:760px){
- #accountDlg.account-dlg{position:fixed;inset:0;width:100vw;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0}
- #accountDlg .acc-shell{height:100dvh;max-height:100dvh}
- #accountDlg .acc-head{position:sticky;top:0;z-index:2;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 12px}
+#accountOpenBtn.account-user{width:100%;min-height:42px;justify-content:flex-start;gap:10px;padding:4px 9px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--ink);text-align:left}
+#accountOpenBtn.account-user:hover{border-color:var(--rule);background:var(--surface)}
+.account-head-row{grid-column:1/-1;min-width:0}
+.account-avatar{display:grid;place-items:center;flex:none;width:32px;height:32px;border:1px solid var(--rule);border-radius:50%;background:var(--surface);color:var(--accent)}
+.account-avatar .icon{width:18px;height:18px}
+.account-chevron{width:15px;height:15px;margin-left:auto;color:var(--muted)}
+.side-settings{border:1px solid var(--rule);border-radius:10px;background:var(--surface)}
+.side-settings summary{min-height:40px;padding:0 11px;display:flex;align-items:center;cursor:pointer;list-style:none;font-size:12.5px;font-weight:600;color:var(--muted)}
+.side-settings summary::-webkit-details-marker{display:none}
+.side-settings summary:after{content:"⌄";margin-left:auto;font-size:15px}
+.side-settings[open] summary:after{content:"⌃"}
+.side-settings-body{display:grid;gap:9px;padding:0 10px 10px}
+.side-settings-body .foot-row{flex-wrap:wrap}
+.side-settings-body .source{padding-top:2px}
+#accountDlg .acc-shortcuts button:disabled{opacity:.56;cursor:not-allowed}
+@media(max-width:980px){
+ #accountDlg.account-dlg{position:fixed;inset:auto 0 0;width:100vw;height:auto;max-height:92dvh;margin:0;border:0;border-radius:20px 20px 0 0;box-shadow:0 -12px 48px rgba(0,0,0,.2)}
+ #accountDlg .acc-shell{height:auto;max-height:92dvh}
+ #accountDlg .acc-head{position:sticky;top:0;z-index:2;padding:calc(24px + env(safe-area-inset-top,0px)) 16px 12px}
+ #accountDlg .acc-head:before{content:"";position:absolute;top:8px;left:50%;width:34px;height:4px;border-radius:99px;background:var(--muted);opacity:.38;transform:translateX(-50%)}
+ #accountDlg .acc-body{flex:1;min-height:0;overscroll-behavior:contain}
  #accountDlg .acc-head h2{font-size:21px}
  #accountDlg .acc-body{padding:13px 12px calc(18px + env(safe-area-inset-bottom,0px))}
- #accountDlg .acc-overview{gap:6px;margin-bottom:12px}
+ #accountDlg .acc-overview{display:none}
  #accountDlg .acc-stat{flex-direction:column;align-items:flex-start;gap:4px;padding:10px 9px;border-radius:10px}
  #accountDlg .acc-stat strong{font-size:20px}
  #accountDlg .acc-stat span{font-size:11px;line-height:1.25}
- #accountDlg .acc-layout{grid-template-columns:minmax(0,1fr);gap:11px}
+ #accountDlg .acc-layout{display:flex;flex-direction:column;gap:10px}
  #accountDlg .acc-panel{padding:10px;border-radius:12px}
  #accountDlg .acc-tabs{gap:2px;padding-bottom:8px}
  #accountDlg .acc-tabs button{min-height:40px;padding:0 11px}
@@ -2355,7 +2371,9 @@ body.dir-listen .ctl-box,body.dir-hot .ctl-box,body.dir-audio .ctl-box{display:n
  #accountDlg .acc-summary{font-size:11.5px;-webkit-line-clamp:1}
  #accountDlg .acc-actions{gap:6px;padding-top:6px}
  #accountDlg .acc-actions button{min-height:36px;padding:0 9px}
- #accountDlg .acc-aside{gap:9px}
+ #accountDlg .acc-aside{gap:9px;order:-1}
+ #accountDlg .acc-aside-card{order:-1}
+ #accountDlg .acc-details{order:2}
  #accountDlg .acc-aside-card{padding:12px;border-radius:12px}
  #accountDlg .acc-shortcuts{gap:7px}
  #accountDlg .acc-shortcuts button{min-height:60px}
@@ -2381,6 +2399,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
         </div>
       </div>
       <button class="ibtn side-close" type="button" id="sideClose" data-i-aria="close"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="account-head-row"><button class="account-user btn" type="button" id="accountOpenBtn" aria-haspopup="dialog" aria-controls="accountDlg"><span class="account-avatar" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c.8-3.5 3.2-5.3 7-5.3s6.2 1.8 7 5.3"/></svg></span><span id="accountOpenLabel" data-i="accountOpen">个人空间</span><svg class="icon account-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>
       <div class="seg space" id="spaceSwitch" role="group" aria-label="Space" hidden>
         <button type="button" data-space="mine" aria-pressed="true" data-i="spaceMine">我的书架</button>
         <button type="button" data-space="dir" aria-pressed="false" data-i="spaceDir">发现世界</button>
@@ -2394,12 +2413,17 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
       <div class="dir" id="dir"></div>
     </div>
     <div class="side-foot">
-      <p class="source" id="source"></p>
-      <div class="foot-row"><button class="btn" type="button" id="connectBtn" hidden></button><button class="btn" type="button" id="disconnectBtn" hidden data-i="disconnect">断开</button></div>
-      <div class="foot-row"><button class="btn" type="button" id="installBtn" hidden data-i="installApp">安装到主屏幕</button></div>
-      <div class="foot-row"><button class="btn" type="button" id="bkBtn" data-i="bkBtn">备份与恢复</button><button class="btn" type="button" id="syncBtn" hidden data-i="syncBtn">同步</button></div>
-      <p class="sync-stat" id="syncStat" hidden></p>
-      <div class="foot-row account-foot-row"><button class="btn" type="button" id="accountOpenBtn" aria-haspopup="dialog" aria-controls="accountDlg"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c.8-3.5 3.2-5.3 7-5.3s6.2 1.8 7 5.3"/></svg><span id="accountOpenLabel">个人空间</span></button></div>
+      <details class="side-settings">
+        <summary data-i="sideDataSettings">设置与数据</summary>
+        <div class="side-settings-body">
+          <p class="source" id="source"></p>
+          <div class="foot-row"><button class="btn" type="button" id="connectBtn" hidden></button><button class="btn" type="button" id="disconnectBtn" hidden data-i="disconnect">断开</button></div>
+          <div class="foot-row"><button class="btn" type="button" id="installBtn" hidden data-i="installApp">安装到主屏幕</button></div>
+          <div class="foot-row"><button class="btn" type="button" id="bkBtn" data-i="bkBtn">备份与恢复</button><button class="btn" type="button" id="syncBtn" hidden data-i="syncBtn">同步</button></div>
+          <p class="sync-stat" id="syncStat" hidden></p>
+          <p class="legal-links"><a href="about.html" data-i="legalAbout">关于本站</a> · <a href="privacy.html" data-i="legalPrivacy">隐私政策</a> · <a href="terms.html" data-i="legalTerms">使用条款</a> · <button class="link-btn" type="button" id="introLink" data-i="introLink">这是什么</button><span id="fbSpan" hidden> · <button class="link-btn" type="button" id="fbLink" data-i="fbLink">反馈</button></span></p>
+        </div>
+      </details>
       <div class="foot-row">
         <div class="seg" role="group" aria-label="Language">
           <button type="button" data-lang="auto" aria-pressed="false" data-i="langAuto">自动</button>
@@ -2407,7 +2431,6 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
         </div>
         <button class="btn" type="button" id="themeBtn"></button>
       </div>
-      <p class="legal-links"><a href="about.html" data-i="legalAbout">关于本站</a> · <a href="privacy.html" data-i="legalPrivacy">隐私政策</a> · <a href="terms.html" data-i="legalTerms">使用条款</a> · <button class="link-btn" type="button" id="introLink" data-i="introLink">这是什么</button><span id="fbSpan" hidden> · <button class="link-btn" type="button" id="fbLink" data-i="fbLink">反馈</button></span></p>
     </div>
   </aside>
 
@@ -2416,7 +2439,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
       <button class="ibtn menu-btn" type="button" id="menuBtn" data-i-aria="menu"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <button class="ibtn lang-top" type="button" id="langTop" data-i-aria="langToggle">中</button>
       <button class="ibtn th-top" type="button" id="themeTop" data-i-aria="themeTop"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/></svg></button>
-      <button class="ibtn set-btn" type="button" id="setBtn" data-i-aria="setTitle"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+      <button class="ibtn set-btn" type="button" id="setBtn" data-i-aria="accountOpen" aria-haspopup="dialog" aria-controls="accountDlg"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c.8-3.5 3.2-5.3 7-5.3s6.2 1.8 7 5.3"/></svg></button>
       <button class="ibtn side-toggle" type="button" id="sideToggle" aria-expanded="true" data-i-aria="sideHide"><svg class="icon" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M9.5 5v14"/></svg></button>
       <div class="search">
         <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -3546,8 +3569,8 @@ const state = {
   space:LS.get('space','mine'), dirCfg:'', dirData:null, dirState:'idle', dirErr:'', dirBusy:false, dirSrc:null, dirAt:0, dirRefreshing:false, shelfMap:new Map(), dirKeys:null, dirOps:null,   // 'mine' | 'dir' (the public directory, read-only)
   dType:'all', dShelf:'', dLimit:60
 };
-Object.assign(I18N.zh,{shelfMediaHeading:'内容类型',shelfMediaAll:'全部',shelfMediaArticle:'图文',shelfMediaBook:'书籍',shelfMediaNote:'笔记',shelfMediaPdf:'PDF／资料',shelfMediaAudio:'音频',shelfMediaVideo:'视频',shelfMediaGallery:'图集',shelfMediaWeb:'网页',shelfMediaEmpty:'这个内容类型里还没有内容。'});
-Object.assign(I18N.en,{shelfMediaHeading:'Content type',shelfMediaAll:'All',shelfMediaArticle:'Photo & text',shelfMediaBook:'Books',shelfMediaNote:'Notes',shelfMediaPdf:'PDF & files',shelfMediaAudio:'Audio',shelfMediaVideo:'Video',shelfMediaGallery:'Galleries',shelfMediaWeb:'Web pages',shelfMediaEmpty:'There is nothing in this content type yet.'});
+Object.assign(I18N.zh,{shelfMediaHeading:'内容筛选',shelfMediaAll:'全部',shelfMediaSubscribed:'已订阅',shelfMediaArticle:'图文',shelfMediaBook:'书籍',shelfMediaNote:'笔记',shelfMediaPdf:'PDF／资料',shelfMediaAudio:'音频',shelfMediaVideo:'视频',shelfMediaGallery:'图集',shelfMediaWeb:'网页',shelfMediaEmpty:'当前筛选下没有内容。',sideDataSettings:'设置与数据',accountOpen:'个人空间'});
+Object.assign(I18N.en,{shelfMediaHeading:'Browse',shelfMediaAll:'All',shelfMediaSubscribed:'Subscribed',shelfMediaArticle:'Photo & text',shelfMediaBook:'Books',shelfMediaNote:'Notes',shelfMediaPdf:'PDF & files',shelfMediaAudio:'Audio',shelfMediaVideo:'Video',shelfMediaGallery:'Galleries',shelfMediaWeb:'Web pages',shelfMediaEmpty:'No items match this filter.',sideDataSettings:'Settings & data',accountOpen:'My space'});
 const $ = s => document.querySelector(s);
 Object.assign(I18N.zh,{themeTop:'主题', thLabel:'主题', thClassic:'经典', thCloud:'云红', setTitle:'设置', viewIsCards:'卡片', viewIsList:'列表'});
 Object.assign(I18N.en,{themeTop:'Theme', thLabel:'Theme', thClassic:'Classic', thCloud:'Cloud red', setTitle:'Settings', viewIsCards:'Cards', viewIsList:'List'});
@@ -4498,7 +4521,7 @@ function shelfMediaLabel(kind,it){
   if(kind==='link') return state.lang==='zh'?'网页':'Web page';
   return it&&it.type&&it.type!=='html'?it.type.toUpperCase():'';
 }
-const SHELF_MEDIA_TYPES=[['all','shelfMediaAll'],['article','shelfMediaArticle'],['book','shelfMediaBook'],['note','shelfMediaNote'],['pdf','shelfMediaPdf'],['audio','shelfMediaAudio'],['video','shelfMediaVideo'],['web','shelfMediaWeb']];
+const SHELF_MEDIA_TYPES=[['all','shelfMediaAll'],['subscribed','shelfMediaSubscribed'],['article','shelfMediaArticle'],['book','shelfMediaBook'],['note','shelfMediaNote'],['pdf','shelfMediaPdf'],['audio','shelfMediaAudio'],['video','shelfMediaVideo'],['web','shelfMediaWeb']];
 function shelfMediaFilterKey(it){
   const m=shelfMediaOf(it), type=String(it&&it.type||'').toLowerCase();
   if(type==='pdf') return 'pdf';
@@ -4509,6 +4532,7 @@ function shelfMediaFilterKey(it){
   if(m.kind==='gallery'||m.kind==='image'||m.kind==='article') return 'article';
   return 'web';
 }
+function isSubscribedShelfItem(it){ const c=it&&it.collection&&colById(it.collection); return !!(c&&c.feed); }
 function renderShelfTypeFilters(){
   const box=$('#shelfTypeFilters'); if(!box) return;
   const show=!dirOn()&&state.cat!=='reco'; box.hidden=!show;
@@ -4517,6 +4541,7 @@ function renderShelfTypeFilters(){
   if(!SHELF_MEDIA_TYPES.some(([id])=>id===state.mediaFilter)){ state.mediaFilter='all'; LS.set('mediaFilter','all'); }
   const countItems=scoped().filter(it=>inCat(it,state.cat)), counts=new Map(SHELF_MEDIA_TYPES.map(([id])=>[id,id==='all'?countItems.length:0]));
   countItems.forEach(it=>{ const id=shelfMediaFilterKey(it); counts.set(id,(counts.get(id)||0)+1); });
+  counts.set('subscribed',countItems.filter(isSubscribedShelfItem).length);
   box.innerHTML=`<p class="shelf-type-heading">${esc(t('shelfMediaHeading'))}</p><div class="shelf-type-chips" role="group" aria-label="${esc(t('shelfMediaHeading'))}">`+
     SHELF_MEDIA_TYPES.map(([id,label])=>`<button class="shelf-type-chip" type="button" data-shelf-type="${id}" aria-pressed="${state.mediaFilter===id}"${!counts.get(id)&&state.mediaFilter!==id?' disabled':''}>${esc(t(label))}<span>${counts.get(id)||0}</span></button>`).join('')+
     `</div>`;
@@ -4563,7 +4588,7 @@ function coverHTML(it, noImg, media){
 const tokens = () => state.q.toLowerCase().split(/\s+/).filter(Boolean);
 function matches(it, tk){
   if(state.lf!=='all'){ if(state.lf==='zh' && it.lang==='en') return false; if(state.lf==='en' && it.lang==='zh') return false; }
-  if(state.cat!=='reco'&&state.mediaFilter!=='all'&&shelfMediaFilterKey(it)!==state.mediaFilter) return false;
+  if(!dirOn()&&state.cat!=='reco'&&state.mediaFilter!=='all'){ const ok=state.mediaFilter==='subscribed'?isSubscribedShelfItem(it):shelfMediaFilterKey(it)===state.mediaFilter; if(!ok) return false; }
   if(!tk.length) return true;
   if(ftHit(it)) return true;                                                                            // the words are in its text (the full-text switch is on)
   const hay=[it.title,it.summary,(it.keywords||[]).join(' '),it.id,catName(it.category),it.type].join(' ').toLowerCase();
@@ -12229,7 +12254,7 @@ $('#colChip').addEventListener('keydown',e=>{ if((e.key==='Enter' || e.key===' '
 $('#stripIn').addEventListener('click',e=>{ const b=e.target.closest('.cat-btn'); if(b && b.id!=='colChip') shPanels(''); });
 $('#colPop').addEventListener('click',e=>{ if(e.target.closest('[data-colnav]')) shPanels(''); });
 document.addEventListener('click',e=>{ if(!e.target.closest('.top') && (!$('#flPanel').hidden || !$('#colPop').hidden)) shPanels(''); });
-$('#setBtn').addEventListener('click',()=>document.body.classList.add('drawer'));          // (a phone: the side list is the settings)
+$('#setBtn').addEventListener('click',accountOpen);
 $('#langTop').addEventListener('click',()=>$('#langBtn').click());
 $('#themeTop').addEventListener('click',cycleTheme);
 $('#cats').addEventListener('click',e=>{ if(shOn() && e.target.closest('.cat-btn')) window.scrollTo(0,0); });          // (another section starts at its top)
@@ -12352,8 +12377,8 @@ async function takeInbox(){
 
 /* ================= account center: local saves, likes, reading progress and existing service shortcuts ================= */
 const ACC_I18N={
- zh:{open:'个人空间',title:'个人空间',subtitle:'当前设备上的收藏、阅读进度和订阅更新。开启同步后可在设备间使用。',local:'本机资料',saved:'收藏',liked:'喜欢',continue:'继续阅读',unread:'未读更新',allTypes:'全部类型',emptySaved:'还没有收藏内容。浏览卡片时点星标即可收藏。',emptyLiked:'喜欢的内容会显示在这里。',emptyContinue:'有阅读进度的书籍和文章会显示在这里。',all:'全部',book:'书籍 / PDF',article:'文章 / 笔记',audio:'音频',video:'视频',web:'网页',image:'图集',remove:'取消收藏',openItem:'打开',readItem:'继续阅读',playItem:'播放',noticeTitle:'订阅更新',noneUnread:'目前没有未读订阅。',tools:'偏好与帮助',sync:'同步设置',syncOn:'已开启',syncOff:'未开启',theme:'主题',lang:'界面语言',feedback:'意见反馈',feedbackOff:'暂不可用',feedbackReady:'告诉我们你的想法',deviceOnly:'内容保存在当前浏览器；可在同步设置中连接其他设备。',syncStatusOn:'同步已开启，可管理设备与同步码。',langAuto:'跟随系统',zhLang:'中文',enLang:'English',light:'浅色',dark:'深色',cloud:'云红',autoTheme:'自动',noticeFrom:'订阅',progress:'已读',feedbackUnavailable:'反馈服务暂不可用。',syncUnavailable:'同步服务暂不可用。'},
- en:{open:'My space',title:'My space',subtitle:'Your saved items, reading progress and subscription updates on this device. Sync can connect your devices.',local:'On this device',saved:'Saved',liked:'Liked',continue:'Continue reading',unread:'Unread updates',allTypes:'All types',emptySaved:'Nothing saved yet. Tap the star on a card to save it.',emptyLiked:'Items you like will appear here.',emptyContinue:'Books and articles with reading progress will appear here.',all:'All',book:'Books / PDF',article:'Articles / Notes',audio:'Audio',video:'Video',web:'Web pages',image:'Galleries',remove:'Remove save',openItem:'Open',readItem:'Continue',playItem:'Play',noticeTitle:'Subscription updates',noneUnread:'No unread subscription items.',tools:'Preferences & help',sync:'Sync settings',syncOn:'On',syncOff:'Off',theme:'Theme',lang:'Interface language',feedback:'Feedback',feedbackOff:'Unavailable',feedbackReady:'Share an idea',deviceOnly:'Items stay in this browser. Use Sync settings to connect another device.',syncStatusOn:'Sync is on. Manage your devices and sync code.',langAuto:'Follow system',zhLang:'中文',enLang:'English',light:'Light',dark:'Dark',cloud:'Cloud red',autoTheme:'Auto',noticeFrom:'Subscription',progress:'Read',feedbackUnavailable:'Feedback is temporarily unavailable.',syncUnavailable:'Sync is temporarily unavailable.'}
+ zh:{open:'个人空间',title:'个人空间',subtitle:'当前设备上的收藏、阅读进度和订阅更新。开启同步后可在设备间使用。',local:'本机资料',saved:'收藏',liked:'喜欢',continue:'继续阅读',unread:'未读更新',allTypes:'全部类型',emptySaved:'还没有收藏内容。浏览卡片时点星标即可收藏。',emptyLiked:'喜欢的内容会显示在这里。',emptyContinue:'有阅读进度的书籍和文章会显示在这里。',all:'全部',book:'书籍 / PDF',article:'文章 / 笔记',audio:'音频',video:'视频',web:'网页',image:'图集',remove:'取消收藏',openItem:'打开',readItem:'继续阅读',playItem:'播放',noticeTitle:'订阅更新',noneUnread:'目前没有未读订阅。',tools:'偏好与帮助',sync:'同步设置',syncOn:'已开启',syncOff:'未开启',theme:'主题',lang:'界面语言',feedback:'意见反馈',feedbackOff:'暂不可用',feedbackReady:'告诉我们你的想法',backup:'备份与恢复',backupHint:'导出或恢复本机数据',folder:'连接文件夹',folderConnected:'文件夹已连接',folderHint:'连接本机文件夹以管理资料',folderUnavailable:'当前浏览器不支持',deviceOnly:'内容保存在当前浏览器；可在同步设置中连接其他设备。',syncStatusOn:'同步已开启，可管理设备与同步码。',langAuto:'跟随系统',zhLang:'中文',enLang:'English',light:'浅色',dark:'深色',cloud:'云红',autoTheme:'自动',noticeFrom:'订阅',progress:'已读',feedbackUnavailable:'反馈服务暂不可用。',syncUnavailable:'同步服务暂不可用。'},
+ en:{open:'My space',title:'My space',subtitle:'Your saved items, reading progress and subscription updates on this device. Sync can connect your devices.',local:'On this device',saved:'Saved',liked:'Liked',continue:'Continue reading',unread:'Unread updates',allTypes:'All types',emptySaved:'Nothing saved yet. Tap the star on a card to save it.',emptyLiked:'Items you like will appear here.',emptyContinue:'Books and articles with reading progress will appear here.',all:'All',book:'Books / PDF',article:'Articles / Notes',audio:'Audio',video:'Video',web:'Web pages',image:'Galleries',remove:'Remove save',openItem:'Open',readItem:'Continue',playItem:'Play',noticeTitle:'Subscription updates',noneUnread:'No unread subscription items.',tools:'Preferences & help',sync:'Sync settings',syncOn:'On',syncOff:'Off',theme:'Theme',lang:'Interface language',feedback:'Feedback',feedbackOff:'Unavailable',feedbackReady:'Share an idea',backup:'Back up & restore',backupHint:'Export or restore this device',folder:'Connect a folder',folderConnected:'Folder connected',folderHint:'Use a folder on this device',folderUnavailable:'Not supported in this browser',deviceOnly:'Items stay in this browser. Use Sync settings to connect another device.',syncStatusOn:'Sync is on. Manage your devices and sync code.',langAuto:'Follow system',zhLang:'中文',enLang:'English',light:'Light',dark:'Dark',cloud:'Cloud red',autoTheme:'Auto',noticeFrom:'Subscription',progress:'Read',feedbackUnavailable:'Feedback is temporarily unavailable.',syncUnavailable:'Sync is temporarily unavailable.'}
 };
 const accT=k=>(ACC_I18N[state.lang]||ACC_I18N.zh)[k]||ACC_I18N.zh[k]||k;
 let accountTab='saved', accountType='all';
@@ -12426,8 +12451,10 @@ function accountRender(){
  $('#accountNotices').innerHTML=unread.length?unread.map(it=>'<button class="acc-notice" type="button" data-acc-notice="'+esc(it.id)+'"><b>'+esc(it.title||it.id)+'</b><span>'+esc(it.from||hostOf(it.url)||accT('noticeFrom'))+'</span></button>').join(''):'<p class="acc-notice-empty">'+esc(accT('noneUnread'))+'</p>';
  $('#accountToolsTitle').textContent=accT('tools');
  const syncLabel=accT('sync')+' · '+accT(syncOn()?'syncOn':'syncOff'),syncAvailable=syncSt.ready===true||syncOn(),langLabel=accT('lang')+' · '+accT(state.langAuto?'langAuto':state.lang==='zh'?'zhLang':'enLang');
- const th=themeNow(),themeLabel=accT(th==='light'?'light':th==='dark'?'dark':th==='cloud'?'cloud':'autoTheme');
+ const th=themeNow(),themeLabel=accT(th==='light'?'light':th==='dark'?'dark':th==='cloud'?'cloud':'autoTheme'),folderAvailable=!$('#connectBtn').hidden,folderLabel=state.dir?accT('folderConnected'):accT('folder');
  $('#accountShortcuts').innerHTML='<button class="btn" type="button" data-acc-setting="sync"'+(syncAvailable?'':' disabled')+'><b>'+esc(syncLabel)+'</b><span>'+esc(syncOn()?accT('syncStatusOn'):syncAvailable?accT('deviceOnly'):accT('syncUnavailable'))+'</span></button>'+
+  '<button class="btn" type="button" data-acc-setting="backup"><b>'+esc(accT('backup'))+'</b><span>'+esc(accT('backupHint'))+'</span></button>'+
+  '<button class="btn" type="button" data-acc-setting="folder"'+(folderAvailable?'':' disabled')+'><b>'+esc(folderLabel)+'</b><span>'+esc(folderAvailable?(state.dir?accT('folderConnected'):accT('folderHint')):accT('folderUnavailable'))+'</span></button>'+
   '<button class="btn" type="button" data-acc-setting="theme"><b>'+esc(accT('theme'))+'</b><span>'+esc(themeLabel)+'</span></button>'+
   '<button class="btn" type="button" data-acc-setting="lang"><b>'+esc(accT('lang'))+'</b><span>'+esc(langLabel)+'</span></button>'+
   '<button class="btn" type="button" data-acc-setting="feedback"'+(fbSt.ready?'':' disabled')+'><b>'+esc(accT('feedback'))+'</b><span>'+esc(fbSt.ready?accT('feedbackReady'):accT('feedbackOff'))+'</span></button>';
@@ -12453,6 +12480,7 @@ $('#accountShortcuts').addEventListener('click',e=>{
  const b=e.target.closest('[data-acc-setting]');if(!b)return;
  const k=b.dataset.accSetting;
  if(k==='sync'){document.body.classList.remove('drawer');syncMsg(syncSt.msg);syncPanels();$('#syncDlg').showModal();}
+ else if(k==='backup'||k==='folder'){const b=$(k==='backup'?'#bkBtn':'#connectBtn');if(!b||b.hidden)return;$('#accountDlg').close();setTimeout(()=>b.click(),0);}
  else if(k==='theme'){cycleTheme();accountRender();}
  else if(k==='lang'){if(state.langAuto)setLang(state.lang==='zh'?'en':'zh');else $('#langBtn').click();accountRender();}
  else if(k==='feedback'){if(fbSt.ready)fbOpen('idea','account');else toast(accT('feedbackUnavailable'));}
