@@ -1354,6 +1354,16 @@ body.shell2.side-off.in-dir header.top #topTabs{flex:0 1 auto;margin-right:20px}
 .st-go{flex:none;min-width:64px;justify-content:center}
 .st-go:disabled{opacity:.6;cursor:default}
 .st-added{color:var(--accent);font-weight:600}
+.wz-box{margin:14px 0 4px}
+.wz-grid{display:flex;flex-wrap:wrap;gap:8px}
+.wz-head{display:flex;align-items:center;gap:10px;margin:0 0 8px}
+.wz-head h3{margin:0;font-family:var(--serif);font-size:17px}
+.wz-box .st-list{align-items:start}
+.wz-opt{flex-wrap:wrap}
+.wz-form{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.wz-form input,.wz-form select{flex:1;min-width:150px;font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:7px 10px}
+.wz-bad{flex-basis:100%;margin:0;font-size:12.5px;color:var(--c-tools)}
+.fs-wizback{margin:0 0 4px}
 .fs-more{margin:14px 0 4px;font-size:14px;color:var(--muted)}
 .fs-more summary{cursor:pointer;color:var(--ink)}
 .fs-tools{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
@@ -2904,6 +2914,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
         <p class="warn" id="fsMsg" role="status" hidden></p>
         <div id="fsResult" hidden></div>
         <div class="fs-pool" id="fsPool" hidden></div>
+        <div class="wz-box" id="wzBox" hidden></div>
         <section class="st-box" id="fsStarter" hidden>
           <h3 data-i="stTitle">试试这些</h3>
           <p class="sub-hint" data-i="stHint">站长挑的几个值得订阅的源，点一下就订阅，随时可以在“管理”里取消。</p>
@@ -8227,6 +8238,7 @@ function openAdd(dropped, tab){
 }
 /* the second tab: subscribe to somebody's feed (or save an article's address) */
 let fsFound=null, fsLookupVersion=0;
+const wz={sites:null, loading:null, site:'', open:'', vals:{}};                              // the subscription wizard (see "the subscription wizard" below): the table, the platform shown, the option that is open, what was typed
 Object.assign(I18N.zh,{fsAuthHint:n=>`这个 ${n} 链接可能需要平台登录或 RSSHub 实例权限。知树不会索取或保存你的密码、Cookie 或令牌。你希望以后支持通过平台官方授权跳转来订阅吗？`,fsAuthYes:'希望支持授权',fsAuthNo:'暂时不需要',fsAuthFeedbackOff:'反馈通道暂不可用。你仍可先仅收录这个原站链接。',fsAuthPrefill:n=>`希望知树阅读未来支持通过 ${n} 的官方授权跳转来订阅作者/合集。` ,fsAuthDismissed:'已收起；当前可以仅收录原站链接。'});
 Object.assign(I18N.en,{fsAuthHint:n=>`This ${n} link may need a platform sign-in or RSSHub instance permission. Zhitree will not ask for or store your password, cookie, or token. Would you like official sign-in authorization to be supported for subscriptions later?`,fsAuthYes:'I want this',fsAuthNo:'Not now',fsAuthFeedbackOff:'Feedback is unavailable. You can still save this as a link.',fsAuthPrefill:n=>`I would like Zhitree Reading to support official sign-in authorization for following ${n} creators/collections in the future.`,fsAuthDismissed:'Hidden. You can still save the original link.',fsRouteAuthNote:'Updates are read by the configured RSSHub instance; availability depends on that instance’s access and platform permissions. You do not need to provide sign-in details.'});
 Object.assign(I18N.zh,{fsRouteAuthNote:'更新由站长配置的 RSSHub 实例读取，能否持续更新取决于实例的访问能力和平台权限；你不需要提供登录信息。'});
@@ -8257,7 +8269,7 @@ function setAddTab(tab){
   }
 }
 const fsMsg = m => { const w=$('#fsMsg'); w.textContent=m||''; w.hidden=!m; };
-function fsReset(){ fsLookupVersion++; fsFound=null; stAdded=[]; $('#fsUrl').value=''; $('#fsResult').hidden=true; $('#fsResult').innerHTML=''; fsMsg(''); $('#fsGo').disabled=true; $('#fsGo').hidden=true; $('#fsPublicSubmit').hidden=true; $('#fsFind').disabled=false; $('#fsFind').textContent=t('fsFind'); setFinish(false); renderStarter(); }
+function fsReset(){ fsLookupVersion++; fsFound=null; stAdded=[]; wz.site=''; wz.open=''; wz.vals={}; $('#fsUrl').value=''; $('#fsResult').hidden=true; $('#fsResult').innerHTML=''; fsMsg(''); $('#fsGo').disabled=true; $('#fsGo').hidden=true; $('#fsPublicSubmit').hidden=true; $('#fsFind').disabled=false; $('#fsFind').textContent=t('fsFind'); setFinish(false); renderStarter(); }
 function renderFound(d){
   const feed=d.kind==='feed', dup=feed && subCols().some(c=>urlKey(c.feed.url)===urlKey(d.feed));
   const name=d.title||hostOf(d.feed||d.url);
@@ -8363,17 +8375,21 @@ $('#sourceApplySubmit').addEventListener('click',async()=>{
 });
 async function fsFind(){
   const raw=$('#fsUrl').value.trim(); if(!raw){ $('#fsUrl').focus(); return; }
+  if(wzOpenByName(raw)) return;                                                         // the name of a platform of the wizard: its options
   if(await fsPoolSearch(raw)) return;                                                   // a name, not an address: the hottest sources of the pool that have it
+  return fsLookup(raw);
+}
+async function fsLookup(raw,wiz){                                                       // (wiz: the platform an address came from, when it came from the wizard)
   const version=++fsLookupVersion;
   fsMsg(''); fsFound=null; $('#fsResult').hidden=true; $('#fsGo').disabled=true; $('#fsGo').hidden=true; $('#fsPublicSubmit').hidden=true; $('#fsFind').disabled=true; $('#fsFind').textContent=t('fsFinding');
   try{
     const d=await callFeed({action:'discover',url:raw});
     if(version!==fsLookupVersion || !dlg.open) return;
-    if(d.ok){ fsFound=d; renderFound(d); }
+    if(d.ok){ fsFound=d; renderFound(d); if(wiz) wzBackRow(wiz); }
     else{                                                                              // could not be read: say why, and let the address be kept as a plain link
       fsMsg(t('fsFail')+((state.lang==='zh'?d.message:d.message_en)||d.message||'?'));
       const u=httpUrl(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw)?raw:'https://'+raw);
-      if(u && ['unreachable','rsshub_required','platform_adapter','feed_missing','feed_invalid','api_adapter','login','login_required','restricted','access_restricted','cookie_required','auth_required'].includes(d.error) && !/^(\d|\[)/.test(hostOf(u))){ fsFound={ok:true,kind:'link',url:u,title:hostOf(u),summary:'',manual:true,authPlatform:fsAuthPlatform(raw,d)}; renderFound(fsFound); }
+      if(!wiz && u && ['unreachable','rsshub_required','platform_adapter','feed_missing','feed_invalid','api_adapter','login','login_required','restricted','access_restricted','cookie_required','auth_required'].includes(d.error) && !/^(\d|\[)/.test(hostOf(u))){ fsFound={ok:true,kind:'link',url:u,title:hostOf(u),summary:'',manual:true,authPlatform:fsAuthPlatform(raw,d)}; renderFound(fsFound); }
     }
   }catch(e){ if(version===fsLookupVersion) fsMsg(t('fsFail')+e.message); }
   finally{ if(version===fsLookupVersion){ $('#fsFind').disabled=false; $('#fsFind').textContent=t('fsFind'); renderStarter(); } }
@@ -8410,6 +8426,107 @@ $('#fsGo').addEventListener('click',async ()=>{
     }
   }catch(e){ fsMsg(t('saveFail')+e.message); }
 });
+/* the subscription wizard: a platform, then one of its options, turns into an address that goes through the usual lookup (fsLookup) and the usual card. The table is recipes/recipes.json
+   next to the catalogue (shelf-directory: recipes.py). Nothing here knows what RSSHub is: an option is an address, or a template with places for what the reader gives (a pasted link, a number, a pick). */
+const WZ_SEG=/^[A-Za-z0-9._~@-]{1,128}$/;
+const wzName=o=>String(o&&(o[state.lang]||o.zh||o.en)||'');
+function wzClean(sites){                                                                // (the file is ours, but what comes over the network is still checked before it is used)
+  const s=(v,n)=>String(v==null?'':v).slice(0,n), nm=o=>({zh:s(o&&o.zh,60),en:s(o&&(o.en||o.zh),60)}), okAddr=a=>/^(rsshub:\/\/[A-Za-z0-9._~@\/{}-]+|https:\/\/[^\s]+)$/.test(a);
+  return (Array.isArray(sites)?sites:[]).slice(0,80).filter(x=>x&&typeof x==='object').map(x=>({id:s(x.id,32), name:nm(x.name), lang:x.lang==='en'?'en':'zh', aliases:(Array.isArray(x.aliases)?x.aliases:[]).slice(0,8).map(a=>s(a,30).toLowerCase()),
+    recipes:(Array.isArray(x.recipes)?x.recipes:[]).slice(0,40).filter(r=>r&&typeof r==='object').map(r=>{
+      const params=(Array.isArray(r.params)?r.params:[]).slice(0,4).filter(p=>p&&typeof p==='object').map(p=>({key:s(p.key,16), kind:p.kind==='choice'?'choice':'id', label:nm(p.label), pattern:s(p.pattern,200), from_url:s(p.from_url,300),
+        options:(Array.isArray(p.options)?p.options:[]).slice(0,60).filter(o=>o&&typeof o==='object').map(o=>({value:s(o.value,40), name:nm(o.name)}))}));
+      const address=s(r.address,600), template=s(r.template,600);
+      return {id:s(r.id,32), name:nm(r.name), login:!!r.auth&&r.auth!=='none', address:okAddr(address)?address:'', template:okAddr(template)?template:'', params};
+    }).filter(r=>r.id && (r.login || r.address || (r.template && r.params.length)))})).filter(x=>x.id && x.recipes.length);
+}
+function wzEnsure(){
+  if(wz.sites || wz.loading || !feedApi()) return;
+  const base=poolBase(); let url=''; try{ url=base ? new URL('recipes/recipes.json',base).href : ''; }catch(e){}
+  if(!url) return;                                                                      // (the directory is not known yet: asked again at the next draw)
+  wz.loading=fetch(url,{cache:'no-cache',credentials:'omit'}).then(r=>{ if(!r.ok) throw new Error(r.status); return r.json(); })
+    .then(d=>{ if(!d || d.version!==1 || !Array.isArray(d.sites)) throw new Error('format'); wz.sites=wzClean(d.sites); })
+    .catch(()=>{ wz.sites=[]; })                                                        // (no table: no wizard, the address box works as before)
+    .finally(()=>{ wz.loading=null; if(dlg.open) renderStarter(); });
+}
+function wzValue(p,raw){                                                                // the value for a parameter, or null (the same rules as recipes.py: a pick by value or name; a pattern)
+  let v=String(raw==null?'':raw).trim();
+  if(p.kind==='choice'){ const o=p.options.find(o=>[o.value,o.name.zh,o.name.en].includes(v)); if(!o) return null; v=o.value; }
+  try{ return new RegExp(p.pattern).test(v) ? v : null; }catch(e){ return null; }
+}
+function wzPick(p,text){                                                                // a value out of what was typed or pasted: the value itself, or a link that from_url knows
+  text=String(text||'').trim(); if(!text) return null;
+  const v=wzValue(p,text); if(v!==null) return v;
+  if(p.kind==='id' && p.from_url){ try{ const m=new RegExp(p.from_url,'i').exec(text); if(m) return wzValue(p,m[1]); }catch(e){} }
+  return null;
+}
+function wzAddress(r,vals){                                                             // the address of an option for these values, or null when one does not fit
+  if(!r.params.length) return r.address||null;
+  const route=!/^https:/.test(r.template); let bad=false;
+  const out=r.template.replace(/\{([a-z][a-z0-9_]{0,15})\}/g,(m,k)=>{
+    const p=r.params.find(x=>x.key===k), v=p?wzValue(p,vals[k]):null, segs=v===null?[]:v.split('/');
+    if(v===null || segs.some(x=>x===''||x==='.'||x==='..') || (route && !segs.every(x=>WZ_SEG.test(x)))){ bad=true; return ''; }
+    return route ? v : segs.map(encodeURIComponent).join('/');
+  });
+  return bad ? null : out;
+}
+const wzSites = () => (wz.sites||[]).slice().sort((a,b)=>(b.lang===state.lang)-(a.lang===state.lang));
+function wzRow(site,r){
+  const zh=state.lang==='zh', open=wz.open===r.id && r.params.length>0 && !r.login, saved=wz.vals[site.id+'/'+r.id]||{};
+  const act=r.login ? `<button class="btn st-go" type="button" data-wz-want="${esc(r.id)}">${esc(t('fsAuthYes'))}</button>` : `<button class="btn st-go" type="button" data-wz-go="${esc(r.id)}">${esc(t('poolNameLook'))}</button>`;
+  const form=!open ? '' : `<div class="wz-form" data-wz-form="${esc(r.id)}">`+r.params.map(p=>p.kind==='choice'
+      ? `<select data-wz-p="${esc(p.key)}" aria-label="${esc(wzName(p.label))}">`+p.options.map(o=>`<option value="${esc(o.value)}"${o.value===saved[p.key]?' selected':''}>${esc(wzName(o.name))}</option>`).join('')+'</select>'
+      : `<input type="text" data-wz-p="${esc(p.key)}" value="${esc(saved[p.key]||'')}" placeholder="${esc(wzName(p.label))}" aria-label="${esc(wzName(p.label))}" autocomplete="off" spellcheck="false">`).join('')
+    +`<button class="btn primary" type="button" data-wz-run="${esc(r.id)}">${esc(t('poolNameLook'))}</button><p class="wz-bad" role="status" hidden></p></div>`;
+  return `<div class="st-row wz-opt" data-wz-opt="${esc(r.id)}"><div class="st-info"><b class="st-name">${esc(wzName(r.name))}</b>${r.login?`<span class="st-sub">${esc(zh?'需要登录':'Needs login')}</span>`:''}</div>${open?'':act}${form}</div>`;
+}
+function renderWizard(){                                                                // the platforms, or the options of one: only while nothing else is on the page (like "try these")
+  const box=$('#wzBox'); if(!box) return;
+  wzEnsure();
+  const sites=wzSites(), idle=!fsFound && !$('#fsUrl').value.trim() && $('#fsPool').hidden;
+  if(!sites.length || !idle || !dlg.open || !feedApi()){ box.hidden=true; return; }
+  const site=sites.find(x=>x.id===wz.site); if(!site){ wz.site=''; wz.open=''; }
+  box.innerHTML = site
+    ? `<div class="wz-head"><button class="btn" type="button" data-wz-back>${esc(t('back'))}</button><h3>${esc(wzName(site.name))}</h3></div><div class="st-list">`+site.recipes.map(r=>wzRow(site,r)).join('')+'</div>'
+    : '<div class="wz-grid">'+sites.map(s=>`<button class="chip" type="button" data-wz-site="${esc(s.id)}"><b>${esc(wzName(s.name))}</b></button>`).join('')+'</div>';
+  box.hidden=false;
+}
+function wzFocus(){ const f=$('#wzBox .wz-form input'); if(f) f.focus(); }
+function wzOpenByName(raw){                                                             // the name of a platform typed into the address box: its options, not a search
+  const q=String(raw||'').trim().toLowerCase(); if(!q || fsIsAddress(raw) || !wz.sites) return false;
+  const s=wz.sites.find(x=>[x.id,x.name.zh,x.name.en].concat(x.aliases).some(n=>String(n).toLowerCase()===q)); if(!s) return false;
+  $('#fsUrl').value=''; fsLookupVersion++; fsFound=null; $('#fsResult').hidden=true; $('#fsGo').hidden=true; $('#fsPublicSubmit').hidden=true; $('#fsPool').hidden=true; fsMsg('');
+  wz.site=s.id; wz.open=''; renderStarter(); return true;
+}
+function wzRun(site,r){
+  const form=$('#wzBox').querySelector(`[data-wz-form="${CSS.escape(r.id)}"]`), raw={}, vals={}; let bad=null;
+  for(const p of r.params){ const el=form&&form.querySelector(`[data-wz-p="${CSS.escape(p.key)}"]`); raw[p.key]=el?el.value:''; }
+  wz.vals[site.id+'/'+r.id]=raw;
+  for(const p of r.params){ const v=p.kind==='choice' ? wzValue(p,raw[p.key]) : wzPick(p,raw[p.key]); if(v===null){ bad=p; break; } vals[p.key]=v; }
+  if(bad){ const m=form&&form.querySelector('.wz-bad'); if(m){ m.textContent=(state.lang==='zh'?'这里要填：':'Needed: ')+wzName(bad.label); m.hidden=false; } const el=form&&form.querySelector(`[data-wz-p="${CSS.escape(bad.key)}"]`); if(el) el.focus(); return; }
+  const addr=wzAddress(r,vals); if(!addr){ fsMsg(t('fsFail')+'?'); return; }
+  fsLookup(addr,site);
+}
+function wzBackRow(site){ $('#fsResult').insertAdjacentHTML('afterbegin',`<button class="btn fs-wizback" type="button" data-wz-results>${esc(t('back'))} · ${esc(wzName(site.name))}</button>`); wz.site=site.id; }
+$('#wzBox').addEventListener('click',e=>{
+  let b; const site=wzSites().find(x=>x.id===wz.site);
+  if((b=e.target.closest('[data-wz-site]'))){ wz.site=b.dataset.wzSite; wz.open=''; renderStarter(); return; }
+  if(e.target.closest('[data-wz-back]')){ wz.site=''; wz.open=''; renderStarter(); return; }
+  if(!site) return;
+  const rec=id=>site.recipes.find(x=>x.id===id);
+  if((b=e.target.closest('[data-wz-want]'))){ if(!fbSt.ready){ fsMsg(t('fsAuthFeedbackOff')); return; } dlg.close(); fbOpen('idea','sub-auth'); $('#fbMsg').value=t('fsAuthPrefill',wzName(site.name)); fbCount(); return; }
+  if((b=e.target.closest('[data-wz-go]'))){ const r=rec(b.dataset.wzGo); if(!r) return; if(r.params.length){ wz.open=r.id; renderStarter(); wzFocus(); } else wzRun(site,r); return; }
+  if((b=e.target.closest('[data-wz-run]'))){ const r=rec(b.dataset.wzRun); if(r) wzRun(site,r); return; }
+  if((b=e.target.closest('.wz-opt .st-info'))){ const r=rec(b.closest('[data-wz-opt]').dataset.wzOpt); if(r && !r.login && r.params.length && wz.open===r.id){ wz.open=''; renderStarter(); } }
+});
+$('#wzBox').addEventListener('keydown',e=>{
+  if(e.key!=='Enter' || !e.target.matches('.wz-form input')) return;
+  e.preventDefault(); const site=wzSites().find(x=>x.id===wz.site), id=e.target.closest('[data-wz-form]').dataset.wzForm, r=site&&site.recipes.find(x=>x.id===id); if(r) wzRun(site,r);
+});
+$('#fsResult').addEventListener('click',e=>{                                            // "back" on the card of a lookup that came from the wizard: to the options again
+  if(!e.target.closest('[data-wz-results]')) return;
+  fsLookupVersion++; fsFound=null; $('#fsResult').hidden=true; $('#fsResult').innerHTML=''; $('#fsGo').hidden=true; $('#fsPublicSubmit').hidden=true; fsMsg(''); renderStarter();
+});
 /* "try these": the shelves of the public directory that its owner marked as starters (feeds only): one click subscribes, the first reading follows at once */
 let stAdded=[];
 function setFinish(on){ const b=$('#addCancel'); b.dataset.i=on?'stFinish':'cancel'; b.textContent=t(b.dataset.i); }              // (data-i, so that a change of language keeps it)
@@ -8421,7 +8538,8 @@ function starterShelves(){
   return out.sort((a,b)=>(b.lang===state.lang)-(a.lang===state.lang)).slice(0,16);
 }
 function renderStarter(){
-  const box=$('#fsStarter'), list=starterShelves(), idle=!fsFound && !$('#fsUrl').value.trim();
+  renderWizard();
+  const box=$('#fsStarter'), list=starterShelves(), idle=!fsFound && !$('#fsUrl').value.trim() && !wz.site;
   box.hidden=!list.length || !idle; if(box.hidden) return;
   const have=new Set(subCols().map(c=>urlKey(c.feed.url))), lang=s=>s.lang==='zh'?'中文':s.lang==='en'?'English':'';
   $('#fsStarterList').innerHTML=list.map(s=>{ const on=have.has(urlKey(s.feed)), sub=[lang(s),(s.tags||[]).slice(0,3).join(' · ')].filter(Boolean).join(' · ');

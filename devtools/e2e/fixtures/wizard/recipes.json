@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "generated": "2026-11-17",
+  "sites": [
+    { "id": "blog", "name": { "zh": "示例博客", "en": "Sample Blog" }, "aliases": ["blog", "示例"], "home": "https://blog.example/", "lang": "zh", "recipes": [
+      { "id": "plain", "name": { "zh": "首页", "en": "Home" }, "auth": "none", "status": "ok", "via": ["rsshub"], "address": "rsshub://blog/index" },
+      { "id": "author", "name": { "zh": "作者的文章", "en": "An author's posts" }, "auth": "none", "status": "untested", "via": ["rsshub"], "template": "rsshub://blog/author/{id}",
+        "params": [ { "key": "id", "kind": "id", "label": { "zh": "作者主页链接", "en": "Author page link" }, "pattern": "^[a-z]{1,10}$", "example": "abc", "from_url": "blog\\.example/u/([a-z]+)" } ] },
+      { "id": "kind", "name": { "zh": "分类", "en": "A kind" }, "auth": "none", "status": "ok", "via": ["rsshub"], "template": "rsshub://blog/kind/{k}",
+        "params": [ { "key": "k", "kind": "choice", "label": { "zh": "分类", "en": "Kind" }, "pattern": "^[A-Za-z0-9_.@-]{1,40}$", "options": [ { "value": "a", "name": { "zh": "甲", "en": "A" } }, { "value": "b", "name": { "zh": "乙", "en": "B" } } ] } ] },
+      { "id": "repo", "name": { "zh": "仓库", "en": "A repository" }, "auth": "none", "status": "ok", "via": ["rsshub"], "template": "rsshub://blog/repo/{repo}",
+        "params": [ { "key": "repo", "kind": "id", "label": { "zh": "仓库链接", "en": "Repository link" }, "pattern": "^[A-Za-z0-9_.-]{1,39}/[A-Za-z0-9_.-]{1,100}$", "example": "o/r", "from_url": "github\\.com/([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\\.git)?(?:[/?#]|$)" } ] },
+      { "id": "feedtpl", "name": { "zh": "原生订阅源", "en": "A native feed" }, "auth": "none", "status": "ok", "via": ["feed"], "template": "https://blog.example/feeds/{id}.atom",
+        "params": [ { "key": "id", "kind": "id", "label": { "zh": "编号", "en": "Number" }, "pattern": "^[a-z0-9 ]{1,20}$", "example": "x" } ] },
+      { "id": "broken", "name": { "zh": "读不到的", "en": "Unreadable" }, "auth": "none", "status": "flaky", "via": ["rsshub"], "address": "rsshub://blog/broken" },
+      { "id": "mine", "name": { "zh": "我的收藏", "en": "My bookmarks" }, "auth": "instance", "status": "untested", "via": ["rsshub"], "template": "rsshub://blog/me/{id}",
+        "params": [ { "key": "id", "kind": "id", "label": { "zh": "主页链接", "en": "Page link" }, "pattern": "^[a-z]{1,10}$", "example": "abc" } ] }
+    ] },
+    { "id": "eleduck", "name": { "zh": "电鸭社区", "en": "Eleduck" }, "aliases": ["电鸭"], "home": "https://eleduck.com/", "lang": "zh", "recipes": [
+      { "id": "category", "name": { "zh": "分类", "en": "A category" }, "auth": "none", "status": "ok", "via": ["browser", "rsshub"], "template": "rsshub://eleduck/posts/{id}",
+        "params": [ { "key": "id", "kind": "choice", "label": { "zh": "分类", "en": "Category" }, "pattern": "^[A-Za-z0-9_.@-]{1,40}$", "options": [ { "value": "4", "name": { "zh": "访谈故事", "en": "Interviews" } }, { "value": "33", "name": { "zh": "远程", "en": "Remote work" } } ] } ] }
+    ] },
+    { "id": "news", "name": { "zh": "News Desk", "en": "News Desk" }, "aliases": [], "home": "https://news.example/", "lang": "en", "recipes": [
+      { "id": "top", "name": { "zh": "Top stories", "en": "Top stories" }, "auth": "none", "status": "ok", "via": ["shelf"], "address": "https://news.example/api/hot?p=news" }
+    ] },
+    { "id": "walled", "name": { "zh": "只能登录的站", "en": "Login only" }, "aliases": [], "home": "https://walled.example/", "lang": "zh", "recipes": [
+      { "id": "user", "name": { "zh": "用户的帖子", "en": "A user's posts" }, "auth": "instance", "status": "untested", "via": ["rsshub"], "template": "rsshub://walled/user/{id}",
+        "params": [ { "key": "id", "kind": "id", "label": { "zh": "主页链接", "en": "Page link" }, "pattern": "^[a-z]{1,10}$", "example": "abc" } ] }
+    ] }
+  ]
+}

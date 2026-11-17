@@ -67,7 +67,7 @@
 2. 点一个平台 → 平台卡：这个平台的**选项**列表（“综合热门”“分区排行榜”“用户的投稿”…）。需要读者填东西的选项展开一个输入框，写着示例；能从网址里取的，读者**粘贴主页链接**就行（页面按选项表里的规则取出 ID，取不出再交给现有的“粘贴网址”识别）；有固定取值的（掘金分类、V2EX 节点）做成选择。
 3. 选好 → 预览：和现在查找订阅源**同一张结果卡**（名字、最近几条）→ “订阅”→ 现有的订阅、刷新、阅读流程，一行不改。读不到时给原因，不让订。
 4. 要登录的选项：灰着，标“需要登录”，点了走现有的“想要这个”反馈（`sub-auth`）。
-5. 订阅里存的仍是普通订阅地址；多存一个可选字段 `feed.recipe = {site, id, params}`（老页面忽略它），用来显示“哔哩哔哩 · 综合热门”这样的来源名，以后某条路由改了可以按它重新解析。
+5. 订阅里存的仍是普通订阅地址。（最初想多存一个可选字段 `feed.recipe`，用来显示来源名、以后按它重新解析；第一版**没做**：结果卡的名字已够用，订阅存储格式一个字不改。要做时再加，老页面忽略即可。）
 
 ### 3.2 选项表（“登记表”，我们维护）
 
@@ -79,28 +79,28 @@
 { "version": 1,
   "sites": [{
     "id": "sspai", "name": {"zh": "少数派", "en": "sspai"}, "aliases": ["少数派", "shaoshupai"],
-    "home": "https://sspai.com/", "hosts": ["sspai.com"], "lang": "zh",
+    "home": "https://sspai.com/", "lang": "zh",
     "recipes": [
       { "id": "author", "name": {"zh": "作者的文章", "en": "An author's articles"},
-        "via": ["rsshub"], "route": "/sspai/author/{id}", "auth": "none",
+        "route": "/sspai/author/{id}", "auth": "none",
         "params": [{"key": "id", "kind": "id", "example": "796518",
                     "from_url": "sspai\\.com/u/([\\w-]+)", "pattern": "^[\\w-]{1,40}$",
                     "label": {"zh": "作者主页链接", "en": "Author page link"}}] },
-      { "id": "matrix", "name": {"zh": "Matrix", "en": "Matrix"}, "via": ["rsshub"], "route": "/sspai/matrix", "auth": "none", "params": [] } ] }] }
+      { "id": "matrix", "name": {"zh": "Matrix", "en": "Matrix"}, "route": "/sspai/matrix", "auth": "none" } ] }] }
 ```
 
-  - `via`：这个选项可以怎么读，按顺序试：`browser`（页面自己读，如电鸭）、`feed`（原生订阅源模板，如 `https://www.youtube.com/feeds/videos.xml?channel_id={id}`）、`hot`（站内热榜，指向现成的公开订阅）、`rsshub`（路由模板）。服务端的中转（`relay`）是读取层的兜底，不在选项表里出现。
+  - **怎么读**（11-17 实现时定的，比最初的 `via` 清楚）：一个选项**恰好有一种**：`route`（RSSHub 路由，地址是 `rsshub://<路由>`）｜`feed`（原生订阅源模板，https，如 `https://www.youtube.com/feeds/videos.xml?channel_id={id}`）｜`shelf`（目录自己已有的订阅，如各平台热榜，写目录里的 id，构建时换成它的订阅地址）。可选 `adapter`（页面自己有读取器，现在只有 `eleduck`；页面先用它读同一个 `rsshub://` 地址，服务端读取是后备）和 `probe`（每日测试时用来确认对方还允许页面读的 https 地址）。页面拿到的 `via` 是算出来的：`["browser","rsshub"]` 之类。服务端的中转（`relay`）是读取层的兜底，不在选项表里出现。
   - `auth`：`none`｜`instance`（要站长在实例上配置）｜`user`（要读者自己的账号）。后两种这一版只显示“需要登录”。
-  - `params[].kind`：`id`（数字或短字符串）｜`url`（粘贴链接）｜`choice`（固定取值，带 `options`）｜`text`（关键词）。每个参数必须有 `pattern`，页面和服务端都按它校验，**拼进路由前一律转义**，不让读者往路由里塞 `../`、`?`、`://`。
-- `registry/recipes_status.json`：**生成的**，每天测一次。每个选项：`status`（`ok`｜`flaky`｜`down`｜`untested`）、`checked`、`items`（读到几条）、`ms`、`error`。连续三次测试读不到 → `down`：页面把它收起来（不删），恢复后自动回来。页面拿到的是合并后的 `docs/recipes.json`（一次请求，长缓存）。
+  - `params[].kind`：`id`（数字或短字符串；可带 `from_url`，从读者粘贴的链接里取出，一个括号组）｜`choice`（固定取值，带 `options`）｜`text`（短词）。每个参数有 `pattern`（有默认值），页面和服务端都按它校验；路由里的值必须是路由允许的字符（和 `feedresolver.py` 一致，测试会核对），值里可以有 `/`（如 `owner/repo`），每一段单独检查，**不让读者往路由里塞 `../`、`?`、`://`、空段**。
+- `registry/recipes_status.json`：**生成的**，每天测一次。每个选项：`status`（`ok`｜`flaky`｜`down`｜`untested`）、`checked`、`items`（读到几条）、`ms`、`error`、`fails`（连续失败次数）。连续三次测试读不到 → `down`：页面把它收起来（不删），一次读到就回到 `ok`。慢于 7 秒也算读不到（服务读取的上限就是 7 秒）。页面拿到的是合并后的 `docs/recipes/recipes.json`（一次请求，长缓存；和 `catalog/catalog.json`、`pool/pool.json` 放在一起的做法一样）。
 
 ### 3.3 “随时添加新接口或网址、测试能不能解析，能就存进表”
 
-不做管理页面。做一个命令行（`shelf-directory/devtools/recipes.py`）：
+不做管理页面。做一个命令行（`shelf-directory/devtools/recipes_cli.py`；不叫 `recipes.py`，免得和根目录的库 `recipes.py` 重名）：
 
-- `python -X utf8 devtools/recipes.py test <网址或 rsshub://路由>`：用 `feedapi` 的 `discover` 读一次，打印“能读 / 读到几条 / 耗时 / 失败原因（登录、被拦、超时…）/ 建议的 via”。
-- `python -X utf8 devtools/recipes.py add <网址或路由> --site <id> --name "…"`：先测，**能读才**写入 `registry/recipes.json`（先预填示例参数），读不到就退出码非零、不写。
-- `python -X utf8 devtools/recipes.py check [--site …] [--live]`：校验格式（`pattern`、重复的 id、模板里的占位符对得上参数）；`--live` 按示例参数逐个测，写出 `recipes_status.json`。
+- `python -X utf8 devtools/recipes_cli.py test <网址或 rsshub://路由>`：读一次，打印“能读 / 读到几条 / 耗时 / 失败原因”；`--service <地址>/api/feed` 则让服务自己的 `discover` 去读（和读者的页面一样，用服务自己的 7 秒；有每 10 分钟 15 次的软限制）。
+- `python -X utf8 devtools/recipes_cli.py add <网址或路由> --site <id> --id <id> --name-zh … --name-en … [--param 键=示例值[:pattern]]`：先测，**能读才**写入 `registry/recipes.json`（示例值在地址里被换成 `{键}`），读不到就退出码非零、不写；新平台要再给 `--site-name-zh --site-name-en --home --lang`。
+- `python -X utf8 devtools/recipes_cli.py check`：校验格式（`pattern`、重复的 id、模板里的占位符对得上参数、示例能拼出服务接受的地址）。`live [--site …] [--deep] [--write]`：按示例参数逐个测（`--deep`：选择类的每个取值都测，只看不写），`--write` 写出 `recipes_status.json` 并重建页面读的文件；`build`：只重建页面读的文件。
 - 每日自动测：一个 GitHub Actions 工作流（和现有“每日刷新”同样的做法），只提交 `registry/recipes_status.json`；**我只写文件，不推送、不改仓库的定时设置**。
 
 ### 3.4 读取层（“平台自动完成”）
@@ -118,7 +118,7 @@
 
 ### 3.5 接口（对外都在这里写清楚，改动先改这里）
 
-1. `GET <目录地址>/recipes.json`（**新**，静态）：选项表 + 测试状态。页面、Codex 的小程序都读它。
+1. `GET <目录地址>/recipes/recipes.json`（**新**，静态，`{version:1, generated, sites:[{id, name:{zh,en}, aliases, home, lang, recipes:[{id, name, auth, status, via, address | template + params}]}]}`；`address` 是不用填东西的选项的完整地址，`template` 里的 `{键}` 由 `params` 填；`auth` 不是 `none` 的选项只给页面显示“需要登录”）：选项表 + 测试状态。页面、Codex 的小程序都读它。
 2. `POST /api/feed {"action":"discover","url":"rsshub://…"|原生订阅源地址}`（**现有，不改**）：预览，返回现有的 `kind:"feed"`、`feed`、`items`、`resolution`。
 3. `POST /api/feed {"action":"update"|"read", …}`（**现有，不改**）。
 4. `POST /api/feed {"action":"suggest","text":"…","lang":"zh"}`（**新，第二步**，见第 5 节）→ `{ok, matches:[{site, recipe, params, missing:[…]}]}`；没配 AI 时 `503`，页面不显示对话入口，不报错。
@@ -180,7 +180,7 @@
 
 | 任务 | 负责 | 分支 / worktree | 会改的文件 | 不许碰 |
 |---|---|---|---|---|
-| 选项表、命令行、每日测试、第一批选项 | claude | `claude/sub-wizard` · `E:\Ztree\wt\claude-sub-wizard-sd`（shelf-directory） | 新增 `registry/recipes.json`、`recipes.py`（校验、拼地址、状态合并）、`devtools/recipes.py`（命令行）、`tests/test_recipes.py`、生成的 `docs/recipes.json`、`registry/recipes_status.json`、新增一个工作流 `.github/workflows/recipes.yml`、`.env.example`（只加注释）；第二步另加 `wizard.py`、`tests/test_wizard.py`，`feedapi.py` 里 `suggest` 的一个分支 | `feedresolver.py`、`api/rsshub.js`、`opsapi.py`、数据库迁移、`aggregate.py` 的已有行为、Codex 的分支；`claude/domestic-relay` 保持原样（暂停） |
+| 选项表、命令行、每日测试、第一批选项 | claude | `claude/sub-wizard` · `E:\Ztree\wt\claude-sub-wizard-sd`（shelf-directory） | 新增 `registry/recipes.json`、`recipes.py`（校验、拼地址、状态合并）、`devtools/recipes_cli.py`（命令行）、`tests/test_recipes.py`、生成的 `docs/recipes/recipes.json`、`registry/recipes_status.json`、新增一个工作流 `.github/workflows/recipes.yml`、`.env.example`（只加注释）；第二步另加 `wizard.py`、`tests/test_wizard.py`，`feedapi.py` 里 `suggest` 的一个分支 | `feedresolver.py`、`api/rsshub.js`、`opsapi.py`、数据库迁移、`aggregate.py` 的已有行为、Codex 的分支；`claude/domestic-relay` 保持原样（暂停） |
 | 页面向导 | claude | `claude/sub-wizard` · `E:\Ztree\wt\claude-sub-wizard`（my-archive） | `index.html`（“添加 → 订阅”里的平台按钮、平台卡、参数输入、用现有的结果卡预览；读 `recipes.json`；`feed.recipe`）、`devtools/e2e/make_demo.py`（测试钩子）、`devtools/e2e/tests/s_wizard.js`、夹具；不加翻译词条，提示文字内联，选项名来自选项表 | 翻译词典、`manifest.js`、`manifest.json`（用户已暂存）、订阅存储格式（只加可选字段）、账号相关代码 |
 | 小程序读选项表 | codex（可选） | 不在这份规划里 | — | 通知 Codex：`recipes.json` 的格式在第 3.2 节，小程序想用就直接读 |
 
@@ -213,7 +213,14 @@
 
 ### claude
 
-- 11-17 写这份设计草案；查实：服务端没有向导接口、已有 AI 钩子只有 `SOURCE_REVIEW_*`、站内热榜已有 18 个、第一批路由 59 条测 35 条读到内容。**没开分支，没写代码。**
+- 11-17 写这份设计草案；查实：服务端没有向导接口、已有 AI 钩子只有 `SOURCE_REVIEW_*`、站内热榜已有 18 个、第一批路由 59 条测 35 条读到内容。
+- 11-17 用户回“可以”，登录暂时不做，AI 由我挑免费方案（已写在第 5 节）。规划提交到 master（`7266fa7`），开分支：my-archive 的 `claude/sub-wizard` 从 `claude/eleduck-adapter` 开（`E:\Ztree\wt\claude-sub-wizard`），shelf-directory 的 `claude/sub-wizard` 从 master 开（`E:\Ztree\wt\claude-sub-wizard-sd`）。
+- **11-17 第一步（不含 AI）做完，两个仓库都在 `claude/sub-wizard`，没推送、没部署**：
+  - **shelf-directory**（`6bb7319`）：`recipes.py`（读写、校验、拼地址、状态合并、页面读的文件）、`registry/recipes.json`（**19 个平台、69 个选项**：哔哩哔哩、知乎、微博、小红书、抖音、X、掘金、少数派、豆瓣、GitHub、36 氪、V2EX、牛客、电鸭、Hacker News、YouTube、Telegram、DEV、Medium；其中 10 个选项是“需要登录”，10 个指向站内已有的热榜，4 个是原生订阅源，2 个有电鸭的浏览器直读）、`docs/recipes/recipes.json`（首次构建，状态都是 `untested`，等每日测试）、`devtools/recipes_cli.py`、`.github/workflows/recipes.yml`（每天一次；**我没推送，没动仓库的定时设置**）、`tests/test_recipes.py`（41 项，不联网）。`test_workflows`、`test_feedresolver`、`test_feedapi`、`test_recipes` 一起跑：108 项全过。
+  - **my-archive**：`index.html`（“添加 → 订阅”里的平台按钮、平台的选项、小表单、平台名直接输入、复用结果卡；`fsFind` 拆成 `fsFind` + `fsLookup`；没加翻译词条，没碰订阅存储格式）、`devtools/e2e/make_demo.py`（5 个测试钩子）、`devtools/e2e/fixtures/wizard/recipes.json`、`devtools/e2e/tests/s_wizard.js`（48 项，含电鸭走浏览器直读、注入值、失败后保留输入、没有选项表的页面）。`dup_funcs.py` 无重名、`syntax_check.py` OK。
+  - **实测（不是假数据）**：对我们的 RSSHub 逐个测第一批：热榜（站内）、GitHub（7/7）、V2EX（全部节点）、Hacker News、YouTube、Telegram、DEV、Medium 能读；经线上服务自己的 `discover` 测了站内热榜、YouTube 原生订阅源、GitHub releases、`rsshub://github/issue/<owner>/<repo>`、`rsshub://hackernews/best`：都读到。**少数派、豆瓣、36 氪、牛客在今天的这一段时间里大多超时（20 秒）**，一小时前同样的路由还读得到：和 11-17 上午“国内站时好时坏”是同一件事，所以状态要靠每日测试、连续三次才收起，而不是现在凭一次结果删。B 站分区排行榜只有小分区的编号有效（大分区 502），所以选项只留 4 个我确认过内容的小分区。
+  - **删掉的（测了读不到）**：B 站每周必看、UP 主收藏夹；掘金热门（只有 iOS 一个分类能读）、用户文章。
+  - **还没做**：第二步（AI 对话）；文档（README、使用指南、CHANGELOG，合并前再写）；国内站的初始状态（要等国内站的读取恢复后跑一次 `recipes_cli.py live --write`，或等每日工作流）。
 
 ### codex
 
