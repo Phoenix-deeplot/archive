@@ -30,6 +30,8 @@ try:
 except ImportError:                                                       # (a directory without the shared copy of the books: the page reads them through /api/feed)
     bookapi = None
 ENV = {'ALLOW_LOCAL_ORIGIN': '1', 'IP_SALT': 'dev'}
+if os.environ.get('E2E_RSSHUB_BASE'):                                   # (a preview of the real wizard, not a test: the made-up directory, but the RSSHub of the site, so that the options read real things)
+    ENV['RSSHUB_BASE'] = os.environ['E2E_RSSHUB_BASE']
 STORE = syncapi.MemoryStore()
 COUNT = {'sync': 0, 'actions': {}}
 LOCK = threading.Lock()
@@ -387,6 +389,12 @@ class H(BaseHTTPRequestHandler):
             if 'enabled' in q: ANALYTICS['enabled'] = q['enabled'][0] != '0'
             return self.json({'ok': True, 'enabled': ANALYTICS['enabled']})
         if p.path == '/__analytics_events': return self.json(ANALYTICS['events'])
+        if p.path == '/recipes/recipes.json' and os.environ.get('E2E_REAL_RECIPES'):          # (a preview of the real wizard: the table of the directory folder, SHELF_DIRECTORY/docs/recipes/recipes.json)
+            try:
+                with open(os.path.join(os.environ.get('SHELF_DIRECTORY', r'E:\Ztree\shelf-directory'), 'docs', 'recipes', 'recipes.json'), encoding='utf-8') as fh:
+                    return self.reply(200, json.load(fh))
+            except (OSError, ValueError):
+                return self.reply(404, {})
         if p.path == '/api/feed':
             if method == 'POST':                                             # a stand-in for the RSSHub of the directory: rsshub://fake/ok answers like the made-up blog's feed, rsshub://fake/down says RSSHub is not set up
                 n = int(self.headers.get('Content-Length') or 0); raw_body = self.rfile.read(n) if n else b''
