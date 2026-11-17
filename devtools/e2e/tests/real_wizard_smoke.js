@@ -67,7 +67,9 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   await click('#fsResult [data-opt-go="0"]'); await lookup();
   ok('choosing the first reads it (the usual card)', await J(`!document.querySelector('#fsResult').hidden && document.querySelectorAll('#fsResult li').length>=3 && !!document.querySelector('#fsResult [data-opt-back]')`), await J(`document.querySelector('#fsMsg').textContent`));
   await typeIn('#fsUrl', 'https://www.ruanyifeng.com/blog/'); await click('#fsFind'); await lookup();
-  ok('a blog with one declared feed: no list, the usual card (as before)', await J(`!document.querySelector('#fsResult').hidden && !document.querySelector('#fsResult [data-opt-go]') && document.querySelectorAll('#fsResult li').length>=3`), await J(`document.querySelector('#fsMsg').textContent`));
+  const blogMsg = await J(`document.querySelector('#fsMsg').textContent`);
+  if (/连不上|timed out/.test(blogMsg)) console.log('  blog with one declared feed: its feed (a feedburner address) is not reachable from this network now (' + blogMsg + '); the list is not shown either: ' + (await J(`!document.querySelector('#fsResult [data-opt-go]')`)));
+  else ok('a blog with one declared feed: no list, the usual card (as before)', await J(`!document.querySelector('#fsResult').hidden && !document.querySelector('#fsResult [data-opt-go]') && document.querySelectorAll('#fsResult li').length>=3`), blogMsg);
 
   console.log(`\n${pass} passed, ${fail} failed`);
   c.close(); process.exit(fail ? 1 : 0);
