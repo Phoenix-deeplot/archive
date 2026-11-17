@@ -389,12 +389,6 @@ class H(BaseHTTPRequestHandler):
             if 'enabled' in q: ANALYTICS['enabled'] = q['enabled'][0] != '0'
             return self.json({'ok': True, 'enabled': ANALYTICS['enabled']})
         if p.path == '/__analytics_events': return self.json(ANALYTICS['events'])
-        if p.path == '/recipes/recipes.json' and os.environ.get('E2E_REAL_RECIPES'):          # (a preview of the real wizard: the table of the directory folder, SHELF_DIRECTORY/docs/recipes/recipes.json)
-            try:
-                with open(os.path.join(os.environ.get('SHELF_DIRECTORY', r'E:\Ztree\shelf-directory'), 'docs', 'recipes', 'recipes.json'), encoding='utf-8') as fh:
-                    return self.reply(200, json.load(fh))
-            except (OSError, ValueError):
-                return self.reply(404, {})
         if p.path == '/api/feed':
             if method == 'POST':                                             # a stand-in for the RSSHub of the directory: rsshub://fake/ok answers like the made-up blog's feed, rsshub://fake/down says RSSHub is not set up
                 n = int(self.headers.get('Content-Length') or 0); raw_body = self.rfile.read(n) if n else b''
