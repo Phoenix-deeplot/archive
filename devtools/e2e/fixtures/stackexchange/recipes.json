@@ -1,0 +1,772 @@
+{
+ "generated": "2026-11-17",
+ "sites": [
+  {
+   "aliases": [
+    "stackoverflow",
+    "stack overflow",
+    "stackexchange",
+    "stack exchange",
+    "so",
+    "堆栈溢出"
+   ],
+   "home": "https://stackoverflow.com/",
+   "id": "stackexchange",
+   "lang": "en",
+   "name": {
+    "en": "Stack Overflow",
+    "zh": "Stack Overflow"
+   },
+   "recipes": [
+    {
+     "auth": "none",
+     "id": "tag-new",
+     "name": {
+      "en": "Newest questions of a tag",
+      "zh": "标签下的最新问题"
+     },
+     "params": [
+      {
+       "key": "site",
+       "kind": "choice",
+       "label": {
+        "en": "Site",
+        "zh": "站点"
+       },
+       "options": [
+        {
+         "name": {
+          "en": "Stack Overflow",
+          "zh": "Stack Overflow"
+         },
+         "value": "stackoverflow"
+        },
+        {
+         "name": {
+          "en": "Super User",
+          "zh": "Super User"
+         },
+         "value": "superuser"
+        },
+        {
+         "name": {
+          "en": "Server Fault",
+          "zh": "Server Fault"
+         },
+         "value": "serverfault"
+        },
+        {
+         "name": {
+          "en": "Ask Ubuntu",
+          "zh": "Ask Ubuntu"
+         },
+         "value": "askubuntu"
+        },
+        {
+         "name": {
+          "en": "Unix & Linux",
+          "zh": "Unix 和 Linux"
+         },
+         "value": "unix"
+        },
+        {
+         "name": {
+          "en": "Ask Different",
+          "zh": "Ask Different（苹果）"
+         },
+         "value": "apple"
+        },
+        {
+         "name": {
+          "en": "Software Engineering",
+          "zh": "软件工程"
+         },
+         "value": "softwareengineering"
+        },
+        {
+         "name": {
+          "en": "Database Administrators",
+          "zh": "数据库管理员"
+         },
+         "value": "dba"
+        },
+        {
+         "name": {
+          "en": "Code Review",
+          "zh": "代码评审"
+         },
+         "value": "codereview"
+        },
+        {
+         "name": {
+          "en": "Information Security",
+          "zh": "信息安全"
+         },
+         "value": "security"
+        },
+        {
+         "name": {
+          "en": "Mathematics",
+          "zh": "数学"
+         },
+         "value": "math"
+        },
+        {
+         "name": {
+          "en": "Cross Validated",
+          "zh": "统计（Cross Validated）"
+         },
+         "value": "stats"
+        },
+        {
+         "name": {
+          "en": "Data Science",
+          "zh": "数据科学"
+         },
+         "value": "datascience"
+        },
+        {
+         "name": {
+          "en": "Game Development",
+          "zh": "游戏开发"
+         },
+         "value": "gamedev"
+        },
+        {
+         "name": {
+          "en": "Webmasters",
+          "zh": "网站管理"
+         },
+         "value": "webmasters"
+        },
+        {
+         "name": {
+          "en": "TeX",
+          "zh": "TeX"
+         },
+         "value": "tex"
+        }
+       ],
+       "pattern": "^[A-Za-z0-9_.@-]{1,40}$"
+      },
+      {
+       "example": "python",
+       "from_url": "/questions/tagged/([a-z0-9.#-]{1,35})(?:[?/#]|$)",
+       "key": "tag",
+       "kind": "search",
+       "label": {
+        "en": "Tag",
+        "zh": "标签"
+       },
+       "pattern": "^[a-z0-9.#+-]{1,35}$",
+       "suggest": "stackexchange-tags"
+      }
+     ],
+     "status": "untested",
+     "template": "https://api.stackexchange.com/2.3/questions?site={site}&tagged={tag}&sort=creation&order=desc",
+     "type": "qa",
+     "via": [
+      "browser",
+      "feed"
+     ]
+    },
+    {
+     "auth": "none",
+     "id": "tag-hot",
+     "name": {
+      "en": "Hot questions of a tag",
+      "zh": "标签下的热门问题"
+     },
+     "params": [
+      {
+       "key": "site",
+       "kind": "choice",
+       "label": {
+        "en": "Site",
+        "zh": "站点"
+       },
+       "options": [
+        {
+         "name": {
+          "en": "Stack Overflow",
+          "zh": "Stack Overflow"
+         },
+         "value": "stackoverflow"
+        },
+        {
+         "name": {
+          "en": "Super User",
+          "zh": "Super User"
+         },
+         "value": "superuser"
+        },
+        {
+         "name": {
+          "en": "Server Fault",
+          "zh": "Server Fault"
+         },
+         "value": "serverfault"
+        },
+        {
+         "name": {
+          "en": "Ask Ubuntu",
+          "zh": "Ask Ubuntu"
+         },
+         "value": "askubuntu"
+        },
+        {
+         "name": {
+          "en": "Unix & Linux",
+          "zh": "Unix 和 Linux"
+         },
+         "value": "unix"
+        },
+        {
+         "name": {
+          "en": "Ask Different",
+          "zh": "Ask Different（苹果）"
+         },
+         "value": "apple"
+        },
+        {
+         "name": {
+          "en": "Software Engineering",
+          "zh": "软件工程"
+         },
+         "value": "softwareengineering"
+        },
+        {
+         "name": {
+          "en": "Database Administrators",
+          "zh": "数据库管理员"
+         },
+         "value": "dba"
+        },
+        {
+         "name": {
+          "en": "Code Review",
+          "zh": "代码评审"
+         },
+         "value": "codereview"
+        },
+        {
+         "name": {
+          "en": "Information Security",
+          "zh": "信息安全"
+         },
+         "value": "security"
+        },
+        {
+         "name": {
+          "en": "Mathematics",
+          "zh": "数学"
+         },
+         "value": "math"
+        },
+        {
+         "name": {
+          "en": "Cross Validated",
+          "zh": "统计（Cross Validated）"
+         },
+         "value": "stats"
+        },
+        {
+         "name": {
+          "en": "Data Science",
+          "zh": "数据科学"
+         },
+         "value": "datascience"
+        },
+        {
+         "name": {
+          "en": "Game Development",
+          "zh": "游戏开发"
+         },
+         "value": "gamedev"
+        },
+        {
+         "name": {
+          "en": "Webmasters",
+          "zh": "网站管理"
+         },
+         "value": "webmasters"
+        },
+        {
+         "name": {
+          "en": "TeX",
+          "zh": "TeX"
+         },
+         "value": "tex"
+        }
+       ],
+       "pattern": "^[A-Za-z0-9_.@-]{1,40}$"
+      },
+      {
+       "example": "python",
+       "from_url": "/questions/tagged/([a-z0-9.#-]{1,35})(?:[?/#]|$)",
+       "key": "tag",
+       "kind": "search",
+       "label": {
+        "en": "Tag",
+        "zh": "标签"
+       },
+       "pattern": "^[a-z0-9.#+-]{1,35}$",
+       "suggest": "stackexchange-tags"
+      }
+     ],
+     "status": "untested",
+     "template": "https://api.stackexchange.com/2.3/questions?site={site}&tagged={tag}&sort=hot&order=desc",
+     "type": "qa",
+     "via": [
+      "browser",
+      "feed"
+     ]
+    },
+    {
+     "auth": "none",
+     "id": "tag-votes",
+     "name": {
+      "en": "Most voted questions of a tag",
+      "zh": "标签下票数最高的问题"
+     },
+     "params": [
+      {
+       "key": "site",
+       "kind": "choice",
+       "label": {
+        "en": "Site",
+        "zh": "站点"
+       },
+       "options": [
+        {
+         "name": {
+          "en": "Stack Overflow",
+          "zh": "Stack Overflow"
+         },
+         "value": "stackoverflow"
+        },
+        {
+         "name": {
+          "en": "Super User",
+          "zh": "Super User"
+         },
+         "value": "superuser"
+        },
+        {
+         "name": {
+          "en": "Server Fault",
+          "zh": "Server Fault"
+         },
+         "value": "serverfault"
+        },
+        {
+         "name": {
+          "en": "Ask Ubuntu",
+          "zh": "Ask Ubuntu"
+         },
+         "value": "askubuntu"
+        },
+        {
+         "name": {
+          "en": "Unix & Linux",
+          "zh": "Unix 和 Linux"
+         },
+         "value": "unix"
+        },
+        {
+         "name": {
+          "en": "Ask Different",
+          "zh": "Ask Different（苹果）"
+         },
+         "value": "apple"
+        },
+        {
+         "name": {
+          "en": "Software Engineering",
+          "zh": "软件工程"
+         },
+         "value": "softwareengineering"
+        },
+        {
+         "name": {
+          "en": "Database Administrators",
+          "zh": "数据库管理员"
+         },
+         "value": "dba"
+        },
+        {
+         "name": {
+          "en": "Code Review",
+          "zh": "代码评审"
+         },
+         "value": "codereview"
+        },
+        {
+         "name": {
+          "en": "Information Security",
+          "zh": "信息安全"
+         },
+         "value": "security"
+        },
+        {
+         "name": {
+          "en": "Mathematics",
+          "zh": "数学"
+         },
+         "value": "math"
+        },
+        {
+         "name": {
+          "en": "Cross Validated",
+          "zh": "统计（Cross Validated）"
+         },
+         "value": "stats"
+        },
+        {
+         "name": {
+          "en": "Data Science",
+          "zh": "数据科学"
+         },
+         "value": "datascience"
+        },
+        {
+         "name": {
+          "en": "Game Development",
+          "zh": "游戏开发"
+         },
+         "value": "gamedev"
+        },
+        {
+         "name": {
+          "en": "Webmasters",
+          "zh": "网站管理"
+         },
+         "value": "webmasters"
+        },
+        {
+         "name": {
+          "en": "TeX",
+          "zh": "TeX"
+         },
+         "value": "tex"
+        }
+       ],
+       "pattern": "^[A-Za-z0-9_.@-]{1,40}$"
+      },
+      {
+       "example": "python",
+       "from_url": "/questions/tagged/([a-z0-9.#-]{1,35})(?:[?/#]|$)",
+       "key": "tag",
+       "kind": "search",
+       "label": {
+        "en": "Tag",
+        "zh": "标签"
+       },
+       "pattern": "^[a-z0-9.#+-]{1,35}$",
+       "suggest": "stackexchange-tags"
+      }
+     ],
+     "status": "untested",
+     "template": "https://api.stackexchange.com/2.3/questions?site={site}&tagged={tag}&sort=votes&order=desc",
+     "type": "qa",
+     "via": [
+      "browser",
+      "feed"
+     ]
+    },
+    {
+     "auth": "none",
+     "id": "all-new",
+     "name": {
+      "en": "All newest questions",
+      "zh": "全部最新问题"
+     },
+     "params": [
+      {
+       "key": "site",
+       "kind": "choice",
+       "label": {
+        "en": "Site",
+        "zh": "站点"
+       },
+       "options": [
+        {
+         "name": {
+          "en": "Stack Overflow",
+          "zh": "Stack Overflow"
+         },
+         "value": "stackoverflow"
+        },
+        {
+         "name": {
+          "en": "Super User",
+          "zh": "Super User"
+         },
+         "value": "superuser"
+        },
+        {
+         "name": {
+          "en": "Server Fault",
+          "zh": "Server Fault"
+         },
+         "value": "serverfault"
+        },
+        {
+         "name": {
+          "en": "Ask Ubuntu",
+          "zh": "Ask Ubuntu"
+         },
+         "value": "askubuntu"
+        },
+        {
+         "name": {
+          "en": "Unix & Linux",
+          "zh": "Unix 和 Linux"
+         },
+         "value": "unix"
+        },
+        {
+         "name": {
+          "en": "Ask Different",
+          "zh": "Ask Different（苹果）"
+         },
+         "value": "apple"
+        },
+        {
+         "name": {
+          "en": "Software Engineering",
+          "zh": "软件工程"
+         },
+         "value": "softwareengineering"
+        },
+        {
+         "name": {
+          "en": "Database Administrators",
+          "zh": "数据库管理员"
+         },
+         "value": "dba"
+        },
+        {
+         "name": {
+          "en": "Code Review",
+          "zh": "代码评审"
+         },
+         "value": "codereview"
+        },
+        {
+         "name": {
+          "en": "Information Security",
+          "zh": "信息安全"
+         },
+         "value": "security"
+        },
+        {
+         "name": {
+          "en": "Mathematics",
+          "zh": "数学"
+         },
+         "value": "math"
+        },
+        {
+         "name": {
+          "en": "Cross Validated",
+          "zh": "统计（Cross Validated）"
+         },
+         "value": "stats"
+        },
+        {
+         "name": {
+          "en": "Data Science",
+          "zh": "数据科学"
+         },
+         "value": "datascience"
+        },
+        {
+         "name": {
+          "en": "Game Development",
+          "zh": "游戏开发"
+         },
+         "value": "gamedev"
+        },
+        {
+         "name": {
+          "en": "Webmasters",
+          "zh": "网站管理"
+         },
+         "value": "webmasters"
+        },
+        {
+         "name": {
+          "en": "TeX",
+          "zh": "TeX"
+         },
+         "value": "tex"
+        }
+       ],
+       "pattern": "^[A-Za-z0-9_.@-]{1,40}$"
+      }
+     ],
+     "status": "untested",
+     "template": "https://api.stackexchange.com/2.3/questions?site={site}&sort=creation&order=desc",
+     "type": "qa",
+     "via": [
+      "browser",
+      "feed"
+     ]
+    },
+    {
+     "auth": "none",
+     "id": "user-questions",
+     "name": {
+      "en": "A user's questions",
+      "zh": "用户提出的问题"
+     },
+     "params": [
+      {
+       "key": "site",
+       "kind": "choice",
+       "label": {
+        "en": "Site",
+        "zh": "站点"
+       },
+       "options": [
+        {
+         "name": {
+          "en": "Stack Overflow",
+          "zh": "Stack Overflow"
+         },
+         "value": "stackoverflow"
+        },
+        {
+         "name": {
+          "en": "Super User",
+          "zh": "Super User"
+         },
+         "value": "superuser"
+        },
+        {
+         "name": {
+          "en": "Server Fault",
+          "zh": "Server Fault"
+         },
+         "value": "serverfault"
+        },
+        {
+         "name": {
+          "en": "Ask Ubuntu",
+          "zh": "Ask Ubuntu"
+         },
+         "value": "askubuntu"
+        },
+        {
+         "name": {
+          "en": "Unix & Linux",
+          "zh": "Unix 和 Linux"
+         },
+         "value": "unix"
+        },
+        {
+         "name": {
+          "en": "Ask Different",
+          "zh": "Ask Different（苹果）"
+         },
+         "value": "apple"
+        },
+        {
+         "name": {
+          "en": "Software Engineering",
+          "zh": "软件工程"
+         },
+         "value": "softwareengineering"
+        },
+        {
+         "name": {
+          "en": "Database Administrators",
+          "zh": "数据库管理员"
+         },
+         "value": "dba"
+        },
+        {
+         "name": {
+          "en": "Code Review",
+          "zh": "代码评审"
+         },
+         "value": "codereview"
+        },
+        {
+         "name": {
+          "en": "Information Security",
+          "zh": "信息安全"
+         },
+         "value": "security"
+        },
+        {
+         "name": {
+          "en": "Mathematics",
+          "zh": "数学"
+         },
+         "value": "math"
+        },
+        {
+         "name": {
+          "en": "Cross Validated",
+          "zh": "统计（Cross Validated）"
+         },
+         "value": "stats"
+        },
+        {
+         "name": {
+          "en": "Data Science",
+          "zh": "数据科学"
+         },
+         "value": "datascience"
+        },
+        {
+         "name": {
+          "en": "Game Development",
+          "zh": "游戏开发"
+         },
+         "value": "gamedev"
+        },
+        {
+         "name": {
+          "en": "Webmasters",
+          "zh": "网站管理"
+         },
+         "value": "webmasters"
+        },
+        {
+         "name": {
+          "en": "TeX",
+          "zh": "TeX"
+         },
+         "value": "tex"
+        }
+       ],
+       "pattern": "^[A-Za-z0-9_.@-]{1,40}$"
+      },
+      {
+       "example": "22656",
+       "from_url": "/users/(\\d{1,10})(?:[/?#]|$)",
+       "key": "user",
+       "kind": "id",
+       "label": {
+        "en": "User page link",
+        "zh": "用户主页链接"
+       },
+       "pattern": "^\\d{1,10}$"
+      }
+     ],
+     "status": "untested",
+     "template": "https://api.stackexchange.com/2.3/users/{user}/questions?site={site}&sort=creation&order=desc",
+     "type": "qa",
+     "via": [
+      "browser",
+      "feed"
+     ]
+    }
+   ]
+  }
+ ],
+ "version": 1
+}

@@ -3,7 +3,7 @@
   "generated": "2026-11-17",
   "sites": [
     { "id": "blog", "name": { "zh": "示例博客", "en": "Sample Blog" }, "aliases": ["blog", "示例"], "home": "https://blog.example/", "lang": "zh", "recipes": [
-      { "id": "plain", "name": { "zh": "首页", "en": "Home" }, "auth": "none", "status": "ok", "via": ["rsshub"], "address": "rsshub://blog/index" },
+      { "id": "plain", "name": { "zh": "首页", "en": "Home" }, "auth": "none", "status": "ok", "type": "article", "via": ["rsshub"], "address": "rsshub://blog/index" },
       { "id": "author", "name": { "zh": "作者的文章", "en": "An author's posts" }, "auth": "none", "status": "untested", "via": ["rsshub"], "template": "rsshub://blog/author/{id}",
         "params": [ { "key": "id", "kind": "id", "label": { "zh": "作者主页链接", "en": "Author page link" }, "pattern": "^[a-z]{1,10}$", "example": "abc", "from_url": "blog\\.example/u/([a-z]+)" } ] },
       { "id": "kind", "name": { "zh": "分类", "en": "A kind" }, "auth": "none", "status": "ok", "via": ["rsshub"], "template": "rsshub://blog/kind/{k}",

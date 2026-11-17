@@ -1363,6 +1363,8 @@ body.shell2.side-off.in-dir header.top #topTabs{flex:0 1 auto;margin-right:20px}
 .wz-form{flex-basis:100%;display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
 .wz-form input,.wz-form select{flex:1;min-width:150px;font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:8px;padding:7px 10px}
 .wz-bad{flex-basis:100%;margin:0;font-size:12.5px;color:var(--c-tools)}
+.wz-sugg{flex-basis:100%;display:flex;flex-wrap:wrap;gap:6px}
+.wz-sugg:empty{display:none}
 .fs-wizback{margin:0 0 4px}
 .fs-more{margin:14px 0 4px;font-size:14px;color:var(--muted)}
 .fs-more summary{cursor:pointer;color:var(--ink)}
@@ -4018,7 +4020,7 @@ async function renderColDlg(){
     const u=mine.filter(x=>x.unread).length, st = c.feed.error ? t('feedErr',c.feed.error) : c.feed.checked ? t('feedChecked',ago(c.feed.checked)) : t('feedNever');
     return `<div class="col-item is-feed" data-id="${esc(c.id)}"><input type="text" value="${esc(c.name)}" maxlength="40" aria-label="${esc(t('colLabel'))}"><span class="n">${n}</span>`
       + `<button class="btn" type="button" data-refresh="${esc(c.id)}"${subBusy?' disabled':''}>${esc(t('feedRefresh'))}</button>${c.feed.end?'':`<button class="btn" type="button" data-older="${esc(c.id)}"${subBusy?' disabled':''}>${esc(t('feedOlder'))}</button>`}${u?`<button class="btn" type="button" data-readall="${esc(c.id)}">${esc(t('feedMarkRead'))}</button>`:''}<button class="btn danger" type="button" data-del="${esc(c.id)}">${esc(t('feedUnsub'))}</button>`
-      + `<div class="col-sub${c.feed.error?' bad':''}"><span>${esc(hostOf(c.feed.home||c.feed.url))} · ${esc(subBusy?t('feedRefreshing'):st)}${u?` · ${esc(t('feedNewN',u))}`:''}</span>${submitApi()&&!eleduckAddr(c.feed.url)?`<button class="btn" type="button" data-source-submit="${esc(c.id)}">${esc(t('sourceApply'))}</button>`:''}</div></div>`;
+      + `<div class="col-sub${c.feed.error?' bad':''}"><span>${esc(hostOf(c.feed.home||c.feed.url))} · ${esc(subBusy?t('feedRefreshing'):st)}${u?` · ${esc(t('feedNewN',u))}`:''}</span>${submitApi()&&!eleduckAddr(c.feed.url)&&!seAddr(c.feed.url)?`<button class="btn" type="button" data-source-submit="${esc(c.id)}">${esc(t('sourceApply'))}</button>`:''}</div></div>`;
   }).join('');
   let line=t('colStorageNone');
   try{ const e=await navigator.storage.estimate(), p=navigator.storage.persisted ? await navigator.storage.persisted() : false; line=t('colStorage',fmtMB(e.usage||0),fmtMB(e.quota||0),p); }catch(err){}
@@ -4175,16 +4177,140 @@ async function eleduckRead(id){
   }
   return {ok:true, kind:'article', title:cut(p.full_title||p.title,140), content, lang:'zh', url:'https://eleduck.com/posts/'+id};
 }
+/* Stack Exchange (Stack Overflow and the other sites of the network), the same way. api.stackexchange.com answers any page (Access-Control-Allow-Origin: *, checked 2026-11-17): tags to search,
+   questions with their text (filter=withbody), the answers with theirs; 300 requests a day for each reader's address, and it says when to wait (backoff). The service cannot read these sites
+   (Stack Overflow answers it with 403) and their feeds do not answer pages. A subscription is a tag (or a user, or all) of one site, kept as the address of the API that this page asks.
+   The questions come with their text in the list (a summary); the answers come when a question is opened (2 requests), never ahead of time (prefetchTexts leaves them out: the quota is the reader's). */
+const SE_API='https://api.stackexchange.com/2.3/', SE_PAGE=50, SE_SORTS=['creation','hot','votes','activity'];
+const SE_NAMES={stackoverflow:'Stack Overflow', superuser:'Super User', serverfault:'Server Fault', askubuntu:'Ask Ubuntu', unix:'Unix & Linux', apple:'Ask Different', softwareengineering:'Software Engineering', dba:'Database Administrators', codereview:'Code Review', security:'Information Security', math:'Mathematics', stats:'Cross Validated', datascience:'Data Science', gamedev:'Game Development', webmasters:'Webmasters', tex:'TeX', 'mathoverflow.net':'MathOverflow', stackapps:'Stack Apps'};
+let seBlockedUntil=0;
+const seText=s=>{ try{ const d=new DOMParser().parseFromString('<p>'+String(s||'')+'</p>','text/html'); d.querySelectorAll('script,style,iframe,object,embed,noscript,template,svg,math').forEach(x=>x.remove()); return d.body.textContent||''; }catch(e){ return String(s||''); } };          // (the titles of the API are HTML: &#39; and the like; what is not text is dropped)
+function seSiteOfHost(h){                                                              // the `site` of the API for the address of a site of the network ('' when it is not one)
+  h=String(h||'').toLowerCase().replace(/^www\./,''); let m;
+  if(h==='stackoverflow.com') return 'stackoverflow';
+  if(['superuser.com','serverfault.com','askubuntu.com','stackapps.com'].includes(h)) return h.slice(0,-4);
+  if(h==='mathoverflow.net') return 'mathoverflow.net';
+  if((m=/^([a-z0-9-]+(?:\.[a-z0-9-]+)?)\.stackexchange\.com$/.exec(h))) return m[1];            // math.stackexchange.com -> math; meta.math.stackexchange.com -> meta.math
+  if((m=/^(meta|[a-z]{2})\.stackoverflow\.com$/.exec(h))) return m[1]+'.stackoverflow';
+  return '';
+}
+const seName=site=>SE_NAMES[site]||site;
+function seFeedUrl(o){                                                                 // the address this page keeps (the same words, in the same order, as the table of the wizard makes)
+  return SE_API+(o.user?'users/'+encodeURIComponent(o.user)+'/questions':'questions')+'?site='+encodeURIComponent(o.site)+(o.tagged?'&tagged='+encodeURIComponent(o.tagged):'')+'&sort='+(o.sort||'creation')+'&order=desc';
+}
+function seAddr(raw){                                                                  // {site, tagged, sort, user} for the address of the API that this page keeps, else null
+  try{
+    const u=new URL(String(raw||'').trim()); if(u.protocol!=='https:' || u.hostname!=='api.stackexchange.com') return null;
+    const m=/^\/2\.3\/(?:questions|users\/(\d{1,10})\/questions)\/?$/.exec(u.pathname); if(!m) return null;
+    const site=u.searchParams.get('site')||'', tagged=u.searchParams.get('tagged')||'', sort=u.searchParams.get('sort')||'creation';
+    if(!/^[a-z0-9.-]{2,40}$/.test(site) || !SE_SORTS.includes(sort) || (tagged && !/^[a-z0-9.#+-]{1,35}(;[a-z0-9.#+-]{1,35}){0,4}$/.test(tagged)) || (m[1] && tagged)) return null;
+    return {site, tagged, sort, user:m[1]||''};
+  }catch(e){ return null; }
+}
+function seQuestionRef(raw){                                                           // {site, id} for the address of a question on a site of the network
+  try{
+    const u=new URL(String(raw||'').trim()), site=/^https?:$/.test(u.protocol) ? seSiteOfHost(u.hostname) : '', m=/^\/(?:questions|q)\/(\d{1,12})(?:\/|$)/.exec(u.pathname);
+    return site && m ? {site, id:m[1]} : null;
+  }catch(e){ return null; }
+}
+async function seGet(path){
+  const zh=state.lang==='zh';
+  if(Date.now()<seBlockedUntil) throw new Error(zh?'Stack Exchange 要求稍后再试，过几分钟再来':'Stack Exchange asks to wait a few minutes');
+  const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(), 15000);
+  try{
+    const r=await fetch(SE_API+path,{signal:ctl.signal,credentials:'omit',headers:{Accept:'application/json'}}), d=await r.json().catch(()=>null);
+    if(d && d.backoff) seBlockedUntil=Date.now()+Math.min(+d.backoff||0,600)*1000;
+    if(d && d.error_id===502) throw new Error(zh?'Stack Exchange 限制了请求（每个读者每天 300 次），稍后或明天再试':'Stack Exchange limited the requests (300 a day for each reader); try later');
+    if(!r.ok || !d || d.error_id) throw new Error('HTTP '+r.status);
+    return d;
+  }catch(e){
+    if(e.name==='AbortError') throw new Error(t('fsSlow'));
+    if(e instanceof TypeError) throw new Error(navigator.onLine===false ? t('fsOffline') : t('fsSlow'));
+    throw e;
+  }finally{ clearTimeout(timer); }
+}
+function seItem(q){
+  const url=httpUrl(q && q.link); if(!url) return null;
+  let host=''; try{ host=new URL(url).hostname; }catch(e){}
+  if(!seSiteOfHost(host)) return null;                                                 // (a link that is not a page of the network is not offered)
+  const d=+q.creation_date;
+  return {url, title:cut(seText(q.title),140), summary:cut(seText(q.body).replace(/\s+/g,' ').trim(),220), date:d>0 ? new Date(d*1000).toISOString().slice(0,10) : '', tags:(Array.isArray(q.tags)?q.tags:[]).slice(0,8).map(x=>String(x).slice(0,35)), lang:'en'};
+}
+async function seList(a, pages){
+  const out=[];
+  for(let n=1;n<=pages;n++){
+    const d=await seGet(seFeedUrl(a).slice(SE_API.length)+'&pagesize='+SE_PAGE+'&page='+n+'&filter=withbody');
+    for(const q of d.items||[]){ const it=seItem(q); if(it) out.push(it); }
+    if(!d.has_more) break;
+  }
+  return out;
+}
+function seTitle(a){
+  const zh=state.lang==='zh', sort=a.sort==='hot'?(zh?'热门':'Hot'):a.sort==='votes'?(zh?'最多票':'Most voted'):'';
+  return seName(a.site)+(a.tagged?' · '+a.tagged.replace(/;/g,' + '):a.user?' · '+(zh?'用户 ':'user ')+a.user:'')+(sort?' · '+sort:'');
+}
+const seHome=(a,items)=>{ try{ return 'https://'+new URL(items[0].url).hostname+'/'; }catch(e){ return 'https://stackoverflow.com/'; } };
+async function seDiscover(a){
+  const items=await seList(a,1);
+  if(!items.length) return eleduckErr(state.lang==='zh'?'这里没有读到问题':'No questions were found here', 'No questions were found here');
+  return {ok:true, kind:'feed', feed:seFeedUrl(a), home:seHome(a,items), title:seTitle(a), description:'', found:items.length, items:items.slice(0,8), browser:true};
+}
+async function seUpdate(spec){
+  const a=seAddr(spec.url);
+  if(spec.before) return {url:spec.url, status:'ok', items:[], more:false};
+  try{
+    const items=await seList(a, +spec.limit>SE_PAGE ? 2 : 1);
+    if(!items.length) return {url:spec.url, status:'error', message:'没有读到问题', message_en:'No questions were found', code:0};
+    return {url:spec.url, status:'ok', home:seHome(a,items), items, more:false, etag:'', modified:''};
+  }catch(e){ return {url:spec.url, status:'error', message:e.message||'?', message_en:e.message||'?', code:0}; }
+}
+async function seRead(ref){                                                            // a question and its best answers, as one article (2 requests)
+  const zh=state.lang==='zh', site=encodeURIComponent(ref.site);
+  const [qd, ad]=await Promise.all([seGet('questions/'+ref.id+'?site='+site+'&filter=withbody'), seGet('questions/'+ref.id+'/answers?site='+site+'&sort=votes&order=desc&pagesize=8&filter=withbody')]);
+  const q=(qd.items||[])[0];
+  if(!q) return {ok:false, error:'unreadable', reason:'gone', message:'这个页面已经不存在了', message_en:'This page no longer exists'};
+  const answers=(ad.items||[]).slice().sort((x,y)=>(y.is_accepted?1:0)-(x.is_accepted?1:0) || (+y.score||0)-(+x.score||0)).slice(0,5);
+  let html=String(q.body||'');
+  html+= answers.length ? `<h2>${esc(zh?'回答':'Answers')} (${+q.answer_count||answers.length})</h2>`+answers.map(x=>`<h3>${x.is_accepted?'✓ ':''}${esc(String(+x.score||0))} ${esc(zh?'票':'votes')}${x.owner&&x.owner.display_name?' · '+esc(seText(x.owner.display_name)):''}</h3>${String(x.body||'')}`).join('<hr>') : `<p>${esc(zh?'还没有回答。':'No answers yet.')}</p>`;
+  const title=cut(seText(q.title),140), content=eleduckHtml(html, title);
+  if(!content) return {ok:false, error:'unreadable', reason:'empty', message:'在这个页面上没有找到可以读的正文', message_en:'No article text was found on this page'};
+  return {ok:true, kind:'article', title, content, lang:'en', url:httpUrl(q.link)||'https://'+ref.site+'.com/questions/'+ref.id};
+}
+const seSortName=(s,zh)=>s==='hot'?(zh?'热门问题':'Hot questions'):s==='votes'?(zh?'最多票的问题':'Most voted questions'):(zh?'最新问题':'Newest questions');
+async function seOptions(raw){                                                         // a link to a site of the network: what can be followed there (null: not a link of this kind, the service is asked)
+  let u; try{ u=new URL(String(raw||'').trim()); }catch(e){ return null; }
+  const site=/^https?:$/.test(u.protocol) ? seSiteOfHost(u.hostname) : ''; if(!site) return null;
+  const zh=state.lang==='zh', O=(zhName,enName,a)=>({name:{zh:zhName,en:enName}, address:seFeedUrl(a), source:'recipe', auth:'none', type:'qa'}), nm=seName(site), out=[]; let m;
+  const tagsOf=list=>list.filter(x=>/^[a-z0-9.#+-]{1,35}$/.test(x)).slice(0,5);
+  if((m=/^\/questions\/tagged\/([^/]+)\/?$/.exec(u.pathname))){
+    const tags=tagsOf(decodeURIComponent(m[1]).replace(/\+/g,' ').split(/[\s;]+/).filter(Boolean)), tagged=tags.join(';'), label=tags.join(' + ');
+    if(tagged) for(const s of ['creation','hot','votes']) out.push(O(nm+' · '+label+' · '+seSortName(s,true), nm+' · '+label+' · '+seSortName(s,false), {site,tagged,sort:s}));
+  }else if((m=/^\/(?:questions|q)\/(\d{1,12})(?:\/|$)/.exec(u.pathname))){                  // a question: the tags it belongs to
+    const d=await seGet('questions/'+m[1]+'?site='+encodeURIComponent(site)), q=(d.items||[])[0];
+    for(const tag of tagsOf((q&&q.tags)||[]).slice(0,4)) out.push(O(nm+' · '+tag+' · 最新问题', nm+' · '+tag+' · Newest questions', {site,tagged:tag,sort:'creation'}));
+  }else if((m=/^\/users\/(\d{1,10})(?:\/|$)/.exec(u.pathname))){
+    out.push(O(nm+' · 用户 '+m[1]+' 提出的问题', nm+' · Questions of user '+m[1], {site,user:m[1],sort:'creation'}));
+  }
+  out.push(O(nm+' · 全部最新问题', nm+' · All newest questions', {site,sort:'creation'}));
+  const seen=new Set(); const list=out.filter(o=>!seen.has(o.address) && seen.add(o.address));
+  return list.length>=1 ? {ok:true, kind:'options', local:true, host:u.hostname, site:{id:'stackexchange', name:{zh:'Stack Overflow', en:'Stack Overflow'}}, options:list, more:0} : null;
+}
+async function seTagSearch(q, site){                                                   // [{name, count}] for a few letters (the tags of that site that have them, the most used first)
+  const d=await seGet('tags?inname='+encodeURIComponent(String(q).toLowerCase())+'&site='+encodeURIComponent(site)+'&pagesize=8&order=desc&sort=popular');
+  return (d.items||[]).filter(x=>x && /^[a-z0-9.#+-]{1,35}$/.test(String(x.name))).map(x=>({name:String(x.name), count:+x.count||0}));
+}
 /* null when the request is not for a source of this kind: then callFeed asks the service as before */
 async function localFeed(body, ms){
   if(!body) return null;
   const fail=e=>eleduckErr(e.message||'?', e.message||'?');
-  if(body.action==='discover'){ const a=eleduckAddr(body.url); return a ? eleduckDiscover(a).catch(fail) : null; }
-  if(body.action==='read'){ const id=eleduckPostId(body.url); return id ? eleduckRead(id).catch(fail) : null; }
+  if(body.action==='discover'){ const a=eleduckAddr(body.url); if(a) return eleduckDiscover(a).catch(fail); const s=seAddr(body.url); return s ? seDiscover(s).catch(fail) : null; }
+  if(body.action==='read'){ const id=eleduckPostId(body.url); if(id) return eleduckRead(id).catch(fail); const q=seQuestionRef(body.url); return q ? seRead(q).catch(fail) : null; }
+  if(body.action==='options') return seOptions(body.url).catch(()=>null);                // (a link of this kind: the answer is ours; any failure: the service is asked after all)
   if(body.action==='update' && Array.isArray(body.feeds)){
-    const mine=body.feeds.filter(f=>f && eleduckAddr(f.url)); if(!mine.length) return null;
-    const rest=body.feeds.filter(f=>!(f && eleduckAddr(f.url)));                          // the others are read by the service as always; if it fails, Eleduck is still updated
-    const [done, remote]=await Promise.all([Promise.all(mine.map(eleduckUpdate)), rest.length ? callFeed({...body,feeds:rest},ms).catch(e=>({ok:false,message:e.message,message_en:e.message})) : {ok:true,results:[]}]);
+    const reader=f=>f ? (eleduckAddr(f.url) ? eleduckUpdate : seAddr(f.url) ? seUpdate : null) : null;
+    const mine=body.feeds.filter(reader); if(!mine.length) return null;
+    const rest=body.feeds.filter(f=>!reader(f));                                          // the others are read by the service as always; if it fails, these are still updated
+    const [done, remote]=await Promise.all([Promise.all(mine.map(f=>reader(f)(f))), rest.length ? callFeed({...body,feeds:rest},ms).catch(e=>({ok:false,message:e.message,message_en:e.message})) : {ok:true,results:[]}]);
     return {ok:true, results:[...done, ...(remote.ok ? (remote.results||[]) : rest.map(f=>({url:f.url, status:'error', message:remote.message||'?', message_en:remote.message_en||remote.message||'?', code:0})))]};
   }
   return null;
@@ -5256,7 +5382,7 @@ async function prefetchTexts(){                                                 
   if(prefetching || !feedApi() || navigator.onLine===false) return; prefetching=true;
   let changed=false;
   try{
-    const todo=state.items.filter(x=>x.source==='local' && x.id.startsWith('local:feed:') && !hasText(x) && !isNoread(x)).sort((a,b)=>String(b.date).localeCompare(String(a.date)) || (b.added||0)-(a.added||0)).slice(0,PREFETCH_N);
+    const todo=state.items.filter(x=>x.source==='local' && x.id.startsWith('local:feed:') && !hasText(x) && !isNoread(x) && !seQuestionRef(x.url)).sort((a,b)=>String(b.date).localeCompare(String(a.date)) || (b.added||0)-(a.added||0)).slice(0,PREFETCH_N);
     for(const it of todo){
       if(document.visibilityState!=='visible') break;
       try{ const d=await fetchLinkText(it); await storeText(it,d); changed=true; }catch(e){ markNoread(it,e); if(!e.reason) break; }          // a slow network or a limit stops it for now
@@ -8387,6 +8513,7 @@ async function fsLookup(raw,wiz){                                               
     if(!wiz && fsAsksOptions(raw)){                                                     // a link the reader pasted: what can be followed there? A list to choose from; nothing found: the lookup below, as always
       const o=await fsOptions(raw);
       if(version!==fsLookupVersion || !dlg.open) return;
+      if(o && o.single){ fsLookup(o.single.address); return; }                      // (the finally below belongs to this lookup; the next one has its own)
       if(o){ renderOptions(o,raw); return; }
     }
     const d=await callFeed({action:'discover',url:raw});
@@ -8438,15 +8565,17 @@ $('#fsGo').addEventListener('click',async ()=>{
 /* the subscription wizard: a platform, then one of its options, turns into an address that goes through the usual lookup (fsLookup) and the usual card. The table is recipes/recipes.json
    next to the catalogue (shelf-directory: recipes.py). Nothing here knows what RSSHub is: an option is an address, or a template with places for what the reader gives (a pasted link, a number, a pick). */
 const WZ_SEG=/^[A-Za-z0-9._~@-]{1,128}$/;
+const WZ_TYPE={qa:['问答','Q&A'], article:['文章','Articles'], forum:['讨论','Discussion'], video:['视频','Video'], image:['图片','Images'], audio:['音频','Audio'], code:['代码','Code'], news:['资讯','News'], social:['动态','Posts'], list:['榜单','Lists']};     // what an option brings (the table says it)
+const wzTypeName=k=>WZ_TYPE[k] ? WZ_TYPE[k][state.lang==='zh'?0:1] : '';
 const wzName=o=>String(o&&(o[state.lang]||o.zh||o.en)||'');
 function wzClean(sites){                                                                // (the file is ours, but what comes over the network is still checked before it is used)
   const s=(v,n)=>String(v==null?'':v).slice(0,n), nm=o=>({zh:s(o&&o.zh,60),en:s(o&&(o.en||o.zh),60)}), okAddr=a=>/^(rsshub:\/\/[A-Za-z0-9._~@\/{}-]+|https:\/\/[^\s]+)$/.test(a);
   return (Array.isArray(sites)?sites:[]).slice(0,80).filter(x=>x&&typeof x==='object').map(x=>({id:s(x.id,32), name:nm(x.name), lang:x.lang==='en'?'en':'zh', aliases:(Array.isArray(x.aliases)?x.aliases:[]).slice(0,8).map(a=>s(a,30).toLowerCase()),
     recipes:(Array.isArray(x.recipes)?x.recipes:[]).slice(0,40).filter(r=>r&&typeof r==='object').map(r=>{
-      const params=(Array.isArray(r.params)?r.params:[]).slice(0,4).filter(p=>p&&typeof p==='object').map(p=>({key:s(p.key,16), kind:p.kind==='choice'?'choice':'id', label:nm(p.label), pattern:s(p.pattern,200), from_url:s(p.from_url,300),
+      const params=(Array.isArray(r.params)?r.params:[]).slice(0,4).filter(p=>p&&typeof p==='object').map(p=>({key:s(p.key,16), kind:p.kind==='choice'?'choice':p.kind==='search'&&p.suggest==='stackexchange-tags'?'search':'id', suggest:p.kind==='search'&&p.suggest==='stackexchange-tags'?p.suggest:'', label:nm(p.label), pattern:s(p.pattern,200), from_url:s(p.from_url,300),
         options:(Array.isArray(p.options)?p.options:[]).slice(0,60).filter(o=>o&&typeof o==='object').map(o=>({value:s(o.value,40), name:nm(o.name)}))}));
       const address=s(r.address,600), template=s(r.template,600);
-      return {id:s(r.id,32), name:nm(r.name), login:!!r.auth&&r.auth!=='none', address:okAddr(address)?address:'', template:okAddr(template)?template:'', params};
+      return {id:s(r.id,32), name:nm(r.name), type:WZ_TYPE[r.type]?r.type:'', login:!!r.auth&&r.auth!=='none', address:okAddr(address)?address:'', template:okAddr(template)?template:'', params};
     }).filter(r=>r.id && (r.login || r.address || (r.template && r.params.length)))})).filter(x=>x.id && x.recipes.length);
 }
 function wzEnsure(){
@@ -8466,7 +8595,7 @@ function wzValue(p,raw){                                                        
 function wzPick(p,text){                                                                // a value out of what was typed or pasted: the value itself, or a link that from_url knows
   text=String(text||'').trim(); if(!text) return null;
   const v=wzValue(p,text); if(v!==null) return v;
-  if(p.kind==='id' && p.from_url){ try{ const m=new RegExp(p.from_url,'i').exec(text); if(m) return wzValue(p,m[1]); }catch(e){} }
+  if((p.kind==='id'||p.kind==='search') && p.from_url){ try{ const m=new RegExp(p.from_url,'i').exec(text); if(m) return wzValue(p,m[1]); }catch(e){} }
   return null;
 }
 function wzAddress(r,vals){                                                             // the address of an option for these values, or null when one does not fit
@@ -8485,9 +8614,10 @@ function wzRow(site,r){
   const act=r.login ? `<button class="btn st-go" type="button" data-wz-want="${esc(r.id)}">${esc(t('fsAuthYes'))}</button>` : `<button class="btn st-go" type="button" data-wz-go="${esc(r.id)}">${esc(t('poolNameLook'))}</button>`;
   const form=!open ? '' : `<div class="wz-form" data-wz-form="${esc(r.id)}">`+r.params.map(p=>p.kind==='choice'
       ? `<select data-wz-p="${esc(p.key)}" aria-label="${esc(wzName(p.label))}">`+p.options.map(o=>`<option value="${esc(o.value)}"${o.value===saved[p.key]?' selected':''}>${esc(wzName(o.name))}</option>`).join('')+'</select>'
-      : `<input type="text" data-wz-p="${esc(p.key)}" value="${esc(saved[p.key]||'')}" placeholder="${esc(wzName(p.label))}" aria-label="${esc(wzName(p.label))}" autocomplete="off" spellcheck="false">`).join('')
+      : `<input type="text" data-wz-p="${esc(p.key)}"${p.kind==='search'?` data-wz-suggest="${esc(p.suggest)}"`:''} value="${esc(saved[p.key]||'')}" placeholder="${esc(wzName(p.label))}" aria-label="${esc(wzName(p.label))}" autocomplete="off" spellcheck="false">`+(p.kind==='search'?'<div class="wz-sugg" aria-live="polite"></div>':'')).join('')
     +`<button class="btn primary" type="button" data-wz-run="${esc(r.id)}">${esc(t('poolNameLook'))}</button><p class="wz-bad" role="status" hidden></p></div>`;
-  return `<div class="st-row wz-opt" data-wz-opt="${esc(r.id)}"><div class="st-info"><b class="st-name">${esc(wzName(r.name))}</b>${r.login?`<span class="st-sub">${esc(zh?'需要登录':'Needs login')}</span>`:''}</div>${open?'':act}${form}</div>`;
+  const sub=[wzTypeName(r.type), r.login?(zh?'需要登录':'Needs login'):''].filter(Boolean).join(' · ');
+  return `<div class="st-row wz-opt" data-wz-opt="${esc(r.id)}"><div class="st-info"><b class="st-name">${esc(wzName(r.name))}</b>${sub?`<span class="st-sub">${esc(sub)}</span>`:''}</div>${open?'':act}${form}</div>`;
 }
 function renderWizard(){                                                                // the platforms, or the options of one: only while nothing else is on the page (like "try these")
   const box=$('#wzBox'); if(!box) return;
@@ -8501,6 +8631,22 @@ function renderWizard(){                                                        
   box.hidden=false;
 }
 function wzFocus(){ const f=$('#wzBox .wz-form input'); if(f) f.focus(); }
+/* a parameter that is found by typing a few letters (kind "search"): the page asks the other site's own API, from the reader's browser, and lists what it has; a pick fills the box */
+let wzSuggestTimer=0, wzSuggestSeq=0;
+const wzCount=n=>state.lang==='zh' ? (n>=10000 ? (Math.round(n/1000)/10)+'万' : String(n)) : (n>=1000000 ? (Math.round(n/100000)/10)+'M' : n>=1000 ? Math.round(n/1000)+'k' : String(n));
+async function wzSuggestRun(input){
+  const form=input.closest('[data-wz-form]'), box=input.parentNode.querySelector('.wz-sugg'), q=input.value.trim(), seq=++wzSuggestSeq;
+  if(!form || !box) return;
+  if(q.length<2 || /[/:\s]/.test(q)){ box.innerHTML=''; return; }                       // (a link or a few words is a value to take, not letters to search)
+  const siteEl=form.querySelector('[data-wz-p="site"]'), site=siteEl && /^[a-z0-9.-]{2,40}$/.test(siteEl.value) ? siteEl.value : 'stackoverflow';
+  try{
+    const list=await seTagSearch(q,site); if(seq!==wzSuggestSeq) return;
+    box.innerHTML=list.map(x=>`<button class="chip" type="button" data-wz-pick="${esc(x.name)}"><b>${esc(x.name)}</b><em>${esc(wzCount(x.count))}</em></button>`).join('');
+  }catch(e){ if(seq===wzSuggestSeq) box.innerHTML=''; }                                    // (no list: the box still takes what was typed)
+}
+$('#wzBox').addEventListener('input',e=>{ if(e.target.matches('[data-wz-suggest]')){ clearTimeout(wzSuggestTimer); const el=e.target; wzSuggestTimer=setTimeout(()=>wzSuggestRun(el),300); } });
+$('#wzBox').addEventListener('change',e=>{ if(e.target.matches('[data-wz-p="site"]')){ const input=e.target.closest('[data-wz-form]').querySelector('[data-wz-suggest]'); if(input && input.value.trim()) wzSuggestRun(input); } });
+$('#wzBox').addEventListener('click',e=>{ const b=e.target.closest('[data-wz-pick]'); if(!b) return; const input=b.closest('[data-wz-form]').querySelector('[data-wz-suggest]'); if(input){ input.value=b.dataset.wzPick; b.parentNode.innerHTML=''; input.focus(); } });
 function wzOpenByName(raw){                                                             // the name of a platform typed into the address box: its options, not a search
   const q=String(raw||'').trim().toLowerCase(); if(!q || fsIsAddress(raw) || !wz.sites) return false;
   const s=wz.sites.find(x=>[x.id,x.name.zh,x.name.en].concat(x.aliases).some(n=>String(n).toLowerCase()===q)); if(!s) return false;
@@ -8538,13 +8684,14 @@ $('#fsResult').addEventListener('click',e=>{                                    
 });
 /* a link pasted into 添加 → 订阅: what can be followed there? The service says (action "options": the wizard's table, every matching RSSHub rule, the feeds the page declares) and the reader
    chooses; then the usual lookup of the address of the choice. Nothing found, or only one thing that can be tried: the usual lookup of the link, as before. */
-const fsAsksOptions = raw => !eleduckAddr(raw) && (/^https?:\/\//i.test(raw) || (!/^[a-z][a-z0-9+.-]*:/i.test(raw) && fsIsAddress(raw)));
+const fsAsksOptions = raw => !eleduckAddr(raw) && !seAddr(raw) && (/^https?:\/\//i.test(raw) || (!/^[a-z][a-z0-9+.-]*:/i.test(raw) && fsIsAddress(raw)));
 async function fsOptions(raw){
   try{
     const d=await callFeed({action:'options',url:raw},15000), list=d && d.ok && d.kind==='options' && Array.isArray(d.options) ? d.options : [];
-    const ok=list.filter(o=>o && typeof o.address==='string' && /^(rsshub:\/\/|https:\/\/)/.test(o.address) && o.name && typeof o.name==='object').slice(0,24).map(o=>({name:{zh:String(o.name.zh||o.name.en||'').slice(0,80),en:String(o.name.en||o.name.zh||'').slice(0,80)}, address:o.address.slice(0,600), source:String(o.source||'').slice(0,10), auth:['none','maybe','instance','unsupported'].includes(o.auth)?o.auth:'none'}));
+    const ok=list.filter(o=>o && typeof o.address==='string' && /^(rsshub:\/\/|https:\/\/)/.test(o.address) && o.name && typeof o.name==='object').slice(0,24).map(o=>({name:{zh:String(o.name.zh||o.name.en||'').slice(0,80),en:String(o.name.en||o.name.zh||'').slice(0,80)}, address:o.address.slice(0,600), source:String(o.source||'').slice(0,10), type:WZ_TYPE[o.type]?o.type:'', auth:['none','maybe','instance','unsupported'].includes(o.auth)?o.auth:'none'}));
     const usable=ok.filter(o=>o.auth==='none'||o.auth==='maybe');
-    if(!ok.length || (ok.length===1 && usable.length===1)) return null;        // (one thing to try: the usual lookup does that, and it is what it always did)
+    if(ok.length===1 && usable.length===1) return d.local ? {single:ok[0]} : null;       // (one thing to try: the usual lookup does that, and it is what it always did; of a link only this page can read: that one thing is looked up)
+    if(!ok.length) return null;
     return {site:d.site&&d.site.id&&d.site.name?{id:String(d.site.id).slice(0,32),name:{zh:String(d.site.name.zh||'').slice(0,60),en:String(d.site.name.en||d.site.name.zh||'').slice(0,60)}}:null, options:ok, more:Math.max(0,+d.more||0)};
   }catch(e){ return null; }                                                    // (an old service, no network, too slow: the usual lookup)
 }
@@ -8552,7 +8699,7 @@ function renderOptions(d,raw){
   fsOpt={d,raw}; fsFound=null;
   const zh=state.lang==='zh', nm=o=>o.name[state.lang]||o.name.zh||o.name.en;
   const row=(o,i)=>{
-    const tag=o.auth==='maybe'?(zh?'可能需要登录':'May need a login'):o.auth==='instance'?(zh?'需要登录':'Needs login'):o.auth==='unsupported'?(zh?'暂不支持':'Not supported'):'';
+    const tag=[wzTypeName(o.type), o.auth==='maybe'?(zh?'可能需要登录':'May need a login'):o.auth==='instance'?(zh?'需要登录':'Needs login'):o.auth==='unsupported'?(zh?'暂不支持':'Not supported'):''].filter(Boolean).join(' · ');
     const act=o.auth==='none'||o.auth==='maybe' ? `<button class="btn st-go" type="button" data-opt-go="${i}">${esc(t('poolNameLook'))}</button>` : o.auth==='instance' ? `<button class="btn st-go" type="button" data-opt-want>${esc(t('fsAuthYes'))}</button>` : '';
     return `<div class="st-row wz-opt"><div class="st-info"><b class="st-name">${esc(nm(o))}</b>${tag?`<span class="st-sub">${esc(tag)}</span>`:''}</div>${act}</div>`;
   };

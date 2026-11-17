@@ -80,6 +80,7 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   const r1 = await rows();
   ok('a platform shows its options; the one that needs a login says so and asks for the existing "希望支持授权" instead of a lookup',
     r1.length === 7 && r1[0].name === '首页' && r1[0].go && r1.find(x => x.id === 'mine').sub === '需要登录' && r1.find(x => x.id === 'mine').want && !r1.find(x => x.id === 'mine').go, r1);
+  ok('an option says what kind of content it brings (the type the table gives), and one that needs a login says that; an unknown type says nothing', r1[0].sub === '文章' && r1[1].sub === '', [r1[0], r1[1]]);
   ok('…and a way back to the platforms', await J(`!!document.querySelector('#wzBox [data-wz-back]')`));
   ok('the starters ("试试这些") are out of the way while a platform is open', await J(`document.querySelector('#fsStarter').hidden`));
   await c.shot(path.join(SHOTS, 'wizard-2-options.png'));

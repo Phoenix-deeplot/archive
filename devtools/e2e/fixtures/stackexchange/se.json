@@ -1,0 +1,32 @@
+{
+  "tags": {
+    "pyth": { "items": [ { "name": "python", "count": 2204325 }, { "name": "python-3.x", "count": 340516 }, { "name": "c#", "count": 1500000 }, { "name": "bad tag!", "count": 1 } ], "has_more": false }
+  },
+  "list": {
+    "stackoverflow|python;django|creation": { "has_more": false, "quota_remaining": 290, "items": [
+      { "question_id": 101, "title": "How do I use &quot;async&quot; in Python&#39;s asyncio?", "link": "https://stackoverflow.com/questions/101/how-do-i-use-async", "creation_date": 1763376000, "tags": ["python", "django", "asyncio"], "answer_count": 3, "score": 12,
+        "body": "<p>I try to <strong>await</strong> a call.<script>window.__pwn=1</script></p><pre class=\"lang-py prettyprint-override\"><code>await foo()</code></pre><p><img src=\"https://i.sstatic.net/a.png\" onerror=\"window.__pwn=2\" alt=\"shot\"><img src=\"http://insecure.example/b.png\"></p><iframe src=\"https://evil.example/\"></iframe><p><kbd>Ctrl</kbd> + C</p>" },
+      { "question_id": 102, "title": "Why is Django&#39;s ORM slow?", "link": "https://stackoverflow.com/questions/102/why-is-django-orm-slow", "creation_date": 1763289600, "tags": ["python", "django"], "answer_count": 0, "score": 1, "body": "<p>It is slow.</p>" },
+      { "question_id": 103, "title": "A question from another site", "link": "https://evil.example/questions/103/x", "creation_date": 1763203200, "tags": ["python"], "answer_count": 0, "score": 0, "body": "<p>x</p>" },
+      { "question_id": 104, "title": "Third", "link": "https://stackoverflow.com/questions/104/third", "creation_date": 1763116800, "tags": ["python", "django", "a", "b", "c", "d", "e", "f", "g"], "answer_count": 1, "score": 5, "body": "<p>Third body.</p>" },
+      { "question_id": 105, "title": "Fourth", "link": "https://stackoverflow.com/questions/105/fourth", "creation_date": 1763030400, "tags": ["python"], "answer_count": 0, "score": 0, "body": "" }
+    ] },
+    "stackoverflow|python;django|hot": { "has_more": false, "items": [ { "question_id": 201, "title": "Hot one", "link": "https://stackoverflow.com/questions/201/hot-one", "creation_date": 1763376000, "tags": ["python"], "answer_count": 0, "score": 9, "body": "<p>hot</p>" } ] },
+    "superuser|python|creation": { "has_more": false, "items": [ { "question_id": 301, "title": "A Super User question", "link": "https://superuser.com/questions/301/a-super-user-question", "creation_date": 1763376000, "tags": ["python"], "answer_count": 0, "score": 0, "body": "<p>su</p>" } ] },
+    "stackoverflow|python|creation": { "has_more": false, "items": [ { "question_id": 401, "title": "A python question", "link": "https://stackoverflow.com/questions/401/a-python-question", "creation_date": 1763376000, "tags": ["python"], "answer_count": 0, "score": 0, "body": "<p>py</p>" } ] },
+    "stackoverflow||creation": { "has_more": false, "items": [ { "question_id": 501, "title": "Any question", "link": "https://stackoverflow.com/questions/501/any-question", "creation_date": 1763376000, "tags": ["java"], "answer_count": 0, "score": 0, "body": "<p>any</p>" } ] }
+  },
+  "question": {
+    "101": { "items": [ { "question_id": 101, "title": "How do I use &quot;async&quot; in Python&#39;s asyncio?", "link": "https://stackoverflow.com/questions/101/how-do-i-use-async", "tags": ["python", "django", "asyncio", "c#"], "answer_count": 3,
+      "body": "<p>I try to <strong>await</strong> a call.<script>window.__pwn=1</script></p><pre class=\"lang-py prettyprint-override\"><code>await foo()</code></pre><p><img src=\"https://i.sstatic.net/a.png\" onerror=\"window.__pwn=2\" alt=\"shot\"></p><iframe src=\"https://evil.example/\"></iframe>" } ] },
+    "102": { "items": [] }
+  },
+  "answers": {
+    "101": { "items": [
+      { "answer_id": 9001, "is_accepted": false, "score": 40, "owner": { "display_name": "Jon &amp; Co" }, "body": "<p>Use <code>asyncio.run</code>.</p><p><a href=\"javascript:window.__pwn=3\">bad</a> <a href=\"https://docs.python.org/\" onclick=\"window.__pwn=4\">docs</a></p>" },
+      { "answer_id": 9002, "is_accepted": true, "score": 12, "owner": { "display_name": "Ann" }, "body": "<p>The accepted one.</p>" },
+      { "answer_id": 9003, "is_accepted": false, "score": 2, "owner": {}, "body": "<p>A weak one.</p>" }
+    ] },
+    "104": { "items": [] }
+  }
+}
