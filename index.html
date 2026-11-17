@@ -8387,7 +8387,9 @@ async function fsLookup(raw,wiz){                                               
     if(version!==fsLookupVersion || !dlg.open) return;
     if(d.ok){ fsFound=d; renderFound(d); if(wiz) wzBackRow(wiz); }
     else{                                                                              // could not be read: say why, and let the address be kept as a plain link
-      fsMsg(t('fsFail')+((state.lang==='zh'?d.message:d.message_en)||d.message||'?'));
+      fsMsg(wiz && ['rsshub_unavailable','unreachable'].includes(d.error)                  // (an option of ours, not an address the reader typed: "check the address" would be wrong)
+        ? (state.lang==='zh'?'这个来源现在读不到（对方网站没有回应），稍后再试，或换一个。':'This source cannot be read right now (the site did not answer). Try again later, or pick another.')
+        : t('fsFail')+((state.lang==='zh'?d.message:d.message_en)||d.message||'?'));
       const u=httpUrl(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw)?raw:'https://'+raw);
       if(!wiz && u && ['unreachable','rsshub_required','platform_adapter','feed_missing','feed_invalid','api_adapter','login','login_required','restricted','access_restricted','cookie_required','auth_required'].includes(d.error) && !/^(\d|\[)/.test(hostOf(u))){ fsFound={ok:true,kind:'link',url:u,title:hostOf(u),summary:'',manual:true,authPlatform:fsAuthPlatform(raw,d)}; renderFound(fsFound); }
     }

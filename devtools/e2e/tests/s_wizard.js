@@ -137,7 +137,7 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
 
   // ------------------------------------------------ one that cannot be read
   await box('[data-wz-go="broken"]'); await settled();
-  ok('a read that fails says why, and offers nothing to subscribe to or to save as a link', await J(`/查找失败：这个来源现在读不到/.test(document.querySelector('#fsMsg').textContent) && document.querySelector('#fsResult').hidden && document.querySelector('#fsGo').hidden`), await J(`document.querySelector('#fsMsg').textContent`));
+  ok('a read that fails says so in words for an option (not "check the address", the reader typed none), and offers nothing to subscribe to or to save as a link', await J(`/这个来源现在读不到（对方网站没有回应），稍后再试，或换一个/.test(document.querySelector('#fsMsg').textContent) && !/检查订阅地址/.test(document.querySelector('#fsMsg').textContent) && document.querySelector('#fsResult').hidden && document.querySelector('#fsGo').hidden`), await J(`document.querySelector('#fsMsg').textContent`));
   ok('…and the options are still there', await J(`document.querySelectorAll('#wzBox .wz-opt').length===7 && !document.querySelector('#wzBox').hidden`));
   await box('[data-wz-go="author"]'); await typeIn('#wzBox [data-wz-p="id"]', 'https://blog.example/u/broken'); await box('[data-wz-run="author"]'); await settled(); await sleep(200);
   ok('what was typed is still in the form after a failed read', await J(`document.querySelector('#wzBox [data-wz-p="id"]').value==='https://blog.example/u/broken'`), await J(`document.querySelector('#wzBox').innerHTML.slice(0,400)`));
