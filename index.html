@@ -2842,10 +2842,8 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
     <div class="dlg-body">
       <div id="syncOff">
         <p class="sub-hint" data-i="syncHint"></p>
-        <ul class="sync-list"><li data-i="syncL1"></li><li data-i="syncL2"></li><li data-i="syncL3"></li><li data-i="syncL4"></li></ul>
-        <div class="bk-actions"><button class="btn primary" type="button" id="syncStart" data-i="syncStart">开启同步，生成同步码</button></div>
-        <h3 data-i="syncHave">已经在别的设备上开过同步？</h3>
-        <div class="fs-row"><input type="text" id="syncCodeIn" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"><button class="btn" type="button" id="syncJoin" data-i="syncJoin">连接</button></div>
+        <h3 data-i="syncHave">换设备？输入恢复密钥</h3>
+        <div class="fs-row"><input type="text" id="syncCodeIn" autocomplete="off" spellcheck="false" autocapitalize="characters" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX-XXXX"><button class="btn primary" type="button" id="syncJoin" data-i="syncJoin">恢复书架</button></div>
       </div>
       <div id="syncNew" hidden>
         <p class="sub-hint" data-i="syncNewHint"></p>
@@ -2855,8 +2853,8 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
       <div id="syncOn" hidden>
         <p class="sub-hint" id="syncState"></p>
         <p class="sub-hint" id="syncQuota"></p>
-        <div class="bk-actions"><button class="btn primary" type="button" id="syncNowBtn" data-i="syncNow">立即同步</button><button class="btn" type="button" id="syncShow" data-i="syncShow">显示同步码</button></div>
-        <div class="bk-actions"><button class="btn" type="button" id="syncOffBtn" data-i="syncOffBtn">在这台设备上关闭同步</button><button class="btn danger" type="button" id="syncWipe" data-i="syncWipe">删除云端数据</button></div>
+        <p class="sub-hint" data-i="syncAutomatic"></p>
+        <div class="bk-actions"><button class="btn primary" type="button" id="syncShow" data-i="syncShow">查看恢复密钥</button></div>
       </div>
       <p class="sub-hint" id="syncMsg" role="status" aria-live="polite"></p>
     </div>
@@ -2902,6 +2900,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
     <div class="dlg-body">
       <p class="sub-hint" id="authIntro"></p>
       <div class="auth-field" id="authEmailField"><label for="authEmail" id="authEmailLabel"></label><input id="authEmail" type="email" inputmode="email" autocomplete="email" maxlength="254"></div>
+      <div class="auth-field" id="authInviteField"><label for="authInviteCode" id="authInviteLabel"></label><input id="authInviteCode" type="text" autocomplete="off" autocapitalize="characters" maxlength="40"></div>
       <div class="auth-code-row" id="authCodeField" hidden><div class="auth-field"><label for="authCode" id="authCodeLabel"></label><input id="authCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div><button class="btn" type="button" id="authSendCode"></button></div>
       <div class="auth-field" id="authNicknameField" hidden><label for="authNickname" id="authNicknameLabel"></label><input id="authNickname" autocomplete="nickname" maxlength="32"></div>
       <p class="sub-hint auth-status" id="authStatus" role="status" aria-live="polite"></p>
@@ -3217,17 +3216,17 @@ const I18N = {
     legalAbout:'关于本站', legalPrivacy:'隐私政策', legalTerms:'使用条款',
     newsTitle:'更新说明', readLoading:'正在读取原文…（有的页面要十几秒）', readOpenOrig:'不想等？打开原文', readFail:m=>`这篇在这里读不了：${m}`, readNoreadToast:r=>`这篇在这里读不了（${r}）：已在新标签页打开原文。`,
     origOnly:'仅原站', fsReadable:'这个页面可以在这里阅读，全文会和链接一起存下来。', fsUnreadable:r=>`这个页面在这里读不了（${r}）。仍然可以存成链接，点开去原站。`,
-    syncBtn:'同步', syncTitle:'同步（可选）',
-    syncHint:'在几台设备上用同一个书架：开启后，你的书单、收藏的链接、订阅、合集、阅读进度和书签，以及体积小的文本文件（Markdown、TXT、HTML），会加密后保存在同步服务里；换设备时输入同步码就能取回。不用注册，不用密码。',
+    syncBtn:'跨设备数据', syncTitle:'跨设备数据',
+    syncHint:'登录后，书架会自动进行端到端加密同步。恢复密钥只保存在你的设备上，服务器无法读取。换设备时输入一次恢复密钥即可。',
     syncL1:'加密在你的浏览器里完成，同步服务只看到打乱的数据，读不了任何内容。',
     syncL2:'同步码就是钥匙：丢了就找不回来，别人拿到它就能读你的书架，请自己保管好。',
     syncL3:'免费空间很小（约 9 MB）。PDF 等大文件只同步书单，内容不同步：换到另一台设备后，这些文件要在原设备上用“备份与恢复”带过去。',
     syncL4:'半年（180 天）不用，同步空间会被清掉。',
-    syncStart:'开启同步，生成同步码', syncHave:'已经在别的设备上开过同步？', syncJoin:'连接',
-    syncNewHint:'这是你的同步码。请现在就复制或抄下来，保存好（比如存进密码管理器）：丢了就无法找回。',
-    syncCopy:'复制', syncCopied:'已复制', syncSaved:'我已保存好',
-    syncState:(on,last)=>last?`同步已开启，上次同步：${last}。`:'同步已开启，还没有同步过。', syncQuota:(used,limit,exp)=>`同步空间已用 ${used} / ${limit}${exp?`；不使用的话，会在 ${exp} 清掉`:''}。`,
-    syncNow:'立即同步', syncShow:'显示同步码', syncOffBtn:'在这台设备上关闭同步', syncWipe:'删除云端数据',
+    syncStart:'开启同步，生成同步码', syncHave:'换设备？输入恢复密钥', syncJoin:'恢复书架',
+    syncNewHint:'这是恢复密钥。请现在复制并保存在密码管理器中；服务器无法替你找回。',
+    syncCopy:'复制', syncCopied:'已复制', syncSaved:'已保存恢复密钥',
+    syncState:(on,last)=>`自动同步已开启${last?` · 上次同步：${last}`:''}。`, syncQuota:(used,limit,exp)=>`同步空间已用 ${used} / ${limit}${exp?`；不使用的话，会在 ${exp} 清掉`:''}。`,
+    syncNow:'立即同步', syncShow:'查看恢复密钥', syncAutomatic:'内容变更后会自动加密同步。', syncRecoveryNeeded:'这个账号已有同步书架。请输入之前保存的恢复密钥，以在此设备上恢复。', syncRecoveryMismatch:'当前设备的恢复密钥与账号绑定的书架不匹配，请输入正确的恢复密钥。', syncRecoverySave:'自动同步已开启。请保存恢复密钥；以后在新设备上需要输入一次。', syncOffBtn:'在这台设备上关闭同步', syncWipe:'删除云端数据',
     syncOffAsk:'在这台设备上关闭同步？这里的内容不会被删除，同步空间里的数据也还在。', syncWipeAsk:'删除同步空间里的全部数据？这台设备和其它设备上的内容都不会被删除，但会停止同步。', syncWiped:'云端数据已删除。',
     syncBusyMsg:'正在同步…', syncDoneMsg:'同步完成。', syncBadCode:'同步码的格式不对：应该是 6 组、每组 4 个字母或数字。', syncNoVault:'没有找到这个同步码对应的同步空间，或者它已经过期。',
     syncErr:m=>`同步没有成功：${m}`, syncNoApi:'这个站点没有开通同步。', syncOffNow:'同步已关闭。', syncFullMsg:'同步空间已满：新加的文件只同步书单。',
@@ -3417,17 +3416,17 @@ const I18N = {
     legalAbout:'About', legalPrivacy:'Privacy', legalTerms:'Terms',
     newsTitle:'What’s new', readLoading:'Reading the original… (some pages take ten seconds or more)', readOpenOrig:'Not waiting? Open the original', readFail:m=>`This one cannot be read here: ${m}`, readNoreadToast:r=>`This one cannot be read here (${r}): the original is open in a new tab.`,
     origOnly:'Original only', fsReadable:'This page can be read here: its text is kept with the link.', fsUnreadable:r=>`This page cannot be read here (${r}). It can still be saved as a link that opens the original site.`,
-    syncBtn:'Sync', syncTitle:'Sync (optional)',
-    syncHint:'Use the same shelf on several devices: when it is on, your list, saved links, subscriptions, collections, reading places and bookmarks, and small text files (Markdown, TXT, HTML), are kept in the sync service, encrypted; on another device you type the sync code to get them back. No sign-up, no password.',
+    syncBtn:'Across devices', syncTitle:'Across devices',
+    syncHint:'After sign-in, your shelf syncs automatically with end-to-end encryption. The recovery key stays on your devices; the server cannot read it. Enter it once when setting up another device.',
     syncL1:'The encryption happens in your browser: the sync service sees only scrambled data and cannot read any of it.',
     syncL2:'The sync code is the key: lose it and nothing can bring it back; whoever has it can read your shelf. Keep it safe yourself.',
     syncL3:'The free space is small (about 9 MB). Large files such as PDFs sync only as a list entry, not their content: to have them on another device, take them over from the original with “Back up & restore”.',
     syncL4:'The sync space is cleared after half a year (180 days) without use.',
-    syncStart:'Turn sync on and make a sync code', syncHave:'Already turned sync on on another device?', syncJoin:'Connect',
-    syncNewHint:'This is your sync code. Copy it or write it down now and keep it safe (a password manager is a good place): if it is lost, it cannot be recovered.',
-    syncCopy:'Copy', syncCopied:'Copied', syncSaved:'I have saved it',
-    syncState:(on,last)=>last?`Sync is on. Last synced: ${last}.`:'Sync is on. Not synced yet.', syncQuota:(used,limit,exp)=>`Sync space used: ${used} / ${limit}${exp?`; cleared on ${exp} if not used`:''}.`,
-    syncNow:'Sync now', syncShow:'Show the sync code', syncOffBtn:'Turn sync off on this device', syncWipe:'Delete the cloud data',
+    syncStart:'Turn sync on and make a sync code', syncHave:'New device? Enter your recovery key', syncJoin:'Restore shelf',
+    syncNewHint:'This is your recovery key. Copy it now and keep it in a password manager; the server cannot recover it for you.',
+    syncCopy:'Copy', syncCopied:'Copied', syncSaved:'Recovery key saved',
+    syncState:(on,last)=>`Automatic sync is on${last?` · Last synced: ${last}`:''}.`, syncQuota:(used,limit,exp)=>`Sync space used: ${used} / ${limit}${exp?`; cleared on ${exp} if not used`:''}.`,
+    syncNow:'Sync now', syncShow:'Show recovery key', syncAutomatic:'Changes are encrypted and synced automatically.', syncRecoveryNeeded:'This account already has a sync shelf. Enter the recovery key you saved earlier to restore it on this device.', syncRecoveryMismatch:'This recovery key does not match the shelf linked to your account. Enter the correct recovery key.', syncRecoverySave:'Automatic sync is on. Save this recovery key; new devices will need it once.', syncOffBtn:'Turn sync off on this device', syncWipe:'Delete the cloud data',
     syncOffAsk:'Turn sync off on this device? Nothing here is deleted, and what is in the sync space stays.', syncWipeAsk:'Delete everything in the sync space? Nothing on this or other devices is deleted, but syncing stops.', syncWiped:'The cloud data is deleted.',
     syncBusyMsg:'Syncing…', syncDoneMsg:'Synced.', syncBadCode:'That is not a sync code: it should be 6 groups of 4 letters or digits.', syncNoVault:'No sync space was found for this code, or it has expired.',
     syncErr:m=>`Sync did not work: ${m}`, syncNoApi:'This site has no sync.', syncOffNow:'Sync is off.', syncFullMsg:'The sync space is full: files added from now on sync only as a list entry.',
@@ -7821,8 +7820,9 @@ $('#bkGo').addEventListener('click',async()=>{
    a deletion on one side is a deletion unless the other side changed that entry, and two changes at once are settled by a rule per kind (newer progress, union of bookmarks, here wins).
    Texts come to a device when they are opened (or a few at a time after a sync); a PDF is a list entry only. */
 const SYNC_LS=new Set(['cols','marks','flags','seeds','progress','lastRead']), SYNC_TEXT_MAX=1048576, SYNC_BLOB_MAX=700000, SYNC_DEBOUNCE=10000;
-const syncSt={ready:null, busy:false, applying:false, keys:null, timer:0, msg:''};
-const syncCfg=()=>LS.get('sync',null), syncOn=()=>{ const c=syncCfg(); return !!(c && c.code); };
+const syncSt={ready:null, busy:false, applying:false, keys:null, timer:0, msg:'', accountStarting:false, accountLinked:false, recoveryNeeded:false};
+const syncCfg=()=>LS.get('sync',null), syncOn=()=>{ const c=syncCfg(); return !!(c && c.code && accountAuth.user && !accountAuth.preview); };
+const syncRecoveryAckKey=()=>`syncRecoveryAck:${syncSt.keys&&syncSt.keys.id||'unknown'}`;
 function syncApi(){
   const d=state.dirData, own=String((d&&d.sync_api)||''), s=String((d&&d.submit_api)||''), a=own || (/\/submit\/?$/.test(s) ? s.replace(/\/submit\/?$/,'/sync') : '');
   return /^https:\/\//.test(a) || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(a) ? a : '';
@@ -8021,13 +8021,16 @@ async function syncRun(opts){
       for(let i=0;i<orphans.length;i+=100) await syncCall({action:'body_del',keys:orphans.slice(i,i+100)});
     }
     if(!fin) throw new Error(t('fsSlow'));
+    if(accountAuth.user && !accountAuth.preview && !syncSt.accountLinked){await syncCall({action:'account_link'});syncSt.accountLinked=true;}
     Object.assign(cfg,{last:Date.now(), rev:fin.rev, quota:fin.quota, expires:fin.expires, err:''}); LS.set('sync',cfg);
     if(opts.manual) syncMsg(syncSt.msg||t('syncDoneMsg'));
     if(syncSt.redraw){ syncSt.redraw=false; render(); }
     syncPrefetch();
+    return true;
   }catch(e){
     const c=syncCfg(); if(c){ c.err=e.code==='auth' ? t('syncNoVault') : e.message; LS.set('sync',c); }
     if(opts.manual || e.code==='auth') syncMsg(t('syncErr',e.code==='auth'?t('syncNoVault'):e.message));
+    return false;
   }finally{ syncSt.busy=false; syncSt.applying=false; syncUI(); }
 }
 async function syncPrefetch(){                                                      // a few of the newest texts that are only in the sync space: ready when wanted
@@ -8054,7 +8057,7 @@ const syncDlg=$('#syncDlg');
 function syncMsg(m){ $('#syncMsg').textContent=m||''; }
 function syncUI(){
   const c=syncCfg(), on=!!(c && c.code), show=syncSt.ready===true || on;
-  $('#syncBtn').hidden=!show;
+  $('#syncBtn').hidden=true;
   const st=$('#syncStat'); st.hidden=!(on && show);
   if(on){
     st.innerHTML = syncSt.busy ? esc(t('syncStatBusy')) : c.err ? `${esc(t('syncStatErr'))} · <button type="button" data-syncopen>${esc(t('syncStatDetail'))}</button>` : c.last ? esc(t('syncStatOk',ago(c.last))) : '';
@@ -8063,12 +8066,11 @@ function syncUI(){
   if($('#accountDlg')&&$('#accountDlg').open) accountRender();
 }
 function syncPanels(){
-  const c=syncCfg(), on=!!(c && c.code), showNew=!$('#syncNew').hidden;
+  const c=syncCfg(), on=syncOn()&&!syncSt.recoveryNeeded, showNew=!$('#syncNew').hidden;
   $('#syncOff').hidden=on||showNew; $('#syncOn').hidden=!on||showNew;
   if(on){
     $('#syncState').textContent=t('syncState',true,c.last?ago(c.last):'');
     $('#syncQuota').textContent=c.quota?t('syncQuota',fmtSize(c.quota.used*0.75),fmtSize(c.quota.limit*0.75),c.expires?new Date(c.expires*1000).toLocaleDateString(state.lang==='zh'?'zh-CN':'en'):''):'';
-    $('#syncNowBtn').disabled=syncSt.busy;
   }
 }
 $('#syncBtn').addEventListener('click',()=>{ document.body.classList.remove('drawer'); $('#syncNew').hidden=true; syncMsg(syncSt.msg); syncPanels(); syncDlg.showModal(); });
@@ -8085,25 +8087,50 @@ async function syncEnable(code, joining){
   }
   await idb.set('syncBase',{rev:0,map:{}});
   LS.set('sync',{code:shown,last:0,rev:0});
+  if(joining) LS.set(syncRecoveryAckKey(),1);
   return true;
 }
-$('#syncStart').addEventListener('click',async()=>{
-  if(accountAuth.preview){ toast(state.lang==='zh'?'本地预览账户不会创建真实同步空间。':'The preview account cannot create a real sync vault.'); return; } if(!accountAuth.user){ authOpen('login'); return; }
-  const code=syncNewCode(); if(!(await syncEnable(code,false))) return;
-  $('#syncCodeShow').textContent=code; $('#syncNew').hidden=false; syncMsg(''); syncPanels(); syncUI();
-});
+async function syncAccountRequest(action){
+  const a=syncApi(); if(!a) throw new Error(t('syncNoApi'));
+  const r=await fetch(a,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({action})});
+  const d=await r.json().catch(()=>null);
+  if(!d||!d.ok) throw new Error((d&&(state.lang==='zh'?d.message:d.message_en))||t('syncNoApi'));
+  return d;
+}
+function syncRecoveryOpen(message){
+  syncSt.recoveryNeeded=true; $('#syncCodeIn').value=''; $('#syncNew').hidden=true; syncMsg(message||t('syncRecoveryNeeded'));
+  syncPanels(); syncUI(); if(!syncDlg.open) syncDlg.showModal(); $('#syncCodeIn').focus();
+}
+function syncRecoveryShow(code){
+  $('#syncCodeShow').textContent=code; $('#syncNew').hidden=false; syncSt.recoveryNeeded=false; syncMsg(t('syncRecoverySave'));
+  syncPanels(); syncUI(); if(!syncDlg.open) syncDlg.showModal();
+}
+async function syncAccountStart(){
+  if(!accountAuth.user||accountAuth.preview||syncSt.accountStarting) return;
+  syncSt.accountStarting=true;
+  try{
+    if(syncSt.ready!==true) await syncProbe();
+    if(!syncSt.ready) return;
+    const remote=await syncAccountRequest('account_vault'), cfg=syncCfg();
+    if(remote.linked){
+      if(!cfg||!cfg.code){syncRecoveryOpen(t('syncRecoveryNeeded'));return;}
+      const keys=await syncKeys(cfg.code);
+      if(keys.id!==remote.vault_id){syncRecoveryOpen(t('syncRecoveryMismatch'));return;}
+      syncSt.keys=keys; syncSt.accountLinked=true; syncSt.recoveryNeeded=false; const ok=await syncRun(); if(ok&&!LS.get(syncRecoveryAckKey(),0))syncRecoveryShow(cfg.code); return;
+    }
+    if(cfg&&cfg.code){syncSt.keys=await syncKeys(cfg.code);syncSt.accountLinked=false;syncSt.recoveryNeeded=false;const ok=await syncRun();if(ok&&!LS.get(syncRecoveryAckKey(),0))syncRecoveryShow(cfg.code);return;}
+    const code=syncNewCode();if(!(await syncEnable(code,false)))return;
+    syncSt.accountLinked=false;syncSt.recoveryNeeded=false;
+    if(await syncRun()) syncRecoveryShow(code);
+  }catch(e){syncSt.msg=e.message;syncUI();}
+  finally{syncSt.accountStarting=false;}
+}
 $('#syncCopy').addEventListener('click',async()=>{ try{ await navigator.clipboard.writeText($('#syncCodeShow').textContent); syncMsg(t('syncCopied')); }catch(e){ const r=document.createRange(); r.selectNodeContents($('#syncCodeShow')); const s=getSelection(); s.removeAllRanges(); s.addRange(r); } });
-$('#syncSaved').addEventListener('click',()=>{ $('#syncNew').hidden=true; syncPanels(); syncRun({manual:true}); });
-$('#syncJoin').addEventListener('click',async()=>{ if(await syncEnable($('#syncCodeIn').value,true)){ $('#syncCodeIn').value=''; syncPanels(); syncUI(); syncRun({manual:true}); } });
+$('#syncSaved').addEventListener('click',()=>{ LS.set(syncRecoveryAckKey(),1); $('#syncNew').hidden=true; syncPanels(); syncDlg.close(); });
+$('#syncJoin').addEventListener('click',async()=>{ if(!accountAuth.user||accountAuth.preview){authOpen('login');return;} try{const map=await syncAccountRequest('account_vault'),keys=await syncKeys($('#syncCodeIn').value);if(map.linked&&keys.id!==map.vault_id){syncMsg(t('syncRecoveryMismatch'));return;}if(await syncEnable($('#syncCodeIn').value,true)){syncSt.accountLinked=false;syncSt.recoveryNeeded=false;$('#syncCodeIn').value='';syncPanels();syncUI();const ok=await syncRun();if(ok)syncMsg(t('syncDoneMsg'));}}catch(e){syncMsg(t('syncErr',e.message));}});
 $('#syncCodeIn').addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); $('#syncJoin').click(); } });
-$('#syncNowBtn').addEventListener('click',()=>syncRun({manual:true}));
 $('#syncShow').addEventListener('click',()=>{ const c=syncCfg(); if(!c) return; $('#syncCodeShow').textContent=c.code; $('#syncNew').hidden=false; syncPanels(); });
-$('#syncOffBtn').addEventListener('click',async()=>{ if(!confirm(t('syncOffAsk'))) return; LS.set('sync',null); syncSt.keys=null; await idb.set('syncBase',undefined); syncMsg(t('syncOffNow')); syncPanels(); syncUI(); });
-$('#syncWipe').addEventListener('click',async()=>{
-  if(!confirm(t('syncWipeAsk'))) return;
-  try{ await syncEnsureKeys(); await syncCall({action:'destroy'}); }catch(e){ if(e.code!=='novault') { syncMsg(t('syncErr',e.message)); return; } }
-  LS.set('sync',null); syncSt.keys=null; await idb.set('syncBase',undefined); syncMsg(t('syncWiped')); syncPanels(); syncUI();
-});
+
 /* ---- feedback: a few words from a reader to the maintainer, anonymous (the directory's service keeps the words, the kind, an optional contact, the page, the language, the version and the day: nothing about who).
    The entry is a link at the foot of the side list, a link from the guide (#feedback), and ONE light line (a toast, once) after the first thing saved to the shelf or the first chapter read to its end: no window of its own, nothing over a text. */
 const fbSt={ready:false, kind:'idea', busy:false, context:''};
@@ -12401,10 +12428,10 @@ async function takeInbox(){
 
 
 /* ================= account center: local saves, likes, reading progress and existing service shortcuts ================= */
-const accountAuth={user:null,configured:false,ready:false,busy:false,mode:'login',codeSent:false,needsNickname:false,status:'',preview:false,previewRole:''};
+const accountAuth={user:null,configured:false,ready:false,busy:false,mode:'login',codeSent:false,needsNickname:false,status:'',preview:false,previewRole:'',inviteCode:(new URLSearchParams(location.search).get('invite')||'').slice(0,40)};
 const AUTH_I18N={
- zh:{loginTitle:'邮箱登录',loginIntro:'登录后可跨设备同步书架，并添加不限数量的订阅。验证码 10 分钟内有效。',email:'邮箱地址',code:'邮箱验证码',nickname:'个人昵称',send:'发送验证码',sendAgain:'重新发送',verify:'验证并登录',saveNickname:'保存昵称',editNickname:'修改昵称',logout:'退出登录',member:'已登录',guest:'本机访客',guestHint:'浏览和本地收藏无需登录。登录后可同步书架，订阅不再受 30 个上限限制。',serviceOff:'登录服务尚未配置，暂时不能发送验证码。',serviceBusy:'账户服务暂时不可用，请稍后重试。',sent:'如果邮箱可用，验证码已发送。',needNickname:'这是新账户，请设置昵称后继续。',updated:'昵称已更新。',loggedOut:'已退出登录。',sending:'正在发送…',checking:'正在验证…',saving:'正在保存…',emailFirst:'请先填写邮箱。',codeFirst:'请填写验证码。'},
- en:{loginTitle:'Email sign in',loginIntro:'Sign in to sync your shelf across devices and add subscriptions without the guest cap. The code expires in 10 minutes.',email:'Email address',code:'Email code',nickname:'Nickname',send:'Send code',sendAgain:'Resend code',verify:'Verify and sign in',saveNickname:'Save nickname',editNickname:'Edit nickname',logout:'Sign out',member:'Signed in',guest:'On this device',guestHint:'Browse and save locally without an account. Sign in to sync your shelf and remove the 30-subscription cap.',serviceOff:'Sign-in is not configured yet, so codes cannot be sent.',serviceBusy:'Account service is temporarily unavailable. Try again shortly.',sent:'If the address can receive mail, a code has been sent.',needNickname:'This is a new account. Choose a nickname to continue.',updated:'Nickname updated.',loggedOut:'You have signed out.',sending:'Sending…',checking:'Checking…',saving:'Saving…',emailFirst:'Enter your email first.',codeFirst:'Enter the code.'}
+ zh:{loginTitle:'邮箱登录',loginIntro:'登录后自动加密同步书架，并添加不限数量的订阅。验证码 10 分钟内有效。',email:'邮箱地址',code:'邮箱验证码',inviteOptional:'邀请码（注册可选）',nickname:'个人昵称',send:'发送验证码',sendAgain:'重新发送',verify:'验证并登录',saveNickname:'保存昵称',editNickname:'修改昵称',logout:'退出登录',member:'已登录',guest:'本机访客',guestHint:'浏览和本地收藏无需登录。登录后可同步书架，订阅不再受 30 个上限限制。',serviceOff:'登录服务尚未配置，暂时不能发送验证码。',serviceBusy:'账户服务暂时不可用，请稍后重试。',sent:'如果邮箱可用，验证码已发送。',needNickname:'这是新账户，请设置昵称后继续。',updated:'昵称已更新。',loggedOut:'已退出登录。',sending:'正在发送…',checking:'正在验证…',saving:'正在保存…',emailFirst:'请先填写邮箱。',codeFirst:'请填写验证码。'},
+ en:{loginTitle:'Email sign in',loginIntro:'Your shelf syncs automatically with encryption after sign-in. You can also add subscriptions without the guest cap. The code expires in 10 minutes.',email:'Email address',code:'Email code',inviteOptional:'Invitation code (new accounts only)',nickname:'Nickname',send:'Send code',sendAgain:'Resend code',verify:'Verify and sign in',saveNickname:'Save nickname',editNickname:'Edit nickname',logout:'Sign out',member:'Signed in',guest:'On this device',guestHint:'Browse and save locally without an account. Sign in to sync your shelf and remove the 30-subscription cap.',serviceOff:'Sign-in is not configured yet, so codes cannot be sent.',serviceBusy:'Account service is temporarily unavailable. Try again shortly.',sent:'If the address can receive mail, a code has been sent.',needNickname:'This is a new account. Choose a nickname to continue.',updated:'Nickname updated.',loggedOut:'You have signed out.',sending:'Sending…',checking:'Checking…',saving:'Saving…',emailFirst:'Enter your email first.',codeFirst:'Enter the code.'}
 };
 const authT=k=>(AUTH_I18N[state.lang]||AUTH_I18N.zh)[k]||AUTH_I18N.zh[k]||k;
 function authPreviewRoleFromUrl(){
@@ -12426,7 +12453,7 @@ function authPreviewSet(role){
   authProfileRender(); syncUI();
 }
 function authRoleLabel(user){
-  return user&&user.role==='paid'?(state.lang==='zh'?'付费会员':'Paid member'):authT('member');
+  return user&&(user.role==='paid'||user.membership==='paid')?(state.lang==='zh'?'付费会员':'Paid member'):authT('member');
 }
 function authHas(permission){
   const p=accountAuth.user&&accountAuth.user.permissions||{}; return !!p[permission];
@@ -12448,23 +12475,63 @@ function authRequire(permission){
 
 function authApi(){const d=state.dirData||{},own=String(d.auth_api||''),s=String(d.submit_api||''),a=own||(/\/submit\/?$/.test(s)?s.replace(/\/submit\/?$/,'/auth'):'');return /^https:\/\//.test(a)||/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(a)?a:'';}
 async function authFetch(payload){const a=authApi();if(!a)throw new Error(authT('serviceOff'));const r=await fetch(a,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({...payload,lang:state.lang})});const d=await r.json().catch(()=>null);if(!d)throw new Error(authT('serviceBusy'));if(!r.ok||!d.ok){const e=new Error((state.lang==='zh'?d.message:d.message_en)||authT('serviceBusy'));e.code=d.error;throw e;}return d;}
-async function authInit(){const preview=authPreviewRoleFromUrl();if(preview){authPreviewSet(preview);return;}accountAuth.preview=false;accountAuth.previewRole='';accountAuth.ready=false;accountAuth.configured=false;accountAuth.user=null;const a=authApi();if(!a){accountAuth.ready=true;authProfileRender();return;}try{const health=await fetch(a,{cache:'no-store'}),hd=await health.json();accountAuth.configured=!!(health.ok&&hd&&hd.configured);if(accountAuth.configured){const r=await fetch(a+'?action=me',{cache:'no-store',credentials:'include'}),d=await r.json();accountAuth.user=d&&d.ok?d.user:null;}}catch(e){accountAuth.configured=false;}accountAuth.ready=true;if($('#accountDlg')&&$('#accountDlg').open)accountRender();else authProfileRender();syncUI();}
+async function authInit(){
+  const preview=authPreviewRoleFromUrl();
+  if(preview){authPreviewSet(preview);return;}
+  accountAuth.preview=false;accountAuth.previewRole='';accountAuth.ready=false;accountAuth.configured=false;accountAuth.user=null;
+  const a=authApi();
+  if(!a){accountAuth.ready=true;authProfileRender();return;}
+  try{
+    const health=await fetch(a,{cache:'no-store'}),hd=await health.json();
+    accountAuth.configured=!!(health.ok&&hd&&hd.configured);
+    if(accountAuth.configured){const r=await fetch(a+'?action=me',{cache:'no-store',credentials:'include'}),d=await r.json();accountAuth.user=d&&d.ok?d.user:null;}
+  }catch(e){accountAuth.configured=false;}
+  accountAuth.ready=true;
+  if($('#accountDlg')&&$('#accountDlg').open)accountRender();else authProfileRender();
+  syncUI();
+  if(accountAuth.user) syncAccountStart();
+}
 function authProfileRender(){
  const root=$('#accountProfile');if(!root)return;const u=accountAuth.user,preview=accountAuth.preview,role=accountAuth.previewRole;
  const switcher=preview?'<div class="acc-preview-control"><label>'+esc(state.lang==='zh'?'调试预览身份':'Preview role')+' <select id="authPreviewRole" aria-label="'+esc(state.lang==='zh'?'切换预览身份':'Change preview role')+'"><option value="guest"'+(role==='guest'?' selected':'')+'>'+esc(state.lang==='zh'?'访客':'Guest')+'</option><option value="member"'+(role==='member'?' selected':'')+'>'+esc(state.lang==='zh'?'登录会员':'Member')+'</option><option value="paid"'+(role==='paid'?' selected':'')+'>'+esc(state.lang==='zh'?'付费会员':'Paid')+'</option></select></label><small>'+esc(state.lang==='zh'?'本地模拟，不代表真实登录':'Local simulation; not a real session')+'</small></div>':'';
  if(u){root.innerHTML='<div class="acc-profile-main"><span class="acc-avatar" aria-hidden="true">'+esc((u.nickname||'U').slice(0,1))+'</span><span class="acc-profile-copy"><b>'+esc(u.nickname||authT('member'))+'</b><small>'+esc(preview?(state.lang==='zh'?'本地模拟账户': 'Local preview account'):u.email+' · '+authRoleLabel(u))+'</small></span></div><div class="acc-profile-side"><div class="acc-profile-actions"><button class="btn" type="button" data-auth-profile="nickname">'+esc(authT('editNickname'))+'</button><button class="btn" type="button" data-auth-profile="logout">'+esc(authT('logout'))+'</button></div>'+switcher+'</div>';}
  else{root.innerHTML='<div class="acc-profile-main"><span class="acc-avatar" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c.8-3.5 3.2-5.3 7-5.3s6.2 1.8 7 5.3"/></svg></span><span class="acc-profile-copy"><b>'+esc(authT('guest'))+'</b><small>'+esc(authT('guestHint'))+'</small></span></div><div class="acc-profile-side">'+(preview?switcher:'<small class="acc-auth-note">'+esc(authT('serviceOff'))+'</small><div class="acc-profile-actions"><button class="btn primary" type="button" data-auth-profile="login"'+(accountAuth.configured?'':' disabled')+'>'+esc(authT('loginTitle'))+'</button></div>')+'</div>';}
 }
-function authDialogRender(){const mode=accountAuth.mode,login=mode==='login';$('#authTitle').textContent=login?authT('loginTitle'):authT('editNickname');$('#authIntro').textContent=login?(accountAuth.configured?authT('loginIntro'):authT('serviceOff')):'';$('#authEmailLabel').textContent=authT('email');$('#authCodeLabel').textContent=authT('code');$('#authNicknameLabel').textContent=authT('nickname');$('#authEmailField').hidden=!login;$('#authCodeField').hidden=!login||!accountAuth.codeSent;$('#authNicknameField').hidden=login?!accountAuth.needsNickname:false;$('#authSendCode').textContent=accountAuth.codeSent?authT('sendAgain'):authT('send');$('#authSendCode').disabled=accountAuth.busy||!accountAuth.configured;$('#authVerify').hidden=!login;$('#authVerify').textContent=accountAuth.busy?authT('checking'):authT('verify');$('#authVerify').disabled=accountAuth.busy||!accountAuth.configured||(login&&!accountAuth.codeSent);$('#authSaveNickname').hidden=login;$('#authSaveNickname').textContent=accountAuth.busy?authT('saving'):authT('saveNickname');$('#authLogout').hidden=login;$('#authLogout').textContent=authT('logout');$('#authStatus').textContent=accountAuth.status;$('#authEmail').disabled=accountAuth.busy;$('#authCode').disabled=accountAuth.busy;$('#authNickname').disabled=accountAuth.busy;if(mode==='nickname')$('#authNickname').value=accountAuth.user&&accountAuth.user.nickname||'';}
+function authDialogRender(){
+  const mode=accountAuth.mode,login=mode==='login';
+  $('#authTitle').textContent=login?authT('loginTitle'):authT('editNickname');
+  $('#authIntro').textContent=login?(accountAuth.configured?authT('loginIntro'):authT('serviceOff')):'';
+  $('#authEmailLabel').textContent=authT('email');$('#authCodeLabel').textContent=authT('code');$('#authInviteLabel').textContent=authT('inviteOptional');$('#authNicknameLabel').textContent=authT('nickname');
+  $('#authEmailField').hidden=!login;$('#authInviteField').hidden=!login;$('#authCodeField').hidden=!login||!accountAuth.codeSent;$('#authNicknameField').hidden=login?!accountAuth.needsNickname:false;
+  if($('#authInviteCode').value!==accountAuth.inviteCode)$('#authInviteCode').value=accountAuth.inviteCode;
+  $('#authSendCode').textContent=accountAuth.codeSent?authT('sendAgain'):authT('send');$('#authSendCode').disabled=accountAuth.busy||!accountAuth.configured;
+  $('#authVerify').hidden=!login;$('#authVerify').textContent=accountAuth.busy?authT('checking'):authT('verify');$('#authVerify').disabled=accountAuth.busy||!accountAuth.configured||(login&&!accountAuth.codeSent);
+  $('#authSaveNickname').hidden=login;$('#authSaveNickname').textContent=accountAuth.busy?authT('saving'):authT('saveNickname');$('#authLogout').hidden=login;$('#authLogout').textContent=authT('logout');
+  $('#authStatus').textContent=accountAuth.status;$('#authEmail').disabled=accountAuth.busy;$('#authInviteCode').disabled=accountAuth.busy;$('#authCode').disabled=accountAuth.busy;$('#authNickname').disabled=accountAuth.busy;
+  if(mode==='nickname')$('#authNickname').value=accountAuth.user&&accountAuth.user.nickname||'';
+}
 function authOpen(mode){accountAuth.mode=mode||'login';accountAuth.busy=false;accountAuth.status='';if(accountAuth.mode==='login'){accountAuth.codeSent=false;accountAuth.needsNickname=false;$('#authEmail').value='';$('#authCode').value='';$('#authNickname').value='';}authDialogRender();$('#authDlg').showModal();if(accountAuth.mode==='login')$('#authEmail').focus();else $('#authNickname').focus();}
 async function authSendCode(){if(accountAuth.busy)return;const email=$('#authEmail').value.trim();if(!email){accountAuth.status=authT('emailFirst');authDialogRender();return;}accountAuth.busy=true;accountAuth.status=authT('sending');authDialogRender();try{const d=await authFetch({action:'send_code',email});accountAuth.codeSent=true;accountAuth.status=d.message||authT('sent');$('#authCode').focus();}catch(e){accountAuth.status=e.message;}finally{accountAuth.busy=false;authDialogRender();}}
-async function authVerify(){if(accountAuth.busy)return;const email=$('#authEmail').value.trim(),code=$('#authCode').value.trim();if(!email||!code){accountAuth.status=!email?authT('emailFirst'):authT('codeFirst');authDialogRender();return;}if(accountAuth.needsNickname&&!$('#authNickname').value.trim()){accountAuth.status=authT('needNickname');authDialogRender();$('#authNickname').focus();return;}accountAuth.busy=true;accountAuth.status=authT('checking');authDialogRender();try{const d=await authFetch({action:'verify',email,code,...(accountAuth.needsNickname?{nickname:$('#authNickname').value.trim()}:{})});if(d.needs_nickname){accountAuth.needsNickname=true;accountAuth.status=authT('needNickname');}else if(d.user){accountAuth.user=d.user;accountAuth.status='';accountAuth.ready=true;$('#authDlg').close();accountRender();syncUI();toast(state.lang==='zh'?'登录成功':'Signed in');}}catch(e){accountAuth.status=e.message;}finally{accountAuth.busy=false;authDialogRender();}}
+async function authVerify(){
+  if(accountAuth.busy)return;
+  const email=$('#authEmail').value.trim(),code=$('#authCode').value.trim(),invite=$('#authInviteCode').value.trim();
+  accountAuth.inviteCode=invite;
+  if(!email||!code){accountAuth.status=!email?authT('emailFirst'):authT('codeFirst');authDialogRender();return;}
+  if(accountAuth.needsNickname&&!$('#authNickname').value.trim()){accountAuth.status=authT('needNickname');authDialogRender();$('#authNickname').focus();return;}
+  accountAuth.busy=true;accountAuth.status=authT('checking');authDialogRender();
+  try{
+    const d=await authFetch({action:'verify',email,code,...(invite?{invite_code:invite}:{}),...(accountAuth.needsNickname?{nickname:$('#authNickname').value.trim()}:{})});
+    if(d.needs_nickname){accountAuth.needsNickname=true;accountAuth.status=authT('needNickname');}
+    else if(d.user){syncSt.accountLinked=false;accountAuth.user=d.user;accountAuth.status='';accountAuth.ready=true;$('#authDlg').close();accountRender();syncUI();toast(state.lang==='zh'?'登录成功':'Signed in');syncAccountStart();}
+  }catch(e){accountAuth.status=e.message;}
+  finally{accountAuth.busy=false;authDialogRender();}
+}
 async function authSaveNickname(){if(accountAuth.busy)return;const nickname=$('#authNickname').value.trim();if(!nickname){accountAuth.status=authT('nickname')+' required';authDialogRender();return;}if(accountAuth.preview&&accountAuth.user){accountAuth.user.nickname=nickname;accountAuth.status='';$('#authDlg').close();accountRender();toast(authT('updated'));return;}accountAuth.busy=true;accountAuth.status=authT('saving');authDialogRender();try{const d=await authFetch({action:'update_nickname',nickname});accountAuth.user=d.user;accountAuth.status='';$('#authDlg').close();accountRender();toast(authT('updated'));}catch(e){accountAuth.status=e.message;}finally{accountAuth.busy=false;authDialogRender();}}
-async function authLogout(){if(accountAuth.busy)return;if(accountAuth.preview){authPreviewSet('guest');$('#authDlg').close();accountRender();return;}accountAuth.busy=true;accountAuth.status='';authDialogRender();try{await authFetch({action:'logout'});accountAuth.user=null;$('#authDlg').close();accountRender();syncUI();toast(authT('loggedOut'));}catch(e){accountAuth.status=e.message;}finally{accountAuth.busy=false;if($('#authDlg').open)authDialogRender();}}
+async function authLogout(){if(accountAuth.busy)return;if(accountAuth.preview){authPreviewSet('guest');$('#authDlg').close();accountRender();return;}accountAuth.busy=true;accountAuth.status='';authDialogRender();try{await authFetch({action:'logout'});syncSt.accountLinked=false;accountAuth.user=null;$('#authDlg').close();accountRender();syncUI();toast(authT('loggedOut'));}catch(e){accountAuth.status=e.message;}finally{accountAuth.busy=false;if($('#authDlg').open)authDialogRender();}}
 
 const ACC_I18N={
- zh:{open:'个人空间',title:'个人空间',subtitle:'当前设备上的收藏、阅读进度和订阅更新。开启同步后可在设备间使用。',local:'本机资料',saved:'收藏',liked:'喜欢',continue:'继续阅读',unread:'未读更新',allTypes:'全部类型',emptySaved:'还没有收藏内容。浏览卡片时点星标即可收藏。',emptyLiked:'喜欢的内容会显示在这里。',emptyContinue:'有阅读进度的书籍和文章会显示在这里。',all:'全部',book:'书籍 / PDF',article:'文章 / 笔记',audio:'音频',video:'视频',web:'网页',image:'图集',remove:'取消收藏',openItem:'打开',readItem:'继续阅读',playItem:'播放',noticeTitle:'订阅更新',noneUnread:'目前没有未读订阅。',tools:'偏好与帮助',sync:'同步设置',syncOn:'已开启',syncOff:'未开启',theme:'主题',lang:'界面语言',feedback:'意见反馈',feedbackOff:'暂不可用',feedbackReady:'告诉我们你的想法',deviceOnly:'内容保存在当前浏览器；可在同步设置中连接其他设备。',syncStatusOn:'同步已开启，可管理设备与同步码。',langAuto:'跟随系统',zhLang:'中文',enLang:'English',light:'浅色',dark:'深色',cloud:'云红',autoTheme:'自动',noticeFrom:'订阅',progress:'已读',feedbackUnavailable:'反馈服务暂不可用。',syncUnavailable:'同步服务暂不可用。'},
- en:{open:'My space',title:'My space',subtitle:'Your saved items, reading progress and subscription updates on this device. Sync can connect your devices.',local:'On this device',saved:'Saved',liked:'Liked',continue:'Continue reading',unread:'Unread updates',allTypes:'All types',emptySaved:'Nothing saved yet. Tap the star on a card to save it.',emptyLiked:'Items you like will appear here.',emptyContinue:'Books and articles with reading progress will appear here.',all:'All',book:'Books / PDF',article:'Articles / Notes',audio:'Audio',video:'Video',web:'Web pages',image:'Galleries',remove:'Remove save',openItem:'Open',readItem:'Continue',playItem:'Play',noticeTitle:'Subscription updates',noneUnread:'No unread subscription items.',tools:'Preferences & help',sync:'Sync settings',syncOn:'On',syncOff:'Off',theme:'Theme',lang:'Interface language',feedback:'Feedback',feedbackOff:'Unavailable',feedbackReady:'Share an idea',deviceOnly:'Items stay in this browser. Use Sync settings to connect another device.',syncStatusOn:'Sync is on. Manage your devices and sync code.',langAuto:'Follow system',zhLang:'中文',enLang:'English',light:'Light',dark:'Dark',cloud:'Cloud red',autoTheme:'Auto',noticeFrom:'Subscription',progress:'Read',feedbackUnavailable:'Feedback is temporarily unavailable.',syncUnavailable:'Sync is temporarily unavailable.'}
+ zh:{open:'个人空间',title:'个人空间',subtitle:'当前设备上的收藏、阅读进度和订阅更新。登录后会自动加密同步。',local:'本机资料',saved:'收藏',liked:'喜欢',continue:'继续阅读',unread:'未读更新',allTypes:'全部类型',emptySaved:'还没有收藏内容。浏览卡片时点星标即可收藏。',emptyLiked:'喜欢的内容会显示在这里。',emptyContinue:'有阅读进度的书籍和文章会显示在这里。',all:'全部',book:'书籍 / PDF',article:'文章 / 笔记',audio:'音频',video:'视频',web:'网页',image:'图集',remove:'取消收藏',openItem:'打开',readItem:'继续阅读',playItem:'播放',noticeTitle:'订阅更新',noneUnread:'目前没有未读订阅。',tools:'偏好与帮助',sync:'跨设备数据',syncOn:'自动同步中',syncOff:'登录后自动同步',theme:'主题',lang:'界面语言',feedback:'意见反馈',feedbackOff:'暂不可用',feedbackReady:'告诉我们你的想法',deviceOnly:'访客内容仅保存在当前浏览器；登录后自动同步。',syncStatusOn:'书架正在自动加密同步。恢复其他设备时使用恢复密钥。',syncLogin:'登录后会自动同步书架。',syncStarting:'正在连接加密同步空间…',syncPreview:'本地预览账户不连接云端。',langAuto:'跟随系统',zhLang:'中文',enLang:'English',light:'浅色',dark:'深色',cloud:'云红',autoTheme:'自动',noticeFrom:'订阅',progress:'已读',feedbackUnavailable:'反馈服务暂不可用。',syncUnavailable:'同步服务暂不可用。'},
+ en:{open:'My space',title:'My space',subtitle:'Your saved items, reading progress and subscription updates. Sign in to sync them automatically with encryption.',local:'On this device',saved:'Saved',liked:'Liked',continue:'Continue reading',unread:'Unread updates',allTypes:'All types',emptySaved:'Nothing saved yet. Tap the star on a card to save it.',emptyLiked:'Items you like will appear here.',emptyContinue:'Books and articles with reading progress will appear here.',all:'All',book:'Books / PDF',article:'Articles / Notes',audio:'Audio',video:'Video',web:'Web pages',image:'Galleries',remove:'Remove save',openItem:'Open',readItem:'Continue',playItem:'Play',noticeTitle:'Subscription updates',noneUnread:'No unread subscription items.',tools:'Preferences & help',sync:'Across devices',syncOn:'Syncing automatically',syncOff:'Sign in to sync',theme:'Theme',lang:'Interface language',feedback:'Feedback',feedbackOff:'Unavailable',feedbackReady:'Share an idea',deviceOnly:'Guest items stay in this browser. Sign in to sync automatically.',syncStatusOn:'Your shelf is syncing with encryption. Use the recovery key on a new device.',syncLogin:'Your shelf will sync automatically after sign-in.',syncStarting:'Connecting to encrypted sync…',syncPreview:'Local preview accounts do not connect to cloud sync.',langAuto:'Follow system',zhLang:'中文',enLang:'English',light:'Light',dark:'Dark',cloud:'Cloud red',autoTheme:'Auto',noticeFrom:'Subscription',progress:'Read',feedbackUnavailable:'Feedback is temporarily unavailable.',syncUnavailable:'Sync is temporarily unavailable.'}
 };
 const accT=k=>(ACC_I18N[state.lang]||ACC_I18N.zh)[k]||ACC_I18N.zh[k]||k;
 let accountTab='saved', accountType='all';
@@ -12537,19 +12604,20 @@ function accountRender(){
  $('#accountNoticeCount').textContent=unread.length?accT('unread')+' · '+unread.length:accT('noneUnread');
  $('#accountNotices').innerHTML=unread.length?unread.map(it=>'<button class="acc-notice" type="button" data-acc-notice="'+esc(it.id)+'"><b>'+esc(it.title||it.id)+'</b><span>'+esc(it.from||hostOf(it.url)||accT('noticeFrom'))+'</span></button>').join(''):'<p class="acc-notice-empty">'+esc(accT('noneUnread'))+'</p>';
  $('#accountToolsTitle').textContent=accT('tools');
- const syncLabel=accT('sync')+' · '+accT(syncOn()?'syncOn':'syncOff'),syncAvailable=syncSt.ready===true||syncOn(),langLabel=accT('lang')+' · '+accT(state.langAuto?'langAuto':state.lang==='zh'?'zhLang':'enLang');
+ const syncLabel=accT('sync'),syncAvailable=syncSt.ready===true||syncOn(),syncNote=accountAuth.preview?accT('syncPreview'):syncOn()?accT('syncStatusOn'):accountAuth.user?(syncAvailable?accT('syncStarting'):accT('syncUnavailable')):accountAuth.configured?accT('syncLogin'):accT('syncUnavailable'),langLabel=accT('lang')+' · '+accT(state.langAuto?'langAuto':state.lang==='zh'?'zhLang':'enLang');
  const th=themeNow(),themeLabel=accT(th==='light'?'light':th==='dark'?'dark':th==='cloud'?'cloud':'autoTheme');
- $('#accountShortcuts').innerHTML='<button class="btn" type="button" data-acc-setting="sync"'+(syncAvailable?'':' disabled')+'><b>'+esc(syncLabel)+'</b><span>'+esc(syncOn()?accT('syncStatusOn'):syncAvailable?accT('deviceOnly'):accT('syncUnavailable'))+'</span></button>'+
+ $('#accountShortcuts').innerHTML='<button class="btn" type="button" data-acc-setting="sync"'+(syncAvailable||accountAuth.configured?'':' disabled')+'><b>'+esc(syncLabel)+'</b><span>'+esc(syncNote)+'</span></button>'+
   '<button class="btn" type="button" data-acc-setting="theme"><b>'+esc(accT('theme'))+'</b><span>'+esc(themeLabel)+'</span></button>'+
   '<button class="btn" type="button" data-acc-setting="lang"><b>'+esc(accT('lang'))+'</b><span>'+esc(langLabel)+'</span></button>'+
   '<button class="btn" type="button" data-acc-setting="feedback"'+(fbSt.ready?'':' disabled')+'><b>'+esc(accT('feedback'))+'</b><span>'+esc(fbSt.ready?accT('feedbackReady'):accT('feedbackOff'))+'</span></button>';
- $('#accountServiceNote').textContent=syncOn()?accT('syncStatusOn'):syncAvailable?accT('deviceOnly'):accT('syncUnavailable');
+ $('#accountServiceNote').textContent=syncNote;
 }
 function accountOpen(){document.body.classList.remove('drawer');accountType='all';accountRender();const d=$('#accountDlg');if(!d.open)d.showModal();}
 $('#accountOpenBtn').addEventListener('click',accountOpen);
 $('#accountProfile').addEventListener('click',e=>{const b=e.target.closest('[data-auth-profile]');if(!b)return;const action=b.dataset.authProfile;if(action==='login'){if(accountAuth.preview)authPreviewSet('member');else authOpen('login');}else if(action==='nickname')authOpen('nickname');else if(action==='logout')authLogout();});
 $('#accountProfile').addEventListener('change',e=>{if(e.target.id==='authPreviewRole')authPreviewSet(e.target.value);});
 $('#authClose').addEventListener('click',()=>$('#authDlg').close());
+$('#authInviteCode').addEventListener('input',e=>{accountAuth.inviteCode=e.target.value.slice(0,40);});
 $('#authSendCode').addEventListener('click',authSendCode);
 $('#authVerify').addEventListener('click',authVerify);
 $('#authSaveNickname').addEventListener('click',authSaveNickname);
@@ -12573,7 +12641,7 @@ $('#accountNotices').addEventListener('click',e=>{const b=e.target.closest('[dat
 $('#accountShortcuts').addEventListener('click',e=>{
  const b=e.target.closest('[data-acc-setting]');if(!b)return;
  const k=b.dataset.accSetting;
- if(k==='sync'){document.body.classList.remove('drawer');syncMsg(syncSt.msg);syncPanels();$('#syncDlg').showModal();}
+ if(k==='sync'){if(accountAuth.preview){toast(accT('syncPreview'));return;}if(!accountAuth.user){if(accountAuth.configured)authOpen('login');return;}if(syncSt.recoveryNeeded){syncRecoveryOpen();return;}syncAccountStart();document.body.classList.remove('drawer');syncMsg(syncSt.msg);syncPanels();if(!$('#syncDlg').open)$('#syncDlg').showModal();}
  else if(k==='theme'){cycleTheme();accountRender();}
  else if(k==='lang'){if(state.langAuto)setLang(state.lang==='zh'?'en':'zh');else $('#langBtn').click();accountRender();}
  else if(k==='feedback'){if(fbSt.ready)fbOpen('idea','account');else toast(accT('feedbackUnavailable'));}
@@ -12589,7 +12657,7 @@ window.addEventListener('languagechange',()=>{if($('#accountDlg').open)accountRe
   await loadAll();
   plRestore();
   takeInbox().catch(()=>{});                                          // something shared to this app from another app, if there is
-  (state.dirCfg ? loadDirectory() : Promise.resolve()).then(()=>{ loadReco(); takeSubscribeLink(); refreshSubs(); syncInit(); authInit(); setTimeout(introBoot,500); }).catch(()=>{});      // also in my own shelf: the directory tells which of my pages are in it, where posts are sent, and where subscriptions are read
+  (state.dirCfg ? loadDirectory() : Promise.resolve()).then(()=>{ loadReco(); takeSubscribeLink(); refreshSubs(); setTimeout(introBoot,500); return syncInit().then(()=>authInit()); }).catch(()=>{});      // also in my own shelf: the directory tells which of my pages are in it, where posts are sent, and where subscriptions are read
   const m=location.hash.match(/^#read\/(.+)$/);
   if(m){ const id=decodeURIComponent(m[1]); history.replaceState(null,'',location.pathname+location.search); openReader(id); }
 })();
