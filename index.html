@@ -12710,10 +12710,10 @@ async function takeInbox(){
 
 
 /* ================= account center: local saves, likes, reading progress and existing service shortcuts ================= */
-const accountAuth={user:null,configured:false,ready:false,busy:false,mode:'login',codeSent:false,needsNickname:false,status:'',preview:false,previewRole:'',inviteCode:(new URLSearchParams(location.search).get('invite')||'').slice(0,40)};
+const accountAuth={user:null,configured:false,inviteRequired:false,ready:false,busy:false,mode:'login',codeSent:false,needsNickname:false,status:'',preview:false,previewRole:'',inviteCode:(new URLSearchParams(location.search).get('invite')||'').slice(0,40)};
 const AUTH_I18N={
- zh:{loginTitle:'邮箱注册 / 登录',loginIntro:'首次验证邮箱会创建账号并设置昵称；邀请码可选。登录后自动加密同步书架。验证码 10 分钟内有效。',email:'邮箱地址',code:'邮箱验证码',inviteOptional:'邀请码（注册可选）',nickname:'个人昵称',send:'发送验证码',sendAgain:'重新发送',verify:'验证并登录',saveNickname:'保存昵称',editNickname:'修改昵称',logout:'退出登录',member:'已登录',guest:'本机访客',guestHint:'浏览和本地收藏无需登录。登录后可同步书架，订阅不再受 30 个上限限制。',serviceOff:'登录服务尚未配置，暂时不能发送验证码。',serviceBusy:'账户服务暂时不可用，请稍后重试。',sent:'如果邮箱可用，验证码已发送。',needNickname:'这是新账户，请设置昵称后继续。',updated:'昵称已更新。',loggedOut:'已退出登录。',sending:'正在发送…',checking:'正在验证…',saving:'正在保存…',emailFirst:'请先填写邮箱。',codeFirst:'请填写验证码。',syncPreview:'本地预览不会连接云端同步。',syncStarting:'正在准备自动同步。'},
- en:{loginTitle:'Email sign up / sign in',loginIntro:'First-time verification creates your account; choose a nickname. The invitation code is optional. Your shelf syncs automatically after sign-in. The code expires in 10 minutes.',email:'Email address',code:'Email code',inviteOptional:'Invitation code (new accounts only)',nickname:'Nickname',send:'Send code',sendAgain:'Resend code',verify:'Verify and sign in',saveNickname:'Save nickname',editNickname:'Edit nickname',logout:'Sign out',member:'Signed in',guest:'On this device',guestHint:'Browse and save locally without an account. Sign in to sync your shelf and remove the 30-subscription cap.',serviceOff:'Sign-in is not configured yet, so codes cannot be sent.',serviceBusy:'Account service is temporarily unavailable. Try again shortly.',sent:'If the address can receive mail, a code has been sent.',needNickname:'This is a new account. Choose a nickname to continue.',updated:'Nickname updated.',loggedOut:'You have signed out.',sending:'Sending…',checking:'Checking…',saving:'Saving…',emailFirst:'Enter your email first.',codeFirst:'Enter the code.',syncPreview:'Local preview does not connect to cloud sync.',syncStarting:'Automatic sync is starting.'}
+ zh:{loginTitle:'邮箱注册 / 登录',loginIntro:'首次验证邮箱会创建账号并设置昵称；邀请码可选。登录后自动加密同步书架。验证码 10 分钟内有效。',loginIntroTest:'内测期间，新账户需要有效邀请码；首次验证邮箱后设置昵称。登录后自动加密同步书架。验证码 10 分钟内有效。',email:'邮箱地址',code:'邮箱验证码',inviteOptional:'邀请码（注册可选）',inviteRequired:'邀请码（内测必填）',nickname:'个人昵称',send:'发送验证码',sendAgain:'重新发送',verify:'验证并登录',saveNickname:'保存昵称',editNickname:'修改昵称',logout:'退出登录',member:'已登录',guest:'本机访客',guestHint:'浏览和本地收藏无需登录。登录后可同步书架，订阅不再受 30 个上限限制。',serviceOff:'登录服务尚未配置，暂时不能发送验证码。',serviceBusy:'账户服务暂时不可用，请稍后重试。',sent:'如果邮箱可用，验证码已发送。',needNickname:'这是新账户，请设置昵称后继续。',updated:'昵称已更新。',loggedOut:'已退出登录。',sending:'正在发送…',checking:'正在验证…',saving:'正在保存…',emailFirst:'请先填写邮箱。',codeFirst:'请填写验证码。',syncPreview:'本地预览不会连接云端同步。',syncStarting:'正在准备自动同步。'},
+ en:{loginTitle:'Email sign up / sign in',loginIntro:'First-time verification creates your account; choose a nickname. The invitation code is optional. Your shelf syncs automatically after sign-in. The code expires in 10 minutes.',loginIntroTest:'During the trial, new accounts need a valid invitation code. Verify your email and choose a nickname; your shelf syncs automatically. The code expires in 10 minutes.',email:'Email address',code:'Email code',inviteOptional:'Invitation code (new accounts only)',inviteRequired:'Invitation code (required for trial)',nickname:'Nickname',send:'Send code',sendAgain:'Resend code',verify:'Verify and sign in',saveNickname:'Save nickname',editNickname:'Edit nickname',logout:'Sign out',member:'Signed in',guest:'On this device',guestHint:'Browse and save locally without an account. Sign in to sync your shelf and remove the 30-subscription cap.',serviceOff:'Sign-in is not configured yet, so codes cannot be sent.',serviceBusy:'Account service is temporarily unavailable. Try again shortly.',sent:'If the address can receive mail, a code has been sent.',needNickname:'This is a new account. Choose a nickname to continue.',updated:'Nickname updated.',loggedOut:'You have signed out.',sending:'Sending…',checking:'Checking…',saving:'Saving…',emailFirst:'Enter your email first.',codeFirst:'Enter the code.',syncPreview:'Local preview does not connect to cloud sync.',syncStarting:'Automatic sync is starting.'}
 };
 const authT=k=>(AUTH_I18N[state.lang]||AUTH_I18N.zh)[k]||AUTH_I18N.zh[k]||k;
 function authPreviewRoleFromUrl(){
@@ -12766,8 +12766,9 @@ async function authInit(){
   try{
     const health=await fetch(a,{cache:'no-store'}),hd=await health.json();
     accountAuth.configured=!!(health.ok&&hd&&hd.configured);
+    accountAuth.inviteRequired=!!(hd&&hd.registration_mode==='invite_required');
     if(accountAuth.configured){const r=await fetch(a+'?action=me',{cache:'no-store',credentials:'include'}),d=await r.json();accountAuth.user=d&&d.ok?d.user:null;}
-  }catch(e){accountAuth.configured=false;}
+  }catch(e){accountAuth.configured=false;accountAuth.inviteRequired=false;}
   accountAuth.ready=true;
   if($('#accountDlg')&&$('#accountDlg').open)accountRender();else authProfileRender();
   syncUI();
@@ -12788,8 +12789,8 @@ function authProfileRender(){
 function authDialogRender(){
   const mode=accountAuth.mode,login=mode==='login';
   $('#authTitle').textContent=login?authT('loginTitle'):authT('editNickname');
-  $('#authIntro').textContent=login?(accountAuth.configured?authT('loginIntro'):authT('serviceOff')):'';
-  $('#authEmailLabel').textContent=authT('email');$('#authCodeLabel').textContent=authT('code');$('#authInviteLabel').textContent=authT('inviteOptional');$('#authNicknameLabel').textContent=authT('nickname');
+  $('#authIntro').textContent=login?(accountAuth.configured?authT(accountAuth.inviteRequired?'loginIntroTest':'loginIntro'):authT('serviceOff')):'';
+  $('#authEmailLabel').textContent=authT('email');$('#authCodeLabel').textContent=authT('code');$('#authInviteLabel').textContent=authT(accountAuth.inviteRequired?'inviteRequired':'inviteOptional');$('#authNicknameLabel').textContent=authT('nickname');
   $('#authEmailField').hidden=!login;$('#authInviteField').hidden=!login;$('#authCodeField').hidden=!login||!accountAuth.codeSent;$('#authNicknameField').hidden=login?!accountAuth.needsNickname:false;
   if($('#authInviteCode').value!==accountAuth.inviteCode)$('#authInviteCode').value=accountAuth.inviteCode;
   $('#authSendCode').textContent=accountAuth.codeSent?authT('sendAgain'):authT('send');$('#authSendCode').disabled=accountAuth.busy||!accountAuth.configured;
