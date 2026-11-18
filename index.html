@@ -2352,27 +2352,29 @@ body.dir-listen .ctl-box,body.dir-hot .ctl-box,body.dir-audio .ctl-box{display:n
  #accountDlg .acc-head{position:sticky;top:0;z-index:2;padding:calc(24px + env(safe-area-inset-top,0px)) 16px 12px}
  #accountDlg .acc-head:before{content:"";position:absolute;top:8px;left:50%;width:34px;height:4px;border-radius:99px;background:var(--muted);opacity:.38;transform:translateX(-50%)}
  #accountDlg .acc-body{flex:1;min-height:0;overscroll-behavior:contain}
-#authDlg{width:min(460px,calc(100vw - 28px));max-width:none;border-radius:16px}
+#authDlg{width:min(460px,calc(100vw - 28px));max-width:none;border-radius:16px;overflow:hidden}
 #authDlg .dlg{width:100%;max-width:none;margin:0}
-#authDlg .auth-field{display:grid;gap:5px;margin:12px 0}
-#authDlg .auth-field label{font-size:13px;font-weight:600}
+#authDlg .auth-field{display:grid;gap:6px;margin:12px 0}
+#authDlg .auth-field label{margin:0;color:var(--muted);font-size:13px;font-weight:600}
 #authDlg input{width:100%;min-height:44px;margin:0;padding:9px 11px}
-#authDlg .auth-code-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
-#authDlg .auth-code-row:not(.code-sent){grid-template-columns:minmax(0,1fr)}
+#authDlg .auth-email-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:end}
+#authDlg .auth-email-row .auth-field{min-width:0}
+#authDlg .auth-code-row{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
 #authDlg .dlg-body,#authDlg .auth-field{box-sizing:border-box;width:100%}
 #authDlg input{box-sizing:border-box;width:100%}
-#authDlg .auth-code-row .auth-field{min-width:0}
-#authDlg #authSendCode{min-height:44px;white-space:nowrap}
+#authDlg #authSendCode{min-height:44px;margin:0 0 12px;padding-inline:12px;white-space:nowrap}
+#authDlg #authIntro{margin:4px 0 10px;line-height:1.55}
 #authDlg .auth-status{min-height:1.5em;margin:8px 0 0}
 #authDlg .dlg-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 #authDlg .dlg-head h2{margin:0}
 #authDlg .dlg-foot{flex-wrap:wrap}
+#authDlg .dlg-foot .btn{min-height:44px}
 #accountProfileCard .account-auth-controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:12px;padding-top:10px;border-top:1px solid var(--rule)}
 #accountProfileCard .account-auth-note{margin:0;color:var(--muted);font-size:11.5px;line-height:1.4}
 #accountProfileCard .auth-preview-control{display:flex;align-items:center;flex-wrap:wrap;gap:7px;color:var(--muted);font-size:11.5px}
 #accountProfileCard .auth-preview-control select{min-height:34px;padding:4px 9px;border:1px solid var(--rule);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit}
 #accountProfileCard .auth-preview-control small{font-size:10.5px}
-@media(max-width:760px){#authDlg{width:calc(100vw - 24px);max-height:90dvh}#authDlg .auth-code-row{grid-template-columns:minmax(0,1fr)}#authDlg #authSendCode{width:100%}}
+@media(max-width:760px){#authDlg{width:calc(100vw - 24px);max-height:90dvh}#authDlg .dlg-head{padding:16px 16px 5px}#authDlg .dlg-body{padding:8px 16px 10px}#authDlg .dlg-foot{padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px))}#authDlg .dlg-foot .btn.primary{flex:1}#authDlg .auth-email-row{grid-template-columns:minmax(0,1fr) auto;gap:7px}#authDlg #authSendCode{padding-inline:10px;font-size:13px}}
  #accountDlg .acc-head h2{font-size:21px}
  #accountDlg .acc-body{padding:13px 12px calc(18px + env(safe-area-inset-bottom,0px))}
  #accountDlg .acc-overview{display:none}
@@ -3156,10 +3158,10 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
     <div class="dlg-head"><h2 id="authTitle"></h2><button class="ibtn" type="button" id="authClose" aria-label="Close">×</button></div>
     <div class="dlg-body">
       <p class="sub-hint" id="authIntro"></p>
-      <div class="auth-field" id="authEmailField"><label for="authEmail" id="authEmailLabel"></label><input id="authEmail" type="email" inputmode="email" autocomplete="email" maxlength="254"></div>
-      <div class="auth-field" id="authInviteField"><label for="authInviteCode" id="authInviteLabel"></label><input id="authInviteCode" type="text" autocomplete="off" autocapitalize="characters" maxlength="40"></div>
-      <div class="auth-code-row" id="authCodeField" hidden><div class="auth-field"><label for="authCode" id="authCodeLabel"></label><input id="authCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div><button class="btn" type="button" id="authSendCode"></button></div>
+      <div class="auth-email-row" id="authEmailRow"><div class="auth-field" id="authEmailField"><label for="authEmail" id="authEmailLabel"></label><input id="authEmail" type="email" inputmode="email" autocomplete="email" maxlength="254"></div><button class="btn" type="button" id="authSendCode"></button></div>
+      <div class="auth-code-row" id="authCodeField" hidden><div class="auth-field"><label for="authCode" id="authCodeLabel"></label><input id="authCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div></div>
       <div class="auth-field" id="authNicknameField" hidden><label for="authNickname" id="authNicknameLabel"></label><input id="authNickname" autocomplete="nickname" maxlength="32"></div>
+      <div class="auth-field" id="authInviteField"><label for="authInviteCode" id="authInviteLabel"></label><input id="authInviteCode" type="text" autocomplete="off" autocapitalize="characters" maxlength="40"></div>
       <p class="sub-hint auth-status" id="authStatus" role="status" aria-live="polite"></p>
     </div>
     <div class="dlg-foot">
@@ -12715,8 +12717,8 @@ async function takeInbox(){
 /* ================= account center: local saves, likes, reading progress and existing service shortcuts ================= */
 const accountAuth={user:null,configured:false,inviteRequired:false,ready:false,busy:false,mode:'login',codeSent:false,needsNickname:false,status:'',preview:false,previewRole:'',inviteCode:(new URLSearchParams(location.search).get('invite')||'').slice(0,40)};
 const AUTH_I18N={
- zh:{loginTitle:'邮箱注册 / 登录',loginIntro:'首次验证邮箱会创建账号并设置昵称；邀请码可选。登录后自动加密同步书架。验证码 10 分钟内有效。',loginIntroTest:'内测期间，新账户需要有效邀请码；首次验证邮箱后设置昵称。登录后自动加密同步书架。验证码 10 分钟内有效。',email:'邮箱地址',code:'邮箱验证码',inviteOptional:'邀请码（注册可选）',inviteRequired:'邀请码（内测必填）',nickname:'个人昵称',send:'发送验证码',sendAgain:'重新发送',verify:'验证并登录',saveNickname:'保存昵称',editNickname:'修改昵称',logout:'退出登录',member:'已登录',guest:'本机访客',guestHint:'浏览和本地收藏无需登录。登录后可同步书架，订阅不再受 30 个上限限制。',serviceOff:'登录服务尚未配置，暂时不能发送验证码。',serviceBusy:'账户服务暂时不可用，请稍后重试。',sent:'如果邮箱可用，验证码已发送。',needNickname:'这是新账户，请设置昵称后继续。',updated:'昵称已更新。',loggedOut:'已退出登录。',sending:'正在发送…',checking:'正在验证…',saving:'正在保存…',emailFirst:'请先填写邮箱。',codeFirst:'请填写验证码。',syncPreview:'本地预览不会连接云端同步。',syncStarting:'正在准备自动同步。'},
- en:{loginTitle:'Email sign up / sign in',loginIntro:'First-time verification creates your account; choose a nickname. The invitation code is optional. Your shelf syncs automatically after sign-in. The code expires in 10 minutes.',loginIntroTest:'During the trial, new accounts need a valid invitation code. Verify your email and choose a nickname; your shelf syncs automatically. The code expires in 10 minutes.',email:'Email address',code:'Email code',inviteOptional:'Invitation code (new accounts only)',inviteRequired:'Invitation code (required for trial)',nickname:'Nickname',send:'Send code',sendAgain:'Resend code',verify:'Verify and sign in',saveNickname:'Save nickname',editNickname:'Edit nickname',logout:'Sign out',member:'Signed in',guest:'On this device',guestHint:'Browse and save locally without an account. Sign in to sync your shelf and remove the 30-subscription cap.',serviceOff:'Sign-in is not configured yet, so codes cannot be sent.',serviceBusy:'Account service is temporarily unavailable. Try again shortly.',sent:'If the address can receive mail, a code has been sent.',needNickname:'This is a new account. Choose a nickname to continue.',updated:'Nickname updated.',loggedOut:'You have signed out.',sending:'Sending…',checking:'Checking…',saving:'Saving…',emailFirst:'Enter your email first.',codeFirst:'Enter the code.',syncPreview:'Local preview does not connect to cloud sync.',syncStarting:'Automatic sync is starting.'}
+ zh:{loginTitle:'邮箱注册 / 登录',loginIntro:'输入邮箱获取验证码。首次验证后设置昵称；登录后书架自动加密同步。',loginIntroTest:'输入邮箱获取验证码。首次验证后设置昵称；邀请码仅用于新用户会员活动。',email:'邮箱地址',code:'邮箱验证码',inviteOptional:'邀请码（选填，仅新用户活动）',inviteRequired:'邀请码（内测必填）',nickname:'个人昵称',send:'发送验证码',sendAgain:'重新发送',verify:'验证并登录',saveNickname:'保存昵称',editNickname:'修改昵称',logout:'退出登录',member:'已登录',guest:'本机访客',guestHint:'浏览和本地收藏无需登录。登录后可同步书架，订阅不再受 30 个上限限制。',serviceOff:'登录服务尚未配置，暂时不能发送验证码。',serviceBusy:'账户服务暂时不可用，请稍后重试。',sent:'如果邮箱可用，验证码已发送。',needNickname:'这是新账户，请设置昵称后继续。',updated:'昵称已更新。',loggedOut:'已退出登录。',sending:'正在发送…',checking:'正在验证…',saving:'正在保存…',emailFirst:'请先填写邮箱。',codeFirst:'请填写验证码。',syncPreview:'本地预览不会连接云端同步。',syncStarting:'正在准备自动同步。'},
+ en:{loginTitle:'Email sign up / sign in',loginIntro:'Enter your email to get a verification code. Choose a nickname on first sign-in; your shelf then syncs automatically.',loginIntroTest:'Enter your email to get a verification code. Choose a nickname on first sign-in; invitation codes are only for new-member offers.',email:'Email address',code:'Verification code',inviteOptional:'Invitation code (optional, for new-member offers)',inviteRequired:'Invitation code (required for trial)',nickname:'Nickname',send:'Send code',sendAgain:'Resend code',verify:'Verify and sign in',saveNickname:'Save nickname',editNickname:'Edit nickname',logout:'Sign out',member:'Signed in',guest:'On this device',guestHint:'Browse and save locally without an account. Sign in to sync your shelf and remove the 30-subscription cap.',serviceOff:'Sign-in is not configured yet, so codes cannot be sent.',serviceBusy:'Account service is temporarily unavailable. Try again shortly.',sent:'If the address can receive mail, a code has been sent.',needNickname:'This is a new account. Choose a nickname to continue.',updated:'Nickname updated.',loggedOut:'You have signed out.',sending:'Sending…',checking:'Checking…',saving:'Saving…',emailFirst:'Enter your email first.',codeFirst:'Enter the code.',syncPreview:'Local preview does not connect to cloud sync.',syncStarting:'Automatic sync is starting.'}
 };
 const authT=k=>(AUTH_I18N[state.lang]||AUTH_I18N.zh)[k]||AUTH_I18N.zh[k]||k;
 function authPreviewRoleFromUrl(){
@@ -12794,7 +12796,7 @@ function authDialogRender(){
   $('#authTitle').textContent=login?authT('loginTitle'):authT('editNickname');
   $('#authIntro').textContent=login?(accountAuth.configured?authT(accountAuth.inviteRequired?'loginIntroTest':'loginIntro'):authT('serviceOff')):'';
   $('#authEmailLabel').textContent=authT('email');$('#authCodeLabel').textContent=authT('code');$('#authInviteLabel').textContent=authT(accountAuth.inviteRequired?'inviteRequired':'inviteOptional');$('#authNicknameLabel').textContent=authT('nickname');
-  $('#authEmailField').hidden=!login;$('#authInviteField').hidden=!login;$('#authCodeField').hidden=!login;$('#authCodeField').classList.toggle('code-sent',accountAuth.codeSent);$('#authCode').closest('.auth-field').hidden=!accountAuth.codeSent;$('#authNicknameField').hidden=login?!accountAuth.needsNickname:false;
+  $('#authEmailRow').hidden=!login;$('#authEmailField').hidden=!login;$('#authInviteField').hidden=!login;$('#authCodeField').hidden=!login||!accountAuth.codeSent;$('#authNicknameField').hidden=login?!accountAuth.needsNickname:false;
   if($('#authInviteCode').value!==accountAuth.inviteCode)$('#authInviteCode').value=accountAuth.inviteCode;
   $('#authSendCode').textContent=accountAuth.codeSent?authT('sendAgain'):authT('send');$('#authSendCode').disabled=accountAuth.busy||!accountAuth.configured;
   $('#authVerify').hidden=!login;$('#authVerify').textContent=accountAuth.busy?authT('checking'):authT('verify');$('#authVerify').disabled=accountAuth.busy||!accountAuth.configured||(login&&!accountAuth.codeSent);
