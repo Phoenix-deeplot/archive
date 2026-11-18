@@ -2358,6 +2358,9 @@ body.dir-listen .ctl-box,body.dir-hot .ctl-box,body.dir-audio .ctl-box{display:n
 #authDlg .auth-field label{font-size:13px;font-weight:600}
 #authDlg input{width:100%;min-height:44px;margin:0;padding:9px 11px}
 #authDlg .auth-code-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+#authDlg .auth-code-row:not(.code-sent){grid-template-columns:minmax(0,1fr)}
+#authDlg .dlg-body,#authDlg .auth-field{box-sizing:border-box;width:100%}
+#authDlg input{box-sizing:border-box;width:100%}
 #authDlg .auth-code-row .auth-field{min-width:0}
 #authDlg #authSendCode{min-height:44px;white-space:nowrap}
 #authDlg .auth-status{min-height:1.5em;margin:8px 0 0}
@@ -12791,7 +12794,7 @@ function authDialogRender(){
   $('#authTitle').textContent=login?authT('loginTitle'):authT('editNickname');
   $('#authIntro').textContent=login?(accountAuth.configured?authT(accountAuth.inviteRequired?'loginIntroTest':'loginIntro'):authT('serviceOff')):'';
   $('#authEmailLabel').textContent=authT('email');$('#authCodeLabel').textContent=authT('code');$('#authInviteLabel').textContent=authT(accountAuth.inviteRequired?'inviteRequired':'inviteOptional');$('#authNicknameLabel').textContent=authT('nickname');
-  $('#authEmailField').hidden=!login;$('#authInviteField').hidden=!login;$('#authCodeField').hidden=!login||!accountAuth.codeSent;$('#authNicknameField').hidden=login?!accountAuth.needsNickname:false;
+  $('#authEmailField').hidden=!login;$('#authInviteField').hidden=!login;$('#authCodeField').hidden=!login;$('#authCodeField').classList.toggle('code-sent',accountAuth.codeSent);$('#authCode').closest('.auth-field').hidden=!accountAuth.codeSent;$('#authNicknameField').hidden=login?!accountAuth.needsNickname:false;
   if($('#authInviteCode').value!==accountAuth.inviteCode)$('#authInviteCode').value=accountAuth.inviteCode;
   $('#authSendCode').textContent=accountAuth.codeSent?authT('sendAgain'):authT('send');$('#authSendCode').disabled=accountAuth.busy||!accountAuth.configured;
   $('#authVerify').hidden=!login;$('#authVerify').textContent=accountAuth.busy?authT('checking'):authT('verify');$('#authVerify').disabled=accountAuth.busy||!accountAuth.configured||(login&&!accountAuth.codeSent);
