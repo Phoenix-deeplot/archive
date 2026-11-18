@@ -2380,6 +2380,233 @@ body.dir-listen .ctl-box,body.dir-hot .ctl-box,body.dir-audio .ctl-box{display:n
 }
 @media(max-width:360px){#accountDlg .acc-card{grid-template-columns:66px minmax(0,1fr)}#accountDlg .acc-cover{width:66px;height:70px}#accountDlg .acc-actions button{padding:0 7px}}
 </style>
+<style id="account-center-feedback-style">
+
+/* Account profile is the first, full-width module; avoid cover previews expanding the dialog. */
+#accountDlg .acc-profile-card{display:grid;grid-template-columns:minmax(190px,.75fr) minmax(0,1.25fr);align-items:center;gap:16px;margin-bottom:14px;padding:13px 16px}
+#accountDlg .acc-profile-facts{margin-top:0}
+#accountDlg .acc-cover{position:relative;width:92px;height:82px;min-width:0;max-width:100%;flex:none;overflow:hidden;contain:strict}
+#accountDlg .acc-cover>img{display:block;width:100%;height:100%;max-width:none;max-height:none;object-fit:cover}
+#accountDlg .acc-cover>svg{display:block;width:30px;height:30px;max-width:30px;max-height:30px}
+#subscriptionNav .side-sub-empty{margin:0;padding:7px 10px 10px;color:var(--muted);font-size:11.5px;line-height:1.45}
+@media(max-width:980px){
+ #accountDlg .acc-profile-card{display:block;margin-bottom:9px;padding:9px}
+ #accountDlg .acc-profile-facts{margin-top:7px}
+ #accountDlg .acc-cover{width:64px;height:64px}
+}
+@media(max-width:360px){#accountDlg .acc-cover{width:58px;height:60px}}
+
+
+#subscriptionNav{margin:6px 0 12px;padding-bottom:10px;border-bottom:1px solid var(--rule)}
+#subscriptionNav[hidden]{display:none!important}
+#subscriptionNav>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:35px;padding:0 10px;color:var(--muted);cursor:pointer;list-style:none;font-size:12.5px;font-weight:650}
+#subscriptionNav>summary::-webkit-details-marker{display:none}
+#subscriptionNav>summary:after{content:"⌄";font-size:15px}
+#subscriptionNav[open]>summary:after{content:"⌃"}
+#subscriptionNav>summary small{margin-left:auto;color:var(--muted);font-size:11px;font-weight:400}
+#subscriptionNav .side-sub-list{display:grid;gap:2px}
+#subscriptionNav .side-sub-row{display:flex;align-items:center;gap:2px;min-width:0}
+#subscriptionNav .side-sub-open{display:flex;align-items:center;gap:9px;flex:1;min-width:0;min-height:36px;padding:5px 9px;border:0;border-radius:8px;background:transparent;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
+#subscriptionNav .side-sub-open:hover,#subscriptionNav .side-sub-open[aria-current="true"]{background:var(--surface)}
+#subscriptionNav .side-sub-open[aria-current="true"]{font-weight:650;box-shadow:inset 3px 0 0 var(--accent)}
+#subscriptionNav .side-sub-open .dot{width:8px;height:8px;flex:none;border-radius:50%;background:var(--accent)}
+#subscriptionNav .side-sub-name{overflow:hidden;min-width:0;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+#subscriptionNav .side-sub-count{flex:none;margin-left:auto;color:var(--muted);font-size:11.5px;font-variant-numeric:tabular-nums}
+#subscriptionNav .side-sub-unread{flex:none;min-width:17px;padding:1px 5px;border-radius:99px;background:var(--accent);color:var(--surface);text-align:center;font-size:10px;font-variant-numeric:tabular-nums}
+#subscriptionNav .side-sub-remove{display:grid;place-items:center;flex:none;width:30px;height:32px;border:0;border-radius:7px;background:transparent;color:var(--muted);font:20px/1 var(--sans);cursor:pointer}
+#subscriptionNav .side-sub-remove:hover{background:var(--surface);color:var(--danger)}
+#accountDlg .acc-profile-name{display:block;max-width:100%;overflow:hidden;padding:0;border:0;background:transparent;color:var(--ink);text-align:left;text-overflow:ellipsis;white-space:nowrap;font:700 14px/1.3 var(--sans);cursor:pointer}
+#accountDlg .acc-profile-name:hover{text-decoration:underline;text-decoration-color:var(--muted);text-underline-offset:3px}
+#accountDlg .acc-profile-name:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:3px}
+#accountDlg .acc-name-editor{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:5px;margin-top:5px}
+#accountDlg .acc-name-editor input{min-height:32px;margin:0;padding:4px 7px;font-size:12px}
+#accountDlg .acc-name-editor .btn{min-height:32px;padding:0 8px;font-size:11.5px}
+#accountDlg .acc-member-badge{display:inline-flex;align-self:flex-start;max-width:100%;padding:3px 8px;border:1px solid color-mix(in srgb,var(--accent) 30%,var(--rule));border-radius:999px;background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--accent);font-size:11.5px}
+@media(max-width:980px){
+ #accountDlg .acc-head{padding:calc(19px + env(safe-area-inset-top,0px)) 14px 10px}
+ #accountDlg .acc-head h2{font-size:19px}
+ #accountDlg .acc-body{padding:10px 9px calc(12px + env(safe-area-inset-bottom,0px))}
+ #accountDlg .acc-aside{display:contents}
+ #accountDlg .acc-profile-card{order:0;padding:9px;border-radius:11px}
+ #accountDlg .acc-profile-avatar{width:32px;height:32px;font-size:14px}
+ #accountDlg .acc-profile-top{gap:8px}
+ #accountDlg .acc-profile-copy{gap:1px}
+ #accountDlg .acc-profile-facts{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:7px}
+ #accountDlg .acc-profile-facts>div{gap:2px;padding:5px 6px}
+ #accountDlg .acc-profile-facts small{font-size:9.5px}
+ #accountDlg .acc-profile-facts b{font-size:11px}
+ #accountDlg .acc-member-badge{padding:2px 6px;font-size:10.5px}
+ #accountDlg .acc-auth-note{display:none}
+ #accountDlg .acc-panel{order:1;width:100%;padding:8px;border-radius:11px}
+ #accountDlg .acc-tabs{gap:2px;padding-bottom:5px}
+ #accountDlg .acc-tabs button{min-height:42px;padding:0 10px;font-size:12.5px}
+ #accountDlg .acc-list-head{padding:7px 0 5px}
+ #accountDlg .acc-list-head select{min-height:34px}
+ #accountDlg .acc-card{padding:7px}
+ #accountDlg .acc-main{grid-template-columns:64px minmax(0,1fr);gap:8px}
+ #accountDlg .acc-cover{width:64px;height:64px}
+ #accountDlg .acc-title{font-size:12.5px}
+ #accountDlg .acc-summary{-webkit-line-clamp:1;font-size:11px}
+ #accountDlg .acc-actions button{min-height:34px}
+ #accountDlg .acc-tools-details{order:2}
+ #accountDlg .acc-tools-details .acc-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ #accountDlg .acc-tools-details .acc-shortcuts button{min-height:42px;padding:5px}
+ #accountDlg .acc-tools-details .acc-shortcuts button span,#accountDlg .acc-service-note{display:none}
+}
+@media(max-width:360px){
+ #accountDlg .acc-profile-facts>div{padding:4px}
+ #accountDlg .acc-profile-facts b{font-size:10.5px}
+ #accountDlg .acc-name-editor{grid-template-columns:minmax(0,1fr) auto}
+ #accountDlg .acc-name-editor [data-acc-setting="cancel-nickname"]{grid-column:2}
+ #accountDlg .acc-main{grid-template-columns:58px minmax(0,1fr)}
+ #accountDlg .acc-cover{width:58px;height:60px}
+}
+@media(max-width:980px){
+ body.sh-phone #strip{position:relative;overflow:visible}
+ body.sh-phone #subscriptionNav{display:block;position:relative;flex:none;margin:0;padding:0;border:0}
+ body.sh-phone #subscriptionNav>summary{gap:5px;min-height:40px;padding:6px 9px;border:1px solid var(--rule);border-radius:999px;background:var(--bg);color:var(--ink);font-size:12px;white-space:nowrap}
+ body.sh-phone #subscriptionNav>summary small{font-size:10.5px}
+ body.sh-phone #subscriptionNav .side-sub-list{position:absolute;top:calc(100% + 6px);left:0;z-index:35;width:min(310px,calc(100vw - 28px));max-height:min(55vh,420px);overflow:auto;padding:7px;border:1px solid var(--rule);border-radius:12px;background:var(--bg);box-shadow:0 12px 28px rgba(0,0,0,.22)}
+ body.sh-phone #subscriptionNav .side-sub-empty{padding:10px}
+}
+
+#accountDlg .acc-profile-card{min-width:0;padding:14px;border:1px solid var(--rule);border-radius:14px;background:var(--surface)}
+#accountDlg .acc-profile-top{display:flex;align-items:center;gap:10px;min-width:0}
+#accountDlg .acc-profile-avatar{display:grid;place-items:center;flex:none;width:40px;height:40px;border:1px solid var(--rule);border-radius:50%;background:var(--bg);color:var(--accent);font:700 17px/1 var(--serif)}
+#accountDlg .acc-profile-copy{display:flex;flex:1;flex-direction:column;gap:2px;min-width:0}
+#accountDlg .acc-profile-copy b{overflow:hidden;color:var(--ink);font-size:14px;text-overflow:ellipsis;white-space:nowrap}
+#accountDlg .acc-profile-copy small,#accountDlg .acc-auth-note{color:var(--muted);font-size:11.5px;line-height:1.35}
+#accountDlg .acc-profile-top>.btn{flex:none;min-height:34px;padding:0 9px;font-size:12px}
+#accountDlg .acc-profile-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:12px}
+#accountDlg .acc-profile-facts>div{display:flex;flex-direction:column;gap:3px;min-width:0;padding:8px 9px;border-radius:9px;background:var(--bg)}
+#accountDlg .acc-profile-facts small{color:var(--muted);font-size:10.5px}
+#accountDlg .acc-profile-facts b{overflow:hidden;color:var(--ink);font-size:12px;text-overflow:ellipsis;white-space:nowrap}
+#accountDlg .acc-auth-note{margin:8px 0 0}
+#accountDlg .acc-name-editor{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+#accountDlg .acc-name-editor input{flex:1 1 120px;min-width:0;min-height:38px;margin:0;padding:6px 9px}
+#accountDlg .acc-name-editor .btn{min-height:38px}
+#accountDlg .acc-subscriptions{display:grid;gap:0;padding:0 12px 9px}
+#accountDlg .acc-sub-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--rule)}
+#accountDlg .acc-sub-open{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0;padding:2px 3px;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer}
+#accountDlg .acc-sub-open b{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12.5px}
+#accountDlg .acc-sub-open small{max-width:100%;overflow:hidden;color:var(--muted);text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+#accountDlg .acc-sub-remove{min-height:34px;padding:0 8px;font-size:11px}
+#accountDlg .acc-sub-empty{margin:0;padding:12px 2px;border-top:1px solid var(--rule);color:var(--muted);font-size:12.5px}
+#accountDlg .acc-discover{display:flex;align-items:center;gap:9px;min-height:44px;padding:0 13px;border-color:var(--rule);background:var(--surface);color:var(--ink);text-align:left}
+#accountDlg .acc-discover-star{color:var(--accent);font-size:22px;line-height:1}
+#accountDlg .acc-discover b{font-size:13px}
+#accountDlg .acc-discover-arrow{margin-left:auto;color:var(--muted);font-size:22px;line-height:1}
+#accountDlg .acc-tools-details .acc-aside-card{padding:12px;border:0;border-radius:0;background:transparent}
+#accountDlg .acc-main{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;width:100%;padding:0;border:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer}
+#accountDlg .acc-main:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:9px}
+#accountDlg .acc-card{display:block;padding:9px}
+#accountDlg .acc-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:6px;padding:0}
+#accountDlg .acc-actions:empty{display:none}
+@media(max-width:980px){
+ #accountDlg .acc-body{padding:11px 10px calc(14px + env(safe-area-inset-bottom,0px))}
+ #accountDlg .acc-layout{display:flex;flex-direction:column;gap:9px}
+ #accountDlg .acc-aside{display:contents}
+ #accountDlg .acc-profile-card{order:0;padding:10px;border-radius:12px}
+ #accountDlg .acc-profile-avatar{width:34px;height:34px;font-size:15px}
+ #accountDlg .acc-profile-top{gap:8px}
+ #accountDlg .acc-profile-top>.btn{min-height:34px}
+ #accountDlg .acc-profile-facts{gap:5px;margin-top:8px}
+ #accountDlg .acc-profile-facts>div{padding:6px 7px}
+ #accountDlg .acc-profile-facts small{font-size:10px}
+ #accountDlg .acc-profile-facts b{font-size:11.5px}
+ #accountDlg .acc-auth-note{font-size:10.5px}
+ #accountDlg .acc-panel{order:1;padding:9px}
+ #accountDlg .acc-tabs{padding-bottom:6px}
+ #accountDlg .acc-list-head{padding:8px 0 6px}
+ #accountDlg .acc-card{padding:7px;border-radius:10px}
+ #accountDlg .acc-main{grid-template-columns:68px minmax(0,1fr);gap:9px}
+ #accountDlg .acc-cover{width:68px;height:68px}
+ #accountDlg .acc-title{font-size:13px;line-height:1.35}
+ #accountDlg .acc-summary{-webkit-line-clamp:1}
+ #accountDlg .acc-actions{margin-top:4px}
+ #accountDlg .acc-actions button{min-height:34px}
+ #accountDlg .acc-sub-details{order:2}
+ #accountDlg .acc-discover{order:3;min-height:42px}
+ #accountDlg .acc-tools-details{order:4}
+ #accountDlg .acc-tools-details .acc-aside-card{padding:8px}
+ #accountDlg .acc-tools-details .acc-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ #accountDlg .acc-tools-details .acc-shortcuts button{align-items:center;justify-content:center;min-height:40px;padding:6px;text-align:center}
+ #accountDlg .acc-tools-details .acc-shortcuts button b{font-size:11px;line-height:1.2}
+ #accountDlg .acc-tools-details .acc-shortcuts button span,#accountDlg .acc-service-note{display:none}
+ #accountDlg .acc-subscriptions{padding-right:9px;padding-left:9px}
+ #accountDlg .acc-sub-row{gap:6px}
+ #accountDlg .acc-sub-open b{font-size:12px}
+ #accountDlg .acc-sub-open small{font-size:10.5px}
+ #accountDlg .acc-sub-remove{min-height:36px;padding:0 7px}
+}
+@media(max-width:360px){
+ #accountDlg .acc-profile-facts{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #accountDlg .acc-profile-top>.btn{padding:0 7px;font-size:11px}
+ #accountDlg .acc-main{grid-template-columns:60px minmax(0,1fr)}
+ #accountDlg .acc-cover{width:60px;height:64px}
+ #accountDlg .acc-sub-remove{font-size:10px}
+}
+</style>
+<style id="account-center-fixed-panel-style">
+#accountDlg.account-dlg{width:min(960px,calc(100vw - 40px));height:min(820px,calc(100dvh - 36px));max-height:none;margin:auto;overflow:hidden}
+#accountDlg .acc-shell{height:100%;max-height:none;min-height:0}
+#accountDlg .acc-head{flex:none}
+#accountDlg .acc-body{flex:1;min-height:0;display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:10px;overflow:hidden;padding:12px 18px 16px}
+#accountDlg .acc-profile-card{min-width:0;margin:0;padding:11px 14px}
+#accountDlg .acc-tools-details{min-width:0;flex:none}
+#accountDlg .acc-tools-details summary{min-height:40px}
+#accountDlg .acc-tools-details .acc-aside-card{padding:10px 12px}
+#accountDlg .acc-panel{display:flex;flex-direction:column;min-width:0;min-height:0;overflow:hidden;padding:12px}
+#accountDlg .acc-tabs{flex:none}
+#accountDlg .acc-list-head{flex:none;min-height:38px;padding:7px 0;gap:10px}
+#accountDlg .acc-list-head h3{flex:none}
+#accountDlg .acc-type-filters{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:5px;max-width:78%;min-width:0}
+#accountDlg .acc-type-filters[hidden]{display:none!important}
+#accountDlg .acc-type-chip{display:inline-flex;flex:none;align-items:center;gap:5px;min-height:29px;padding:2px 9px;border:1px solid var(--rule);border-radius:999px;background:var(--bg);color:var(--muted);font:inherit;font-size:11.5px;white-space:nowrap;cursor:pointer}
+#accountDlg .acc-type-chip span{font-size:10.5px;font-variant-numeric:tabular-nums;opacity:.75}
+#accountDlg .acc-type-chip[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--ink)}
+#accountDlg .acc-list{display:grid;flex:1;grid-auto-rows:max-content;align-content:start;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;padding:0 4px 2px 0;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--muted) 34%,transparent) transparent}
+#accountDlg .acc-list::-webkit-scrollbar{width:6px}
+#accountDlg .acc-list::-webkit-scrollbar-track{background:transparent}
+#accountDlg .acc-list::-webkit-scrollbar-thumb{border:2px solid transparent;border-radius:99px;background:color-mix(in srgb,var(--muted) 34%,transparent);background-clip:padding-box}
+#accountDlg .acc-list::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--muted) 55%,transparent);background-clip:padding-box}
+@media(max-width:980px){
+ #accountDlg.account-dlg{inset:auto 0 0;width:100vw;height:min(92dvh,860px);max-height:92dvh;margin:0;border-radius:20px 20px 0 0}
+ #accountDlg .acc-shell{height:100%;max-height:none}
+ #accountDlg .acc-head{position:relative;top:auto;flex:none;padding:calc(19px + env(safe-area-inset-top,0px)) 14px 10px}
+ #accountDlg .acc-body{grid-template-rows:auto auto minmax(0,1fr);gap:7px;padding:8px 9px calc(10px + env(safe-area-inset-bottom,0px))}
+ #accountDlg .acc-profile-card{display:block;margin:0;padding:9px;border-radius:11px}
+ #accountDlg .acc-profile-facts{margin-top:7px}
+ #accountDlg .acc-tools-details summary{min-height:38px;padding:0 11px}
+ #accountDlg .acc-tools-details .acc-aside-card{padding:7px 9px}
+ #accountDlg .acc-tools-details .acc-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+ #accountDlg .acc-tools-details .acc-shortcuts button{align-items:center;justify-content:center;min-height:40px;padding:5px;text-align:center}
+ #accountDlg .acc-tools-details .acc-shortcuts button b{font-size:10.5px;line-height:1.2}
+ #accountDlg .acc-tools-details .acc-shortcuts button span,#accountDlg .acc-service-note{display:none}
+ #accountDlg .acc-panel{padding:8px;border-radius:11px}
+ #accountDlg .acc-tabs{gap:2px;padding-bottom:5px}
+ #accountDlg .acc-tabs button{min-height:40px;padding:0 10px;font-size:12px}
+ #accountDlg .acc-list-head{min-height:34px;padding:5px 0}
+ #accountDlg .acc-type-filters{justify-content:flex-start;flex-wrap:nowrap;max-width:100%;overflow-x:auto;padding:1px 0;scrollbar-width:none}
+ #accountDlg .acc-type-filters::-webkit-scrollbar{display:none}
+ #accountDlg .acc-type-chip{min-height:30px;padding:2px 8px;font-size:11px}
+ #accountDlg .acc-list{padding-right:2px;scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--muted) 24%,transparent) transparent}
+ #accountDlg .acc-list::-webkit-scrollbar{width:3px}
+ #accountDlg .acc-list::-webkit-scrollbar-thumb{border-width:1px;background:color-mix(in srgb,var(--muted) 24%,transparent);background-clip:padding-box}
+}
+</style>
+<style id="account-center-mobile-order-fix">
+html.account-modal-open{overflow:hidden}
+#accountDlg .acc-list{scrollbar-color:color-mix(in srgb,var(--muted) 18%,transparent) transparent}
+#accountDlg .acc-list::-webkit-scrollbar{width:4px}
+#accountDlg .acc-list::-webkit-scrollbar-thumb{border:1px solid transparent;border-radius:99px;background:color-mix(in srgb,var(--muted) 20%,transparent);background-clip:padding-box}
+@media(max-width:980px){
+ #accountDlg .acc-profile-card,#accountDlg .acc-tools-details,#accountDlg .acc-panel{order:0}
+ #accountDlg .acc-list{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--muted) 14%,transparent) transparent}
+ #accountDlg .acc-list::-webkit-scrollbar{width:2px}
+ #accountDlg .acc-list::-webkit-scrollbar-thumb{border-width:0;background:color-mix(in srgb,var(--muted) 16%,transparent)}
+}
+</style>
 </head>
 <script defer src="/_vercel/insights/script.js"></script>
 <body>
@@ -2408,6 +2635,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
     </div>
     <div class="side-scroll">
       <nav class="col-nav" id="colNav" aria-label="Collections" hidden></nav>
+      <details class="side-subs" id="subscriptionNav" hidden><summary><span id="sideSubsTitle">已订阅</span><small id="sideSubsCount"></small></summary><div class="side-sub-list" id="sideSubsList"></div></details>
       <nav class="cats" id="cats" aria-label="Categories"></nav>
       <p class="dir-label"><span id="dirLabel"></span><span id="dirCount"></span></p>
       <div class="dir" id="dir"></div>
@@ -2864,29 +3092,41 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
 <dialog id="accountDlg" class="account-dlg" aria-labelledby="accountTitle">
   <div class="acc-shell">
     <header class="acc-head">
-      <div><h2 id="accountTitle">个人空间</h2><p class="acc-subtitle" id="accountSubtitle"></p></div>
+      <div><h2 id="accountTitle">用户资料</h2></div>
       <button class="ibtn acc-close" type="button" id="accountClose" aria-label="关闭"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </header>
     <div class="acc-body">
-      <div class="acc-overview" id="accountOverview" aria-live="polite"></div>
-      <div class="acc-layout">
-        <section class="acc-panel" aria-label="个人内容">
-          <div class="acc-tabs" id="accountTabs" role="tablist"></div>
-          <div class="acc-list-head"><h3 id="accountListTitle"></h3><select id="accountTypeFilter" aria-label="内容类型"></select></div>
-          <div class="acc-list" id="accountItems" role="tabpanel"></div>
-        </section>
-        <aside class="acc-aside">
-          <details class="acc-details" id="accountNoticeDetails">
-            <summary><span id="accountNoticeTitle">订阅更新</span><small id="accountNoticeCount"></small></summary>
-            <div class="acc-notices" id="accountNotices"></div>
-          </details>
-          <section class="acc-aside-card">
-            <h3 id="accountToolsTitle"></h3>
-            <div class="acc-shortcuts" id="accountShortcuts"></div>
-            <p class="acc-service-note" id="accountServiceNote"></p>
-          </section>
-        </aside>
-      </div>
+      <section class="acc-profile-card" id="accountProfileCard" aria-label="User profile">
+                  <div class="acc-profile-top">
+                    <span class="acc-profile-avatar" id="accountProfileAvatar" aria-hidden="true">树</span>
+                    <span class="acc-profile-copy">
+                      <button class="acc-profile-name" id="accountProfileName" type="button" data-acc-setting="edit-nickname">本机访客</button>
+                      <small id="accountProfileNote"></small>
+                      <span class="acc-name-editor" id="accountNicknameEditor" hidden>
+                        <input id="accountNicknameInput" type="text" maxlength="30" autocomplete="nickname">
+                        <button class="btn primary" type="button" data-acc-setting="save-nickname">保存</button>
+                        <button class="btn" type="button" data-acc-setting="cancel-nickname">取消</button>
+                      </span>
+                    </span>
+                  </div>
+                  <div class="acc-profile-facts">
+                    <div><small id="accountMemberLabel">会员</small><b class="acc-member-badge" id="accountMemberStatus">访客</b></div>
+                    <div><small id="accountEmailLabel">邮箱</small><b id="accountEmailStatus">未登录</b></div>
+                    <div><small id="accountSyncLabel">同步</small><b id="accountSyncStatus">未开启</b></div>
+                  </div>
+                </section>
+      <details class="acc-details acc-tools-details" id="accountToolsDetails">
+        <summary><span id="accountToolsTitle">设置与数据</span></summary>
+        <div class="acc-aside-card">
+          <div class="acc-shortcuts" id="accountShortcuts"></div>
+          <p class="acc-service-note" id="accountServiceNote"></p>
+        </div>
+      </details>
+      <section class="acc-panel" aria-label="个人内容">
+        <div class="acc-tabs" id="accountTabs" role="tablist"></div>
+        <div class="acc-list-head"><h3 id="accountListTitle"></h3><div class="acc-type-filters" id="accountTypeFilters" role="group" aria-label="内容类型" hidden></div></div>
+        <div class="acc-list" id="accountItems" role="tabpanel"></div>
+      </section>
     </div>
   </div>
 </dialog>
@@ -4111,7 +4351,31 @@ function addCollection(name){
   state.cols.push({id, name:String(name||'').trim().slice(0,40)||t('colDefaultName'), at:Date.now()}); saveCols(); return id;
 }
 const nameTaken = (name, except) => state.cols.some(c=>c.id!==except && c.name.trim().toLowerCase()===String(name).trim().toLowerCase());
+function renderSideSubscriptions(){
+  const root=$('#subscriptionNav'), rows=subCols(); if(!root) return;
+  root.hidden=dirOn();
+  $('#sideSubsTitle').textContent=accT('subscriptions');$('#sideSubsCount').textContent=rows.length;
+  $('#sideSubsList').innerHTML=rows.length?rows.map(c=>{
+    const items=state.items.filter(x=>x.source==='local'&&x.collection===c.id), unread=items.filter(x=>x.unread).length;
+    const count=items.length;
+    return '<div class="side-sub-row"><button class="side-sub-open" type="button" data-side-sub-open="'+esc(c.id)+'" aria-current="'+(state.col===c.id)+'"><span class="dot"></span><span class="side-sub-name">'+esc(c.name)+'</span><span class="side-sub-count">'+count+'</span>'+(unread?'<span class="side-sub-unread">'+unread+'</span>':'')+'</button><button class="side-sub-remove" type="button" data-side-sub-remove="'+esc(c.id)+'" aria-label="'+esc(accT('subscriptionsRemove'))+'" title="'+esc(accT('subscriptionsRemove'))+'">&times;</button></div>';
+  }).join(''):'<p class="side-sub-empty">'+esc(accT('subscriptionsEmpty'))+'</p>';
+}
+async function unsubscribeFeedCollection(id){
+  const c=colById(id);if(!c||!c.feed)return;
+  const mine=state.items.filter(x=>x.source==='local'&&x.collection===id);
+  if(!confirm(t('feedAsk',c.name,mine.length)))return;
+  try{for(const it of mine)await idb.del(it.id);}catch(err){toast(t('saveFail')+err.message);return;}
+  state.items=state.items.filter(x=>!mine.includes(x));state.cols=state.cols.filter(x=>x.id!==id);saveCols();
+  if(state.col===id){state.col='all';LS.set('col','all');}
+  toast(t('feedUnsubbed'));render();
+}
+$('#subscriptionNav').addEventListener('click',e=>{
+  const open=e.target.closest('[data-side-sub-open]');if(open){$('#subscriptionNav').open=false;pickCollection(open.dataset.sideSubOpen);document.body.classList.remove('drawer');return;}
+  const remove=e.target.closest('[data-side-sub-remove]');if(remove)unsubscribeFeedCollection(remove.dataset.sideSubRemove);
+});
 function renderCols(){
+  renderSideSubscriptions();
   const hasLocal=state.items.some(x=>x.source==='local'), hasFolder=state.items.some(x=>x.source==='folder'), hasSite=state.items.some(x=>x.source==='static'||x.source==='server');
   const loose=state.items.filter(x=>x.source==='local' && !x.collection).length;
   const show = state.cols.length>0 || hasLocal || hasFolder;                                // nobody who only reads the site's books needs a switcher
@@ -4125,8 +4389,9 @@ function renderCols(){
   if(!opts.some(o=>o[0]===state.col)){ state.col='all'; LS.set('col','all'); }
   const subs=subCols().length; $('#colRefresh').hidden=!subs;
   $('#colSelect').innerHTML=opts.map(([v,name,c,u])=>`<option value="${esc(v)}"${v===state.col?' selected':''}>${esc(name)} (${c}${u?' · '+esc(t('feedNewN',u)):''})</option>`).join('');
+  const sideOpts=opts.filter(([v])=>!state.cols.some(c=>c.id===v&&c.feed));
   $('#colNav').innerHTML=`<p class="dir-label"><span>${esc(t('colLabel'))}</span><span>${subs?`<button class="link-btn" type="button" data-colrefresh>${esc(t('feedRefresh'))}</button>`:''}<button class="link-btn" type="button" data-colmanage>${esc(t('colManage'))}</button></span></p>`
-    + opts.map(([v,name,c,u])=>`<button class="cat-btn" type="button" data-colnav="${esc(v)}" aria-current="${v===state.col}"><span class="dot"></span><span>${esc(name)}</span><span class="n">${c}</span>${u?`<em class="new" title="${esc(t('feedNewN',u))}">${u}</em>`:''}</button>`).join('');
+    + sideOpts.map(([v,name,c,u])=>`<button class="cat-btn" type="button" data-colnav="${esc(v)}" aria-current="${v===state.col}"><span class="dot"></span><span>${esc(name)}</span><span class="n">${c}</span>${u?`<em class="new" title="${esc(t('feedNewN',u))}">${u}</em>`:''}</button>`).join('');
 }
 function pickCollection(v){ state.col=v; LS.set('col',state.col); render(); window.scrollTo({top:0}); }
 $('#colSelect').addEventListener('change',e=>pickCollection(e.target.value));
@@ -4938,7 +5203,7 @@ function render(){
   $('#noteBtn').hidden=dirMode; $('#noteFab').hidden=dirMode && shellSel()!=='2';          // (the new shell writes a note from both spaces)
   const addTxt=t(dirMode?'submit':'add'); $('#addLbl').textContent=addTxt; $('#addBtn').title=addTxt; $('#addBtn').setAttribute('aria-label',addTxt);
   syncSubscribe();
-  if(dirMode){ document.body.classList.remove('in-reco'); $('#shelfTypeFilters').hidden=true; $('#colRow').hidden=true; $('#colNav').hidden=true; $('#recoPane').hidden=true; $('#recoBanner').hidden=true; renderDir(); updNoteSync(); renderPublicAd(); syncReader(); poolHitsSync(); return; }
+  if(dirMode){ document.body.classList.remove('in-reco'); $('#shelfTypeFilters').hidden=true; $('#colRow').hidden=true; $('#colNav').hidden=true; $('#subscriptionNav').hidden=true; $('#recoPane').hidden=true; $('#recoBanner').hidden=true; renderDir(); updNoteSync(); renderPublicAd(); syncReader(); poolHitsSync(); return; }
   renderPublicAd(); document.documentElement.classList.remove('ptr');
   $('#moreRow').hidden=true; $('#dirLabel').textContent=t('dir'); $('#dirBar').hidden=true; document.body.classList.remove('dir-discover','dir-hot','dir-listen','dir-audio','dir-watch','dir-books','dir-gallery','gl-mature'); $('#dirReco').hidden=true; $('#dirReco').innerHTML='';          // (the directory's home page is made again when it is shown: its cards must not linger behind the shelf)
 
@@ -12207,6 +12472,7 @@ function shLayout(){
   const fold=on && !phone && b.classList.contains('side-off') && dirOn();          // (the side list is hidden in the public space: its sections go to the top bar)
   shMove($('#cats'), phone ? $('#stripIn') : fold ? $('#topTabs') : $('.side-scroll'), phone ? $('#colChip') : fold ? null : lab);
   shMove($('#colNav'), phone ? $('#colPop') : $('.side-scroll'), phone ? null : $('#cats'));
+  shMove($('#subscriptionNav'), phone ? $('#strip') : $('.side-scroll'), phone ? $('#stripIn') : $('#cats'));
   { const seg=$('#langBtn').parentElement, folded=on && !phone && b.classList.contains('side-off');          // (the side list is folded: its language switch has no place there, it goes to the bar, before the buttons at the far end, and back when the list is shown)
     if(folded) shMove(seg, $('header.top'), $('header.top > .toolbar')); else shMove(seg, $('#themeBtn').parentElement, $('#themeBtn'));
     const hd=$('header.top'), tt=$('#themeTop'), at=folded ? $('header.top > .toolbar') : $('#setBtn');          // (and its theme switch: the icon of the phone, after the language; its tip says the theme that is on and the tap goes round the three)
@@ -12377,18 +12643,26 @@ async function takeInbox(){
 
 /* ================= account center: local saves, likes, reading progress and existing service shortcuts ================= */
 const ACC_I18N={
- zh:{open:'个人空间',title:'个人空间',subtitle:'当前设备上的收藏、阅读进度和订阅更新。开启同步后可在设备间使用。',local:'本机资料',saved:'收藏',liked:'喜欢',continue:'继续阅读',unread:'未读更新',allTypes:'全部类型',emptySaved:'还没有收藏内容。浏览卡片时点星标即可收藏。',emptyLiked:'喜欢的内容会显示在这里。',emptyContinue:'有阅读进度的书籍和文章会显示在这里。',all:'全部',book:'书籍 / PDF',article:'文章 / 笔记',audio:'音频',video:'视频',web:'网页',image:'图集',remove:'取消收藏',openItem:'打开',readItem:'继续阅读',playItem:'播放',noticeTitle:'订阅更新',noneUnread:'目前没有未读订阅。',tools:'偏好与帮助',sync:'同步设置',syncOn:'已开启',syncOff:'未开启',theme:'主题',lang:'界面语言',feedback:'意见反馈',feedbackOff:'暂不可用',feedbackReady:'告诉我们你的想法',backup:'备份与恢复',backupHint:'导出或恢复本机数据',folder:'连接文件夹',folderConnected:'文件夹已连接',folderHint:'连接本机文件夹以管理资料',folderUnavailable:'当前浏览器不支持',deviceOnly:'内容保存在当前浏览器；可在同步设置中连接其他设备。',syncStatusOn:'同步已开启，可管理设备与同步码。',langAuto:'跟随系统',zhLang:'中文',enLang:'English',light:'浅色',dark:'深色',cloud:'云红',autoTheme:'自动',noticeFrom:'订阅',progress:'已读',feedbackUnavailable:'反馈服务暂不可用。',syncUnavailable:'同步服务暂不可用。'},
- en:{open:'My space',title:'My space',subtitle:'Your saved items, reading progress and subscription updates on this device. Sync can connect your devices.',local:'On this device',saved:'Saved',liked:'Liked',continue:'Continue reading',unread:'Unread updates',allTypes:'All types',emptySaved:'Nothing saved yet. Tap the star on a card to save it.',emptyLiked:'Items you like will appear here.',emptyContinue:'Books and articles with reading progress will appear here.',all:'All',book:'Books / PDF',article:'Articles / Notes',audio:'Audio',video:'Video',web:'Web pages',image:'Galleries',remove:'Remove save',openItem:'Open',readItem:'Continue',playItem:'Play',noticeTitle:'Subscription updates',noneUnread:'No unread subscription items.',tools:'Preferences & help',sync:'Sync settings',syncOn:'On',syncOff:'Off',theme:'Theme',lang:'Interface language',feedback:'Feedback',feedbackOff:'Unavailable',feedbackReady:'Share an idea',backup:'Back up & restore',backupHint:'Export or restore this device',folder:'Connect a folder',folderConnected:'Folder connected',folderHint:'Use a folder on this device',folderUnavailable:'Not supported in this browser',deviceOnly:'Items stay in this browser. Use Sync settings to connect another device.',syncStatusOn:'Sync is on. Manage your devices and sync code.',langAuto:'Follow system',zhLang:'中文',enLang:'English',light:'Light',dark:'Dark',cloud:'Cloud red',autoTheme:'Auto',noticeFrom:'Subscription',progress:'Read',feedbackUnavailable:'Feedback is temporarily unavailable.',syncUnavailable:'Sync is temporarily unavailable.'}
+ zh:{open:'个人空间',title:'用户资料',profileTitle:'用户资料',subtitle:'',profileHint:'点击昵称编辑',nicknameSaved:'昵称已保存',nicknamePlaceholder:'输入昵称',profileGuest:'本机访客',profileMember:'会员状态',profileEmail:'邮箱',profileSync:'同步状态',profileGuestTier:'访客',profileNoEmail:'未登录',profileEdit:'编辑昵称',profileSave:'保存',profileCancel:'取消',profileAuthOff:'邮箱登录与会员服务尚未接入。',profileLocal:'本机资料',subscriptions:'已订阅',subscriptionsCount:n=>n+' 个节目',subItems:(n,u)=>n+' 篇'+(u?' · '+u+' 条未读':''),subscriptionsEmpty:'还没有订阅节目。',subscriptionsRemove:'取消订阅',discoverSubscriptions:'发现订阅',local:'本机资料',saved:'收藏',liked:'喜欢',continue:'继续阅读',unread:'未读更新',allTypes:'全部类型',emptySaved:'还没有收藏内容。在公共空间的卡片上点书签，可保存到我的书架。',emptyLiked:'喜欢的内容会显示在这里。',emptyContinue:'有阅读进度的书籍和文章会显示在这里。',all:'全部',book:'书籍 / PDF',article:'文章 / 笔记',audio:'音频',video:'视频',web:'网页',image:'图集',remove:'取消收藏',openItem:'打开',readItem:'继续阅读',playItem:'播放',noticeTitle:'订阅更新',noneUnread:'目前没有未读订阅。',tools:'设置与数据',sync:'同步设置',syncOn:'已开启',syncOff:'未开启',theme:'主题',lang:'界面语言',feedback:'意见反馈',feedbackOff:'暂不可用',feedbackReady:'告诉我们你的想法',backup:'备份与恢复',backupHint:'导出或恢复本机数据',folder:'连接文件夹',folderConnected:'文件夹已连接',folderHint:'连接本机文件夹以管理资料',folderUnavailable:'当前浏览器不支持',deviceOnly:'内容保存在当前浏览器；可在同步设置中连接其他设备。',syncStatusOn:'同步已开启，可管理设备与同步码。',langAuto:'跟随系统',zhLang:'中文',enLang:'English',light:'浅色',dark:'深色',cloud:'云红',autoTheme:'自动',noticeFrom:'订阅',progress:'已读',feedbackUnavailable:'反馈服务暂不可用。',syncUnavailable:'同步服务暂不可用。'},
+ en:{open:'My space',title:'User profile',profileTitle:'User profile',subtitle:'',profileHint:'Tap your name to edit',nicknameSaved:'Nickname saved',nicknamePlaceholder:'Enter a nickname',profileGuest:'Guest on this device',profileMember:'Membership',profileEmail:'Email',profileSync:'Sync status',profileGuestTier:'Guest',profileNoEmail:'Not signed in',profileEdit:'Edit nickname',profileSave:'Save',profileCancel:'Cancel',profileAuthOff:'Email sign-in and membership service are not connected.',profileLocal:'On this device',subscriptions:'Following',subscriptionsCount:n=>n+' subscriptions',subItems:(n,u)=>n+' items'+(u?' · '+u+' new':''),subscriptionsEmpty:'No subscriptions yet.',subscriptionsRemove:'Unsubscribe',discoverSubscriptions:'Discover subscriptions',local:'On this device',saved:'Saved',liked:'Liked',continue:'Continue reading',unread:'Unread updates',allTypes:'All types',emptySaved:'Nothing saved yet. Tap the bookmark on a public-space card to save it to My shelf.',emptyLiked:'Items you like will appear here.',emptyContinue:'Books and articles with reading progress will appear here.',all:'All',book:'Books / PDF',article:'Articles / Notes',audio:'Audio',video:'Video',web:'Web pages',image:'Galleries',remove:'Remove save',openItem:'Open',readItem:'Continue',playItem:'Play',noticeTitle:'Subscription updates',noneUnread:'No unread subscription items.',tools:'Settings & data',sync:'Sync settings',syncOn:'On',syncOff:'Off',theme:'Theme',lang:'Interface language',feedback:'Feedback',feedbackOff:'Unavailable',feedbackReady:'Share an idea',backup:'Back up & restore',backupHint:'Export or restore this device',folder:'Connect a folder',folderConnected:'Folder connected',folderHint:'Use a folder on this device',folderUnavailable:'Not supported in this browser',deviceOnly:'Items stay in this browser. Use Sync settings to connect another device.',syncStatusOn:'Sync is on. Manage your devices and sync code.',langAuto:'Follow system',zhLang:'中文',enLang:'English',light:'Light',dark:'Dark',cloud:'Cloud red',autoTheme:'Auto',noticeFrom:'Subscription',progress:'Read',feedbackUnavailable:'Feedback is temporarily unavailable.',syncUnavailable:'Sync is temporarily unavailable.'}
 };
 const accT=k=>(ACC_I18N[state.lang]||ACC_I18N.zh)[k]||ACC_I18N.zh[k]||k;
-let accountTab='saved', accountType='all';
+let accountTab='saved', accountType='all', accountNameEditing=false;
 function accountSavedItems(){
- return state.items.filter(it=>!isHidden(it)&&it.category!=='featured'&&(((state.flags[it.id]||{}).featured===true)||(it.source!=='static'&&it.featured===true)))
+ return state.items.filter(it=>it.source==='local'&&String(it.id||'').startsWith('local:link:')&&!isHidden(it))
   .sort((a,b)=>(state.lastRead[b.id]||b.added||0)-(state.lastRead[a.id]||a.added||0));
 }
 function accountContinueItems(){
- return state.items.map(it=>({it:it,pct:Math.round((state.progress[it.id]||{}).pct||0),at:(state.lastRead[it.id]||((state.progress[it.id]||{}).at)||0)}))
-  .filter(x=>!isHidden(x.it)&&x.pct>0&&x.pct<100).sort((a,b)=>b.at-a.at).slice(0,40);
+ const rows=state.items.map(it=>({it:it,source:'shelf',id:it.id,pct:Math.round((state.progress[it.id]||{}).pct||0),at:(state.lastRead[it.id]||((state.progress[it.id]||{}).at)||0)}))
+  .filter(x=>!isHidden(x.it)&&x.pct>0&&x.pct<100);
+ const known=new Set(state.items.map(it=>it.id));
+ for(const d of state.dirData&&Array.isArray(state.dirData.items)?state.dirData.items:[]){
+  const ch=bookChs(d);if(!ch||known.has(d.id)||isHidden(d))continue;
+  const p=bookPlace(d.id);if(!p.known)continue;
+  const i=Math.max(0,Math.min(ch.n.length-1,p.i));
+  rows.push({it:d,source:'directory-book',id:d.id,pct:bookOverall(d.id,ch),at:p.at,chapter:chLabel(ch,i)});
+ }
+ return rows.sort((a,b)=>b.at-a.at).slice(0,40);
 }
 function accountDirKind(it){
  const k=String(it&&it.type||'').toLowerCase();
@@ -12406,49 +12680,64 @@ function accountLikedItems(){
  if(state.dirData&&Array.isArray(state.dirData.items))state.dirData.items.forEach(x=>{if(state.vote[x.id]===1)rows.push({key:'dir:'+x.id,source:'directory',id:x.id,kind:accountDirKind(x),title:x.title||x.id,summary:x.summary||'',cover:x.image||'',url:x.url||'',payload:x,at:0});});
  return rows.sort((a,b)=>b.at-a.at);
 }
-function accountEntryType(x){if(x.source==='shelf'){const k=shelfMediaFilterKey(x.item);return k==='note'?'article':k==='pdf'?'book':k;}return x.source==='directory'?accountDirKind(x.payload):(x.kind||'web');}
+function accountEntryType(x){let k=x.source==='shelf'?shelfMediaFilterKey(x.item):x.source==='directory-book'?'book':x.source==='directory'?accountDirKind(x.payload):(x.kind||'web');return ({note:'article',pdf:'book',epub:'book',gallery:'image'}[k]||k);}
 function accountKindLabel(k){
  const keys={book:'book',pdf:'book',epub:'book',article:'article',note:'article',audio:'audio',video:'video',web:'web',image:'image',gallery:'image'};
  return accT(keys[k]||'article');
 }
 function accountEntries(tab){
  if(tab==='saved')return accountSavedItems().map(it=>({key:it.id,source:'shelf',id:it.id,item:it,kind:shelfMediaFilterKey(it),title:it.title||it.id,summary:shelfCardSummary(it)||it.summary||'',at:state.lastRead[it.id]||it.added||0}));
- if(tab==='continue')return accountContinueItems().map(x=>({key:x.it.id,source:'shelf',id:x.it.id,item:x.it,kind:shelfMediaFilterKey(x.it),title:x.it.title||x.it.id,summary:shelfCardSummary(x.it)||x.it.summary||'',pct:x.pct,at:x.at}));
+ if(tab==='continue')return accountContinueItems().map(x=>x.source==='directory-book'
+  ? {key:'bk:'+x.id,source:'directory-book',id:x.id,item:x.it,kind:'book',title:x.it.title||x.id,summary:x.chapter||x.it.author||'',pct:x.pct,at:x.at}
+  : {key:x.it.id,source:'shelf',id:x.it.id,item:x.it,kind:shelfMediaFilterKey(x.it),title:x.it.title||x.it.id,summary:shelfCardSummary(x.it)||x.it.summary||'',pct:x.pct,at:x.at});
  return accountLikedItems();
 }
 function accountCard(x){
  let cover='';
- if(x.source==='shelf')cover=coverHTML(x.item,false,shelfMediaOf(x.item));
- else if(x.source==='song'||x.source==='gallery'||x.cover){
+ if(x.source==='shelf'){const src=String(x.item&&(x.item.image||x.item.cover)||'');cover=/^https?:\/\//i.test(src)?'<img src="'+esc(src)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':ICON.bookmark;}
+ else if(x.source==='directory-book'){
+  const src=String(x.item&&x.item.image||'');
+  cover=/^https:/i.test(src)?'<img src="'+esc(src)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14v15H5zM8 8h8M8 11h8M8 14h6"/></svg>';
+ }else if(x.source==='song'||x.source==='gallery'||x.cover){
   const src=String(x.cover||'');
   cover=/^https:/i.test(src)?'<img src="'+esc(src)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9 16V7l7-2v9M9 10l7-2"/></svg>';
  }else cover='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v13H4zM7 15l3.2-3.4 2.4 2.3 2.2-2.1 3.2 3.2"/><circle cx="9" cy="9" r="1"/></svg>';
  const kind=accountKindLabel(accountEntryType(x)),summary=String(x.summary||'').trim();
  const progress=x.pct?'<span class="acc-progress" aria-label="'+x.pct+'%"><i style="width:'+Math.max(0,Math.min(100,x.pct))+'%"></i></span>':'';
- const action=x.source==='song'?'play':x.source==='gallery'?'gallery':x.source==='directory'?'directory':'open';
- const cta=x.source==='song'?accT('playItem'):x.source==='shelf'&&x.pct?accT('readItem'):accT('openItem');
- const remove=x.source==='shelf'&&accountTab==='saved'?'<button class="btn" type="button" data-acc-action="unsave" data-acc-id="'+esc(x.id)+'">'+accT('remove')+'</button>':'';
- return '<article class="acc-card"><div class="acc-cover">'+cover+'</div><div class="acc-info"><p class="acc-meta"><span class="acc-kind">'+esc(kind)+'</span></p><h4 class="acc-title">'+esc(x.title)+'</h4>'+(summary?'<p class="acc-summary">'+esc(summary)+'</p>':'')+progress+'<div class="acc-actions"><button class="btn primary" type="button" data-acc-action="'+action+'" data-acc-id="'+esc(x.id)+'">'+cta+'</button>'+remove+'</div></div></article>';
+ const action=x.source==='song'?'play':x.source==='gallery'?'gallery':x.source==='directory'?'directory':x.source==='directory-book'?'book':'open';
+ const cta=x.source==='song'?accT('playItem'):x.pct?accT('readItem'):accT('openItem');
+ const remove=x.source==='shelf'&&accountTab==='saved'?'<button class="btn" type="button" data-acc-action="unsave" data-acc-id="'+esc(x.id)+'">'+ICON.bookmark+accT('remove')+'</button>':'';
+ const coverBlock='<div class="acc-cover">'+cover+'</div>';
+ const info='<div class="acc-info"><p class="acc-meta"><span class="acc-kind">'+esc(kind)+'</span></p><h4 class="acc-title">'+esc(x.title)+'</h4>'+(summary?'<p class="acc-summary">'+esc(summary)+'</p>':'')+progress+'</div>';
+ return '<article class="acc-card"><button class="acc-main" type="button" data-acc-action="'+action+'" data-acc-source="'+esc(x.source)+'" data-acc-id="'+esc(x.id)+'" aria-label="'+esc(cta+': '+(x.title||''))+'">'+coverBlock+info+'</button><div class="acc-actions">'+remove+'</div></article>';
 }
-function accountNoticeRows(){return state.items.filter(it=>it.unread&&!isHidden(it)).sort((a,b)=>(b.added||0)-(a.added||0));}
+function accountLocalNickname(){try{return String(LS.get('accountNickname','')||'').trim().slice(0,30);}catch(e){return '';}}
+function accountProfileRender(){
+ const nick=accountLocalNickname(),name=nick||accT('profileGuest'),sync=syncOn();
+ $('#accountProfileName').textContent=name;$('#accountProfileAvatar').textContent=[...name][0]||'树';
+ $('#accountMemberLabel').textContent=accT('profileMember');$('#accountMemberStatus').textContent=accT('profileGuestTier');
+ $('#accountEmailLabel').textContent=accT('profileEmail');$('#accountEmailStatus').textContent=accT('profileNoEmail');
+ $('#accountSyncLabel').textContent=accT('profileSync');$('#accountSyncStatus').textContent=accT(sync?'syncOn':'syncOff');
+ $('#accountProfileNote').textContent=accT('profileHint');$('#accountProfileName').hidden=accountNameEditing;
+ $('#accountNicknameInput').placeholder=accT('nicknamePlaceholder');$('#accountNicknameEditor [data-acc-setting=save-nickname]').textContent=accT('profileSave');$('#accountNicknameEditor [data-acc-setting=cancel-nickname]').textContent=accT('profileCancel');
+ $('#accountNicknameEditor').hidden=!accountNameEditing;
+ if(accountNameEditing&&document.activeElement!==$('#accountNicknameInput'))$('#accountNicknameInput').value=nick;
+}
 function accountRender(){
- const saved=accountSavedItems(),liked=accountLikedItems(),cont=accountContinueItems(),unread=accountNoticeRows();
- $('#accountTitle').textContent=accT('title');$('#accountOpenLabel').textContent=accT('open');$('#accountClose').setAttribute('aria-label',state.lang==='zh'?'关闭':'Close');$('#accountTypeFilter').setAttribute('aria-label',accT('allTypes'));
- $('#accountSubtitle').textContent=accT('subtitle')+' · '+accT('local');
- $('#accountOverview').innerHTML='<div class="acc-stat"><strong>'+saved.length+'</strong><span>'+accT('saved')+'</span></div><div class="acc-stat"><strong>'+liked.length+'</strong><span>'+accT('liked')+'</span></div><div class="acc-stat"><strong>'+cont.length+'</strong><span>'+accT('continue')+'</span></div>';
+ const saved=accountSavedItems(),liked=accountLikedItems(),cont=accountContinueItems();
+ $('#accountTitle').textContent=accT('profileTitle');$('#accountOpenLabel').textContent=accT('open');$('#accountClose').setAttribute('aria-label',state.lang==='zh'?'关闭':'Close');$('#accountTypeFilters').setAttribute('aria-label',accT('allTypes'));
  const tabs=[['saved',accT('saved'),saved.length],['liked',accT('liked'),liked.length],['continue',accT('continue'),cont.length]];
  $('#accountTabs').innerHTML=tabs.map(x=>'<button type="button" role="tab" data-acc-tab="'+x[0]+'" aria-selected="'+(accountTab===x[0])+'">'+esc(x[1])+' <span>'+x[2]+'</span></button>').join('');
  $('#accountListTitle').textContent=accT(accountTab);
  const entries=accountEntries(accountTab),counts={all:entries.length};entries.forEach(x=>{const k=accountEntryType(x);counts[k]=(counts[k]||0)+1;});
- const typeKeys=['all','article','book','audio','video','image','web'];
- $('#accountTypeFilter').innerHTML=typeKeys.filter(k=>k==='all'||counts[k]).map(k=>'<option value="'+k+'"'+(accountType===k?' selected':'')+'>'+esc(accT(k==='all'?'allTypes':k))+' · '+(counts[k]||0)+'</option>').join('');
- if(!(accountType==='all'||counts[accountType])){accountType='all';$('#accountTypeFilter').value='all';}
+ const typeKeys=['article','book','audio','video','image','web'],present=typeKeys.filter(k=>counts[k]>0);
+ if(accountType!=='all'&&!present.includes(accountType))accountType='all';
+ const filters=$('#accountTypeFilters');filters.hidden=entries.length===0||present.length<2;
+ filters.innerHTML=filters.hidden?'':[['all',accT('all'),entries.length],...present.map(k=>[k,accT(k),counts[k]])].map(([k,label,n])=>'<button type="button" class="acc-type-chip" data-acc-type="'+k+'" aria-pressed="'+(accountType===k)+'">'+esc(label)+' <span>'+n+'</span></button>').join('');
  const filtered=entries.filter(x=>accountType==='all'||accountEntryType(x)===accountType);
  const empty=accountTab==='saved'?'emptySaved':accountTab==='liked'?'emptyLiked':'emptyContinue';
  $('#accountItems').innerHTML=filtered.length?filtered.map(accountCard).join(''):'<div class="acc-empty">'+esc(accT(empty))+'</div>';
- $('#accountNoticeTitle').textContent=accT('noticeTitle');
- $('#accountNoticeCount').textContent=unread.length?accT('unread')+' · '+unread.length:accT('noneUnread');
- $('#accountNotices').innerHTML=unread.length?unread.map(it=>'<button class="acc-notice" type="button" data-acc-notice="'+esc(it.id)+'"><b>'+esc(it.title||it.id)+'</b><span>'+esc(it.from||hostOf(it.url)||accT('noticeFrom'))+'</span></button>').join(''):'<p class="acc-notice-empty">'+esc(accT('noneUnread'))+'</p>';
+ accountProfileRender();
  $('#accountToolsTitle').textContent=accT('tools');
  const syncLabel=accT('sync')+' · '+accT(syncOn()?'syncOn':'syncOff'),syncAvailable=syncSt.ready===true||syncOn(),langLabel=accT('lang')+' · '+accT(state.langAuto?'langAuto':state.lang==='zh'?'zhLang':'enLang');
  const th=themeNow(),themeLabel=accT(th==='light'?'light':th==='dark'?'dark':th==='cloud'?'cloud':'autoTheme'),folderAvailable=!$('#connectBtn').hidden,folderLabel=state.dir?accT('folderConnected'):accT('folder');
@@ -12458,33 +12747,48 @@ function accountRender(){
   '<button class="btn" type="button" data-acc-setting="theme"><b>'+esc(accT('theme'))+'</b><span>'+esc(themeLabel)+'</span></button>'+
   '<button class="btn" type="button" data-acc-setting="lang"><b>'+esc(accT('lang'))+'</b><span>'+esc(langLabel)+'</span></button>'+
   '<button class="btn" type="button" data-acc-setting="feedback"'+(fbSt.ready?'':' disabled')+'><b>'+esc(accT('feedback'))+'</b><span>'+esc(fbSt.ready?accT('feedbackReady'):accT('feedbackOff'))+'</span></button>';
- $('#accountServiceNote').textContent=syncOn()?accT('syncStatusOn'):syncAvailable?accT('deviceOnly'):accT('syncUnavailable');
+ $('#accountServiceNote').textContent=syncOn()?accT('syncStatusOn'):accT('deviceOnly');
 }
-function accountOpen(){document.body.classList.remove('drawer');accountType='all';accountRender();const d=$('#accountDlg');if(!d.open)d.showModal();}
+function accountOpen(){document.body.classList.remove('drawer');document.documentElement.classList.add('account-modal-open');accountType='all';accountRender();const d=$('#accountDlg');if(!d.open)d.showModal();}
 $('#accountOpenBtn').addEventListener('click',accountOpen);
 $('#accountClose').addEventListener('click',()=>$('#accountDlg').close());
+$('#accountDlg').addEventListener('close',()=>document.documentElement.classList.remove('account-modal-open'));
+async function accountRemoveSaved(id){
+ const it=state.items.find(x=>x.id===id);if(!it||it.source!=='local'||!String(id).startsWith('local:link:'))return;
+ try{await idb.del(id);}catch(err){toast(t('saveFail')+err.message);return;}
+ state.items=state.items.filter(x=>x.id!==id);toast(accT('remove'));render();accountRender();
+}
+function accountOpenEntry(id,source){
+ if(source==='directory-book'){const d=state.dirData&&state.dirData.items.find(x=>x.id===id),ch=bookChs(d);if(!d)return;const p=bookPlace(id),i=ch?Math.max(0,Math.min(ch.n.length-1,p.i)):0;$('#accountDlg').close();setTimeout(()=>ch?openBookChapter(id,i):openDirReader(id),0);return;}
+ if(source==='shelf'){const it=state.items.find(x=>x.id===id);$('#accountDlg').close();setTimeout(()=>it&&it.bookOf&&it.bk?openBookChapter(it.bookOf,it.bk.c):openReader(id),0);}
+}
 $('#accountDlg').addEventListener('click',e=>{
  const d=$('#accountDlg');if(e.target===d){d.close();return;}
  const tab=e.target.closest('[data-acc-tab]');if(tab){accountTab=tab.dataset.accTab;accountType='all';accountRender();return;}
+ const type=e.target.closest('[data-acc-type]');if(type){accountType=type.dataset.accType||'all';accountRender();return;}
  const b=e.target.closest('[data-acc-action]');if(!b)return;
  const id=b.dataset.accId,action=b.dataset.accAction;
- if(action==='open'){d.close();setTimeout(()=>openReader(id),0);}
- else if(action==='unsave'){setFlag(id,'featured',false).then(ok=>{if(ok){render();accountRender();}});}
+ if(action==='open'||action==='book'){accountOpenEntry(id,b.dataset.accSource||'shelf');}
+ else if(action==='unsave'){accountRemoveSaved(id);}
  else if(action==='play'){const songs=lpLikes(),x=songs.find(y=>y.id===id);if(x){d.close();listenGo(id,songs);}}
  else if(action==='gallery'){const x=state.gl&&state.gl.likes&&state.gl.likes[id];if(!x)return;d.close();const i=(state.gl.list||[]).findIndex(y=>y.id===id);if(i>=0)glOpen(i);else if(x.link)window.open(x.link,'_blank','noopener,noreferrer');else if(x.src)window.open(x.src,'_blank','noopener,noreferrer');}
  else if(action==='directory'){const x=state.dirData&&state.dirData.items.find(y=>y.id===id);if(!x||!httpUrl(x.url))return;d.close();statSend('open','item',id);markDirRead(id);if(x.audio)dirPlay(x);else if(!richOpen({title:x.title,url:x.url,img:x.image,body:x.summary,from:(state.shelfMap.get(x.shelf)||{}).name||hostOf(x.url),lang:x.lang,date:x.date}))window.open(x.url,'_blank','noopener,noreferrer');}
 });
-$('#accountTypeFilter').addEventListener('change',e=>{accountType=e.target.value;accountRender();});
-$('#accountNotices').addEventListener('click',e=>{const b=e.target.closest('[data-acc-notice]');if(!b)return;const id=b.dataset.accNotice;markRead(id);accountRender();$('#accountDlg').close();setTimeout(()=>openReader(id),0);});
-$('#accountShortcuts').addEventListener('click',e=>{
+function accountSettingClick(e){
  const b=e.target.closest('[data-acc-setting]');if(!b)return;
  const k=b.dataset.accSetting;
- if(k==='sync'){document.body.classList.remove('drawer');syncMsg(syncSt.msg);syncPanels();$('#syncDlg').showModal();}
- else if(k==='backup'||k==='folder'){const b=$(k==='backup'?'#bkBtn':'#connectBtn');if(!b||b.hidden)return;$('#accountDlg').close();setTimeout(()=>b.click(),0);}
+ if(k==='edit-nickname'){accountNameEditing=true;accountRender();$('#accountNicknameInput').focus();}
+ else if(k==='save-nickname'){LS.set('accountNickname',$('#accountNicknameInput').value.trim().slice(0,30));accountNameEditing=false;accountRender();toast(accT('nicknameSaved'));}
+ else if(k==='cancel-nickname'){accountNameEditing=false;accountRender();}
+ else if(k==='discover'){accountShowDiscover();}
+ else if(k==='sync'){document.body.classList.remove('drawer');syncMsg(syncSt.msg);syncPanels();$('#syncDlg').showModal();}
+ else if(k==='backup'||k==='folder'){const target=$(k==='backup'?'#bkBtn':'#connectBtn');if(!target||target.hidden)return;$('#accountDlg').close();setTimeout(()=>target.click(),0);}
  else if(k==='theme'){cycleTheme();accountRender();}
  else if(k==='lang'){if(state.langAuto)setLang(state.lang==='zh'?'en':'zh');else $('#langBtn').click();accountRender();}
  else if(k==='feedback'){if(fbSt.ready)fbOpen('idea','account');else toast(accT('feedbackUnavailable'));}
-});
+}
+$('#accountProfileCard').addEventListener('click',accountSettingClick);
+$('#accountShortcuts').addEventListener('click',accountSettingClick);
 window.addEventListener('languagechange',()=>{if($('#accountDlg').open)accountRender();});
 
 /* ================= boot ================= */
