@@ -42,6 +42,7 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
           let b={}; try{ b=JSON.parse(opt.body); }catch(e){}
           window.__wz.feed.push(b);
           if(b.action==='discover'){
+            if(/pageonly/.test(b.url)) return reply(200,{ok:true,kind:'link',url:b.url,title:'只是一个页面',summary:'',readable:false,reason:'needs_js',reason_message:'这个页面要靠脚本才能显示出来，这里读不了',reason_message_en:'This page is drawn by scripts, so it cannot be read here'});
             if(/broken/.test(b.url)) return reply(422,{ok:false,error:'unreachable',message:'这个来源现在读不到',message_en:'Cannot read this source now'});
             if(/^(rsshub|https):\\/\\//.test(b.url)) return reply(200,{ok:true,kind:'feed',feed:b.url,home:'https://blog.example/',title:'读到的 '+b.url.replace(/^[a-z]+:\\/\\//,''),found:3,items:[{title:'第一篇',url:'https://blog.example/1',date:'2026-11-17'},{title:'第二篇',url:'https://blog.example/2',date:'2026-11-16'}],etag:'',modified:''});
             return reply(422,{ok:false,error:'feed_missing',message:'没找到订阅源',message_en:'No feed found'});
@@ -193,6 +194,9 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   ok('a whole shared message in the address box: the address in it is used, and put into the box', (await lastUrl()) === 'https://blog.example/feed.xml' && await J(`document.querySelector('#fsUrl').value==='https://blog.example/feed.xml'`), await feedCalls());
   await J(`window.__wz.feed.length=0`); await typeIn('#fsUrl', '【某站】 https://blog.example/p/1。点击链接观看'); await J(`document.querySelector('#fsFind').click()`); await settled();
   ok('the address in a shared message ends where the address ends (a Chinese full stop and the words after it are not part of it)', (await lastUrl()) === 'https://blog.example/p/1', await feedCalls());
+  await J(`window.__wz.feed.length=0`); await typeIn('#fsUrl', 'https://www.example.org/pageonly/ep1'); await J(`document.querySelector('#fsFind').click()`); await settled();
+  const pageOnly = await J(`({note:[...document.querySelectorAll('#fsResult .fs-note')].map(e=>e.textContent).join('|'), go:document.querySelector('#fsGo').textContent, goHidden:document.querySelector('#fsGo').hidden})`);
+  ok('an address that is only a page (no feed, nothing the table knows): it says in words that subscribing is not supported, and offers to save it as a link', /暂不支持订阅/.test(pageOnly.note) && /存成链接/.test(pageOnly.go) && !pageOnly.goHidden, pageOnly);
 
   console.log(`\n${pass} passed, ${fail} failed`);
   c.close(); process.exit(fail ? 1 : 0);
