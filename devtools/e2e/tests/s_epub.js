@@ -162,6 +162,7 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   await J(`document.querySelector('#readerMobileNext').click()`); await atChapter(2, 6000);
   await J(`document.querySelector('#readerToc').click()`); await sleep(400); await J(`document.querySelector('#rTocBody [data-ech="3"]').click()`);
   ok('the chapters in the contents (named by their headings when the book has no contents of its own)', await atChapter(3, 6000) && (await J(`document.querySelector('#readerPos').textContent`)) === '3 / 3');
+  await sleep(900);                                          // (the pages are counted again when the letters have come: wait until the count is the final one)
   const pages3 = +((/ \/ (\d+)$/.exec(await info()) || [])[1] || 1);
   for (let k = 0; k <= pages3; k++) await J(`pagedStep(1)`);
   await sleep(500);
