@@ -12780,8 +12780,8 @@ async function takeInbox(){
 
 /* ================= account center: local saves, likes, reading progress and existing service shortcuts ================= */
 const authLandingParams=new URLSearchParams(location.search);
-function authPendingLandingCode(key,value){try{if(value)sessionStorage.setItem(key,value);return String(value||sessionStorage.getItem(key)||'').slice(0,40);}catch(e){return String(value||'').slice(0,40);}}
-const authLandingInvite=authPendingLandingCode('zt_pending_invite',authLandingParams.get('invite')||''),authLandingReferral=authPendingLandingCode('zt_pending_referral',authLandingParams.get('ref')||'');
+function authPendingLandingCode(key,value,maxLength){const incoming=String(value||'').slice(0,maxLength);try{if(incoming)sessionStorage.setItem(key,incoming);return String(incoming||sessionStorage.getItem(key)||'').slice(0,maxLength);}catch(e){return incoming;}}
+const authLandingInvite=authPendingLandingCode('zt_pending_invite',authLandingParams.get('invite')||'',40),authLandingReferral=authPendingLandingCode('zt_pending_referral',authLandingParams.get('ref')||'',512);
 if(authLandingParams.has('invite')||authLandingParams.has('ref')){
  authLandingParams.delete('invite');authLandingParams.delete('ref');
  const cleanQuery=authLandingParams.toString();history.replaceState(history.state,'',location.pathname+(cleanQuery?'?'+cleanQuery:'')+location.hash);
@@ -12886,9 +12886,9 @@ async function authCreateReferralLink(){
  if(!accountAuth.user){authOpen('login');return;}
  accountAuth.referralBusy=true;authProfileRender();
  try{
-   const data=await authFetch({action:'referral_link'});
+   const data=await authFetch({action:'referral_link'});if(!data||typeof data.token!=='string'||!data.token)throw new Error(authReferralT('fail'));
    const base=location.hostname==='books.zhitree.cn'?location.origin:'https://books.zhitree.cn';
-   const link=new URL('/',base);link.searchParams.set('ref',data.code);accountAuth.referralLink=link.href;
+   const link=new URL('/',base);link.searchParams.set('ref',data.token);accountAuth.referralLink=link.href;
  }catch(e){toast(e.message||authReferralT('fail'));}
  finally{accountAuth.referralBusy=false;authProfileRender();}
 }
