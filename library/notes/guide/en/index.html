@@ -61,7 +61,7 @@
 <h2 id="u-start"><span class="n">0</span>What it is</h2>
 <p>ZhiTree Books is a personal digital library: the site owner puts notes, books, PDFs and small web tools into a folder, and they become cards on a web page. <b>No sign-up, no login</b>: open it and read. You can do three things:</p>
 <div class="cards3">
-  <div><h3>Read</h3><p>Click a card to read it right in the page: HTML, Markdown, TXT and PDF all work. It remembers where you stopped, lets you change the text size and, with one click, the colour of the page.</p></div>
+  <div><h3>Read</h3><p>Click a card to read it right in the page: HTML, Markdown, TXT, PDF and EPUB ebooks all work. It remembers where you stopped, lets you change the text size and, with one click, the colour of the page.</p></div>
   <div><h3>Keep</h3><p>Bring in <b>your own files</b>, many at a time, and sort them into “collections”. They stay in your own browser: nothing is uploaded and nobody else sees them.</p></div>
   <div><h3>Browse &amp; submit</h3><p>The “public directory” gathers many people’s blogs, articles and reading lists in one place; you can also send your own address or article in, without an account.</p></div>
 </div>
@@ -117,7 +117,7 @@
 <figure class="shot"><img width="1500" height="1348" src="../img-en/add.webp" alt="The Add window: the list of chosen files, the collection choice and the category choice" loading="lazy"><figcaption>The “Add” window: choose the files, decide which collection and which category they go to, then Save.</figcaption></figure>
 <ol class="steps">
   <li>Click <b>Add</b> at the top right (or just drag files onto the page).</li>
-  <li>Click the dashed box to choose files; <b>you can choose many at once</b>. HTML, Markdown, TXT and PDF are supported, up to 30 MB each.</li>
+  <li>Click the dashed box to choose files; <b>you can choose many at once</b>. HTML, Markdown, TXT and PDF are supported, up to 30 MB each; <b>EPUB ebooks</b> too (up to 80 MB): the page turns one into a reader view, one chapter at a time, with a swipe to turn the page on a phone, the next chapter coming at the end of one, and the contents listing the chapters. An ebook with DRM (copy protection) cannot be opened.</li>
   <li>Each file can get its own title and summary; pick a <b>collection</b> and a <b>category</b>.</li>
   <li>Click <b>Save</b>. The page switches to that collection by itself.</li>
 </ol>
@@ -130,12 +130,12 @@
   <li><b>Export the list and settings only</b>: a tiny .json without file contents, a way to take your saved links, subscriptions, collections and reading places to another device first.</li>
   <li><b>Restore</b>: choose a backup file; the page first tells you what is in it and what is already here, and only “Merge into my shelf” imports it. <b>It only merges; nothing you have now is deleted</b>, and files with the same content are not added twice.</li>
 </ul>
-<p>The backup file is made by your browser and saved on your own device; it never passes through a server. The site’s own books and the files of a folder you connected are not in it. The “What is this?” note shown on the first visit can be brought back with “What is this?” at the bottom left.</p>
+<p>The backup file is made by your browser and saved on your own device; it never passes through a server. The site’s own books and the files of a folder you connected are not in it, and neither are EPUB ebooks you added to the browser (after an export the page says how many were left out). The “What is this?” note shown on the first visit can be brought back with “What is this?” at the bottom left.</p>
 
 <h3 id="u-sync">Cross-device sync</h3>
 <p>After you sign in, your shelf, subscriptions, reading progress, and preferences sync automatically. Sign in with the same account on another device to continue; no recovery code is required. If sync is unavailable, your data remains on this device.</p>
 <ul>
-  <li><b>What syncs</b>: your list, saved links, subscriptions, collections, reading places, bookmarks, stars, and pins. Small text files (Markdown, TXT, HTML, about 1 MB each) sync with their contents and are fetched when needed. Large files such as PDFs sync only as list entries; use “Back up &amp; restore” to transfer them.</li>
+  <li><b>What syncs</b>: your list, saved links, subscriptions, collections, reading places, bookmarks, stars, and pins. Small text files (Markdown, TXT, HTML, about 1 MB each) sync with their contents and are fetched when needed. Large files such as PDFs sync only as list entries; use “Back up &amp; restore” to transfer them. EPUB ebooks neither sync nor go into a backup: add them again on the other device.</li>
   <li><b>How sync works</b>: data is encrypted with AES-GCM in the browser before transmission and storage. To restore it automatically after sign-in on a new device, the account database stores an encrypted copy of the sync key protected by a key derived from AUTH_SECRET, and releases it after verifying the account session. Because the server holds the material needed to restore this copy, the site cannot promise that the server is technically unable to read synced content; see the <a href="/privacy-en.html">privacy policy</a>.</li>
   <li><b>Updates and limits</b>: changes sync within a few seconds, and the page checks for updates when you return. A sync space holds about 9 MB and is cleared after 180 days of inactivity. If two devices change the same item, the newer reading position wins, bookmarks are combined, and other conflicts follow the sync rules.</li>
   <li><b>Legacy sync spaces</b>: an old space upgrades automatically when you sign in on a device that still has its local sync key. If all original devices and local keys are lost, account sign-in cannot restore that legacy space.</li>
