@@ -112,10 +112,14 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   ok('a pasted link is read for the value (zed): the address is made from the option', (await lastUrl()) === 'rsshub://blog/author/zed', await feedCalls());
   await J(`document.querySelector('#fsResult [data-wz-results]').click()`);
   ok('going back finds the form still open, with what was typed', await J(`document.querySelector('#wzBox [data-wz-p="id"]').value==='https://blog.example/u/zed?x=1'`));
-  for (const bad of ['../x', 'zed/../x', 'ZED', 'a?b=1', 'http://evil.example/', 'zed zed']) {
+  for (const bad of ['../x', 'zed/../x', 'ZED', 'a?b=1', 'http://evil.example/', 'zed zed', 'https://myblog.example/u/zed']) {         // (the last one: a host that merely ends like the platform's, 500px.com is not x.com)
     await typeIn('#wzBox [data-wz-p="id"]', bad); await box('[data-wz-run="author"]'); await sleep(120);
     ok('"' + bad + '" is not made into an address', (await feedCalls()).length === before + 1 && await J(`!document.querySelector('#wzBox .wz-bad').hidden`), await feedCalls());
   }
+  const callsNow = (await feedCalls()).length;
+  await typeIn('#wzBox [data-wz-p="id"]', '看这个作者：https://blog.example/u/zed 写得很好'); await box('[data-wz-run="author"]'); await settled();
+  ok('a whole shared message with a link inside it is read for the value too', (await feedCalls()).length === callsNow + 1 && (await lastUrl()) === 'rsshub://blog/author/zed', await feedCalls());
+  await J(`document.querySelector('#fsResult [data-wz-results]').click()`);
   await J(`document.querySelector('#wzBox .wz-opt[data-wz-opt="author"] .st-info').click()`);
   ok('pressing the name of an open option puts the form away', await J(`document.querySelectorAll('#wzBox [data-wz-form]').length===0`));
 

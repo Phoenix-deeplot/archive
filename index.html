@@ -8595,7 +8595,7 @@ function wzValue(p,raw){                                                        
 function wzPick(p,text){                                                                // a value out of what was typed or pasted: the value itself, or a link that from_url knows
   text=String(text||'').trim(); if(!text) return null;
   const v=wzValue(p,text); if(v!==null) return v;
-  if((p.kind==='id'||p.kind==='search') && p.from_url){ try{ const m=new RegExp(p.from_url,'i').exec(text); if(m) return wzValue(p,m[1]); }catch(e){} }
+  if((p.kind==='id'||p.kind==='search') && p.from_url){ try{ const re=new RegExp(p.from_url,'gi'); let m; while((m=re.exec(text))){ if(m.index && /[A-Za-z0-9]/.test(m[0].charAt(0)) && /[A-Za-z0-9-]/.test(text[m.index-1])){ if(m[0]==='') re.lastIndex++; continue; } return wzValue(p,m[1]); } }catch(e){} }   // (not from the middle of a name: 500px.com is not x.com)
   return null;
 }
 function wzAddress(r,vals){                                                             // the address of an option for these values, or null when one does not fit
