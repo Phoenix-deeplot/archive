@@ -3299,7 +3299,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
         <svg class="icon" viewBox="0 0 24 24" style="width:26px;height:26px"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg>
         <span data-i="dropHint">拖入或点击选择文件</span>
       </div>
-      <input type="file" id="fileInput" accept=".html,.htm,.md,.markdown,.txt,.pdf,text/html,text/markdown,text/plain,application/pdf" multiple hidden>
+      <input type="file" id="fileInput" accept=".html,.htm,.md,.markdown,.txt,.pdf,.epub,text/html,text/markdown,text/plain,application/pdf,application/epub+zip" multiple hidden>
       <div class="pick-row">
         <button class="btn" type="button" id="pickFolder"><svg class="icon" viewBox="0 0 24 24"><path d="M3 7a1 1 0 0 1 1-1h5l2 2h8a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg><span data-i="addFolder">选择项目文件夹</span></button>
         <span data-i="folderHint">网页工具由多个文件组成时，选择（或直接拖入）整个文件夹，文件夹里需要有 index.html</span>
@@ -3399,7 +3399,7 @@ const I18N = {
     hotSide:'热榜', hotTitle:'热榜', hotIntro:'各平台此刻最热的内容。这里只列标题、热度和链接：点开是平台自己的页面，能在站内读的就在站内读。', hotLoading:'正在读取榜单…', hotErr:'榜单服务现在连不上，请稍后再试。', hotListErr:m=>`这个榜单现在读不到：${m}`, hotEmpty:'这个榜单现在是空的。',
     hotAgo:m=>m<1?'刚刚更新':m<60?`${m} 分钟前更新`:`${Math.round(m/60)} 小时前更新`, hotVia:s=>`数据来自 ${s}`, hotNewest:'按时间排列，最新在前', hotFollow:'订阅这个榜单', hotFollowed:'已订阅', hotRefresh:'刷新', hotHome:'打开平台 ↗', hotTalk:'讨论', hotFollowTip:'订阅后，上榜的新内容会像文章一样出现在你的书架里', hotLive:'看实时热榜', hotRegion:'地区', hotRegionAuto:n=>n?`自动（${n}）`:'自动',
     relTitle:'相关报道', relLoading:'正在找相关报道…', relNone:'暂时没有找到相关报道。', relFail:'相关报道现在读不到。', embedOrig:s=>`去 ${s} 看原页面`, embedDone:'关闭', epTitle:'最新几集', epPlay:'播放这一集', epNone:'这个节目现在读不到可以播放的节目。',
-    pgN:n=>`第 ${n} 页`, pgOrig:'原 PDF', viewOrig:'原 PDF', viewRead:'阅读版', convReadNote:'这是从 PDF 转出来的阅读版；表格、图和公式请看原 PDF。', ftLabel:'搜正文', ftTip:'连正文一起搜（只在“我的书架”里，在你的浏览器里完成，不上传任何东西）', ftPage:n=>`第 ${n} 页`, ftPart:n=>`第 ${n} 节`, ftBusy:'正在搜正文…', pcWorking:'正在把 PDF 转成阅读版…', pcPage:(i,n)=>`正在转成阅读版：第 ${i} / ${n} 页`, pcDone:'阅读版做好了，顶栏可以切换“原 PDF / 阅读版”。', pcNoLib:'没能加载 PDF 转换组件（没有网络，或页面是直接双击打开的），先显示原 PDF。', ftCut:n=>`只在最新的 ${n} 份文档里搜了正文；把词写得更具体些，范围会小一些。`,
+    pgN:n=>`第 ${n} 页`, pgOrig:'原 PDF', viewOrig:'原 PDF', viewRead:'阅读版', convReadNote:'这是从 PDF 转出来的阅读版；表格、图和公式请看原 PDF。', ftLabel:'搜正文', ftTip:'连正文一起搜（只在“我的书架”里，在你的浏览器里完成，不上传任何东西）', ftPage:n=>`第 ${n} 页`, ftPart:n=>`第 ${n} 节`, ftChap:n=>`第 ${n} 章`, epWorking:n=>`正在把《${n}》转成阅读版…`, epPage:(n,i,m)=>`正在转换《${n}》：第 ${i} / ${m} 章…`, epNeedsLocal:n=>`${n}：EPUB 目前只能放在这个浏览器里（不能放进站点服务器或已连接的文件夹），已跳过`, epDrm:n=>`${n} 有版权保护（DRM），打不开，已跳过`, epBad:n=>`${n} 不是能读的 EPUB（文件损坏，或格式不对），已跳过`, epFixed:n=>`${n} 是固定版式（绘本、杂志一类），转成文字没有意义，已跳过`, epEmpty:n=>`${n} 里读不到文字（可能是扫描图或漫画），已跳过`, epTooBig:(n,w)=>`${n} 太长了（约 ${w} 万字），超过现在能放进一页的上限，已跳过`, epNoZip:n=>`${n}：这个浏览器太旧，不能解压 EPUB，已跳过`, epSlow:n=>`${n} 转换用了太久，已跳过`, bkBooksOut:n=>`（${n} 本 EPUB 不在备份里）`, ftBusy:'正在搜正文…', pcWorking:'正在把 PDF 转成阅读版…', pcPage:(i,n)=>`正在转成阅读版：第 ${i} / ${n} 页`, pcDone:'阅读版做好了，顶栏可以切换“原 PDF / 阅读版”。', pcNoLib:'没能加载 PDF 转换组件（没有网络，或页面是直接双击打开的），先显示原 PDF。', ftCut:n=>`只在最新的 ${n} 份文档里搜了正文；把词写得更具体些，范围会小一些。`,
     introAsk:'现在想看什么？', introPick:'或者自己选几个感兴趣的栏目（只记在这个浏览器里，随时可以改）', introGo:'看这几个栏目', introSkip:'先随便看看', drEditor:'编辑精选', drForYouTitle:'为你精选', coldTitle:'你可能错过了', coldNote:(d,n)=>`距上次来已过去 ${d} 天，期间新增了 ${n} 篇`, recentTitle:'最近读过', colMore:'更多 ›',
     scCol:'栏目：', scSub:'领域：', scPlat:'平台：', scType:'类型：', scLang:'语言：', scQ:'搜索：', scHome:'← 回到首页',
     dtMore:'更多 ▾', dtLess:'收起 ▴', drToday:'今日 3 件值得看', drTodaySub:'按热度和新鲜度挑，每天换一批；读过的不再出现', drLatest:'最新更新', whyRank:n=>`热榜第 ${n} 名`, whyWeek:'本周热读', whyYou:n=>`因为你常看 · ${n}`, whyPick:'站长推荐', whySub:'你订阅的', dayToday:'今天', dayYesterday:'昨天',
@@ -3600,7 +3600,7 @@ const I18N = {
     hotSide:'Hot lists', hotTitle:'Hot lists', hotIntro:'What is hottest on each platform right now. Only titles, heat and links are listed here: a click opens the platform’s own page, or reads it here where that works.', hotLoading:'Loading the list…', hotErr:'The hot-list service cannot be reached right now. Please try again later.', hotListErr:m=>`This list cannot be read right now: ${m}`, hotEmpty:'This list is empty right now.',
     hotAgo:m=>m<1?'Updated just now':m<60?`Updated ${m} min ago`:`Updated ${Math.round(m/60)} h ago`, hotVia:s=>`Data from ${s}`, hotNewest:'Newest first', hotFollow:'Subscribe to this list', hotFollowed:'Subscribed', hotRefresh:'Refresh', hotHome:'Open the platform ↗', hotTalk:'Discuss', hotFollowTip:'Subscribe, and what comes onto the list shows up on your shelf like articles', hotLive:'Live hot list', hotRegion:'Country', hotRegionAuto:n=>n?`Automatic (${n})`:'Automatic',
     relTitle:'Related news', relLoading:'Looking for related news…', relNone:'No related news found for now.', relFail:'The related news cannot be read right now.', embedOrig:s=>`See the original on ${s}`, embedDone:'Close', epTitle:'Latest episodes', epPlay:'Play this episode', epNone:'No episode of this show can be played right now.',
-    pgN:n=>`Page ${n}`, pgOrig:'original PDF', viewOrig:'Original PDF', viewRead:'Reader view', convReadNote:'This reader view was made from the PDF; for tables, figures and formulas see the original PDF.', ftLabel:'Full text', ftTip:'Search the text too (only in “My shelf”; done in your browser, nothing is sent anywhere)', ftPage:n=>`Page ${n}`, ftPart:n=>`Part ${n}`, ftBusy:'Searching the text…', pcWorking:'Turning the PDF into a reader view…', pcPage:(i,n)=>`Reader view: page ${i} / ${n}`, pcDone:'The reader view is ready; the top bar switches between “Original PDF / Reader view”.', pcNoLib:'The PDF converter could not be loaded (offline, or the page was opened as a file); showing the original PDF.', ftCut:n=>`Only the newest ${n} documents were searched in full; a more specific word narrows it.`,
+    pgN:n=>`Page ${n}`, pgOrig:'original PDF', viewOrig:'Original PDF', viewRead:'Reader view', convReadNote:'This reader view was made from the PDF; for tables, figures and formulas see the original PDF.', ftLabel:'Full text', ftTip:'Search the text too (only in “My shelf”; done in your browser, nothing is sent anywhere)', ftPage:n=>`Page ${n}`, ftPart:n=>`Part ${n}`, ftChap:n=>`Chapter ${n}`, epWorking:n=>`Turning “${n}” into a reader view…`, epPage:(n,i,m)=>`Converting “${n}”: chapter ${i} / ${m}…`, epNeedsLocal:n=>`${n}: an EPUB can only be kept in this browser (not on the site's server or in a connected folder); skipped`, epDrm:n=>`${n} has DRM (copy protection) and cannot be opened; skipped`, epBad:n=>`${n} is not an EPUB that can be read (damaged, or the wrong format); skipped`, epFixed:n=>`${n} has a fixed layout (a picture book, a magazine); turning it into text makes no sense; skipped`, epEmpty:n=>`${n} has no text that can be read (scanned pages or a comic?); skipped`, epTooBig:(n,w)=>`${n} is too long (about ${w}0,000 characters) for one page; skipped`, epNoZip:n=>`${n}: this browser is too old to unpack an EPUB; skipped`, epSlow:n=>`${n} took too long to convert; skipped`, bkBooksOut:n=>` (${n} EPUB not in the backup)`, ftBusy:'Searching the text…', pcWorking:'Turning the PDF into a reader view…', pcPage:(i,n)=>`Reader view: page ${i} / ${n}`, pcDone:'The reader view is ready; the top bar switches between “Original PDF / Reader view”.', pcNoLib:'The PDF converter could not be loaded (offline, or the page was opened as a file); showing the original PDF.', ftCut:n=>`Only the newest ${n} documents were searched in full; a more specific word narrows it.`,
     introAsk:'What do you feel like reading?', introPick:'Or pick a few columns you like (kept in this browser only, change them any time)', introGo:'Show these columns', introSkip:'Just browse', drEditor:'Editor’s picks', drForYouTitle:'For you', coldTitle:'You may have missed', coldNote:(d,n)=>`${d} days since your last visit, ${n} new pieces since`, recentTitle:'Read lately', colMore:'More ›',
     scCol:'Column: ', scSub:'Domain: ', scPlat:'Platform: ', scType:'Type: ', scLang:'Language: ', scQ:'Search: ', scHome:'← Back to home',
     dtMore:'More ▾', dtLess:'Less ▴', drToday:'3 to read today', drTodaySub:'Picked by heat and freshness, a new set every day; what you have read is not shown again', drLatest:'Latest', whyRank:n=>`#${n} on the chart`, whyWeek:'Hot this week', whyYou:n=>`Because you read · ${n}`, whyPick:'Owner’s pick', whySub:'You follow it', dayToday:'Today', dayYesterday:'Yesterday',
@@ -4287,6 +4287,183 @@ async function pcEnsure(it, waitMs){                                            
   await Promise.race([job, new Promise(r=>setTimeout(r,waitMs))]);
 }
 
+/* ================= an EPUB into a readable page, in this browser ================= */
+/* A book added here (an .epub is a zip of XHTML chapters) becomes ONE readable page, the way a PDF does above, so that the reader's settings, contents, search and place all work on it.
+   Nothing is sent anywhere. Only the cover is kept as a picture (the pictures of the text are left out); the book's own styles and fonts are left out too. A book that has DRM, a fixed layout,
+   no text, or more text than one page can hold is not made into a page, and the reason is told (epConvert answers {error: code}). */
+const EP_MAX_BODY=12*1048576, EP_MIN_CHARS=300, EP_MS=120000, EP_MAX_CHS=3000;
+const isEpub = name => /\.epub$/i.test(String(name||''));
+const EP_FONT_ALGS=['http://www.idpf.org/2008/embedding','http://ns.adobe.com/pdf/enc#RC'];           // (a font that is only mixed up is not DRM)
+const EP_DROP=new Set(['script','style','link','meta','title','head','iframe','object','embed','form','input','button','select','textarea','audio','video','canvas','svg','math','noscript','template','nav']);
+const EP_KEEP=new Set(['p','blockquote','ul','ol','li','dl','dt','dd','em','strong','b','i','u','s','del','ins','sub','sup','small','mark','cite','q','abbr','br','hr','table','thead','tbody','tfoot','tr','td','th','caption','pre','code','ruby','rt','rp','rb','figure','figcaption']);
+const EP_BLOCK=new Set(['div','section','article','aside','header','footer','main','center','body']);
+const EP_NL=new Set(['p','li','div','br','tr','blockquote','dt','dd','figcaption','caption','pre']);
+const epSafe = s => String(s).replace(/[^\w.\-:\u0080-￿]/g,'_').slice(0,120);
+const epDecode = s => { try{ return decodeURIComponent(s); }catch(e){ return s; } };
+const epXml = txt => { const d=new DOMParser().parseFromString(txt,'application/xml'); return d.getElementsByTagName('parsererror').length ? null : d; };
+const epByName = (root,name) => Array.from(root.getElementsByTagName('*')).filter(e=>e.localName===name);
+function epPath(from, href){                                                                           // the file that `href` (written in the file `from`) names, as a path inside the zip
+  href=epDecode(String(href||'').split('#')[0]);
+  const parts = href.startsWith('/') ? href.split('/') : String(from||'').split('/').slice(0,-1).concat(href.split('/')), out=[];
+  for(const p of parts){ if(p==='' || p==='.') continue; if(p==='..') out.pop(); else out.push(p); }
+  return out.join('/');
+}
+async function epDrm(zip){
+  if(await zip.read('META-INF/rights.xml') || await zip.read('META-INF/sinf.xml')) return true;
+  const enc=await zip.read('META-INF/encryption.xml'); if(!enc) return false;
+  const d=epXml(await enc.text()); if(!d) return false;
+  return epByName(d,'EncryptionMethod').some(e=>!EP_FONT_ALGS.includes(e.getAttribute('Algorithm')||''));
+}
+async function epPackage(zip){                                                                         // the package file: titles, the list of files, the reading order
+  const cx=await zip.read('META-INF/container.xml'); if(!cx) return null;
+  const cd=epXml(await cx.text()); if(!cd) return null;
+  const rf=epByName(cd,'rootfile')[0], opfPath=rf && rf.getAttribute('full-path'); if(!opfPath) return null;
+  const ob=await zip.read(opfPath); if(!ob) return null;
+  const od=epXml(await ob.text()); if(!od) return null;
+  const man=new Map(); for(const e of epByName(od,'item')) man.set(e.getAttribute('id'),{href:e.getAttribute('href')||'', type:e.getAttribute('media-type')||'', props:(e.getAttribute('properties')||'').split(/\s+/)});
+  const spine=epByName(od,'itemref').map(e=>({id:e.getAttribute('idref'), linear:e.getAttribute('linear')!=='no'}));
+  const texts=n=>epByName(od,n).map(e=>clean(e.textContent)).filter(x=>x && !/^(unknown|未知|佚名|n\/a)$/i.test(x)), metas=epByName(od,'meta'), cm=metas.find(m=>m.getAttribute('name')==='cover'), sp=epByName(od,'spine')[0];
+  return {opfPath, man, spine, title:texts('title')[0]||'', authors:texts('creator'), desc:(epByName(od,'description')[0]||{}).textContent||'', coverId:cm?cm.getAttribute('content'):'',
+          tocId:sp?sp.getAttribute('toc'):'', fixed:metas.some(m=>m.getAttribute('property')==='rendition:layout' && clean(m.textContent)==='pre-paginated')};
+}
+async function epToc(zip, pk){                                                                         // the book's own contents: [{t, l, file, frag}]
+  const raw=[];
+  const nav=[...pk.man.values()].find(m=>m.props.includes('nav'));
+  if(nav){
+    const np=epPath(pk.opfPath,nav.href), b=await zip.read(np);
+    if(b){
+      const d=epDoc(await b.text()), navs=[...d.querySelectorAll('nav')], tg=x=>x.tagName.toUpperCase();
+      const tn=navs.find(n=>/(^|\s)toc(\s|$)/.test(n.getAttribute('epub:type')||n.getAttribute('type')||'')) || navs[0];
+      const walk=(list,l)=>{ for(const li of list.children){ if(tg(li)!=='LI') continue;
+        const a=[...li.children].find(x=>tg(x)==='A'||tg(x)==='SPAN'), sub=[...li.children].find(x=>tg(x)==='OL'||tg(x)==='UL');
+        if(a && clean(a.textContent)) raw.push({t:clean(a.textContent).slice(0,100), l:Math.min(l,3), from:np, href:tg(a)==='A'?(a.getAttribute('href')||''):''});
+        if(sub) walk(sub,l+1); } };
+      const top=tn && [...tn.children].find(x=>tg(x)==='OL'||tg(x)==='UL'); if(top) walk(top,1);
+    }
+  }
+  if(!raw.length){
+    const ncx=[...pk.man.entries()].find(([id,m])=>m.type==='application/x-dtbncx+xml' || id===pk.tocId);
+    if(ncx){
+      const np=epPath(pk.opfPath,ncx[1].href), b=await zip.read(np), d=b && epXml(await b.text()), nm=d && epByName(d,'navMap')[0];
+      const walk=(el,l)=>{ for(const p of el.children){ if(p.localName!=='navPoint') continue;
+        const lab=epByName(p,'text')[0], ct=[...p.children].find(x=>x.localName==='content');
+        if(lab && ct && clean(lab.textContent)) raw.push({t:clean(lab.textContent).slice(0,100), l:Math.min(l,3), from:np, href:ct.getAttribute('src')||''});
+        walk(p,l+1); } };
+      if(nm) walk(nm,1);
+    }
+  }
+  return raw.map(e=>({t:e.t, l:e.l, file:e.href ? epPath(e.from,e.href).toLowerCase() : '', frag:e.href.includes('#') ? epDecode(e.href.split('#')[1]) : ''}));
+}
+function epDoc(src){                                                                                   // a chapter file as a document: as XHTML first (a self-closing <script/> would swallow the rest of the file when read as HTML), else as lenient HTML
+  const x=new DOMParser().parseFromString(src,'application/xhtml+xml');
+  if(!x.getElementsByTagName('parsererror').length && x.body) return x;
+  return new DOMParser().parseFromString(src.replace(/<(script|style|title)\b([^>]*?)\/>/gi,'<$1$2></$1>'),'text/html');
+}
+function epWalk(node, ctx, out){                                                                       // the XHTML of a chapter -> clean HTML: a short list of tags, no styles, no scripts, no pictures, links only to where they can go
+  for(const c of node.childNodes){
+    if(c.nodeType===3 || c.nodeType===4){ const v=ctx.pre ? c.nodeValue : c.nodeValue.replace(/\s+/g,' '); if(v){ out.push(esc(v)); ctx.text.push(v); ctx.chars+=v.replace(/\s/g,'').length; } continue; }
+    if(c.nodeType!==1) continue;
+    const tag=c.tagName.toLowerCase(); if(EP_DROP.has(tag)) continue;
+    const rawId=c.getAttribute('id')||(tag==='a'?c.getAttribute('name'):'')||'', sub=rawId ? ctx.subs.get(rawId) : null, hm=/^h([1-6])$/.exec(tag);
+    if(sub){ ctx.subs.delete(rawId); if(!hm){ const lv=Math.min(sub.l+1,4); out.push(`<h${lv}>${esc(sub.t)}</h${lv}>`); } }       // (the book's contents name a place in the middle of the file: a heading there)
+    const id=rawId ? ` id="e${ctx.n}-${epSafe(rawId)}"` : '', marker=rawId ? `<span${id}></span>` : '';
+    if(tag==='img'){ const alt=clean(c.getAttribute('alt')||''); if(alt.length>=4 && !/^(image|img|cover|图片|插图)\d*$/i.test(alt)){ out.push(marker+`<em>${esc(alt)}</em>`); ctx.text.push(alt); } else if(marker) out.push(marker); continue; }
+    if(hm){
+      if(!clean(c.textContent)){ if(marker) out.push(marker); continue; }
+      const inner=[]; epWalk(c,ctx,inner); const lv=+hm[1]+1; ctx.text.push('\n');
+      out.push(lv<=4 ? `<h${lv}${id}>${inner.join('')}</h${lv}>` : `<p${id}><strong>${inner.join('')}</strong></p>`); continue;
+    }
+    if(tag==='a'){
+      const href=(c.getAttribute('href')||'').trim(); let open='';
+      if(/^https?:\/\//i.test(href)) open=`<a${id} href="${esc(href)}" target="_blank" rel="noopener noreferrer">`;
+      else if(href.startsWith('#')) open=`<a${id} href="#e${ctx.n}-${epSafe(epDecode(href.slice(1)))}">`;
+      else if(href && !/^[a-z][a-z0-9+.-]*:/i.test(href)){ const k=ctx.files.get(epPath(ctx.path,href).toLowerCase()), fr=href.includes('#') ? epDecode(href.split('#')[1]) : ''; if(k) open=`<a${id} href="#${fr?'e'+k+'-'+epSafe(fr):'p'+k}">`; }
+      if(!open){ if(marker) out.push(marker); epWalk(c,ctx,out); continue; }
+      out.push(open); epWalk(c,ctx,out); out.push('</a>'); continue;
+    }
+    if(EP_KEEP.has(tag)){
+      if(tag==='br' || tag==='hr'){ out.push(`<${tag}${id}>`); ctx.text.push('\n'); continue; }
+      if(tag==='p'){ const tx=clean(c.textContent); if(!tx && !c.querySelector('img[alt]')){ if(marker) out.push(marker); continue; } if(tx.length>=20 && ctx.paras.length<600) ctx.paras.push(tx); }          // (a paragraph that is only a picture is its description)
+      let attrs=id; if(tag==='td' || tag==='th'){ const cs=parseInt(c.getAttribute('colspan'),10), rs=parseInt(c.getAttribute('rowspan'),10); if(cs>1 && cs<50) attrs+=` colspan="${cs}"`; if(rs>1 && rs<50) attrs+=` rowspan="${rs}"`; }
+      if(tag==='pre') ctx.pre++;
+      const inner=[]; epWalk(c,ctx,inner); if(tag==='pre') ctx.pre--;
+      if(EP_NL.has(tag)) ctx.text.push('\n');
+      out.push(tag==='table' ? `<div class="tbl"><table${attrs}>${inner.join('')}</table></div>` : `<${tag}${attrs}>${inner.join('')}</${tag}>`); continue;
+    }
+    if(EP_BLOCK.has(tag)){ const inner=[]; epWalk(c,ctx,inner); ctx.text.push('\n'); const html=inner.join(''); if(html.trim()) out.push(`<div${id}>${html}</div>`); else if(marker) out.push(marker); continue; }
+    if(marker) out.push(marker);                                                                           // (anything else, a span or a font tag: only what is inside it)
+    epWalk(c,ctx,out);
+  }
+}
+function epChapter(src, n, path, book){                                                                // one chapter -> {html: <section id="p3">, text, chars, paras}
+  const d=epDoc(src), root=d.body;
+  const ctx={n, path, files:book.files, subs:new Map(book.subsOf.get(path)||[]), text:[], paras:[], chars:0, pre:0};
+  if(!root) return {html:`<section id="p${n}" data-ch="${n}"></section>`, text:'', chars:0, paras:[]};
+  const inner=[]; epWalk(root,ctx,inner); let body=inner.join('');
+  const main=book.mainOf.get(path), h=root.querySelector('h1,h2,h3,h4,h5,h6'), ht=h ? clean(h.textContent) : '';
+  if(main && !(ht && clean(root.textContent).indexOf(ht)<80)) body=`<h2>${esc(main.t)}</h2>`+body;          // (the file has no heading of its own at the top: the book's contents give it one)
+  const text=ctx.text.join('').replace(/[ \t\r\f\v]+/g,' ').replace(/\s*\n\s*/g,'\n').trim();
+  return {html:`<section id="p${n}" data-ch="${n}">${body}</section>`, text, chars:ctx.chars, paras:ctx.paras};
+}
+async function epCover(zip, pk){                                                                       // the cover as a small picture (a data address), or ''
+  try{
+    const imgs=[...pk.man.entries()].filter(([,m])=>/^image\/(jpeg|png|gif|webp)$/.test(m.type));
+    const m=(imgs.find(([,x])=>x.props.includes('cover-image'))||imgs.find(([id])=>id===pk.coverId)||imgs.find(([id,x])=>/cover/i.test(id+' '+x.href))||[])[1];
+    if(!m) return '';
+    const b=await zip.read(epPath(pk.opfPath,m.href)); if(!b || b.size>12*1048576) return '';
+    const bmp=await createImageBitmap(b), w=Math.min(360,bmp.width), h=Math.round(bmp.height*w/bmp.width); if(!w || !h || h>1200){ bmp.close&&bmp.close(); return ''; }
+    const cv=document.createElement('canvas'); cv.width=w; cv.height=h; cv.getContext('2d').drawImage(bmp,0,0,w,h); bmp.close&&bmp.close();
+    return cv.toDataURL('image/jpeg',0.8);
+  }catch(e){ return ''; }
+}
+/* -> {ok:true, title, author, lang, minutes, summary, keywords, toc:[{t,l,p}], units:[text of each chapter], body, chars, cover, chapters}  or  {error: 'bad'|'nozip'|'drm'|'fixed'|'empty'|'toobig'|'slow'} */
+async function epConvert(file, opt){
+  opt=opt||{}; const t0=Date.now();
+  let zip; try{ zip=await zipOpen(file); }catch(e){ return {error:e && e.message==='nozip' ? 'nozip' : 'bad'}; }
+  try{
+    if(await epDrm(zip)) return {error:'drm'};
+    const pk=await epPackage(zip); if(!pk || !pk.spine.length) return {error:'bad'};
+    if(pk.fixed) return {error:'fixed'};
+    const order=pk.spine.filter(s=>s.linear).concat(pk.spine.filter(s=>!s.linear)), items=[];      // (what is not in the main line comes last: the notes that the links go to)
+    for(const s of order){ const m=pk.man.get(s.id); if(m && /(html|xhtml)/i.test(m.type)) items.push({path:epPath(pk.opfPath,m.href)}); }
+    if(!items.length || items.length>EP_MAX_CHS) return {error:'bad'};
+    const files=new Map(); items.forEach((x,i)=>{ if(!files.has(x.path.toLowerCase())) files.set(x.path.toLowerCase(),i+1); });
+    const toc=await epToc(zip,pk), mainOf=new Map(), subsOf=new Map(), outline=[];
+    for(const e of toc){
+      const k=files.get(e.file); if(!k) continue;
+      const path=items[k-1].path;
+      if(!e.frag){ if(!mainOf.has(path)) mainOf.set(path,e); }
+      else { if(!subsOf.has(path)) subsOf.set(path,new Map()); if(!subsOf.get(path).has(e.frag)) subsOf.get(path).set(e.frag,e); }
+      if(outline.length<400) outline.push({t:e.t, l:e.l, p:k});
+    }
+    const book={files, mainOf, subsOf}, sections=[], units=[], paras=[]; let chars=0;
+    for(let i=0;i<items.length;i++){
+      if(Date.now()-t0>EP_MS) return {error:'slow'};
+      const b=await zip.read(items[i].path).catch(()=>null);
+      const r=b ? epChapter(await b.text(),i+1,items[i].path,book) : {html:`<section id="p${i+1}" data-ch="${i+1}"></section>`, text:'', chars:0, paras:[]};
+      sections.push(r.html); units.push(r.text); chars+=r.chars; for(const p of r.paras) if(paras.length<600) paras.push(p);
+      if(opt.onProgress && ((i+1)%5===0 || i+1===items.length)) opt.onProgress(i+1,items.length);
+      if(i%6===5) await new Promise(r2=>setTimeout(r2,0));
+    }
+    if(chars<EP_MIN_CHARS || (chars<5000 && file.size>100*chars)) return {error:'empty', chars};      // (no text, or a few lines in a file of pictures: a scan, a comic, a picture book)
+    const body=sections.join('\n')+'\n';
+    if(new Blob([body]).size>EP_MAX_BODY) return {error:'toobig', chars};
+    const full=units.join('\n'); let cjk=0, words=0, inWord=false;
+    for(let i=0;i<full.length;i++){ const c=full.charCodeAt(i); if(c>=0x4e00 && c<=0x9fff) cjk++; const w=(c>=65&&c<=90)||(c>=97&&c<=122); if(w && !inWord) words++; inWord=w; }
+    const lang=textStats(full.slice(0,400000)).lang, minutes=Math.max(1,Math.round(cjk/400+words/220));
+    const desc=pk.desc ? clean(new DOMParser().parseFromString(pk.desc,'text/html').body.textContent) : '';
+    return {ok:true, title:cut(pk.title,120), author:cut(pk.authors.join('、'),120), lang, minutes, summary:cut(desc,220)||pcSummary(paras,lang), keywords:pcKeywords(full,lang,8),
+            toc:outline, units, body, chars, cover:await epCover(zip,pk), chapters:items.length};
+  }catch(e){ return {error:'bad'}; }
+}
+/* what is kept with the file, like pcFields does for a PDF: the readable page, the text of each chapter (the search), the contents, the author, the cover */
+function epFields(cv, rec){
+  const f={convTried:1, author:cv.author||'', toc:cv.toc, ftext:cv.units, convBody:cv.body, conv:{id:'local', q:1, ok:1, u:'chap', n:cv.chapters, c:cv.chars}, lang:cv.lang, minutes:cv.minutes};
+  if(cv.cover) f.cover=cv.cover;
+  return f;
+}
+const epErrorKey = code => ({drm:'epDrm', fixed:'epFixed', empty:'epEmpty', toobig:'epTooBig', nozip:'epNoZip', slow:'epSlow'}[code] || 'epBad');
+
 /* ================= data sources ================= */
 async function loadServer(){
   try{
@@ -4875,7 +5052,7 @@ function coverHTML(it, noImg, media){
     inner=`<span class="cover-gallery">${tiles}</span><span class="media-count">${media.images.length} ${state.lang==='zh'?'张':'photos'}</span>`;
   } else if(!noImg && media.images.length){
     inner=`<img src="${esc(media.images[0])}" alt="" loading="lazy" referrerpolicy="no-referrer" data-fb="1">`;
-  } else if(!noImg && it.cover && (it.source==='server'||it.source==='static'||(it.source==='preview'&&it.cover.startsWith('https://')))){
+  } else if(!noImg && it.cover && (it.source==='server'||it.source==='static'||(it.source==='preview'&&it.cover.startsWith('https://'))||(it.source==='local'&&it.type==='epub'&&/^data:image\/jpeg;base64,/.test(it.cover)))){
     const src=/^(https?:|data:|\/)/.test(it.cover)?it.cover:encPath(it.path.replace(/[^/]*$/,'')+it.cover);
     inner=`<img src="${esc(src)}" alt="" loading="lazy">`;
   } else if(it.type==='pdf'){
@@ -4941,7 +5118,7 @@ async function ftUnitsOf(it){                                                   
     const r=await fetch('converted/'+encodeURIComponent(it.conv.id)+'/text.json'); if(!r.ok) return null;
     const d=await r.json(); return Array.isArray(d.t) ? {u:d.u==='page'?'page':'part', t:d.t.map(String)} : null;
   }
-  if(Array.isArray(it.ftext)) return {u:'page', t:it.ftext.map(String)};
+  if(Array.isArray(it.ftext)) return {u:it.type==='epub'?'chap':'page', t:it.ftext.map(String)};          // (the units of a book are its chapters, #p3 is where chapter 3 begins)
   if(hasText(it)) return {u:'part', t:ftChop(ftHTMLText(it.content))};
   if(it.type==='md' || it.type==='txt' || (it.type==='html' && !it.project)){
     let raw=null;
@@ -5009,11 +5186,11 @@ function ftSchedule(){
 function syncFt(dm){
   const b=$('#ftBtn'); b.hidden=dm; b.setAttribute('aria-pressed',String(state.ftOn)); b.closest('.search').classList.toggle('has-ft',!dm);
 }
-const ftSnip = it => { if(!ftHit(it)) return ''; const h=state.ftHits.get(it.id), where=h.i>0 ? t(h.u==='page'?'ftPage':'ftPart',h.i) : ''; return `<p class="ft-snip">${where?`<span class="ft-where">${esc(where)}</span>`:''}${h.snip}</p>`; };
+const ftSnip = it => { if(!ftHit(it)) return ''; const h=state.ftHits.get(it.id), where=h.i>0 ? t(h.u==='page'?'ftPage':h.u==='chap'?'ftChap':'ftPart',h.i) : ''; return `<p class="ft-snip">${where?`<span class="ft-where">${esc(where)}</span>`:''}${h.snip}</p>`; };
 function ftReveal(fd, o){                                                                              // in the page of the document: go to the place of the hit and mark the word
   try{
     const d=fd.d, tok=o.tk[0]; if(!tok) return;
-    const anchor = o.u==='page' && o.i>0 ? d.getElementById('p'+o.i) : null;
+    const anchor = (o.u==='page' || o.u==='chap') && o.i>0 ? d.getElementById('p'+o.i) : null;
     const find=(after)=>{
       const w=d.createTreeWalker(d.body,NodeFilter.SHOW_TEXT); let n, on=!after;
       while((n=w.nextNode())){
@@ -5470,19 +5647,19 @@ function txtBody(text){
 /* A PDF that was turned into a readable page (convert.py for the site's own files, this browser for a file added here): the page is read in the reader, so the reading settings, the contents,
    the colours and a phone's small screen all work; the original PDF is one click away (and stays what is shown when nothing could be made of the file). */
 const convPref = () => LS.get('convView',{});
-const convAvail = it => it.type==='pdf' && !!it.conv && !!it.conv.ok && (typeof it.convBody==='string' || it.source==='static' || it.source==='server');
+const convAvail = it => (it.type==='pdf' || it.type==='epub') && !!it.conv && !!it.conv.ok && (typeof it.convBody==='string' || it.source==='static' || it.source==='server');
 const convReady = it => convAvail(it) && convPref()[it.id]!=='orig';
 async function convBodyHTML(it){
   let html = typeof it.convBody==='string' ? it.convBody : null;
   if(html===null){ const r=await fetch('converted/'+encodeURIComponent(it.conv.id)+'/body.html'); if(!r.ok) throw new Error(r.status); html=await r.text(); }
-  if(window.DOMPurify) html=window.DOMPurify.sanitize(html);
+  if(window.DOMPurify) html=window.DOMPurify.sanitize(html, it.type==='epub' ? {ADD_ATTR:['target']} : undefined);          // (a book's links to other sites open in a new tab: they must not take the reader's frame away)
   const orig=directHref(it);
   return html.replace(/<div class="pg" id="p(\d+)" data-p="\d+">\d+<\/div>/g,(m,n)=>`<div class="pg" id="p${n}" data-p="${n}">${esc(t('pgN',n))}${orig?` · <a href="${esc(orig)}#page=${n}" target="_blank" rel="noopener">${esc(t('pgOrig'))}</a>`:''}</div>`);
 }
 async function urlFor(it){
   if(state.blobUrl){ URL.revokeObjectURL(state.blobUrl); state.blobUrl=null; }
   if(hasText(it)) return setBlob(docShell(it.title, feedBody(it), [it.from, it.date].filter(Boolean).join(' · '), true), 'text/html;charset=utf-8');
-  if(convReady(it)) return setBlob(docShell(it.title, `<h1>${esc(it.title)}</h1><p class="hc-note">${esc(t('convReadNote'))}</p>${await convBodyHTML(it)}`, [it.author, it.pages?t('pages',it.pages):'', it.date].filter(Boolean).join(' · '), true), 'text/html;charset=utf-8');
+  if(convReady(it)) return setBlob(docShell(it.title, `<h1>${esc(it.title)}</h1>${it.type==='epub'?'':`<p class="hc-note">${esc(t('convReadNote'))}</p>`}${await convBodyHTML(it)}`, [it.author, it.pages?t('pages',it.pages):'', it.date].filter(Boolean).join(' · '), true), 'text/html;charset=utf-8');
   const direct = it.source==='server'||it.source==='static';
   if((it.type==='html'||it.type==='pdf') && direct) return encPath(it.path);
   const data = await rawData(it);
@@ -5496,7 +5673,7 @@ async function urlFor(it){
 function syncReader(){
   if(!state.readingId) return; const it=itemById(state.readingId); if(!it) return;
   $('#readerPlay').hidden=!plAudioOf(it);
-  const co=$('#readerOrig'); co.hidden=!convAvail(it); if(!co.hidden){ const lb=t(convReady(it)?'viewOrig':'viewRead'); $('#readerOrigLbl').textContent=lb; co.title=lb; co.setAttribute('aria-label',lb); }          // a PDF with a readable page: switch between the two
+  const co=$('#readerOrig'); co.hidden=!(convAvail(it) && it.type==='pdf'); if(!co.hidden){ const lb=t(convReady(it)?'viewOrig':'viewRead'); $('#readerOrigLbl').textContent=lb; co.title=lb; co.setAttribute('aria-label',lb); }          // a PDF with a readable page: switch between the two
   syncVote();
   const idx=state.visible.indexOf(state.readingId), n=state.visible.length;
   $('#readerPrev').disabled = idx<=0; $('#readerNext').disabled = idx<0 || idx>=n-1;
@@ -7969,8 +8146,9 @@ async function zipOpen(file){                                                   
   } };
 }
 async function bkBuild(withFiles){
-  const recs=await idb.all(), items=[], entries=[]; let n=0;
+  const recs=await idb.all(), items=[], entries=[]; let n=0, books=0;
   for(const r of recs){
+    if(r.type==='epub'){ books++; continue; }                                      // (a book added here stays in this browser: not in a backup yet, and the page says so)
     const it={}; Object.keys(r).forEach(k=>{ if(k!=='data' && k!=='source' && k!=='convBody' && k!=='ftext' && k!=='conv' && k!=='toc' && k!=='convTried') it[k]=r[k]; });          // (what was made from a PDF is made again when it is opened)
     if(r.data!=null && r.data!==''){
       if(withFiles){
@@ -7982,8 +8160,8 @@ async function bkBuild(withFiles){
   }
   const st={}; BK_STATE.concat(BK_PREFS).forEach(k=>{ const v=LS.get(k,undefined); if(v!==undefined) st[k]=v; });
   const json=new Blob([JSON.stringify({format:'zhitree-shelf',version:1,exported:new Date().toISOString(),withFiles:!!withFiles,items,state:st})],{type:'application/json'});
-  return withFiles ? {blob:await zipBuild([{name:'shelf.json',blob:json}].concat(entries)), name:'zhitree-shelf-'+today()+'.zip', n:items.length}
-                   : {blob:json, name:'zhitree-shelf-'+today()+'.json', n:items.length};
+  return withFiles ? {blob:await zipBuild([{name:'shelf.json',blob:json}].concat(entries)), name:'zhitree-shelf-'+today()+'.zip', n:items.length, books}
+                   : {blob:json, name:'zhitree-shelf-'+today()+'.json', n:items.length, books};
 }
 async function bkOpen(file){                                                       // -> {manifest, read(name)}; throws 'bad' / 'new' / 'nozip'
   const head=new Uint8Array(await file.slice(0,4).arrayBuffer()); let manifest, read;
@@ -8076,7 +8254,7 @@ $('#bkClose').addEventListener('click',()=>bkDlg.close());
 bkDlg.addEventListener('close',()=>{ if(bkDirty){ bkDirty=false; location.reload(); } });                  // what was restored shows after a fresh start: settings, language, theme
 async function bkExport(withFiles){
   $('#bkStatus').textContent=t('bkBusy'); bkBusy(true);
-  try{ const r=await bkBuild(withFiles); bkDownload(r.blob,r.name); $('#bkStatus').textContent=t('bkDone',r.n); }
+  try{ const r=await bkBuild(withFiles); bkDownload(r.blob,r.name); $('#bkStatus').textContent=t('bkDone',r.n)+(r.books?t('bkBooksOut',r.books):''); }
   catch(e){ $('#bkStatus').textContent=t('bkFail')+e.message; }
   finally{ bkBusy(false); }
 }
@@ -8169,7 +8347,7 @@ function syncItemMeta(r){
 }
 async function syncSnapshot(){
   const map={};
-  for(const r of await idb.all()){ if(!SYNC_SKIP_ITEM(r.id)) map['i:'+r.id]=canon(syncItemMeta(r)); }
+  for(const r of await idb.all()){ if(!SYNC_SKIP_ITEM(r.id) && r.type!=='epub') map['i:'+r.id]=canon(syncItemMeta(r)); }          // (a book added here stays in this browser: not in the list that is synced)
   for(const c of LS.get('cols',[])){ const o={id:c.id,name:c.name,at:c.at}; if(c.feed) o.feed={url:c.feed.url,home:c.feed.home||'',gone:(c.feed.gone||[]).slice(-400)}; map['c:'+c.id]=canon(o); }
   const put=(p,obj)=>{ for(const [id,v] of Object.entries(obj||{})) map[p+id]=canon(v); };
   put('p:',LS.get('progress',{})); put('m:',LS.get('marks',{})); put('f:',LS.get('flags',{})); put('s:',LS.get('seeds',{})); put('r:',LS.get('lastRead',{}));
@@ -8274,7 +8452,7 @@ async function syncMark(r){                                                     
 async function syncUploadBodies(serverKeys){
   const have=new Set(serverKeys||[]); let full=false, n=0;
   for(const r of await idb.all()){
-    if(SYNC_SKIP_ITEM(r.id) || r.type==='link' || r.data===undefined || r.data===null) continue;                   // nothing here to give
+    if(SYNC_SKIP_ITEM(r.id) || r.type==='link' || r.type==='epub' || r.data===undefined || r.data===null) continue;                   // nothing here to give
     const text = ['md','txt','html'].includes(r.type) && typeof r.data==='string' ? r.data : null;
     if(text===null || text.length>SYNC_TEXT_MAX){ if(!r.nd || r.bk){ r.nd=true; delete r.bk; await syncMark(r); } continue; }       // a PDF, or a text too long: a list entry only
     const bytes=enc8.encode(text), key=hexOf(new Uint8Array(await crypto.subtle.sign('HMAC',syncSt.keys.mac,bytes))).slice(0,32);
@@ -8588,6 +8766,15 @@ function note(msg){
 async function takeFiles(files){
   const limit = addMode()==='server'?LIMIT_SERVER_MB:addMode()==='folder'?Infinity:LIMIT_LOCAL_MB;
   for(const f of Array.from(files||[])){
+    if(isEpub(f.name)){                                                                                    // a book: turned into a readable page here and now (the reason is told when it cannot be)
+      if(addMode()!=='local'){ note(t('epNeedsLocal',f.name)); continue; }
+      if(f.size>limit*1048576){ note(t('tooBig',f.name,limit)); continue; }
+      note(t('epWorking',f.name)); const cv=await epConvert(f,{onProgress:(i,n)=>note(t('epPage',f.name,i,n))});
+      if(!cv.ok){ note(t(epErrorKey(cv.error),f.name,Math.round((cv.chars||0)/10000))); continue; }
+      if(dlg.open) note('');
+      state.pending.push({file:f, type:'epub', title:cv.title||f.name.replace(/\.epub$/i,''), summary:cv.summary, keywords:cv.keywords, lang:cv.lang, minutes:cv.minutes, pages:null, date:'', cover:cv.cover, ep:cv});
+      continue;
+    }
     if(!typeOf(f.name)){ note(t('unsupported',f.name)); continue; }
     if(f.size>limit*1048576){ note(t('tooBig',f.name,limit)); continue; }
     const m=await metaFile(f); state.pending.push({file:f, ...m});
@@ -8949,12 +9136,13 @@ $('#addSave').addEventListener('click',async ()=>{
         m[rel]={...(m[rel]||{}),...entry}; await writeFolderMeta(state.dir,m);
       } else {
         // only in this browser (IndexedDB); nothing is sent to any server
-        const now=Date.now(), data = p.type==='pdf' ? new Blob([await p.file.arrayBuffer()],{type:'application/pdf'}) : await p.file.text();
+        const now=Date.now(), data = p.type==='pdf' ? new Blob([await p.file.arrayBuffer()],{type:'application/pdf'}) : p.type==='epub' ? new Blob([await p.file.arrayBuffer()],{type:'application/epub+zip'}) : await p.file.text();
         const hash=await fileHash(p.file), other=hash && state.items.find(x=>x.source==='local' && x.hash===hash);
         if(other && !confirm(t('dupAsk',other.title))){ skipped++; continue; }
         const rec={id:'local:'+now.toString(36)+Math.random().toString(36).slice(2,7), path:'', type:p.type, category:cat, filename:p.file.name, data, hash,
           title:p.title, summary:p.summary, keywords:p.keywords, lang:p.lang, minutes:p.minutes, pages:p.pages||null, size:p.file.size,
           date:p.date||today(now), added:Math.floor(now/1000), featured:feat, hidden:false, cover:'', ...(colId?{collection:colId}:{})};
+        if(p.type==='epub') Object.assign(rec, epFields(p.ep, rec));                                          // (made when the file was taken: the readable page, the text of each chapter, the contents, the cover)
         if(p.type==='pdf'){                                                                                  // the readable page, the text of every page, the contents: made here, kept with the file
           note(t('pcWorking')); const cv=await pcConvert(data,{onProgress:(i,n)=>note(t('pcPage',i,n))}).catch(()=>false);
           if(cv!==null) Object.assign(rec, pcFields(cv||null, rec));                                          // (null: pdf.js could not be loaded: tried again when the file is opened)

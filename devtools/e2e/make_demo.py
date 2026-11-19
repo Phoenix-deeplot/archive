@@ -18,7 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 ROOT_FILES = ['index.html', 'sw.js', 'manifest.webmanifest', 'build_index.py', 'seo.py', 'serve.py', 'convert.py', 'vercel.json', 'privacy.html', 'about.html', 'terms.html', 'robots.txt', 'ads.txt']
 ROOT_DIRS = ['icons', 'vendor', 'en']
-HOOKS = ('state idb LS bkBuild bkOpen bkPlan bkApply zipOpen zipBuild loadAll addCollection openReader refreshSubs loadOlder feedItems syncRun syncCfg syncSnapshot syncProbe payMaybe merge3 syncNewCode syncKeys syncNorm '
+HOOKS = ('epConvert isEpub state idb LS bkBuild bkOpen bkPlan bkApply zipOpen zipBuild loadAll addCollection openReader refreshSubs loadOlder feedItems syncRun syncCfg syncSnapshot syncProbe payMaybe merge3 syncNewCode syncKeys syncNorm '
          'syncEnsureKeys syncFetchBody render openDirReader fetchLinkText prefetchTexts introOpen introBoot canReadHere isNoread itemById openLinkReading renderStarter starterShelves statSend statFlush statApi '
          'loadHeat heatAvailable dirList markDirRead subscribeNow dirMeta openNote neSave neClose NE neDeriveTitle neTags syncRecord neDocFit neDomToMd neGet neRaw neParse neFix neNorm renderCheck openSubmit '
          'guideItem dirWhy dirProfile pl plAudio plPlay plEnqueue plToggle plStop plRestore plRender plFold richOpen richFromItem embedOf cardData postData withForm focusOpen readerFocus fcDlg '
