@@ -4291,7 +4291,7 @@ async function pcEnsure(it, waitMs){                                            
 /* A book added here (an .epub is a zip of XHTML chapters) becomes ONE readable page, the way a PDF does above, so that the reader's settings, contents, search and place all work on it.
    Nothing is sent anywhere. Only the cover is kept as a picture (the pictures of the text are left out); the book's own styles and fonts are left out too. A book that has DRM, a fixed layout,
    no text, or more text than one page can hold is not made into a page, and the reason is told (epConvert answers {error: code}). */
-const EP_MAX_BODY=12*1048576, EP_MIN_CHARS=300, EP_MS=120000, EP_MAX_CHS=3000;
+const EP_MAX_BODY=12*1048576, EP_MIN_CHARS=300, EP_MS=120000, EP_MAX_CHS=3000, EP_MAX_FILE_MB=80;
 const isEpub = name => /\.epub$/i.test(String(name||''));
 const EP_FONT_ALGS=['http://www.idpf.org/2008/embedding','http://ns.adobe.com/pdf/enc#RC'];           // (a font that is only mixed up is not DRM)
 const EP_DROP=new Set(['script','style','link','meta','title','head','iframe','object','embed','form','input','button','select','textarea','audio','video','canvas','svg','math','noscript','template','nav']);
@@ -5523,6 +5523,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--ff,var(--s
 .doc-meta{font-size:13.5px;color:var(--muted);margin:0 0 6px}
 .hc-img img{width:100%;max-height:60vh;object-fit:cover}
 .hc-note{color:var(--muted);font-size:.92em}
+.doc section[data-ch]{overflow-wrap:anywhere}
 .hc-news,.hc-eps{list-style:none;margin:0 0 1.1em;padding:0}
 .hc-news li,.hc-eps li{padding:.7em 0;border-bottom:1px solid var(--rule)}
 .hc-news a,.hc-eps a{font-weight:600;text-decoration:none}
@@ -8768,7 +8769,7 @@ async function takeFiles(files){
   for(const f of Array.from(files||[])){
     if(isEpub(f.name)){                                                                                    // a book: turned into a readable page here and now (the reason is told when it cannot be)
       if(addMode()!=='local'){ note(t('epNeedsLocal',f.name)); continue; }
-      if(f.size>limit*1048576){ note(t('tooBig',f.name,limit)); continue; }
+      if(f.size>EP_MAX_FILE_MB*1048576){ note(t('tooBig',f.name,EP_MAX_FILE_MB)); continue; }                   // (a book of 40 MB is mostly pictures: it is the text that is kept, so the limit is the one of the server's uploads)
       note(t('epWorking',f.name)); const cv=await epConvert(f,{onProgress:(i,n)=>note(t('epPage',f.name,i,n))});
       if(!cv.ok){ note(t(epErrorKey(cv.error),f.name,Math.round((cv.chars||0)/10000))); continue; }
       if(dlg.open) note('');

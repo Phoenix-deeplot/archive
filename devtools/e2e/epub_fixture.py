@@ -57,7 +57,7 @@ def book2(path):
                 '<script src="x.js"/><style>p{color:red}</style>')
     ch2 = ('<?xml version="1.0" encoding="utf-8"?><html xmlns="http://www.w3.org/1999/xhtml"><head><title>c2</title></head><body>'
            '<p>' + PARA * 3 + '&nbsp;第二章没有自己的标题。</p><p>回到<a href="chap1.xhtml">第一章</a>。</p><p id="note1">脚注的正文在这里。</p><div><div><span>' + PARA + '</span></div></div></body></html>')
-    ch3 = xhtml('第三章', '<h1>第三章 终点</h1><h2>一节</h2><p>' + PARA * 3 + '</p><h5>很深的小标题</h5><p>' + PARA + '</p><p>只有最后一章才有的词：星河号。</p>')
+    ch3 = xhtml('第三章', '<h1>第三章 终点</h1><h2>一节</h2><p>' + PARA * 3 + '</p><h5>很深的小标题</h5><p>' + PARA + '</p><p>只有最后一章才有的词：星河号。</p><p>参考：https://example.org/' + 'a' * 220 + '</p>')
     ncx = ('<?xml version="1.0" encoding="utf-8"?><ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1"><navMap>'
            '<navPoint id="n1" playOrder="1"><navLabel><text>第一章 起点</text></navLabel><content src="chap1.xhtml"/>'
            '<navPoint id="n1b" playOrder="2"><navLabel><text>起点中间的一处</text></navLabel><content src="chap1.xhtml#mid1"/></navPoint></navPoint>'
