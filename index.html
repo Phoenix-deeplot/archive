@@ -6187,7 +6187,7 @@ function pagedSettled(fd){                                                      
   if(!PGD.on) return;
   const pct=pagedCharPct(fd); PGD.pct=pct; $('#readerProg').style.width=pct+'%';                  // (the place is kept here: a change of the letters or of the window moves the text before the page is set again)
   const b=bookOfReading(); if(b && !PGD.hold){ bookSave(b.did,b.i,pct); if(pct>=60) bookPrefetch(b.it); }
-  const eb=epReading(); if(eb && !PGD.hold){ epSave(eb.it,eb.c,pct); $('#readerProg').style.width=epOverall(eb.it,eb.c,pct)+'%'; }          // (a book of the shelf: the place is the chapter and how far in it)
+  const eb=epReading(); if(eb && !PGD.hold){ const q=PGD.pages<=1 ? 100 : pct; epSave(eb.it,eb.c,q); $('#readerProg').style.width=epOverall(eb.it,eb.c,q)+'%'; }          // (a book of the shelf: the place is the chapter and how far in it; a chapter of one page is all on the screen, so it counts as read)
   const cur=currentHeading(fd); if((cur?cur.id:'')!==state.tocCur){ state.tocCur=cur?cur.id:''; if(!$('#rTocPanel').hidden && tocTab==='toc') renderTocPanel(); }
 }
 function pagedLayout(fd){                                                                          // set the columns for the size of the window now
