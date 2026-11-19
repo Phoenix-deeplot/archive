@@ -2368,6 +2368,9 @@ body.dir-listen .ctl-box,body.dir-hot .ctl-box,body.dir-audio .ctl-box{display:n
 #accountProfileCard .auth-preview-control{display:flex;align-items:center;flex-wrap:wrap;gap:7px;color:var(--muted);font-size:11.5px}
 #accountProfileCard .auth-preview-control select{min-height:34px;padding:4px 9px;border:1px solid var(--rule);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit}
 #accountProfileCard .auth-preview-control small{font-size:10.5px}
+#accountProfileCard .account-referral-share{display:flex;flex-wrap:wrap;align-items:center;gap:7px;flex-basis:100%;min-width:0}
+#accountProfileCard .account-referral-share input{flex:1 1 260px;min-width:0;min-height:36px;padding:7px 9px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);font:12px/1.35 var(--sans)}
+#accountProfileCard .account-referral-share small{flex-basis:100%;color:var(--muted);font-size:10.5px;line-height:1.4}
 @media(max-width:760px){#authDlg{width:calc(100vw - 24px);max-height:90dvh}#authDlg .dlg-head{padding:16px 16px 5px}#authDlg .dlg-body{padding:8px 16px 10px}#authDlg .dlg-foot{padding:12px 16px calc(14px + env(safe-area-inset-bottom,0px))}#authDlg .dlg-foot .btn.primary{flex:1}#authDlg .auth-email-row{grid-template-columns:minmax(0,1fr) auto;gap:7px}#authDlg #authSendCode{padding-inline:10px;font-size:13px}}
 @media(max-width:980px){
  #accountDlg.account-dlg{position:fixed;inset:auto 0 0;width:100vw;height:auto;max-height:92dvh;margin:0;border:0;border-radius:20px 20px 0 0;box-shadow:0 -12px 48px rgba(0,0,0,.2)}
@@ -3161,6 +3164,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
       <div class="auth-code-row" id="authCodeField" hidden><div class="auth-field"><label for="authCode" id="authCodeLabel"></label><input id="authCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div></div>
       <div class="auth-field" id="authNicknameField" hidden><label for="authNickname" id="authNicknameLabel"></label><input id="authNickname" autocomplete="nickname" maxlength="32"></div>
       <div class="auth-field" id="authInviteField"><label for="authInviteCode" id="authInviteLabel"></label><input id="authInviteCode" type="text" autocomplete="off" autocapitalize="characters" maxlength="40"></div>
+      <p class="sub-hint" id="authReferralNote" hidden></p>
       <p class="sub-hint auth-status" id="authStatus" role="status" aria-live="polite"></p>
     </div>
     <div class="dlg-foot">
@@ -12768,19 +12772,28 @@ async function takeInbox(){
     else{ const b=await r.blob(); let name='file'; try{ name=decodeURIComponent(r.headers.get('x-name')||'file'); }catch(e){} files.push(new File([b],name,{type:r.headers.get('content-type')||b.type})); }
     await cache.delete(k);
   }
-  if(location.search) history.replaceState(null,'',location.pathname+location.hash);
+  if(location.search){const q=new URLSearchParams(location.search);q.delete('invite');q.delete('ref');const rest=q.toString();history.replaceState(history.state,'',location.pathname+(rest?'?'+rest:'')+location.hash);}
   for(const l of links){ try{ await saveSharedLink(l); }catch(e){ toast(t('saveFail')+e.message); } }
   if(files.length){ openAdd(); await takeFiles(files); note(t('shareGot',files.length)); }
 }
 
 
 /* ================= account center: local saves, likes, reading progress and existing service shortcuts ================= */
-const accountAuth={user:null,configured:false,inviteRequired:false,ready:false,busy:false,mode:'login',codeSent:false,needsNickname:false,status:'',preview:false,previewRole:'',inviteCode:(new URLSearchParams(location.search).get('invite')||'').slice(0,40)};
+const authLandingParams=new URLSearchParams(location.search);
+function authPendingLandingCode(key,value){try{if(value)sessionStorage.setItem(key,value);return String(value||sessionStorage.getItem(key)||'').slice(0,40);}catch(e){return String(value||'').slice(0,40);}}
+const authLandingInvite=authPendingLandingCode('zt_pending_invite',authLandingParams.get('invite')||''),authLandingReferral=authPendingLandingCode('zt_pending_referral',authLandingParams.get('ref')||'');
+if(authLandingParams.has('invite')||authLandingParams.has('ref')){
+ authLandingParams.delete('invite');authLandingParams.delete('ref');
+ const cleanQuery=authLandingParams.toString();history.replaceState(history.state,'',location.pathname+(cleanQuery?'?'+cleanQuery:'')+location.hash);
+}
+const accountAuth={user:null,configured:false,inviteRequired:false,ready:false,busy:false,referralBusy:false,mode:'login',codeSent:false,needsNickname:false,status:'',preview:false,previewRole:'',inviteCode:authLandingInvite,referralCode:authLandingReferral,referralLink:''};
 const AUTH_I18N={
  zh:{loginTitle:'邮箱注册 / 登录',loginIntro:'输入邮箱获取验证码。首次验证后设置昵称；登录后书架自动加密同步。',loginIntroTest:'输入邮箱获取验证码。首次验证后设置昵称；邀请码仅用于新用户会员活动。',email:'邮箱地址',code:'邮箱验证码',inviteOptional:'邀请码（选填，仅新用户活动）',inviteRequired:'邀请码（内测必填）',nickname:'个人昵称',send:'发送验证码',sendAgain:'重新发送',verify:'验证并登录',saveNickname:'保存昵称',editNickname:'修改昵称',logout:'退出登录',member:'已登录',guest:'本机访客',guestHint:'浏览和本地收藏无需登录。登录后可同步书架，订阅不再受 30 个上限限制。',serviceOff:'登录服务尚未配置，暂时不能发送验证码。',serviceBusy:'账户服务暂时不可用，请稍后重试。',sent:'如果邮箱可用，验证码已发送。',needNickname:'这是新账户，请设置昵称后继续。',updated:'昵称已更新。',loggedOut:'已退出登录。',sending:'正在发送…',checking:'正在验证…',saving:'正在保存…',emailFirst:'请先填写邮箱。',codeFirst:'请填写验证码。',syncPreview:'本地预览不会连接云端同步。',syncStarting:'正在准备自动同步。'},
  en:{loginTitle:'Email sign up / sign in',loginIntro:'Enter your email to get a verification code. Choose a nickname on first sign-in; your shelf then syncs automatically.',loginIntroTest:'Enter your email to get a verification code. Choose a nickname on first sign-in; invitation codes are only for new-member offers.',email:'Email address',code:'Verification code',inviteOptional:'Invitation code (optional, for new-member offers)',inviteRequired:'Invitation code (required for trial)',nickname:'Nickname',send:'Send code',sendAgain:'Resend code',verify:'Verify and sign in',saveNickname:'Save nickname',editNickname:'Edit nickname',logout:'Sign out',member:'Signed in',guest:'On this device',guestHint:'Browse and save locally without an account. Sign in to sync your shelf and remove the 30-subscription cap.',serviceOff:'Sign-in is not configured yet, so codes cannot be sent.',serviceBusy:'Account service is temporarily unavailable. Try again shortly.',sent:'If the address can receive mail, a code has been sent.',needNickname:'This is a new account. Choose a nickname to continue.',updated:'Nickname updated.',loggedOut:'You have signed out.',sending:'Sending…',checking:'Checking…',saving:'Saving…',emailFirst:'Enter your email first.',codeFirst:'Enter the code.',syncPreview:'Local preview does not connect to cloud sync.',syncStarting:'Automatic sync is starting.'}
 };
 const authT=k=>(AUTH_I18N[state.lang]||AUTH_I18N.zh)[k]||AUTH_I18N.zh[k]||k;
+const AUTH_REFERRAL_I18N={zh:{button:'生成分享链接',note:'好友完成注册后，你可获得 30 天会员。',landing:'你通过好友邀请链接进入。完成注册后，邀请人将获得 30 天会员。',copy:'复制邀请链接',copied:'邀请链接已复制。',ready:'每位新用户完成注册后，你可获得 30 天会员。',generating:'正在生成…',fail:'暂时无法生成邀请链接，请稍后重试。',copyFail:'复制失败，请手动复制链接。'},en:{button:'Create invite link',note:'You receive 30 days of membership after a friend completes signup.',landing:'You opened a friend’s invite link. After signup, the inviter receives 30 days of membership.',copy:'Copy invite link',copied:'Invite link copied.',ready:'You receive 30 days of membership for each new account that completes signup.',generating:'Generating…',fail:'Could not create an invite link. Try again shortly.',copyFail:'Copy failed; copy the selected link manually.'}};
+const authReferralT=k=>(AUTH_REFERRAL_I18N[state.lang]||AUTH_REFERRAL_I18N.zh)[k]||AUTH_REFERRAL_I18N.zh[k]||k;
 function authPreviewRoleFromUrl(){
   if(!['localhost','127.0.0.1','::1'].includes(location.hostname.toLowerCase())) return '';
   const q=new URLSearchParams(location.search); if(['1','local','online'].includes(q.get('authLive'))) return '';
@@ -12863,16 +12876,34 @@ function authProfileRender(){
  if(preview){
    root.innerHTML=(u?'<button class="btn" type="button" data-auth-profile="nickname">'+esc(authT('editNickname'))+'</button><button class="btn" type="button" data-auth-profile="logout">'+esc(authT('logout'))+'</button>':'')+switcher;
  }else if(u){
-   root.innerHTML='<button class="btn" type="button" data-auth-profile="nickname">'+esc(authT('editNickname'))+'</button><button class="btn" type="button" data-auth-profile="logout">'+esc(authT('logout'))+'</button>';
+   root.innerHTML='<button class="btn" type="button" data-auth-profile="nickname">'+esc(authT('editNickname'))+'</button><button class="btn" type="button" data-auth-profile="logout">'+esc(authT('logout'))+'</button><div class="account-referral-share"><button class="btn" type="button" data-auth-profile="referral"'+(accountAuth.referralBusy?' disabled':'')+'>'+esc(accountAuth.referralBusy?authReferralT('generating'):authReferralT('button'))+'</button><small>'+esc(authReferralT('note'))+'</small>'+(accountAuth.referralLink?'<input type="text" readonly aria-label="'+esc(state.lang==='zh'?'个人邀请链接':'Personal invite link')+'" value="'+esc(accountAuth.referralLink)+'"><button class="btn" type="button" data-auth-profile="copy-referral">'+esc(authReferralT('copy'))+'</button>':'')+'</div>';
  }else{
    root.innerHTML='<small class="account-auth-note">'+esc(accountAuth.configured?authT('guestHint'):authT('serviceOff'))+'</small><button class="btn primary" type="button" data-auth-profile="login">'+esc(state.lang==='zh'?'注册 / 登录':'Sign up / Sign in')+'</button>';
  }
+}
+async function authCreateReferralLink(){
+ if(accountAuth.referralBusy)return;
+ if(!accountAuth.user){authOpen('login');return;}
+ accountAuth.referralBusy=true;authProfileRender();
+ try{
+   const data=await authFetch({action:'referral_link'});
+   const base=location.hostname==='books.zhitree.cn'?location.origin:'https://books.zhitree.cn';
+   const link=new URL('/',base);link.searchParams.set('ref',data.code);accountAuth.referralLink=link.href;
+ }catch(e){toast(e.message||authReferralT('fail'));}
+ finally{accountAuth.referralBusy=false;authProfileRender();}
+}
+async function authCopyReferralLink(){
+ if(!accountAuth.referralLink)return;
+ try{await navigator.clipboard.writeText(accountAuth.referralLink);toast(authReferralT('copied'));}
+ catch(e){const input=$('#accountAuthControls input[readonly]');if(input){input.focus();input.select();toast(authReferralT('copyFail'));}}
 }
 function authDialogRender(){
   const mode=accountAuth.mode,login=mode==='login';
   $('#authTitle').textContent=login?authT('loginTitle'):authT('editNickname');
   $('#authIntro').textContent=login?(accountAuth.configured?authT(accountAuth.inviteRequired?'loginIntroTest':'loginIntro'):authT('serviceOff')):'';
-  $('#authEmailLabel').textContent=authT('email');$('#authCodeLabel').textContent=authT('code');$('#authInviteLabel').textContent=authT(accountAuth.inviteRequired?'inviteRequired':'inviteOptional');$('#authNicknameLabel').textContent=authT('nickname');
+  $('#authReferralNote').hidden=!login||!accountAuth.referralCode;
+  $('#authReferralNote').textContent=accountAuth.referralCode?authReferralT('landing'):'';
+  $('#authEmailLabel').textContent=authT('email');$('#authCodeLabel').textContent=authT('code');$('#authInviteLabel').textContent=authT(accountAuth.inviteRequired&&!accountAuth.referralCode?'inviteRequired':'inviteOptional');$('#authNicknameLabel').textContent=authT('nickname');
   $('#authEmailRow').hidden=!login;$('#authEmailField').hidden=!login;$('#authInviteField').hidden=!login;$('#authCodeField').hidden=!login||!accountAuth.codeSent;$('#authNicknameField').hidden=login?!accountAuth.needsNickname:false;
   if($('#authInviteCode').value!==accountAuth.inviteCode)$('#authInviteCode').value=accountAuth.inviteCode;
   $('#authSendCode').textContent=accountAuth.codeSent?authT('sendAgain'):authT('send');$('#authSendCode').disabled=accountAuth.busy||!accountAuth.configured;
@@ -12891,14 +12922,14 @@ async function authVerify(){
   if(accountAuth.needsNickname&&!$('#authNickname').value.trim()){accountAuth.status=authT('needNickname');authDialogRender();$('#authNickname').focus();return;}
   accountAuth.busy=true;accountAuth.status=authT('checking');authDialogRender();
   try{
-    const d=await authFetch({action:'verify',email,code,...(invite?{invite_code:invite}:{}),...(accountAuth.needsNickname?{nickname:$('#authNickname').value.trim()}:{})});
+    const d=await authFetch({action:'verify',email,code,...(invite?{invite_code:invite}:{}),...(accountAuth.referralCode?{referral_code:accountAuth.referralCode}:{}),...(accountAuth.needsNickname?{nickname:$('#authNickname').value.trim()}:{})});
     if(d.needs_nickname){accountAuth.needsNickname=true;accountAuth.status=authT('needNickname');}
-    else if(d.user){syncSt.accountPrepared=false;syncSt.accountLinked=false;accountAuth.user=d.user;accountAuth.status='';accountAuth.ready=true;$('#authDlg').close();accountRender();syncUI();toast(state.lang==='zh'?'登录成功':'Signed in');syncAccountStart();}
-  }catch(e){accountAuth.status=e.message;}
+    else if(d.user){syncSt.accountPrepared=false;syncSt.accountLinked=false;accountAuth.user=d.user;accountAuth.referralCode='';accountAuth.inviteCode='';accountAuth.status='';accountAuth.ready=true;try{sessionStorage.removeItem('zt_pending_invite');sessionStorage.removeItem('zt_pending_referral');}catch(e){}$('#authDlg').close();accountRender();syncUI();toast(state.lang==='zh'?'登录成功':'Signed in');syncAccountStart();}
+  }catch(e){if(e.code==='referral_invalid'){accountAuth.referralCode='';try{sessionStorage.removeItem('zt_pending_referral');}catch(x){}accountAuth.status=state.lang==='zh'?'好友邀请链接无效，请填写有效的邀请码或直接继续注册。':'This friend link is invalid. Enter a valid activation code or continue without it.';}else accountAuth.status=e.message;}
   finally{accountAuth.busy=false;authDialogRender();}
 }
 async function authSaveNickname(){if(accountAuth.busy)return;const nickname=$('#authNickname').value.trim();if(!nickname){accountAuth.status=authT('nickname')+' required';authDialogRender();return;}if(accountAuth.preview&&accountAuth.user){accountAuth.user.nickname=nickname;accountAuth.status='';$('#authDlg').close();accountRender();toast(authT('updated'));return;}accountAuth.busy=true;accountAuth.status=authT('saving');authDialogRender();try{const d=await authFetch({action:'update_nickname',nickname});accountAuth.user=d.user;accountAuth.status='';$('#authDlg').close();accountRender();toast(authT('updated'));}catch(e){accountAuth.status=e.message;}finally{accountAuth.busy=false;authDialogRender();}}
-async function authLogout(){if(accountAuth.busy)return;if(accountAuth.preview){authPreviewSet('guest');$('#authDlg').close();accountRender();return;}accountAuth.busy=true;accountAuth.status='';authDialogRender();try{if(syncSt.accountStarting){const deadline=Date.now()+35000;while(syncSt.accountStarting&&Date.now()<deadline)await new Promise(r=>setTimeout(r,100));if(syncSt.accountStarting)throw new Error(t('syncBusyMsg'));}if(syncOn()&&syncSt.accountPrepared){accountAuth.status=state.lang==='zh'?'正在同步最新更改…':'Syncing the latest changes…';authDialogRender();try{await syncFlush();}catch(e){accountAuth.status=(state.lang==='zh'?'退出前同步失败，仍保持登录：':'Sync before sign-out failed; you are still signed in: ')+e.message;toast(accountAuth.status);return;}}await authFetch({action:'logout'});syncSt.accountPrepared=false;syncSt.accountLinked=false;accountAuth.user=null;$('#authDlg').close();accountRender();syncUI();toast(authT('loggedOut'));}catch(e){accountAuth.status=e.message;toast(accountAuth.status);}finally{accountAuth.busy=false;if($('#authDlg').open)authDialogRender();}}
+async function authLogout(){if(accountAuth.busy)return;if(accountAuth.preview){authPreviewSet('guest');$('#authDlg').close();accountRender();return;}accountAuth.busy=true;accountAuth.status='';authDialogRender();try{if(syncSt.accountStarting){const deadline=Date.now()+35000;while(syncSt.accountStarting&&Date.now()<deadline)await new Promise(r=>setTimeout(r,100));if(syncSt.accountStarting)throw new Error(t('syncBusyMsg'));}if(syncOn()&&syncSt.accountPrepared){accountAuth.status=state.lang==='zh'?'正在同步最新更改…':'Syncing the latest changes…';authDialogRender();try{await syncFlush();}catch(e){accountAuth.status=(state.lang==='zh'?'退出前同步失败，仍保持登录：':'Sync before sign-out failed; you are still signed in: ')+e.message;toast(accountAuth.status);return;}}await authFetch({action:'logout'});syncSt.accountPrepared=false;syncSt.accountLinked=false;accountAuth.user=null;accountAuth.referralLink='';$('#authDlg').close();accountRender();syncUI();toast(authT('loggedOut'));}catch(e){accountAuth.status=e.message;toast(accountAuth.status);}finally{accountAuth.busy=false;if($('#authDlg').open)authDialogRender();}}
 
 const ACC_I18N={
  zh:{open:'个人空间',title:'用户资料',profileTitle:'用户资料',subtitle:'',profileHint:'点击昵称编辑',nicknameSaved:'昵称已保存',nicknamePlaceholder:'输入昵称',profileGuest:'本机访客',profileMember:'会员状态',profileEmail:'邮箱',profileSync:'同步状态',profileGuestTier:'访客',profileNoEmail:'未登录',profileEdit:'编辑昵称',profileSave:'保存',profileCancel:'取消',profileAuthOff:'邮箱登录与会员服务尚未接入。',profileLocal:'本机资料',subscriptions:'已订阅',subscriptionsCount:n=>n+' 个节目',subItems:(n,u)=>n+' 篇'+(u?' · '+u+' 条未读':''),subscriptionsEmpty:'还没有订阅节目。',subscriptionsRemove:'取消订阅',discoverSubscriptions:'发现订阅',local:'本机资料',saved:'收藏',liked:'喜欢',continue:'继续阅读',unread:'未读更新',allTypes:'全部类型',emptySaved:'还没有收藏内容。在公共空间的卡片上点书签，可保存到我的书架。',emptyLiked:'喜欢的内容会显示在这里。',emptyContinue:'有阅读进度的书籍和文章会显示在这里。',all:'全部',book:'书籍 / PDF',article:'文章 / 笔记',audio:'音频',video:'视频',web:'网页',image:'图集',remove:'取消收藏',openItem:'打开',readItem:'继续阅读',playItem:'播放',noticeTitle:'订阅更新',noneUnread:'目前没有未读订阅。',tools:'设置与数据',sync:'同步设置',syncOn:'已开启',syncOff:'未开启',theme:'主题',lang:'界面语言',feedback:'意见反馈',feedbackOff:'暂不可用',feedbackReady:'告诉我们你的想法',backup:'备份与恢复',backupHint:'导出或恢复本机数据',folder:'连接文件夹',folderConnected:'文件夹已连接',folderHint:'连接本机文件夹以管理资料',folderUnavailable:'当前浏览器不支持',deviceOnly:'资料默认保存在本机；登录后会自动同步支持的书架数据。',syncStatusOn:'自动同步已开启；新设备登录同一账号即可继续使用。',langAuto:'跟随系统',zhLang:'中文',enLang:'English',light:'浅色',dark:'深色',cloud:'云红',autoTheme:'自动',noticeFrom:'订阅',progress:'已读',feedbackUnavailable:'反馈服务暂不可用。',syncUnavailable:'同步服务暂不可用。'},
@@ -13017,7 +13048,7 @@ function accountRender(){
 }
 function accountOpen(){document.body.classList.remove('drawer');document.documentElement.classList.add('account-modal-open');accountType='all';accountRender();const d=$('#accountDlg');if(!d.open)d.showModal();}
 $('#accountOpenBtn').addEventListener('click',accountOpen);
-$('#accountAuthControls').addEventListener('click',e=>{const b=e.target.closest('[data-auth-profile]');if(!b)return;const action=b.dataset.authProfile;if(action==='login'){if(accountAuth.preview)authPreviewSet('member');else authOpen('login');}else if(action==='nickname')authOpen('nickname');else if(action==='logout')authLogout();});
+$('#accountAuthControls').addEventListener('click',e=>{const b=e.target.closest('[data-auth-profile]');if(!b)return;const action=b.dataset.authProfile;if(action==='login'){if(accountAuth.preview)authPreviewSet('member');else authOpen('login');}else if(action==='nickname')authOpen('nickname');else if(action==='logout')authLogout();else if(action==='referral')authCreateReferralLink();else if(action==='copy-referral')authCopyReferralLink();});
 $('#accountAuthControls').addEventListener('change',e=>{if(e.target.id==='authPreviewRole')authPreviewSet(e.target.value);});
 $('#authClose').addEventListener('click',()=>$('#authDlg').close());
 $('#authInviteCode').addEventListener('input',e=>{accountAuth.inviteCode=e.target.value.slice(0,40);});

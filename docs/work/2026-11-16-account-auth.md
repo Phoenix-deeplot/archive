@@ -83,7 +83,7 @@
 - 邮箱登录后自动同步；取消把“同步码”作为日常开关/连接步骤。
 - 分享邀请链接和邀请码先上线；后台可控制活动有效时间、激活上限、启停/轮换。
 - 注册页的邀请码是可选项；没有邀请码仍可注册。
-- 当前不接支付，不做积分系统。邀请权益按活动设置天数；先覆盖 30 天邀请活动和 730 天首批会员活动。
+- 当前不接支付，不做积分系统。个人推荐奖励为推荐人每成功邀请一个新账户 30 天会员；管理员激活码固定赠予新账户 730 天会员。
 
 ### 同步接口与隐私约定
 
@@ -96,13 +96,15 @@
 
 - `/api/auth` 的验证码验证支持可选 `invite_code`。只对新账号兑换；在一个数据库事务里校验活动时间、活动状态和剩余次数，再创建账号、记录兑换并授予权益，重复请求不能重复计数。
 - 新增迁移 `011_account_invites_sync.sql`：邀请码哈希、活动名称、权益天数、生效/失效时间、激活上限、兑换记录和账号会员到期时间；不保存可重复读取的明文邀请码。
-- 已有 `/api/admin` 管理会话增加创建/列表/停用/轮换邀请活动操作；创建时明文码只返回一次。新增管理页“邀请”标签，可复制注册链接 `https://books.zhitree.cn/?invite=CODE`，查看激活数和期限。
+- 已有 `/api/admin` 管理会话提供创建/列表/轮换激活码。激活码只显示一次；管理员只设置有效期和激活人数，新生成的码固定赠予新账户 730 天会员，不生成含激活码的分享链接。
+- 个人推荐链接与管理员激活码分离：登录用户通过 `POST /api/auth action=referral_link` 获取自己的稳定推荐链接 `https://books.zhitree.cn/?ref=CODE`。每个新建账户最多兑换一次；推荐人每成功邀请一个新账户增加 30 天会员，推荐链接不直接赠送新账户会员。无邀请码时仍可注册，除非部署环境开启邀请码限制；此时有效推荐链接也可通过注册校验。
+- 推荐码随机生成；数据库只保存 HMAC 查找值和由 `AUTH_SECRET` 派生密钥加密的可恢复副本。新迁移 `013_account_referrals.sql` 保存用户推荐码与新账户兑换关系。
 - 不新增 Serverless Function；沿用 `api/router`、`/api/admin` 及现有管理员登录。仅管理员可创建或修改活动。
 
 ### 文件范围
 
-- my-archive：`index.html`、本规划文件；登录/邀请表单、账号自动同步、恢复密钥提示。
-- shelf-directory：`authapi.py`、`syncapi.py`、`adminapi.py`、`docs/admin/index.html`、`docs/admin/admin.js`、必要样式与迁移/配置说明。
+- my-archive：`index.html`、本规划文件；登录/邀请表单、个人资料里的推荐链接、账号自动同步、恢复密钥提示。
+- shelf-directory：`authapi.py`、`adminapi.py`、`docs/admin/admin.js`、`migrations/013_account_referrals.sql`。
 - 数据变更只在 `accounts` schema；不改 `ops`、`library`、旧 vault 格式或 `manifest.js/json`。
 
 ### 验收与限制
