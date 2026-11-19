@@ -1,6 +1,6 @@
 # 电鸭：浏览器端直接订阅和阅读（2026-11-17）
 
-状态：开发中（用户 11-17 同意方案，并说“可以就直接做”）
+状态：待合并（用户 11-17 同意方案并说“可以就直接做”；代码在 my-archive 分支 `claude/eleduck-adapter`，本机测试通过；未推送、未部署；等用户看过预览后说“合并”）
 
 背景：我们的服务（Vercel 香港）读电鸭会超时（RSSHub 的 `/eleduck/posts` 在线上 502）。查证发现电鸭的接口 `svc.eleduck.com/api/v1/` 对任何站点开放了跨域读取（`Access-Control-Allow-Origin: *`，预检也过）：列表、分类、帖子详情（含全文 HTML）都能由读者的浏览器自己读，走读者自己的网络，不需要服务器、RSSHub 或中转。牛客的接口不放开跨域（且带站点 `Origin` 就 403），这一版不做。详见 `2026-11-17-domestic-relay.md` 第 3 节最后几条。
 
@@ -59,6 +59,7 @@ Codex：无任务。`codex/account-center`、`codex/account-auth-ui` 改了 `ind
 ### claude
 
 - 11-17 写规划。
+- **11-17 实现并提交在分支 `claude/eleduck-adapter`（`bb6f464`，worktree `E:\Ztree\wt\claude-eleduck-adapter`）**：`index.html` 在 `callFeed` 前加适配器块（`eleduckAddr` 认地址、`eleduckDiscover` / `eleduckUpdate` / `eleduckRead`、`eleduckHtml` 清洗、`localFeed` 路由），`callFeed` 开头一行；`renderFound` 和订阅管理里对这类订阅隐藏“提交为公开源”；`devtools/e2e/make_demo.py` 加 4 个测试钩子（`callFeed feedBody eleduckAddr eleduckHtml`）。没有加翻译词条，没有碰 shelf-directory。**检查**：`dup_funcs.py` 没有重名函数，`syntax_check.py` OK。**新测试**：`s_eleduck.js`（夹具，29 项）全过；`real_eleduck_smoke.js`（真实电鸭、真实无头 Edge，由浏览器自己检查跨域）6 项全过：查找出“电鸭社区 · 访谈故事”和真实帖子、订阅后 50 篇、读一篇全文（约 2.9 万字、4 张图、没有可执行内容）、没有任何请求发给我们的服务。**快速回归**（`run_all.ps1 -Quick`，14 个测试）：分支和主干基线**完全相同**（都是 11 行失败，在 `s_mobile`、`s_first`、`s_dir`、`s_shell`、`s_dirkeep`、`s_bookpage`，原本就有，与本次无关）。**未做**：“更早的”（`more:false`）、牛客、电鸭网页地址的识别、文档（README、使用指南、CHANGELOG 合并前再写）。未推送、未部署。
 
 ### codex
 
