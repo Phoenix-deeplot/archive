@@ -12723,7 +12723,7 @@ const AUTH_I18N={
 const authT=k=>(AUTH_I18N[state.lang]||AUTH_I18N.zh)[k]||AUTH_I18N.zh[k]||k;
 function authPreviewRoleFromUrl(){
   if(!['localhost','127.0.0.1','::1'].includes(location.hostname.toLowerCase())) return '';
-  const q=new URLSearchParams(location.search); if(q.get('authLive')==='1') return '';
+  const q=new URLSearchParams(location.search); if(['1','local','online'].includes(q.get('authLive'))) return '';
   const role=q.get('previewRole')||'member'; return ['guest','member','paid'].includes(role)?role:'member';
 }
 function authPreviewPermissions(role){
@@ -12760,7 +12760,15 @@ function authRequire(permission){
   toast(authPermissionNotice('paid')); return false;
 }
 
-function authApi(){const d=state.dirData||{},own=String(d.auth_api||''),s=String(d.submit_api||''),a=own||(/\/submit\/?$/.test(s)?s.replace(/\/submit\/?$/,'/auth'):'');return /^https:\/\//.test(a)||/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(a)?a:'';}
+function authApi(){
+  const q=new URLSearchParams(location.search),host=location.hostname.toLowerCase(),local=['localhost','127.0.0.1','::1'].includes(host),live=q.get('authLive')||'';
+  if(local&&(live==='1'||live==='local')){
+    const rawPort=q.get('authPort')||'3000',port=/^\d{1,5}$/.test(rawPort)&&+rawPort>0&&+rawPort<=65535?rawPort:'3000',apiHost=host==='::1'?'[::1]':host;
+    return `${location.protocol}//${apiHost}:${port}/api/auth`;
+  }
+  const d=state.dirData||{},own=String(d.auth_api||''),s=String(d.submit_api||''),a=own||(/\/submit\/?$/.test(s)?s.replace(/\/submit\/?$/,'/auth'):'');
+  return /^https:\/\//.test(a)||/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(a)?a:'';
+}
 async function authFetch(payload){const a=authApi();if(!a)throw new Error(authT('serviceOff'));const r=await fetch(a,{method:'POST',credentials:'include',headers:{'Content-Type':'application/json'},body:JSON.stringify({...payload,lang:state.lang})});const d=await r.json().catch(()=>null);if(!d)throw new Error(authT('serviceBusy'));if(!r.ok||!d.ok){const e=new Error((state.lang==='zh'?d.message:d.message_en)||authT('serviceBusy'));e.code=d.error;throw e;}return d;}
 async function authInit(){
   const preview=authPreviewRoleFromUrl();
