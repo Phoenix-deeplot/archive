@@ -8500,8 +8500,14 @@ $('#sourceApplySubmit').addEventListener('click',async()=>{
   const ok=await submitPublicSource({...base,...sourceApplyValues()},null);
   if(!ok) button.disabled=false;
 });
+function fsLinkIn(text){                                                                // a message that was shared ("【名字】https://… 点击观看"): the address in it; anything else stays as it is
+  if(!/\s/.test(text)) return text;
+  const m=/https?:\/\/[^\s<>"'`，。！？、；：）】」』》]+/i.exec(text);
+  return m ? m[0].replace(/[.,;:!?)\]}>]+$/,'') : text;
+}
 async function fsFind(){
-  const raw=$('#fsUrl').value.trim(); if(!raw){ $('#fsUrl').focus(); return; }
+  let raw=$('#fsUrl').value.trim(); if(!raw){ $('#fsUrl').focus(); return; }
+  const link=fsLinkIn(raw); if(link!==raw){ raw=link; $('#fsUrl').value=raw; }          // (what was used is shown in the box)
   if(wzOpenByName(raw)) return;                                                         // the name of a platform of the wizard: its options
   if(await fsPoolSearch(raw)) return;                                                   // a name, not an address: the hottest sources of the pool that have it
   return fsLookup(raw);

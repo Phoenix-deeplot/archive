@@ -189,6 +189,10 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   ok('without the table there is no wizard, and not a word about it', await J(`document.querySelector('#wzBox').hidden && document.querySelector('#wzBox').textContent===''`), await J(`document.querySelector('#wzBox').outerHTML.slice(0,200)`));
   await J(`window.__wz.feed.length=0`); await typeIn('#fsUrl', 'https://blog.example/feed.xml'); await J(`document.querySelector('#fsFind').click()`); await settled();
   ok('the address box works as it always did', await J(`!document.querySelector('#fsResult').hidden`) && (await lastUrl()) === 'https://blog.example/feed.xml');
+  await J(`window.__wz.feed.length=0`); await typeIn('#fsUrl', '看看这个博客 https://blog.example/feed.xml 很不错）'); await J(`document.querySelector('#fsFind').click()`); await settled();
+  ok('a whole shared message in the address box: the address in it is used, and put into the box', (await lastUrl()) === 'https://blog.example/feed.xml' && await J(`document.querySelector('#fsUrl').value==='https://blog.example/feed.xml'`), await feedCalls());
+  await J(`window.__wz.feed.length=0`); await typeIn('#fsUrl', '【某站】 https://blog.example/p/1。点击链接观看'); await J(`document.querySelector('#fsFind').click()`); await settled();
+  ok('the address in a shared message ends where the address ends (a Chinese full stop and the words after it are not part of it)', (await lastUrl()) === 'https://blog.example/p/1', await feedCalls());
 
   console.log(`\n${pass} passed, ${fail} failed`);
   c.close(); process.exit(fail ? 1 : 0);
