@@ -2444,7 +2444,12 @@ body.dir-listen .ctl-box,body.dir-hot .ctl-box,body.dir-audio .ctl-box{display:n
 #accountDlg .acc-name-editor{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:5px;margin-top:5px}
 #accountDlg .acc-name-editor input{min-height:32px;margin:0;padding:4px 7px;font-size:12px}
 #accountDlg .acc-name-editor .btn{min-height:32px;padding:0 8px;font-size:11.5px}
-#accountDlg .acc-member-badge{display:inline-flex;align-self:flex-start;max-width:100%;padding:3px 8px;border:1px solid color-mix(in srgb,var(--accent) 30%,var(--rule));border-radius:999px;background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--accent);font-size:11.5px}
+#accountDlg .acc-member-badge{display:inline-flex;align-items:center;gap:4px;align-self:flex-start;max-width:100%;padding:3px 8px;border:1px solid color-mix(in srgb,var(--accent) 30%,var(--rule));border-radius:999px;background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--accent);font-size:11.5px}
+#accountDlg .acc-member-badge.is-paid{border-color:color-mix(in srgb,#c8952e 42%,var(--rule));background:color-mix(in srgb,#c8952e 14%,var(--surface));color:color-mix(in srgb,#95690d 86%,var(--ink))}
+#accountDlg .acc-member-badge.is-paid .acc-member-star{width:12px;height:12px;flex:none}
+#accountDlg .acc-member-expiry{display:block;margin-top:3px;color:var(--muted)!important;font-size:10px!important;line-height:1.35;white-space:normal}
+#accountDlg .acc-member-expiry[hidden]{display:none!important}
+html[data-theme="dark"] #accountDlg .acc-member-badge.is-paid{color:#e5c46d}
 @media(max-width:980px){
  #accountDlg .acc-head{padding:calc(19px + env(safe-area-inset-top,0px)) 14px 10px}
  #accountDlg .acc-head h2{font-size:19px}
@@ -3131,7 +3136,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
                     </span>
                   </div>
                   <div class="acc-profile-facts">
-                    <div><small id="accountMemberLabel">会员</small><b class="acc-member-badge" id="accountMemberStatus">访客</b></div>
+                    <div><small id="accountMemberLabel">会员</small><b class="acc-member-badge" id="accountMemberStatus">访客</b><small class="acc-member-expiry" id="accountMemberExpiry" hidden></small></div>
                     <div><small id="accountEmailLabel">邮箱</small><b id="accountEmailStatus">未登录</b></div>
                     <div><small id="accountSyncLabel">同步</small><b id="accountSyncStatus">未开启</b></div>
                   </div>
@@ -8062,7 +8067,7 @@ async function bkApply(b, progress){
   merge('flags',(cur,id,v)=>{ if(id in cur || !v || typeof v!=='object' || Array.isArray(v)) return; const o={}; for(const [k,x] of Object.entries(v)){ if(!BK_BAD_KEY.has(k) && ['string','number','boolean'].includes(typeof x)) o[k]=typeof x==='string'?x.slice(0,200):x; } cur[id]=o; });
   merge('seeds',(cur,id,v)=>{ if(!(id in cur) && (typeof v==='number' || typeof v==='string')) cur[id]=typeof v==='string'?v.slice(0,60):v; });
   merge('lastRead',(cur,id,v)=>{ const n=bkNum(v,4e12); if(n>(cur[id]||0)) cur[id]=n; });
-  const pref={reader:v=>v&&typeof v==='object'&&!Array.isArray(v), lang:v=>v==='zh'||v==='en', theme:v=>['auto','light','dark'].includes(v), view:v=>v==='grid'||v==='list', sort:v=>['recent','date','heat','read','title'].includes(v)};
+  const pref={reader:v=>v&&typeof v==='object'&&!Array.isArray(v), lang:v=>['auto','zh','en'].includes(v), theme:v=>['auto','light','dark','cloud'].includes(v), view:v=>v==='grid'||v==='list', sort:v=>['recent','date','heat','read','title'].includes(v)};
   for(const k of BK_PREFS){ if(LS.get(k,undefined)===undefined && st[k]!==undefined && pref[k](st[k])) LS.set(k,k==='reader'?Object.fromEntries(Object.entries(st[k]).filter(([a,x])=>!BK_BAD_KEY.has(a)&&['string','number','boolean'].includes(typeof x))):st[k]); }
   LS.set('cols',cols);
   Object.assign(state,{cols:LS.get('cols',[]), marks:LS.get('marks',{}), flags:LS.get('flags',{}), seeds:LS.get('seeds',{}), progress:LS.get('progress',{}), lastRead:LS.get('lastRead',{})});
@@ -8105,8 +8110,9 @@ $('#bkGo').addEventListener('click',async()=>{
    list as it was at its last sync (the "base"); a sync merges base / here / there three ways, entry by entry, so that a change on one side wins over no change on the other,
    a deletion on one side is a deletion unless the other side changed that entry, and two changes at once are settled by a rule per kind (newer progress, union of bookmarks, here wins).
    Texts come to a device when they are opened (or a few at a time after a sync); a PDF is a list entry only. */
-const SYNC_LS=new Set(['cols','marks','flags','seeds','progress','lastRead']), SYNC_TEXT_MAX=1048576, SYNC_BLOB_MAX=700000, SYNC_DEBOUNCE=10000;
-const syncSt={ready:null, busy:false, applying:false, keys:null, timer:0, msg:'', accountStarting:false, accountLinked:false, recoveryNeeded:false};
+const SYNC_PREFS=['reader','lang','theme','view','sort'];
+const SYNC_LS=new Set(['cols','marks','flags','seeds','progress','lastRead',...SYNC_PREFS]), SYNC_TEXT_MAX=1048576, SYNC_BLOB_MAX=700000, SYNC_DEBOUNCE=2000;
+const syncSt={ready:null, busy:false, applying:false, pending:false, keys:null, timer:0, msg:'', accountStarting:false, accountLinked:false, recoveryNeeded:false};
 const syncCfg=()=>LS.get('sync',null), syncOn=()=>{ const c=syncCfg(); return !!(c && c.code && accountAuth.user && !accountAuth.preview); };
 const syncRecoveryAckKey=()=>`syncRecoveryAck:${syncSt.keys&&syncSt.keys.id||'unknown'}`;
 function syncApi(){
@@ -8161,7 +8167,7 @@ async function syncCall(body){
 }
 async function syncEnsureKeys(){ if(!syncSt.keys){ const c=syncCfg(); if(!c||!c.code) throw new Error(t('syncOffNow')); syncSt.keys=await syncKeys(c.code); } return syncSt.keys; }
 
-/* ---- what is synced, as a flat map: "i:<item id>", "c:<collection id>", "p:/m:/f:/s:/r:<id>" -> canonical JSON text */
+/* ---- what is synced, as a flat map: item / collection / progress maps, plus "q:<preference>" -> canonical JSON text */
 const canon = v => JSON.stringify(v,(k,x)=>x && typeof x==='object' && !Array.isArray(x) ? Object.fromEntries(Object.keys(x).sort().map(y=>[y,x[y]])) : x);
 const SYNC_SKIP_ITEM = id => String(id).startsWith('local:feed:');                // the articles of a subscription come back from the feed itself
 function syncItemMeta(r){
@@ -8174,7 +8180,19 @@ async function syncSnapshot(){
   for(const c of LS.get('cols',[])){ const o={id:c.id,name:c.name,at:c.at}; if(c.feed) o.feed={url:c.feed.url,home:c.feed.home||'',gone:(c.feed.gone||[]).slice(-400)}; map['c:'+c.id]=canon(o); }
   const put=(p,obj)=>{ for(const [id,v] of Object.entries(obj||{})) map[p+id]=canon(v); };
   put('p:',LS.get('progress',{})); put('m:',LS.get('marks',{})); put('f:',LS.get('flags',{})); put('s:',LS.get('seeds',{})); put('r:',LS.get('lastRead',{}));
+  for(const k of SYNC_PREFS){ const v=LS.get(k,undefined), clean=syncCleanPref(k,v); if(clean!==undefined) map['q:'+k]=canon(clean); }
   return map;
+}
+function syncCleanPref(k,v){
+  if(k==='lang') return ['auto','zh','en'].includes(v)?v:undefined;
+  if(k==='theme') return ['auto','light','dark','cloud'].includes(v)?v:undefined;
+  if(k==='view') return ['grid','list'].includes(v)?v:undefined;
+  if(k==='sort') return ['recent','date','heat','read','title'].includes(v)?v:undefined;
+  if(k==='reader'&&v&&typeof v==='object'&&!Array.isArray(v)){
+    const out={}; if(Number.isFinite(+v.fs))out.fs=Math.max(70,Math.min(200,+v.fs)); if(['follow','sepia','green','dark'].includes(v.th))out.th=v.th;
+    return Object.keys(out).length?out:undefined;
+  }
+  return undefined;
 }
 function syncResolve(k,l,r){                                                      // both sides changed the same entry
   if(l===undefined) return r; if(r===undefined) return l;                         // changed on one side, deleted on the other: the change stays
@@ -8182,6 +8200,7 @@ function syncResolve(k,l,r){                                                    
     const a=JSON.parse(l), b=JSON.parse(r), kind=k[0];
     if(kind==='p') return (b.at||0)>(a.at||0) ? r : l;                            // the later reading place
     if(kind==='r') return +b>+a ? r : l;
+    if(kind==='q') return r;                                                       // on another device, keep the account's last synced preference
     if(kind==='m'){ const seen=new Set(), out=[]; for(const x of [].concat(a,b)){ const q=(x.at||0)+'|'+(x.pct||0); if(!seen.has(q)){ seen.add(q); out.push(x); } } return canon(out.sort((x,y)=>(x.at||0)-(y.at||0))); }
     if(kind==='c' && a.feed && b.feed){ a.feed.gone=[...new Set([].concat(a.feed.gone||[],b.feed.gone||[]))].slice(-400); return canon(a); }
   }catch(e){}
@@ -8240,6 +8259,16 @@ async function syncApply(merged, loc){
   rebuild('marks','m:',x=>(Array.isArray(x)?x:[]).slice(0,200).map(y=>({pct:bkNum(y.pct,100),label:cut(y.label,80),at:bkNum(y.at,4e12)})));
   rebuild('flags','f:',x=>Object.fromEntries(Object.entries(x||{}).filter(([a,b])=>!BK_BAD_KEY.has(a)&&['string','number','boolean'].includes(typeof b))));
   rebuild('seeds','s:',id); rebuild('lastRead','r:',x=>bkNum(x,4e12));
+  for(const k of SYNC_PREFS){
+    const key='q:'+k; if(merged[key]===loc[key])continue;
+    if(merged[key]===undefined){ try{localStorage.removeItem('archive.'+k);}catch(e){} }
+    else { try{const clean=syncCleanPref(k,JSON.parse(merged[key])); if(clean!==undefined)LS.set(k,clean);}catch(e){} }
+  }
+  const lang=syncCleanPref('lang',LS.get('lang',undefined));
+  state.langAuto=lang===undefined||lang==='auto'; state.lang=state.langAuto?sysLang():lang;
+  state.theme=syncCleanPref('theme',LS.get('theme','auto'))||'auto'; state.view=syncCleanPref('view',LS.get('view','grid'))||'grid'; state.sort=syncCleanPref('sort',LS.get('sort','recent'))||'recent';
+  state.rs=Object.assign({fs:100,th:'follow'},syncCleanPref('reader',LS.get('reader',{}))||{});
+  applyTheme(); applyItemLang();
   Object.assign(state,{cols:LS.get('cols',[]), marks:LS.get('marks',{}), flags:LS.get('flags',{}), seeds:LS.get('seeds',{}), progress:LS.get('progress',{}), lastRead:LS.get('lastRead',{})});
   await loadAll();
 }
@@ -8317,7 +8346,23 @@ async function syncRun(opts){
     const c=syncCfg(); if(c){ c.err=e.code==='auth' ? t('syncNoVault') : e.message; LS.set('sync',c); }
     if(opts.manual || e.code==='auth') syncMsg(t('syncErr',e.code==='auth'?t('syncNoVault'):e.message));
     return false;
-  }finally{ syncSt.busy=false; syncSt.applying=false; syncUI(); }
+  }finally{ const rerun=syncSt.pending; syncSt.pending=false; syncSt.busy=false; syncSt.applying=false; syncUI(); if(rerun&&syncOn())syncSoon(); }
+}
+async function syncFlush(){
+  if(!syncOn())return true;
+  if(syncSt.recoveryNeeded)throw new Error(t('syncRecoveryNeeded'));
+  if(navigator.onLine===false)throw new Error(t('fsOffline'));
+  for(let attempt=0;attempt<3;attempt++){
+    const deadline=Date.now()+35000;
+    while(syncSt.busy&&Date.now()<deadline)await new Promise(r=>setTimeout(r,100));
+    if(syncSt.busy)throw new Error(t('syncBusyMsg'));
+    clearTimeout(syncSt.timer); syncSt.timer=0;
+    const ok=await syncRun({manual:true});
+    if(!ok)throw new Error((syncCfg()&&syncCfg().err)||syncSt.msg||t('syncErr',''));
+    if(!syncSt.timer&&!syncSt.pending)return true;
+  }
+  if(syncSt.timer||syncSt.pending)throw new Error(t('syncBusyMsg'));
+  return true;
 }
 async function syncPrefetch(){                                                      // a few of the newest texts that are only in the sync space: ready when wanted
   let n=0;
@@ -8327,7 +8372,9 @@ async function syncPrefetch(){                                                  
   if(n) render();
 }
 function syncSoon(){
-  if(!syncOn() || syncSt.applying || !syncSt.ready) return;
+  if(!syncOn() || !syncSt.ready) return;
+  if(syncSt.busy){syncSt.pending=true;return;}
+  if(syncSt.applying)return;
   clearTimeout(syncSt.timer); syncSt.timer=setTimeout(()=>syncRun(),SYNC_DEBOUNCE);
 }
 /* any change of what is synced schedules a sync a few seconds later (a sync's own writes do not) */
@@ -8335,7 +8382,7 @@ function syncSoon(){
   const put=idb.put, del=idb.del;
   idb.put=function(v){ if(v && !SYNC_SKIP_ITEM(v.id)) syncSoon(); return put.call(idb,v); };
   idb.del=function(k){ if(!SYNC_SKIP_ITEM(k)) syncSoon(); return del.call(idb,k); }; }
-document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'){ const c=syncCfg(); if(c && c.code && Date.now()-(c.last||0)>5*60000) syncRun(); } });
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'){ const c=syncCfg(); if(c && c.code && Date.now()-(c.last||0)>5*60000) syncRun(); } else if(syncOn()&&syncSt.timer) syncFlush().catch(()=>{}); });
 window.addEventListener('online',()=>{ if(syncOn()) syncSoon(); });
 
 /* ---- the dialog and the line under the button */
@@ -12488,7 +12535,7 @@ $('#sortBtn').addEventListener('click',()=>{                                    
 });
 $('#viewBtn').addEventListener('click',()=>{ state.view=state.view==='grid'?'list':'grid'; LS.set('view',state.view); render(); toast(t('viewNow',t(state.view==='grid' ? 'viewCards' : 'viewRows'))); });          // (a button that turns says what it is now)
 function setLang(v){                                                                          // "auto": follow the system; zh / en: that language, remembered
-  if(v==='auto'){ try{ localStorage.removeItem('archive.lang'); }catch(e){} state.langAuto=true; state.lang=sysLang(); }
+  if(v==='auto'){ state.langAuto=true; state.lang=sysLang(); LS.set('lang','auto'); }
   else { state.langAuto=false; state.lang=v; LS.set('lang',v); }
   applyItemLang(); render(); if(dlg.open){ addCategories(); updateTarget(); renderPending(); }
 }
@@ -12740,7 +12787,16 @@ function authPreviewSet(role){
   if($('#accountDlg')&&$('#accountDlg').open)accountRender();else authProfileRender(); syncUI();
 }
 function authRoleLabel(user){
-  return user&&(user.role==='paid'||user.membership==='paid')?(state.lang==='zh'?'付费会员':'Paid member'):authT('member');
+  return user&&(user.role==='paid'||user.role==='admin'||user.membership==='paid')?(state.lang==='zh'?'付费会员':'Paid member'):authT('member');
+}
+function authIsPaid(user){return !!user&&(user.role==='paid'||user.role==='admin'||user.membership==='paid');}
+function authPremiumExpiry(user){
+  if(!authIsPaid(user))return '';
+  const raw=user&&user.premium_until;
+  if(!raw)return state.lang==='zh'?'永久有效':'Lifetime';
+  const date=new Date(raw); if(!Number.isFinite(date.getTime()))return '';
+  const formatted=date.toLocaleDateString(state.lang==='zh'?'zh-CN':'en',{year:'numeric',month:'short',day:'numeric'});
+  return state.lang==='zh'?'有效期至 '+formatted:'Until '+formatted;
 }
 function authHas(permission){
   const p=accountAuth.user&&accountAuth.user.permissions||{}; return !!p[permission];
@@ -12829,7 +12885,7 @@ async function authVerify(){
   finally{accountAuth.busy=false;authDialogRender();}
 }
 async function authSaveNickname(){if(accountAuth.busy)return;const nickname=$('#authNickname').value.trim();if(!nickname){accountAuth.status=authT('nickname')+' required';authDialogRender();return;}if(accountAuth.preview&&accountAuth.user){accountAuth.user.nickname=nickname;accountAuth.status='';$('#authDlg').close();accountRender();toast(authT('updated'));return;}accountAuth.busy=true;accountAuth.status=authT('saving');authDialogRender();try{const d=await authFetch({action:'update_nickname',nickname});accountAuth.user=d.user;accountAuth.status='';$('#authDlg').close();accountRender();toast(authT('updated'));}catch(e){accountAuth.status=e.message;}finally{accountAuth.busy=false;authDialogRender();}}
-async function authLogout(){if(accountAuth.busy)return;if(accountAuth.preview){authPreviewSet('guest');$('#authDlg').close();accountRender();return;}accountAuth.busy=true;accountAuth.status='';authDialogRender();try{await authFetch({action:'logout'});syncSt.accountLinked=false;accountAuth.user=null;$('#authDlg').close();accountRender();syncUI();toast(authT('loggedOut'));}catch(e){accountAuth.status=e.message;}finally{accountAuth.busy=false;if($('#authDlg').open)authDialogRender();}}
+async function authLogout(){if(accountAuth.busy)return;if(accountAuth.preview){authPreviewSet('guest');$('#authDlg').close();accountRender();return;}accountAuth.busy=true;accountAuth.status='';authDialogRender();try{if(syncSt.accountStarting){const deadline=Date.now()+35000;while(syncSt.accountStarting&&Date.now()<deadline)await new Promise(r=>setTimeout(r,100));if(syncSt.accountStarting)throw new Error(t('syncBusyMsg'));}if(syncOn()){accountAuth.status=state.lang==='zh'?'正在同步最新更改…':'Syncing the latest changes…';authDialogRender();try{await syncFlush();}catch(e){accountAuth.status=(state.lang==='zh'?'退出前同步失败，仍保持登录：':'Sync before sign-out failed; you are still signed in: ')+e.message;toast(accountAuth.status);return;}}await authFetch({action:'logout'});syncSt.accountLinked=false;accountAuth.user=null;$('#authDlg').close();accountRender();syncUI();toast(authT('loggedOut'));}catch(e){accountAuth.status=e.message;toast(accountAuth.status);}finally{accountAuth.busy=false;if($('#authDlg').open)authDialogRender();}}
 
 const ACC_I18N={
  zh:{open:'个人空间',title:'用户资料',profileTitle:'用户资料',subtitle:'',profileHint:'点击昵称编辑',nicknameSaved:'昵称已保存',nicknamePlaceholder:'输入昵称',profileGuest:'本机访客',profileMember:'会员状态',profileEmail:'邮箱',profileSync:'同步状态',profileGuestTier:'访客',profileNoEmail:'未登录',profileEdit:'编辑昵称',profileSave:'保存',profileCancel:'取消',profileAuthOff:'邮箱登录与会员服务尚未接入。',profileLocal:'本机资料',subscriptions:'已订阅',subscriptionsCount:n=>n+' 个节目',subItems:(n,u)=>n+' 篇'+(u?' · '+u+' 条未读':''),subscriptionsEmpty:'还没有订阅节目。',subscriptionsRemove:'取消订阅',discoverSubscriptions:'发现订阅',local:'本机资料',saved:'收藏',liked:'喜欢',continue:'继续阅读',unread:'未读更新',allTypes:'全部类型',emptySaved:'还没有收藏内容。在公共空间的卡片上点书签，可保存到我的书架。',emptyLiked:'喜欢的内容会显示在这里。',emptyContinue:'有阅读进度的书籍和文章会显示在这里。',all:'全部',book:'书籍 / PDF',article:'文章 / 笔记',audio:'音频',video:'视频',web:'网页',image:'图集',remove:'取消收藏',openItem:'打开',readItem:'继续阅读',playItem:'播放',noticeTitle:'订阅更新',noneUnread:'目前没有未读订阅。',tools:'设置与数据',sync:'同步设置',syncOn:'已开启',syncOff:'未开启',theme:'主题',lang:'界面语言',feedback:'意见反馈',feedbackOff:'暂不可用',feedbackReady:'告诉我们你的想法',backup:'备份与恢复',backupHint:'导出或恢复本机数据',folder:'连接文件夹',folderConnected:'文件夹已连接',folderHint:'连接本机文件夹以管理资料',folderUnavailable:'当前浏览器不支持',deviceOnly:'内容保存在当前浏览器；可在同步设置中连接其他设备。',syncStatusOn:'同步已开启，可管理设备与同步码。',langAuto:'跟随系统',zhLang:'中文',enLang:'English',light:'浅色',dark:'深色',cloud:'云红',autoTheme:'自动',noticeFrom:'订阅',progress:'已读',feedbackUnavailable:'反馈服务暂不可用。',syncUnavailable:'同步服务暂不可用。'},
@@ -12906,7 +12962,10 @@ function accountProfileRender(){
  const name=String(u&&u.nickname||localNick||accT('profileGuest')).trim(),editing=accountNameEditing&&!u;
  $('#accountProfileName').textContent=name;$('#accountProfileAvatar').textContent=[...name][0]||'树';
  $('#accountProfileName').dataset.accSetting=u&&!preview?'edit-auth-nickname':'edit-nickname';
- $('#accountMemberLabel').textContent=accT('profileMember');$('#accountMemberStatus').textContent=u?authRoleLabel(u):accT('profileGuestTier');
+ $('#accountMemberLabel').textContent=accT('profileMember');
+ const paid=authIsPaid(u),expiry=authPremiumExpiry(u); $('#accountMemberStatus').classList.toggle('is-paid',paid);
+ $('#accountMemberStatus').innerHTML=paid?'<svg class="acc-member-star" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 2.8 2.83 5.73 6.33.92-4.58 4.47 1.08 6.31L12 17.25l-5.66 2.98 1.08-6.31L2.84 9.45l6.33-.92L12 2.8z"/></svg><span>'+esc(authRoleLabel(u))+'</span>':esc(u?authRoleLabel(u):accT('profileGuestTier'));
+ $('#accountMemberExpiry').textContent=expiry;$('#accountMemberExpiry').hidden=!expiry;
  $('#accountEmailLabel').textContent=accT('profileEmail');$('#accountEmailStatus').textContent=u?String(u.email||''):accT('profileNoEmail');
  $('#accountSyncLabel').textContent=accT('profileSync');
  $('#accountSyncStatus').textContent=preview?authT('syncPreview'):u?(syncOn()?accT('syncStatusOn'):authT('syncStarting')):(accountAuth.configured?authT('guestHint'):accT('syncUnavailable'));
