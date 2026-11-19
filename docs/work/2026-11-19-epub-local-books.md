@@ -1,6 +1,6 @@
 # EPUB 本地电子书：实验版（2026-11-19）
 
-状态：待合并
+状态：已合并
 
 这是一个**实验**，不是正式功能。目的是用你自己的书回答一个问题：EPUB 转成现在的网页阅读版，效果够不够用。不够就停（像站点学习器那样），够再谈转正。
 
@@ -99,7 +99,7 @@
 已做：
 - 转换器 `ep*`（`index.html`，在 PDF 转换那段后面）：zip → `container.xml` → OPF → 目录（nav / NCX）→ 每章先按 XHTML 解析、失败再按宽松 HTML → 白名单序列化。DRM、固定版式、没有文字、太长、文件损坏各有提示。
 - 接入：添加对话框收 `.epub`；`convAvail` / 阅读器 / 全文搜索（“第 N 章”）/ 书架封面；备份和同步跳过 EPUB。
-- 测试：`devtools/e2e/tests/s_epub.js`（35 条，用 `epub_fixture.py` 现做样本）；`devtools/e2e/epub_smoke.js`（用真书走真页面，不进 `run_all`）。
+- 测试：`devtools/e2e/tests/s_epub.js`（54 条，用 `epub_fixture.py` 现做样本，含手机上的真实触摸滑动）；`devtools/e2e/epub_smoke.js`（用真书走真页面，不进 `run_all`）。
 - 调整：文件上限 30 → 80 MB（见规则）。
 - **翻页阅读（你试用后提的：左右滑动翻页、切换章节）**：阅读时一次只显示一章，用阅读器里本来给“在线书”用的翻页：左右滑动、方向键、滚轮翻页；翻到章末自动进下一章，在章首往回翻到上一章的最后一页；“上一章 / 下一章”按钮、目录面板里的“章节”页、书里章与章之间的链接（脚注）都能切章；位置记成“第几章 + 章里翻到哪”，书架卡片上的进度是整本书读了多少；搜索命中会直接打开那一章并翻到那个词。章节名用书自己的目录，没有就用章里的标题，再没有就用第一行字；没有文字的页（封面、纯图页）翻页时跳过。要点：不改在线书的行为（只加了 EPUB 的分支）。
 - 取舍：因为一次只显示一章，阅读页的“保存”（下载网页）只存当前这一章。
@@ -129,10 +129,8 @@
 
 ### codex
 
-### codex
-
 ## 4. 合并记录
 
-- 合并顺序：
-- 合并后的测试结果：
-- 删除的分支和 worktree：
+- 合并顺序：2026-11-19，你说“可以合并”后，只合了 EPUB 这一个分支（`claude/epub-books`）；电鸭适配器和订阅向导（`claude/eleduck-adapter`、`claude/sub-wizard`）没有动。分支和 master 持平（master 没有分支缺的提交），用 `git merge --ff-only` 快进合并，master 到 `a0dba5f`：主文件夹的暂存区里有 `manifest.js` / `manifest.json` 的已暂存改动，普通合并会被 git 拒绝。合并时把 `index.html` 里你本地的那一行改动（`authInit` 里的 `accountAuth.configured=true`）用 stash 暂放，合并后原样放回，其余未提交的文件没动。之后 Codex 又合了 `codex/invite-referral`（`7b0d03a`），已包含这些提交。
+- 合并后的测试结果：在 `a0dba5f` 的干净副本上，`s_epub` 54 条全过；快测的失败行和合并前的 master 是同一批（`s_shell`、`s_dir`、`s_mobile`、`s_bookpage`、`s_dirkeep`、`s_first`、`s_lang`、`s_readerui`、`s_text`，共 15 行；`s_mobile` 有一条在同一份代码上时有时无，合并前后都出现过）。在 `7b0d03a` 上：`s_epub` 54 条、`s_bookpaged` 61 条全过，`s_lang` 只有 master 上本来就有的那 1 行。
+- 删除的分支和 worktree：分支 `claude/epub-books`；worktree `E:\Ztree\wt\claude-epub-books`；检查用的临时副本都已删除。没有推送，没有部署。
