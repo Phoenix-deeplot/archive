@@ -1,6 +1,6 @@
 # 电鸭：浏览器端直接订阅和阅读（2026-11-17）
 
-状态：待合并（用户 11-17 同意方案并说“可以就直接做”；代码在 my-archive 分支 `claude/eleduck-adapter`，本机测试通过；未推送、未部署；等用户看过预览后说“合并”）
+状态：已合并（2026-11-19，见第 4 节；用户 11-17 同意方案并说“可以就直接做”）
 
 背景：我们的服务（Vercel 香港）读电鸭会超时（RSSHub 的 `/eleduck/posts` 在线上 502）。查证发现电鸭的接口 `svc.eleduck.com/api/v1/` 对任何站点开放了跨域读取（`Access-Control-Allow-Origin: *`，预检也过）：列表、分类、帖子详情（含全文 HTML）都能由读者的浏览器自己读，走读者自己的网络，不需要服务器、RSSHub 或中转。牛客的接口不放开跨域（且带站点 `Origin` 就 403），这一版不做。详见 `2026-11-17-domestic-relay.md` 第 3 节最后几条。
 
@@ -65,6 +65,6 @@ Codex：无任务。`codex/account-center`、`codex/account-auth-ui` 改了 `ind
 
 ## 4. 合并记录
 
-- 合并顺序：
-- 合并后的测试结果：
-- 删除的分支和 worktree：
+- 合并顺序：2026-11-19 用户说“合并向导和电鸭”，电鸭先合（`6377021`），再合向导（向导分支含电鸭，见 `2026-11-17-subscription-wizard.md` 第 9 节）。合并前把最新的 master 并进分支（没有冲突），文档（README、使用指南中英文、两份隐私页）合并前写好；快进合并（`--ff-only`），没有推送、没有部署。
+- 合并后的测试结果：并入 master 后 `s_eleduck` 29 项、`s_epub` 54 项全过；快测的失败行是 master 上原本就有的那批。
+- 删除的分支和 worktree：`claude/eleduck-adapter`；`E:\Ztree\wt\claude-eleduck-adapter`。

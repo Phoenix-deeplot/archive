@@ -1,6 +1,6 @@
 # 订阅向导：不懂 RSSHub 的读者也能订某个平台的栏目、分类、用户（2026-11-17）
 
-状态：待合并（用户 11-19 说“合并向导和电鸭”；以下是 11-17 确认时的状态说明）。已确认（用户 11-17 回“可以”：读者界面、登记表和命令行、每日测试、读取层、合并顺序都按本文；登录“暂时不做”；第二步的 AI 由我挑有免费额度的方案）。第一步（不含 AI）开工，第二步等用户建好账号和密钥
+状态：已合并（2026-11-19，见第 9 节；以下是 11-17 确认时的状态说明）。已确认（用户 11-17 回“可以”：读者界面、登记表和命令行、每日测试、读取层、合并顺序都按本文；登录“暂时不做”；第二步的 AI 由我挑有免费额度的方案）。第一步（不含 AI）开工，第二步等用户建好账号和密钥
 
 ## 1. 任务清单（用户）
 
@@ -308,6 +308,8 @@
 
 ## 9. 合并记录
 
-- 合并顺序：（预定）电鸭适配器 → 向导（两个仓库同名分支 `claude/sub-wizard`）；文档（README、使用指南、CHANGELOG）合并前再写。
-- 合并后的测试结果：
+- 合并顺序：2026-11-19 用户说“合并向导和电鸭”。先电鸭（my-archive，`6377021`），再向导（my-archive `a03a71e`；shelf-directory `0b5e21d`）。my-archive 的向导分支本来就从电鸭分支开，电鸭是它的祖先，所以向导合并时带着 Stack Exchange 等全部内容。每个分支合并前先把最新的 master 并进来（三次都没有冲突），文档（README、使用指南、隐私页）在合并前写好。三次都是快进合并（`--ff-only`）：my-archive 主文件夹的暂存区里有 `manifest.js` / `manifest.json` 的已暂存改动，普通合并会被拒绝；合并时把 `index.html` 里用户本地的一行改动暂放，合完原样放回。shelf-directory 主文件夹里别人未提交的 `.env.example`、`authapi.py`、`sampler.csv` 没动。没有推送，没有部署。
+- 合并后的测试结果：my-archive（向导分支的最终内容，即现在的 master）：`s_wizard` 54、`s_options` 19、`s_stackexchange` 38、`s_eleduck` 29、`s_epub` 54 项全过；快测的失败行是 master 上本来就有的那 15 行（`s_shell`、`s_dir`、`s_mobile`、`s_bookpage`、`s_dirkeep`、`s_first`、`s_lang`、`s_readerui`、`s_text`），`s_mobile` 排在最后跑时多出的一条同一份代码上时有时无。shelf-directory：全部 42 个测试模块 1139 项，失败的 28 项和合并前 master 上（1070 项里 28 项）是同一批，没有新增，向导自己的 69 项都过。
+- 删除的分支和 worktree：my-archive 的 `claude/eleduck-adapter`、`claude/sub-wizard`（`E:\Ztree\wt\claude-eleduck-adapter`、`E:\Ztree\wt\claude-sub-wizard`）；shelf-directory 的 `claude/sub-wizard`（`E:\Ztree\wt\claude-sub-wizard-sd`）；检查用的临时副本。`claude/domestic-relay` 和它的 worktree 保留（暂停）。
+- 合并时没有处理、留给用户的事：36 氪、牛客的选项要不要先隐藏（保留，交给每日测试）；其他要读者去找链接的选项要不要按“只留不用填或只贴主页链接”处理（V2EX 单个帖子、知乎收藏夹和话题、豆瓣豆列、掘金专栏、少数派系列和话题）；每日工作流 `recipes.yml` 要推送后才会跑；要让页面读到选项表，需要部署 shelf-directory 的 `docs/recipes/`。
 - 删除的分支和 worktree：
