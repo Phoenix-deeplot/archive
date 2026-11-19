@@ -36,9 +36,15 @@ if (!files.length) { console.log('set E2E_EPUBS to the paths of the books, separ
       const id = await J(`(state.items.find(x=>x.type==='epub')||{}).id||''`);
       const t1 = Date.now();
       await J(`openReader(${JSON.stringify(id)})`);
-      r.reader = await waitFor(`(()=>{ const f=document.querySelector('#frame'); try{ const d=f.contentDocument; return d && d.readyState==='complete' && d.querySelectorAll('section[data-ch]').length>0 ? {sections:d.querySelectorAll('section[data-ch]').length, headings:d.querySelectorAll('h2,h3,h4').length, links:d.querySelectorAll('a[href^="#"]').length, text:d.body.textContent.length} : null; }catch(e){ return null; } })()`, 60000);
+      r.reader = await waitFor(`(()=>{ const f=document.querySelector('#frame'); try{ const d=f.contentDocument; return d && d.readyState==='complete' && d.querySelectorAll('section[data-ch]').length>0 ? {sections:d.querySelectorAll('section[data-ch]').length, headings:d.querySelectorAll('h2,h3,h4').length, links:d.querySelectorAll('a[href^="#"]').length, text:d.body.textContent.length, paged:d.documentElement.classList.contains('paged'), pages:window.__zt.PGD.pages, info:document.querySelector('#rbInfo').textContent} : null; }catch(e){ return null; } })()`, 60000);
       r.readerMs = Date.now() - t1;
       r.tocPanel = await J(`state.toc.length`);
+      // the longest chapter: how long it takes to open, and how many pages it is (the columns of a long chapter are the heavy part)
+      const big = await J(`(()=>{ const x=state.items.find(y=>y.type==='epub'), u=x.ftext.map(s=>String(s).length); const i=u.indexOf(Math.max(...u)); return {c:i+1, chars:u[i], n:u.length}; })()`);
+      const t2 = Date.now();
+      await J(`window.__zt.epGo(state.items.find(y=>y.type==='epub'), ${big.c})`);
+      const bg = await waitFor(`(()=>{ const e=window.__zt.epReading(); const f=document.querySelector('#frame'); try{ return e && e.c===${big.c} && f.contentDocument.readyState==='complete' && !!f.contentDocument.getElementById('p${big.c}') && f.contentDocument.documentElement.classList.contains('paged') ? {pages:window.__zt.PGD.pages} : null; }catch(x){ return null; } })()`, 60000);
+      r.biggest = { chapter: big.c, of: big.n, chars: big.chars, ms: Date.now() - t2, pages: bg && bg.pages };
     } catch (e) { r.error = String(e && e.message || e).slice(0, 200); }
     results.push(r); console.log(JSON.stringify(r));
   }

@@ -3399,7 +3399,7 @@ const I18N = {
     hotSide:'热榜', hotTitle:'热榜', hotIntro:'各平台此刻最热的内容。这里只列标题、热度和链接：点开是平台自己的页面，能在站内读的就在站内读。', hotLoading:'正在读取榜单…', hotErr:'榜单服务现在连不上，请稍后再试。', hotListErr:m=>`这个榜单现在读不到：${m}`, hotEmpty:'这个榜单现在是空的。',
     hotAgo:m=>m<1?'刚刚更新':m<60?`${m} 分钟前更新`:`${Math.round(m/60)} 小时前更新`, hotVia:s=>`数据来自 ${s}`, hotNewest:'按时间排列，最新在前', hotFollow:'订阅这个榜单', hotFollowed:'已订阅', hotRefresh:'刷新', hotHome:'打开平台 ↗', hotTalk:'讨论', hotFollowTip:'订阅后，上榜的新内容会像文章一样出现在你的书架里', hotLive:'看实时热榜', hotRegion:'地区', hotRegionAuto:n=>n?`自动（${n}）`:'自动',
     relTitle:'相关报道', relLoading:'正在找相关报道…', relNone:'暂时没有找到相关报道。', relFail:'相关报道现在读不到。', embedOrig:s=>`去 ${s} 看原页面`, embedDone:'关闭', epTitle:'最新几集', epPlay:'播放这一集', epNone:'这个节目现在读不到可以播放的节目。',
-    pgN:n=>`第 ${n} 页`, pgOrig:'原 PDF', viewOrig:'原 PDF', viewRead:'阅读版', convReadNote:'这是从 PDF 转出来的阅读版；表格、图和公式请看原 PDF。', ftLabel:'搜正文', ftTip:'连正文一起搜（只在“我的书架”里，在你的浏览器里完成，不上传任何东西）', ftPage:n=>`第 ${n} 页`, ftPart:n=>`第 ${n} 节`, ftChap:n=>`第 ${n} 章`, epWorking:n=>`正在把《${n}》转成阅读版…`, epPage:(n,i,m)=>`正在转换《${n}》：第 ${i} / ${m} 章…`, epNeedsLocal:n=>`${n}：EPUB 目前只能放在这个浏览器里（不能放进站点服务器或已连接的文件夹），已跳过`, epDrm:n=>`${n} 有版权保护（DRM），打不开，已跳过`, epBad:n=>`${n} 不是能读的 EPUB（文件损坏，或格式不对），已跳过`, epFixed:n=>`${n} 是固定版式（绘本、杂志一类），转成文字没有意义，已跳过`, epEmpty:n=>`${n} 里读不到文字（可能是扫描图或漫画），已跳过`, epTooBig:(n,w)=>`${n} 太长了（约 ${w} 万字），超过现在能放进一页的上限，已跳过`, epNoZip:n=>`${n}：这个浏览器太旧，不能解压 EPUB，已跳过`, epSlow:n=>`${n} 转换用了太久，已跳过`, bkBooksOut:n=>`（${n} 本 EPUB 不在备份里）`, ftBusy:'正在搜正文…', pcWorking:'正在把 PDF 转成阅读版…', pcPage:(i,n)=>`正在转成阅读版：第 ${i} / ${n} 页`, pcDone:'阅读版做好了，顶栏可以切换“原 PDF / 阅读版”。', pcNoLib:'没能加载 PDF 转换组件（没有网络，或页面是直接双击打开的），先显示原 PDF。', ftCut:n=>`只在最新的 ${n} 份文档里搜了正文；把词写得更具体些，范围会小一些。`,
+    pgN:n=>`第 ${n} 页`, pgOrig:'原 PDF', viewOrig:'原 PDF', viewRead:'阅读版', convReadNote:'这是从 PDF 转出来的阅读版；表格、图和公式请看原 PDF。', ftLabel:'搜正文', ftTip:'连正文一起搜（只在“我的书架”里，在你的浏览器里完成，不上传任何东西）', ftPage:n=>`第 ${n} 页`, ftPart:n=>`第 ${n} 节`, ftChap:n=>`第 ${n} 章`, epFirstCh:'已经是第一章', epLastCh:'已经是最后一章', epChN:n=>`第 ${n} 章`, epWorking:n=>`正在把《${n}》转成阅读版…`, epPage:(n,i,m)=>`正在转换《${n}》：第 ${i} / ${m} 章…`, epNeedsLocal:n=>`${n}：EPUB 目前只能放在这个浏览器里（不能放进站点服务器或已连接的文件夹），已跳过`, epDrm:n=>`${n} 有版权保护（DRM），打不开，已跳过`, epBad:n=>`${n} 不是能读的 EPUB（文件损坏，或格式不对），已跳过`, epFixed:n=>`${n} 是固定版式（绘本、杂志一类），转成文字没有意义，已跳过`, epEmpty:n=>`${n} 里读不到文字（可能是扫描图或漫画），已跳过`, epTooBig:(n,w)=>`${n} 太长了（约 ${w} 万字），超过现在能放进一页的上限，已跳过`, epNoZip:n=>`${n}：这个浏览器太旧，不能解压 EPUB，已跳过`, epSlow:n=>`${n} 转换用了太久，已跳过`, bkBooksOut:n=>`（${n} 本 EPUB 不在备份里）`, ftBusy:'正在搜正文…', pcWorking:'正在把 PDF 转成阅读版…', pcPage:(i,n)=>`正在转成阅读版：第 ${i} / ${n} 页`, pcDone:'阅读版做好了，顶栏可以切换“原 PDF / 阅读版”。', pcNoLib:'没能加载 PDF 转换组件（没有网络，或页面是直接双击打开的），先显示原 PDF。', ftCut:n=>`只在最新的 ${n} 份文档里搜了正文；把词写得更具体些，范围会小一些。`,
     introAsk:'现在想看什么？', introPick:'或者自己选几个感兴趣的栏目（只记在这个浏览器里，随时可以改）', introGo:'看这几个栏目', introSkip:'先随便看看', drEditor:'编辑精选', drForYouTitle:'为你精选', coldTitle:'你可能错过了', coldNote:(d,n)=>`距上次来已过去 ${d} 天，期间新增了 ${n} 篇`, recentTitle:'最近读过', colMore:'更多 ›',
     scCol:'栏目：', scSub:'领域：', scPlat:'平台：', scType:'类型：', scLang:'语言：', scQ:'搜索：', scHome:'← 回到首页',
     dtMore:'更多 ▾', dtLess:'收起 ▴', drToday:'今日 3 件值得看', drTodaySub:'按热度和新鲜度挑，每天换一批；读过的不再出现', drLatest:'最新更新', whyRank:n=>`热榜第 ${n} 名`, whyWeek:'本周热读', whyYou:n=>`因为你常看 · ${n}`, whyPick:'站长推荐', whySub:'你订阅的', dayToday:'今天', dayYesterday:'昨天',
@@ -3600,7 +3600,7 @@ const I18N = {
     hotSide:'Hot lists', hotTitle:'Hot lists', hotIntro:'What is hottest on each platform right now. Only titles, heat and links are listed here: a click opens the platform’s own page, or reads it here where that works.', hotLoading:'Loading the list…', hotErr:'The hot-list service cannot be reached right now. Please try again later.', hotListErr:m=>`This list cannot be read right now: ${m}`, hotEmpty:'This list is empty right now.',
     hotAgo:m=>m<1?'Updated just now':m<60?`Updated ${m} min ago`:`Updated ${Math.round(m/60)} h ago`, hotVia:s=>`Data from ${s}`, hotNewest:'Newest first', hotFollow:'Subscribe to this list', hotFollowed:'Subscribed', hotRefresh:'Refresh', hotHome:'Open the platform ↗', hotTalk:'Discuss', hotFollowTip:'Subscribe, and what comes onto the list shows up on your shelf like articles', hotLive:'Live hot list', hotRegion:'Country', hotRegionAuto:n=>n?`Automatic (${n})`:'Automatic',
     relTitle:'Related news', relLoading:'Looking for related news…', relNone:'No related news found for now.', relFail:'The related news cannot be read right now.', embedOrig:s=>`See the original on ${s}`, embedDone:'Close', epTitle:'Latest episodes', epPlay:'Play this episode', epNone:'No episode of this show can be played right now.',
-    pgN:n=>`Page ${n}`, pgOrig:'original PDF', viewOrig:'Original PDF', viewRead:'Reader view', convReadNote:'This reader view was made from the PDF; for tables, figures and formulas see the original PDF.', ftLabel:'Full text', ftTip:'Search the text too (only in “My shelf”; done in your browser, nothing is sent anywhere)', ftPage:n=>`Page ${n}`, ftPart:n=>`Part ${n}`, ftChap:n=>`Chapter ${n}`, epWorking:n=>`Turning “${n}” into a reader view…`, epPage:(n,i,m)=>`Converting “${n}”: chapter ${i} / ${m}…`, epNeedsLocal:n=>`${n}: an EPUB can only be kept in this browser (not on the site's server or in a connected folder); skipped`, epDrm:n=>`${n} has DRM (copy protection) and cannot be opened; skipped`, epBad:n=>`${n} is not an EPUB that can be read (damaged, or the wrong format); skipped`, epFixed:n=>`${n} has a fixed layout (a picture book, a magazine); turning it into text makes no sense; skipped`, epEmpty:n=>`${n} has no text that can be read (scanned pages or a comic?); skipped`, epTooBig:(n,w)=>`${n} is too long (about ${w}0,000 characters) for one page; skipped`, epNoZip:n=>`${n}: this browser is too old to unpack an EPUB; skipped`, epSlow:n=>`${n} took too long to convert; skipped`, bkBooksOut:n=>` (${n} EPUB not in the backup)`, ftBusy:'Searching the text…', pcWorking:'Turning the PDF into a reader view…', pcPage:(i,n)=>`Reader view: page ${i} / ${n}`, pcDone:'The reader view is ready; the top bar switches between “Original PDF / Reader view”.', pcNoLib:'The PDF converter could not be loaded (offline, or the page was opened as a file); showing the original PDF.', ftCut:n=>`Only the newest ${n} documents were searched in full; a more specific word narrows it.`,
+    pgN:n=>`Page ${n}`, pgOrig:'original PDF', viewOrig:'Original PDF', viewRead:'Reader view', convReadNote:'This reader view was made from the PDF; for tables, figures and formulas see the original PDF.', ftLabel:'Full text', ftTip:'Search the text too (only in “My shelf”; done in your browser, nothing is sent anywhere)', ftPage:n=>`Page ${n}`, ftPart:n=>`Part ${n}`, ftChap:n=>`Chapter ${n}`, epFirstCh:'This is the first chapter', epLastCh:'This is the last chapter', epChN:n=>`Chapter ${n}`, epWorking:n=>`Turning “${n}” into a reader view…`, epPage:(n,i,m)=>`Converting “${n}”: chapter ${i} / ${m}…`, epNeedsLocal:n=>`${n}: an EPUB can only be kept in this browser (not on the site's server or in a connected folder); skipped`, epDrm:n=>`${n} has DRM (copy protection) and cannot be opened; skipped`, epBad:n=>`${n} is not an EPUB that can be read (damaged, or the wrong format); skipped`, epFixed:n=>`${n} has a fixed layout (a picture book, a magazine); turning it into text makes no sense; skipped`, epEmpty:n=>`${n} has no text that can be read (scanned pages or a comic?); skipped`, epTooBig:(n,w)=>`${n} is too long (about ${w}0,000 characters) for one page; skipped`, epNoZip:n=>`${n}: this browser is too old to unpack an EPUB; skipped`, epSlow:n=>`${n} took too long to convert; skipped`, bkBooksOut:n=>` (${n} EPUB not in the backup)`, ftBusy:'Searching the text…', pcWorking:'Turning the PDF into a reader view…', pcPage:(i,n)=>`Reader view: page ${i} / ${n}`, pcDone:'The reader view is ready; the top bar switches between “Original PDF / Reader view”.', pcNoLib:'The PDF converter could not be loaded (offline, or the page was opened as a file); showing the original PDF.', ftCut:n=>`Only the newest ${n} documents were searched in full; a more specific word narrows it.`,
     introAsk:'What do you feel like reading?', introPick:'Or pick a few columns you like (kept in this browser only, change them any time)', introGo:'Show these columns', introSkip:'Just browse', drEditor:'Editor’s picks', drForYouTitle:'For you', coldTitle:'You may have missed', coldNote:(d,n)=>`${d} days since your last visit, ${n} new pieces since`, recentTitle:'Read lately', colMore:'More ›',
     scCol:'Column: ', scSub:'Domain: ', scPlat:'Platform: ', scType:'Type: ', scLang:'Language: ', scQ:'Search: ', scHome:'← Back to home',
     dtMore:'More ▾', dtLess:'Less ▴', drToday:'3 to read today', drTodaySub:'Picked by heat and freshness, a new set every day; what you have read is not shown again', drLatest:'Latest', whyRank:n=>`#${n} on the chart`, whyWeek:'Hot this week', whyYou:n=>`Because you read · ${n}`, whyPick:'Owner’s pick', whySub:'You follow it', dayToday:'Today', dayYesterday:'Yesterday',
@@ -4464,6 +4464,50 @@ function epFields(cv, rec){
 }
 const epErrorKey = code => ({drm:'epDrm', fixed:'epFixed', empty:'epEmpty', toobig:'epTooBig', nozip:'epNoZip', slow:'epSlow'}[code] || 'epBad');
 
+/* ---- reading a book: ONE chapter is on the screen at a time, set in pages like a chapter of a picked book (see "paged reading" below): a swipe, the arrows, the wheel turn the page; at the end of
+   a chapter the next one comes; the buttons, the contents and the links of the book go to a chapter. The place is kept as (chapter, how far in it) in LS 'epPlace'; the card's progress is how far in the whole book. ---- */
+const epMem=new Map();
+function epChapters(it){                                                                               // {chs:[{html, title, empty}]}, cut from the page that was made; one book at a time is kept
+  const sig=it.id+'|'+(it.convBody||'').length, hit=epMem.get(it.id); if(hit && hit.sig===sig) return hit;
+  const parts=String(it.convBody||'').split(/(?=<section id="p\d+" data-ch="\d+">)/).filter(s=>s.startsWith('<section')), titles=new Map();
+  for(const e of (it.toc||[])) if(!titles.has(e.p)) titles.set(e.p,e.t);
+  const chs=parts.map((html,i)=>{ const u=(it.ftext||[])[i], m=/<h[2-4][^>]*>([\s\S]*?)<\/h[2-4]>/.exec(html), ht=m ? clean(m[1].replace(/<[^>]+>/g,'')) : '';
+    const line=clean(String(u||'').split('\n').find(s=>clean(s).length>=2)||'').slice(0,28);                 // (no name in the contents and no heading: the first line of the chapter)
+    return {html, title:titles.get(i+1)||ht||line, empty:u!==undefined ? !String(u).trim() : false}; });
+  const r={sig, chs}; epMem.clear(); epMem.set(it.id,r); return r;
+}
+const epPlaces = () => LS.get('epPlace',{});
+function epPlace(it){ const p=epPlaces()[it.id]; return {c:p && p.c>=1 ? p.c : 1, pct:p && p.pct>=0 ? p.pct : 0}; }
+function epOverall(it, c, pct){ const u=(it.ftext||[]).map(x=>String(x).length), tot=u.reduce((a,b)=>a+b,0)||1; let before=0; for(let i=0;i<c-1;i++) before+=u[i]||0; return Math.min(100,(before+(u[c-1]||0)*pct/100)/tot*100); }
+function epSave(it, c, pct){ const m=epPlaces(); m[it.id]={c, pct:Math.round(pct*100)/100, at:Date.now()}; LS.set('epPlace',m); state.progress[it.id]={pct:epOverall(it,c,pct), at:Date.now()}; LS.set('progress',state.progress); }
+function epPick(it){                                                                                   // the chapter that is opened now: the one asked for (a button, a link, the contents), else the one a search hit is in, else where the reader was
+  const E=epChapters(it), f=state.epForce, hit=state.ftOpen && state.ftOpen.id===it.id && state.ftOpen.i>0 ? state.ftOpen : null; let c, pct=0;
+  if(f && f.id===it.id){ c=f.c; pct=f.pct||0; state.ftOpen=null; } else if(hit) c=hit.i; else { const p=epPlace(it); c=p.c; pct=p.pct; }
+  c=Math.max(1,Math.min(E.chs.length||1,c)); state.epForce=null; state.epCur={id:it.id, c, pct, anchor:(f && f.anchor)||''}; return state.epCur;
+}
+function epReading(){                                                                                  // the book that the reader is in, with the chapter on the screen; null when it is anything else
+  if(state.rkind!=='doc') return null; const it=itemById(state.readingId); if(!it || it.type!=='epub' || !convReady(it) || !state.epCur || state.epCur.id!==it.id) return null;
+  const E=epChapters(it); return {it, E, n:E.chs.length, c:Math.max(1,Math.min(E.chs.length,state.epCur.c))};
+}
+function epGo(it, c, opt){                                                                             // to a chapter (opt.last: its last page; opt.anchor: a place in it)
+  opt=opt||{}; if(!(c>=1 && c<=epChapters(it).chs.length)) return;
+  state.epForce={id:it.id, c, pct:0, anchor:opt.anchor||''}; state.pgJump=opt.last ? 'last' : ''; closePanels(); return openReader(it.id,false);
+}
+function epHas(ep, d){ let c=ep.c+d; while(c>=1 && c<=ep.n && ep.E.chs[c-1].empty) c+=d; return c>=1 && c<=ep.n ? c : 0; }          // the chapter on that side that has text (a cover page, a page of pictures, is passed by), or 0
+function epStep(ep, d, fromPage){                                                                      // the next / the previous chapter (fromPage: a page was turned back from the first one: the end of the chapter before)
+  const c=epHas(ep,d); if(!c){ toast(t(d>0?'epLastCh':'epFirstCh')); return; }
+  return epGo(ep.it,c,{last:d<0 && !!fromPage});
+}
+function epLinkClick(e){                                                                               // a link of the book: inside this chapter (to the place), or to another chapter (opened, at the place)
+  const a=e.target.closest && e.target.closest('a[href^="#"]'), ep=a && epReading(), fd=ep && frameDoc(); if(!fd) return;
+  let id=a.getAttribute('href').slice(1); try{ id=decodeURIComponent(id); }catch(x){}
+  const m=/^(?:p(\d+)|e(\d+)-)/.exec(id); if(!m) return;
+  e.preventDefault(); e.stopPropagation();
+  const n=+(m[1]||m[2]), el=fd.d.getElementById(id);
+  if(n===ep.c){ if(el){ if(PGD.on) pagedToEl(el); else el.scrollIntoView({behavior:'smooth',block:'start'}); } }
+  else epGo(ep.it,n,{anchor:m[2] ? id : ''});
+}
+
 /* ================= data sources ================= */
 async function loadServer(){
   try{
@@ -5203,7 +5247,7 @@ function ftReveal(fd, o){                                                       
     if(!hit) return;
     const r=d.createRange(); r.setStart(hit.n,hit.i); r.setEnd(hit.n,hit.i+tok.length);
     const m=d.createElement('mark'); m.className='ft-hit'; r.surroundContents(m);
-    m.scrollIntoView({block:'center'});
+    if(PGD.on) pagedToEl(m); else m.scrollIntoView({block:'center'});                                  // (in pages: the page that has the word)
   }catch(e){}
 }
 function inCat(it, cat){
@@ -5653,14 +5697,18 @@ const convReady = it => convAvail(it) && convPref()[it.id]!=='orig';
 async function convBodyHTML(it){
   let html = typeof it.convBody==='string' ? it.convBody : null;
   if(html===null){ const r=await fetch('converted/'+encodeURIComponent(it.conv.id)+'/body.html'); if(!r.ok) throw new Error(r.status); html=await r.text(); }
-  if(window.DOMPurify) html=window.DOMPurify.sanitize(html, it.type==='epub' ? {ADD_ATTR:['target']} : undefined);          // (a book's links to other sites open in a new tab: they must not take the reader's frame away)
+  if(window.DOMPurify) html=window.DOMPurify.sanitize(html);
   const orig=directHref(it);
   return html.replace(/<div class="pg" id="p(\d+)" data-p="\d+">\d+<\/div>/g,(m,n)=>`<div class="pg" id="p${n}" data-p="${n}">${esc(t('pgN',n))}${orig?` · <a href="${esc(orig)}#page=${n}" target="_blank" rel="noopener">${esc(t('pgOrig'))}</a>`:''}</div>`);
 }
 async function urlFor(it){
   if(state.blobUrl){ URL.revokeObjectURL(state.blobUrl); state.blobUrl=null; }
   if(hasText(it)) return setBlob(docShell(it.title, feedBody(it), [it.from, it.date].filter(Boolean).join(' · '), true), 'text/html;charset=utf-8');
-  if(convReady(it)) return setBlob(docShell(it.title, `<h1>${esc(it.title)}</h1>${it.type==='epub'?'':`<p class="hc-note">${esc(t('convReadNote'))}</p>`}${await convBodyHTML(it)}`, [it.author, it.pages?t('pages',it.pages):'', it.date].filter(Boolean).join(' · '), true), 'text/html;charset=utf-8');
+  if(convReady(it) && it.type==='epub'){                                                                // a book: the chapter that is opened now (the title of the book above the first one)
+    const k=epPick(it), E=epChapters(it), raw=E.chs.length ? E.chs[k.c-1].html : '', safe=window.DOMPurify ? window.DOMPurify.sanitize(raw,{ADD_ATTR:['target']}) : raw;
+    return setBlob(docShell(it.title, (k.c===1 ? `<h1>${esc(it.title)}</h1>` : '')+safe, k.c===1 ? [it.author, it.date].filter(Boolean).join(' · ') : '', true), 'text/html;charset=utf-8');
+  }
+  if(convReady(it)) return setBlob(docShell(it.title, `<h1>${esc(it.title)}</h1><p class="hc-note">${esc(t('convReadNote'))}</p>${await convBodyHTML(it)}`, [it.author, it.pages?t('pages',it.pages):'', it.date].filter(Boolean).join(' · '), true), 'text/html;charset=utf-8');
   const direct = it.source==='server'||it.source==='static';
   if((it.type==='html'||it.type==='pdf') && direct) return encPath(it.path);
   const data = await rawData(it);
@@ -5682,7 +5730,13 @@ function syncReader(){
   $('#readerMobileNav').hidden=idx<0 || n<2;
   $('#readerMobilePrev').disabled=idx<=0; $('#readerMobileNext').disabled=idx<0 || idx>=n-1;
   $('#readerMobilePos').textContent=$('#readerPos').textContent;
-  const bookNow=!!it.bookOf;                                                                                  // (in a book the buttons are about chapters)
+  const eb=epReading();
+  if(eb){                                                                                                     // a book of the shelf: the buttons go from chapter to chapter (one with no text is passed by)
+    const pv=!epHas(eb,-1), nx=!epHas(eb,1);
+    $('#readerPrev').disabled=pv; $('#readerNext').disabled=nx; $('#readerPos').textContent=`${eb.c} / ${eb.n}`;
+    $('#readerMobileNav').hidden=eb.n<2; $('#readerMobilePrev').disabled=pv; $('#readerMobileNext').disabled=nx; $('#readerMobilePos').textContent=$('#readerPos').textContent;
+  }
+  const bookNow=!!it.bookOf || !!eb;                                                                                  // (in a book the buttons are about chapters)
   [['#readerPrev .lbl','prev'],['#readerNext .lbl','next'],['#readerMobilePrev .lbl','prev'],['#readerMobileNext .lbl','next']].forEach(([sel,k])=>{ const el=$(sel); if(el) el.textContent=t(bookNow?k+'Ch':k); });
   const docNow=state.rkind==='doc'; $('#reader').classList.toggle('bookmode',bookNow); $('#reader').classList.toggle('readmode',docNow); $('#rBook').hidden=!docNow; eyeSync(); rbSync();          // (a text: the bar at the foot and the eye-care button; a picked book: no saving either, and its chapters are gone to from the bar)
   pinSync();
@@ -5950,7 +6004,7 @@ async function openReader(id, push){
     toast(t('openFail')+(e.message==='404'?t('notFound'):e.message)); return;
   }
   rememberReaderReturn();
-  state.readingId=id; state.rkind = (it.type==='md'||it.type==='txt'||it.type==='link'||convReady(it)) ? 'doc' : 'orig'; state.rpdf = it.type==='pdf' && !convReady(it); state.toc=[]; state.tocCur='';
+  state.readingId=id; state.rkind = (it.type==='md'||it.type==='txt'||it.type==='link'||convReady(it)) ? 'doc' : 'orig'; state.rpdf = it.type==='pdf' && !convReady(it); state.toc=[]; state.tocCur=''; if(it.type==='epub' && $('#reader').hidden) tocTab='chs';          // (a book of the shelf opens its contents panel on the chapters)
   if(it.unread) markRead(id);
   $('#readerTitle').textContent=it.title; $('#readerProg').style.width='0%';
   $('#readerNew').href = directHref(it) || url;
@@ -5986,6 +6040,7 @@ function closeReader(fromPop){
   window.scrollTo({top:readerReturnY,behavior:'auto'});                                              // (closing a chapter of a book is just closing: no window of the chapters comes back; they are in the reader's contents)
 }
 function step(d){
+  const ep=epReading(); if(ep){ epStep(ep,d,false); return; }                                          // (in a book the buttons are about its chapters)
   const i=state.visible.indexOf(state.readingId), n=state.visible[i+d]; if(!n) return;
   const bk=/^tmp:(.+)~(\d+)$/.exec(n);
   const opened=bk ? openBookChapter(bk[1],+bk[2],false) : n.startsWith('tmp:') ? openDirReader(n.slice(4),false) : openReader(n,false);
@@ -6040,11 +6095,15 @@ function currentHeading(fd){
 }
 let tocTab='toc';
 function renderTocPanel(){
-  const book=bookOfReading(); if(tocTab==='chs' && !book) tocTab='toc';
-  $('#rTocPanel .rtabs [data-tab="chs"]').hidden=!book;
+  const book=bookOfReading(), eb=epReading(); if(tocTab==='chs' && !book && !eb) tocTab='toc';
+  $('#rTocPanel .rtabs [data-tab="chs"]').hidden=!book && !eb;
   document.querySelectorAll('#rTocPanel .rtabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.tab===tocTab)));
   const body=$('#rTocBody'), id=state.readingId;
-  if(tocTab==='chs' && book){
+  if(tocTab==='chs' && eb){                                                                                   // the chapters of a book of the shelf: the names are those of the book's own contents
+    body.innerHTML=`<p class="bk-head"><button type="button" class="rpin" data-pin aria-pressed="${!!LS.get('tocPin',0)}">${esc(t(LS.get('tocPin',0)?'unpinTip':'pinTip'))}</button>${esc(eb.it.title)} · ${eb.c} / ${eb.n}</p>`
+      + eb.E.chs.map((x,k)=>`<button class="toc-i bk${k+1===eb.c?' on':''}" type="button" data-ech="${k+1}"><b>${esc(x.title||t('epChN',k+1))}</b></button>`).join('');
+    const on=body.querySelector('.on'); if(on) on.scrollIntoView({block:'center'});
+  } else if(tocTab==='chs' && book){
     const pl=bookPlace(book.did), done=new Set(pl.done), {ch}=book;
     body.innerHTML=`<p class="bk-head"><button type="button" class="rpin" data-pin aria-pressed="${!!LS.get('tocPin',0)}">${esc(t(LS.get('tocPin',0)?'unpinTip':'pinTip'))}</button>${esc(book.d.title)} · ${esc(t('bkPos',book.i+1,ch.n.length,bookOverall(book.did,ch)))}</p>`
       + ch.n.map((n,k)=>`<button class="toc-i bk${k===book.i?' on':''}${done.has(k)?' done':''}" type="button" data-bch="${k}" title="${esc(chLabel(ch,k))}"><b>${esc(chName(n))}</b>${bookT(ch,k)?`<span>${esc(bookT(ch,k))}</span>`:''}${trTocLine(bookT(ch,k))}</button>`).join('');
@@ -6052,8 +6111,8 @@ function renderTocPanel(){
   } else {
     body.innerHTML = state.toc.length ? state.toc.map(x=>`<button class="toc-i l${x.level}${x.id===state.tocCur?' on':''}" type="button" data-h="${esc(x.id)}">${esc(x.text)}${trTocLine(x.text)}</button>`).join('') : `<p class="empty">${esc(t('tocEmpty'))}</p>`;
   }
-  const idx=state.visible.indexOf(id); $('#rtPrev').disabled=idx<=0; $('#rtNext').disabled=idx<0||idx>=state.visible.length-1;
-  $('#rtPrev').textContent=t(book?'prevCh':'prev'); $('#rtNext').textContent=t(book?'nextCh':'next');
+  const idx=state.visible.indexOf(id); $('#rtPrev').disabled=eb ? !epHas(eb,-1) : idx<=0; $('#rtNext').disabled=eb ? !epHas(eb,1) : idx<0||idx>=state.visible.length-1;
+  $('#rtPrev').textContent=t(book||eb?'prevCh':'prev'); $('#rtNext').textContent=t(book||eb?'nextCh':'next');
 }
 function goPct(pct, smooth){ const fd=frameDoc(); if(!fd) return; if(PGD.on) return pagedGoPct(fd,pct); const max=fd.d.documentElement.scrollHeight-fd.w.innerHeight; fd.w.scrollTo({top:max*pct/100, behavior:smooth?'smooth':'auto'}); }
 $('#readerToc').addEventListener('click',()=>togglePanel('toc'));
@@ -6064,6 +6123,7 @@ $('#rTocPanel').addEventListener('click',e=>{
   const tab=e.target.closest('.rtabs button'); if(tab){ tocTab=tab.dataset.tab; renderTocPanel(); return; }
   const fd=frameDoc(), narrow=matchMedia('(max-width:620px)').matches;
   const pin=e.target.closest('[data-pin]'); if(pin){ LS.set('tocPin',LS.get('tocPin',0)?0:1); $('#rBack').hidden=tocDocked(); $('#rBack').classList.add('dim'); pinSync(); renderTocPanel(); return; }
+  const ec=e.target.closest('[data-ech]'); if(ec){ const eb=epReading(); if(eb) epGo(eb.it,+ec.dataset.ech); closePanels(); return; }
   const bc=e.target.closest('[data-bch]'); if(bc){ const b=bookOfReading(); if(b) goBookChapter(b.did,+bc.dataset.bch); closePanels(); return; }
   const h=e.target.closest('[data-h]'); if(h && fd){ const el=fd.d.getElementById(h.dataset.h); if(el){ if(PGD.on) pagedToEl(el); else el.scrollIntoView({behavior:'smooth',block:'start'}); } if(narrow) closePanels(); return; }
 });
@@ -6086,7 +6146,7 @@ html.paged .doc table{width:100%;max-width:100%;table-layout:fixed;border-collap
 html.paged .doc td,html.paged .doc th{overflow-wrap:anywhere;word-break:break-word;vertical-align:top}
 html.paged .doc pre{max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
 html.paged .doc .bk-end{display:none}`;
-const pagedWanted = () => state.rkind==='doc' && !state.rpdf && !!bookOfReading();
+const pagedWanted = () => state.rkind==='doc' && !state.rpdf && (!!bookOfReading() || !!epReading());
 const pagedSuitable = d => !d.querySelector('[data-ph],iframe,video,object');          // (a table, a code and pictures are fitted into the column by PG_CSS, so every chapter is turned alike; [data-ph]: the page that stands in while a chapter is read, or says that it could not be: it is not the chapter, and its place is not the reader's)
 const reducedMotion = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
 function pagedText(d){                                                                             // the text nodes of the chapter in their order (not the translations, not the way on at the end): where each begins
@@ -6127,6 +6187,7 @@ function pagedSettled(fd){                                                      
   if(!PGD.on) return;
   const pct=pagedCharPct(fd); PGD.pct=pct; $('#readerProg').style.width=pct+'%';                  // (the place is kept here: a change of the letters or of the window moves the text before the page is set again)
   const b=bookOfReading(); if(b && !PGD.hold){ bookSave(b.did,b.i,pct); if(pct>=60) bookPrefetch(b.it); }
+  const eb=epReading(); if(eb && !PGD.hold){ epSave(eb.it,eb.c,pct); $('#readerProg').style.width=epOverall(eb.it,eb.c,pct)+'%'; }          // (a book of the shelf: the place is the chapter and how far in it)
   const cur=currentHeading(fd); if((cur?cur.id:'')!==state.tocCur){ state.tocCur=cur?cur.id:''; if(!$('#rTocPanel').hidden && tocTab==='toc') renderTocPanel(); }
 }
 function pagedLayout(fd){                                                                          // set the columns for the size of the window now
@@ -6155,6 +6216,7 @@ function pagedApply(fd,keepPct){                                                
 function pagedStep(dir){                                                                           // a page on; at the end of the chapter, the next one; at the beginning, the end of the one before
   const fd=frameDoc(); if(!fd || !PGD.on) return; const n=PGD.page+dir;
   if(n>=0 && n<PGD.pages) return pagedTo(fd,n,true);
+  const eb=epReading(); if(eb) return epStep(eb,dir,true);
   const b=bookOfReading(); if(!b) return;
   if(dir>0){ if(b.i<b.ch.n.length-1) step(1); else toast(t('bkLast')); }
   else if(b.i>0){ state.pgJump='last'; step(-1); }
@@ -6212,7 +6274,8 @@ function pagedWatch(fd){                                                        
 /* ---- a picked book: the bar at the foot (size of the letters, where one is), the arrows of a PC, the colour of the eyes ---- */
 function rbSync(){                                                                                 // the bar at the foot of a book: the page (or how far, when scrolled) and the chapters that can be gone to
   const out=$('#rbInfo'); if(!out) return; const fd=frameDoc();
-  out.textContent = !fd ? '' : PGD.on ? `${PGD.page+1} / ${PGD.pages}` : Math.round(scrollPct(fd))+'%';
+  const eb=epReading();
+  out.textContent = !fd ? '' : PGD.on ? (eb ? `${eb.c}/${eb.n} · ` : '')+`${PGD.page+1} / ${PGD.pages}` : Math.round(scrollPct(fd))+'%';
   $('#rbPrev').disabled=$('#readerPrev').disabled; $('#rbNext').disabled=$('#readerNext').disabled;
 }
 $('#rBook').addEventListener('click',e=>{
@@ -6271,19 +6334,20 @@ $('#frame').addEventListener('load',()=>{
   try{
     const fd=frameDoc(); if(!fd) return; const {w,d}=fd;
     const it00=itemById(id), bk00=it00 && it00.bookOf && it00.bk ? it00 : null, bp00=bk00 ? bookPlace(bk00.bookOf) : null;
-    const saved=bk00 ? (bp00.i===bk00.bk.c ? bp00.pct : 0) : (state.progress[id]||{}).pct||0;            // (where the reader was: read before anything is laid out, which would write the place of the first page over it)
+    const ep00=epReading();                                                                              // (a book of the shelf: one chapter is on the screen, the place is in it)
+    const saved=bk00 ? (bp00.i===bk00.bk.c ? bp00.pct : 0) : ep00 ? (state.epCur.pct||0) : (state.progress[id]||{}).pct||0;            // (where the reader was: read before anything is laid out, which would write the place of the first page over it)
     PGD.on=false; PGD.hold=true; $('#reader').classList.remove('pgd');                                   // (a new document: nothing is paged yet, and the place is not saved until the reader is put back where he was)
     applyReader(); buildToc(); if(!$('#rTocPanel').hidden) renderTocPanel();
     const reveal = state.ftOpen && state.ftOpen.id===id ? state.ftOpen : null; state.ftOpen=null;
     if(reveal) setTimeout(()=>ftReveal(fd,reveal),80);
     const it0=itemById(id), bk=it0 && it0.bookOf && it0.bk ? it0 : null;                                  // a chapter of a book: its own place, its own ways on
-    watchSwipe(d,bk ? ()=>{} : readerSwipe); d.documentElement.style.overscrollBehaviorX='none'; d.documentElement.style.touchAction='pan-y pinch-zoom'; if(!d.__rich){ d.__rich=1; d.addEventListener('click',richLinkClick); }
+    watchSwipe(d,bk || ep00 ? ()=>{} : readerSwipe); d.documentElement.style.overscrollBehaviorX='none'; d.documentElement.style.touchAction='pan-y pinch-zoom'; if(!d.__rich){ d.__rich=1; d.addEventListener('click',richLinkClick); }
     if(bk){
       d.addEventListener('click',e=>{ const a=e.target.closest && e.target.closest('a[data-bk]'); if(a){ e.preventDefault(); e.stopPropagation(); step(a.dataset.bk==='next'?1:-1); } },true);          // the buttons at the end of a chapter
       pagedWatch(fd);
       setTimeout(()=>{ if(state.readingId===id) bookPrefetch(bk); },20000);
-    }
-    if(state.rkind==='doc') d.addEventListener('click',e=>{                                           // a tap: at the sides (a book in pages) the page turns; in the middle (a phone) the bars come or go
+    } else if(ep00){ pagedWatch(fd); d.addEventListener('click',epLinkClick,true); }                      // (a book of the shelf: turned like a picked book; its own links go to a chapter)
+    if(state.rkind==='doc') d.addEventListener('click',e=>{                                          // a tap: at the sides (a book in pages) the page turns; in the middle (a phone) the bars come or go
       if(panelsOpen() || (e.target.closest && e.target.closest('a,button,input,select,textarea'))) return;
       const sel=w.getSelection && w.getSelection(); if(sel && String(sel).length) return;
       const x=e.clientX/w.innerWidth, coarse=matchMedia('(pointer:coarse)').matches, mid=()=>readerFocus(!document.body.classList.contains('reader-focus'));
@@ -6291,16 +6355,17 @@ $('#frame').addEventListener('load',()=>{
       if(PGD.on){ if(x<.3) pagedStep(-1); else if(x>.7) pagedStep(1); else mid(); }
       else if(x>.28 && x<.72) mid();
     });
-    if(!bk && matchMedia('(pointer:coarse)').matches && state.visible.length>1 && !LS.get('swipeHint',0)){ LS.set('swipeHint',1); toast(t('swipeHint')); }
+    if(!bk && !ep00 && matchMedia('(pointer:coarse)').matches && state.visible.length>1 && !LS.get('swipeHint',0)){ LS.set('swipeHint',1); toast(t('swipeHint')); }
     const toLast=state.pgJump==='last'; state.pgJump='';                                                // (back from the first page of a chapter: the end of the one before)
     PGD.hold=false;
     if(PGD.on) pagedGoPct(fd, toLast ? 100 : saved, toLast);
     else if(!reveal && saved>3 && saved<95) setTimeout(()=>{ const max=d.documentElement.scrollHeight-w.innerHeight; w.scrollTo(0,max*saved/100); },120);
+    if(ep00 && state.epCur.anchor){ const an=state.epCur.anchor; state.epCur.anchor=''; setTimeout(()=>{ const el=d.getElementById(an); if(el){ if(PGD.on) pagedToEl(el); else el.scrollIntoView(); } },60); }          // (a link of the book that came from another chapter: to the place it names)
     let tick=false;
     w.addEventListener('scroll',()=>{ if(PGD.on || tick) return; tick=true; requestAnimationFrame(()=>{ tick=false;
       const pct=scrollPct(fd);
       $('#readerProg').style.width=pct+'%'; rbSync();
-      if(bk){ bookSave(bk.bookOf,bk.bk.c,pct); if(pct>=60) bookPrefetch(bk); } else if(!id.startsWith('tmp:')){ state.progress[id]={pct,at:Date.now()}; LS.set('progress',state.progress); }
+      if(bk){ bookSave(bk.bookOf,bk.bk.c,pct); if(pct>=60) bookPrefetch(bk); } else if(ep00){ epSave(ep00.it,ep00.c,pct); } else if(!id.startsWith('tmp:')){ state.progress[id]={pct,at:Date.now()}; LS.set('progress',state.progress); }
       const cur=currentHeading(fd); if((cur?cur.id:'')!==state.tocCur){ state.tocCur=cur?cur.id:''; if(!$('#rTocPanel').hidden && tocTab==='toc') renderTocPanel(); }
       if(!$('#rSavePanel').hidden) closePopovers(); }); },{passive:true});
     w.addEventListener('keydown',e=>{ if(e.key==='Escape'){ if(document.body.classList.contains('reader-focus')) readerFocus(false); else if(panelsOpen()) closePanels(); else closeReader(); } });

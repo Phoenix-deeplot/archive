@@ -1,4 +1,4 @@
-// e2e: an EPUB added in this browser becomes a readable page (the experiment of docs/work/2026-11-19-epub-local-books.md). Small books are made by epub_fixture.py; the real books are tried by epub_smoke.js.
+﻿// e2e: an EPUB added in this browser becomes a readable page (the experiment of docs/work/2026-11-19-epub-local-books.md). Small books are made by epub_fixture.py; the real books are tried by epub_smoke.js.
 // Ports: E2E_APP_PORT (8820), E2E_CDP_PORT (9444).
 const { connect, sleep } = require('../cdp');
 const fs = require('fs'), os = require('os'), path = require('path'), cp = require('child_process');
@@ -13,7 +13,7 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   c.autoDialog(true); await c.desktop(1280, 900, 1);
   await c.send('Network.enable'); await c.send('Network.setCacheDisabled', { cacheDisabled: true }); await c.send('DOM.enable');
   const errs = []; c.on(m => { if (m.method === 'Runtime.exceptionThrown') errs.push(JSON.stringify(m.params.exceptionDetails.exception && m.params.exceptionDetails.exception.description || m.params.exceptionDetails.text).slice(0, 300)); });
-  const J = expr => c.js(`(()=>{ const {state,idb,LS,loadAll,openReader,bkBuild,syncSnapshot,epConvert}=window.__zt||{}; return eval(${JSON.stringify(expr)}); })()`);
+  const J = expr => c.js(`(()=>{ const {state,idb,LS,loadAll,openReader,bkBuild,syncSnapshot,epConvert,epGo,epReading,epStep,pagedStep,PGD}=window.__zt||{}; return eval(${JSON.stringify(expr)}); })()`);
   const waitFor = async (expr, ms = 20000) => { const t0 = Date.now(); for (;;) { const v = await J(expr); if (v || Date.now() - t0 > ms) return v; await sleep(150); } };
   const fresh = async (lang = 'zh', extra = '') => {
     await c.goto('about:blank', 200); await c.clearSite(ORIGIN); await c.goto(BASE, 0); await sleep(1200);
@@ -53,15 +53,41 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   const card = await J(`(()=>{ const c=document.querySelector('.card[data-id="${it.id}"]'); if(!c) return null; const im=c.querySelector('img'); return {title:(c.querySelector('.card-title')||{}).textContent, img:im?im.getAttribute('src').slice(0,23):'', text:c.textContent.length}; })()`);
   ok('the card of the book shows its cover and its title (not the generated cover of a PDF)', card && /测试之书/.test(card.title) && card.img === 'data:image/jpeg;base64,', card);
 
+  // ---------------------------------------------------------------- 1b. reading: ONE chapter is on the screen, set in pages (the reader of a picked book); the buttons, the keys, the contents and the links of the book go from chapter to chapter
+  const FR = `(()=>{ const f=document.querySelector('#frame'); try{ const d=f.contentDocument, r=d.documentElement; if(!d || d.readyState!=='complete' || !d.querySelector('section[data-ch]')) return null; return {chapters:[...d.querySelectorAll('section[data-ch]')].map(s=>s.id), paged:r.classList.contains('paged'), scripts:d.querySelectorAll('script').length, note:!!d.querySelector('.hc-note'), h1:(d.querySelector('h1')||{}).textContent, meta:(d.querySelector('.doc-meta')||{}).textContent, ext:[...d.querySelectorAll('a[href^="http"]')].map(a=>a.getAttribute('target')+'|'+a.getAttribute('rel')), info:document.querySelector('#rbInfo').textContent, pos:document.querySelector('#readerPos').textContent, prevOff:document.querySelector('#readerPrev').disabled, nextOff:document.querySelector('#readerNext').disabled, nextLbl:document.querySelector('#readerNext .lbl').textContent}; }catch(e){ return null; } })()`;
+  const fr = () => J(FR);
+  const inFrame = body => J(`(()=>{ const f=document.querySelector('#frame'), d=f.contentDocument, w=f.contentWindow; return (${body}); })()`);
+  const atChapter = async (n, ms = 8000) => waitFor(`(()=>{ const e=epReading(); const f=document.querySelector('#frame'); try{ return e && e.c===${n} && f.contentDocument.readyState==='complete' && !!f.contentDocument.getElementById('p${n}'); }catch(x){ return false; } })()`, ms);
   await J(`openReader(${JSON.stringify(it.id)})`);
-  const rd = await waitFor(`(()=>{ const f=document.querySelector('#frame'); try{ const d=f.contentDocument; if(!d || d.readyState!=='complete') return null; const links=[...d.querySelectorAll('a[href^="#"]')]; if(!d.querySelector('section[data-ch]')) return null; return {sections:d.querySelectorAll('section[data-ch]').length, scripts:d.querySelectorAll('script').length, note:!!d.querySelector('.hc-note'), unresolved:links.filter(a=>!d.getElementById(a.getAttribute('href').slice(1))).length, links:links.length, ext:[...d.querySelectorAll('a[href^="http"]')].map(a=>a.getAttribute('target')+'|'+a.getAttribute('rel')), sideways:d.documentElement.scrollWidth-d.documentElement.clientWidth, h1:d.querySelector('h1')&&d.querySelector('h1').textContent, meta:(d.querySelector('.doc-meta')||{}).textContent}; }catch(e){ return null; } })()`, 20000);
-  ok('the reader shows the book: 3 chapters, no script, no "made from a PDF" note, the title and the author above', rd && rd.sections === 3 && rd.scripts === 0 && !rd.note && rd.h1 === '测试之书' && /测试作者/.test(rd.meta), rd);
-  ok('a very long address in the text (a reference list) is broken where it must be: the page does not scroll sideways', rd && rd.sideways <= 2, rd);
-  ok('every link inside the page goes to a place that is there; a link to another site opens in a new tab', rd && rd.links >= 2 && rd.unresolved === 0 && rd.ext.length === 1 && rd.ext[0] === '_blank|noopener noreferrer', rd);
+  const rd = await waitFor(FR, 20000);
+  ok('the reader opens the FIRST chapter only, in pages (as a picked book): no script, no "made from a PDF" note, the title and the author above; "1/3 · page / pages" at the foot', rd && JSON.stringify(rd.chapters) === '["p1"]' && rd.paged && rd.scripts === 0 && !rd.note && rd.h1 === '测试之书' && /测试作者/.test(rd.meta) && /^1\/3 · 1 \/ \d+$/.test(rd.info) && rd.pos === '1 / 3', rd);
+  ok('the buttons are about chapters: "下一章" is on, "上一章" is off at the first', rd && rd.prevOff && !rd.nextOff && rd.nextLbl === '下一章', rd);
+  ok('a link to another site opens in a new tab and is a noopener one', rd && rd.ext.length === 1 && rd.ext[0] === '_blank|noopener noreferrer', rd);
   await sleep(600);
   const toc = await J(`state.toc.map(x=>x.level+':'+x.text)`);
-  ok('the reader\'s contents panel is built from the headings: the title of the book (h1), the chapters (h2) and the place in the middle (h3)', JSON.stringify(toc) === JSON.stringify(['1:测试之书', '2:第一章 起点', '3:起点中间的一处', '2:第二章 过程', '2:第三章 终点', '3:一节']), toc);
+  ok('the headings tab is of the chapter on the screen: the title of the book (h1), the chapter (h2), the place in the middle (h3)', JSON.stringify(toc) === JSON.stringify(['1:测试之书', '2:第一章 起点', '3:起点中间的一处']), toc);
   ok('there is no "original / reader view" switch for a book (there is no original viewer)', await J(`document.querySelector('#readerOrig').hidden`));
+  await J(`document.querySelector('#readerToc').click()`); await sleep(400);
+  const chs = await J(`({tab:document.querySelector('#rTocPanel .rtabs [aria-selected="true"]').dataset.tab, names:[...document.querySelectorAll('#rTocBody [data-ech]')].map(b=>b.textContent), on:(document.querySelector('#rTocBody .on')||{}).textContent})`);
+  ok('the contents panel opens on the chapters, named as the book\'s own contents names them; the one on the screen is marked', chs.tab === 'chs' && JSON.stringify(chs.names) === JSON.stringify(['第一章 起点', '第二章 过程', '第三章 终点']) && chs.on === '第一章 起点', chs);
+  await J(`document.querySelector('#rTocBody [data-ech="3"]').click()`);
+  ok('a chapter picked there is opened, the panel closes', await atChapter(3) && await J(`document.querySelector('#rTocPanel').hidden`));
+  const rl = await inFrame(`(()=>{ const p=[...d.querySelectorAll('p')].find(x=>x.textContent.includes('example.org/aaaa')); const rs=[...p.getClientRects()]; return {widest:Math.round(Math.max(...rs.map(r=>r.width))), lines:rs.length, sw:p.scrollWidth, cw:p.clientWidth, win:w.innerWidth}; })()`);
+  ok('a very long address in the text (a reference list) is broken where it must be: every line of it fits in the column of the page', rl && rl.lines >= 2 && rl.widest <= rl.win, rl);
+  await J(`epGo(state.items.find(x=>x.type==='epub'),1)`); await atChapter(1);
+  await inFrame(`d.querySelector('a[href="#e2-note1"]').click()`);
+  const nt = await atChapter(2) && await inFrame(`!!d.getElementById('e2-note1')`);
+  ok('a link of the book to a note in another chapter opens that chapter at the note', nt);
+  await inFrame(`d.querySelector('a[href="#p1"]').click()`);
+  ok('a link back to a chapter opens it', await atChapter(1));
+  const pg1 = await J(`PGD.pages`);
+  for (let k = 0; k < pg1; k++) await inFrame(`w.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))`);
+  ok('the arrow key turns the pages, and on the last page of a chapter goes on to the next chapter', await atChapter(2), pg1);
+  await inFrame(`w.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft',bubbles:true}))`);
+  ok('and from the first page back to the one before', await atChapter(1));
+  await J(`document.querySelector('#readerNext').click()`); const a2 = await atChapter(2);
+  await J(`document.querySelector('#readerPrev').click()`); const a1 = await atChapter(1);
+  ok('the "next chapter" and "previous chapter" buttons', a2 && a1);
 
   // ---------------------------------------------------------------- 2. the book stays, can be searched, is not in a backup, is not synced
   await fresh('zh', `localStorage.setItem('archive.ftOn','1')`);          // (a fresh browser: nothing is kept: add the book again, as a person does)
@@ -71,6 +97,9 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   await J(`(()=>{ const q=document.querySelector('#q'); q.focus(); q.value='星河号'; q.dispatchEvent(new Event('input',{bubbles:true})); })()`);
   const hit = await waitFor(`(()=>{ const x=state.items.find(y=>y.type==='epub'); const h=x && state.ftHits.get(x.id); return h ? {i:h.i, u:h.u} : null; })()`, 8000);
   ok('the search in the text finds a word of the last chapter, and says which chapter (第 3 章)', hit && hit.u === 'chap' && hit.i === 3 && await waitFor(`/第 3 章/.test(document.querySelector('.ft-snip')?document.querySelector('.ft-snip').textContent:'')`, 4000), hit);
+  await J(`openReader(state.items.find(y=>y.type==='epub').id)`);
+  ok('a book opened from a search hit opens at the chapter that has the word, in pages, and the word is marked', await atChapter(3) && await waitFor(`(()=>{ try{ const d=document.querySelector('#frame').contentDocument; const m=d.querySelector('mark.ft-hit'); return !!m && m.textContent==='星河号'; }catch(e){ return false; } })()`, 5000));
+  await J(`document.querySelector('#readerBack').click()`); await sleep(500);
   const bk = await J(`bkBuild(true).then(r=>({n:r.n, books:r.books}))`);
   ok('a backup leaves the book out and says how many (the book is only in this browser)', bk && bk.n === 0 && bk.books === 1, bk);
   const sn = await J(`syncSnapshot().then(m=>Object.keys(m).filter(k=>k.startsWith('i:')).length)`);
@@ -108,6 +137,42 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   const r6 = await pick('book2.epub');
   await J(`state.dir=null`);
   ok('with a connected folder (or the site\'s server) as the place for new files, an EPUB is not taken: it can only be kept in this browser, and the page says so', !r6.added && /只能放在这个浏览器里/.test(r6.msg), r6);
+  // ---------------------------------------------------------------- 6b. on a phone: a swipe turns the page, at the end of a chapter the next one comes, a swipe back from the first page is the end of the one before
+  await fresh(); await openAdd(); await pick('long.epub'); await J(`document.querySelector('#addSave').click()`); await waitFor(`state.items.some(x=>x.type==='epub')`, 30000); await sleep(500);
+  await c.mobile(375, 812, 2); await c.goto(BASE, 0); await sleep(2200);
+  const lid = await J(`state.items.find(x=>x.type==='epub').id`);
+  const swipe = async (x1, x2, y = 420) => { await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x1, y }] }); for (let i = 1; i <= 6; i++) { await c.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x1 + (x2 - x1) * i / 6, y }] }); await sleep(12); } await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await sleep(520); };
+  const left = () => swipe(300, 60), right = () => swipe(60, 300);
+  const info = () => J(`document.querySelector('#rbInfo').textContent`);
+  await J(`openReader(${JSON.stringify(lid)})`); await atChapter(1);
+  await sleep(500);
+  const i0 = await info(), N = +((/ \/ (\d+)$/.exec(i0) || [])[1] || 0);
+  ok('on a phone the first chapter is many pages: "1/3 · 1 / N"', /^1\/3 · 1 \/ \d+$/.test(i0) && N >= 4, i0);
+  await left(); const i1 = await info();
+  ok('a swipe to the left turns to the next page (and the shelf does not move to another book)', i1 === `1/3 · 2 / ${N}` && (await J(`epReading().c`)) === 1, i1);
+  await right(); const i2 = await info();
+  ok('a swipe to the right turns back', i2 === `1/3 · 1 / ${N}`, i2);
+  for (let k = 1; k < N; k++) await left();
+  const i3 = await info();
+  ok('swipes to the left go on to the last page of the chapter', i3 === `1/3 · ${N} / ${N}`, i3);
+  await left(); const ch2 = await atChapter(2, 6000), i4 = await info();
+  ok('one more swipe at the end of the chapter: the next chapter, from its first page', ch2 && /^2\/3 · 1 \/ \d+$/.test(i4) && (await J(`document.querySelector('#readerPos').textContent`)) === '2 / 3', i4);
+  await right(); const ch1 = await atChapter(1, 6000), i5 = await info();
+  ok('a swipe to the right on the first page of a chapter: the LAST page of the chapter before', ch1 && i5 === `1/3 · ${N} / ${N}`, i5);
+  await J(`document.querySelector('#readerMobileNext').click()`); await atChapter(2, 6000);
+  await J(`document.querySelector('#readerToc').click()`); await sleep(400); await J(`document.querySelector('#rTocBody [data-ech="3"]').click()`);
+  ok('the chapters in the contents (named by their headings when the book has no contents of its own)', await atChapter(3, 6000) && (await J(`document.querySelector('#readerPos').textContent`)) === '3 / 3');
+  const pages3 = +((/ \/ (\d+)$/.exec(await info()) || [])[1] || 1);
+  for (let k = 0; k <= pages3; k++) await J(`pagedStep(1)`);
+  await sleep(500);
+  ok('at the end of the last chapter nothing moves on: it stays in the last chapter', (await J(`epReading().c`)) === 3 && (await J(`document.querySelector('#readerNext').disabled`)));
+  const pr = await J(`(()=>{ const x=state.items.find(y=>y.type==='epub'), p=state.progress[x.id]; return p ? Math.round(p.pct) : -1; })()`);
+  ok('the progress of the book on its card is how far into the whole book (the last chapter: near the end)', pr >= 90, pr);
+  await J(`document.querySelector('#readerBack').click()`); await sleep(500);
+  await J(`openReader(${JSON.stringify(lid)})`);
+  ok('closed and opened again, the book is where it was left: the chapter, and the page in it', await atChapter(3, 6000) && /^3\/3 · \d+ \/ \d+$/.test(await info()));
+  await c.desktop(1280, 900, 1);
+
   await fresh('en'); await openAdd();
   const r7 = await pick('drm.epub');
   ok('English: the reason is told in English', !r7.added && /has DRM \(copy protection\) and cannot be opened/.test(r7.msg), r7);

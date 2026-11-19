@@ -104,9 +104,21 @@ def simple(path, title, files_extra, spine_n=2, opf_meta='', text=None):
     build(path, files)
 
 
+def longbook(path):
+    """three chapters, the first one many pages long on a phone, the others short; no contents (the names of the chapters are their headings)"""
+    chs = []
+    for i in (1, 2, 3):
+        paras = ''.join('<p>第%d章第%d段。%s</p>' % (i, j, PARA * 2) for j in range(1, (40 if i == 1 else 12) + 1))
+        chs.append(xhtml('c%d' % i, '<h1>第%d章 标题</h1>%s' % (i, paras)))
+    manifest = ''.join('<item id="c%d" href="c%d.xhtml" media-type="application/xhtml+xml"/>' % (i, i) for i in (1, 2, 3))
+    build(path, {'META-INF/container.xml': CONTAINER, 'OEBPS/content.opf': opf('2.0', '很长的书', manifest, ''.join('<itemref idref="c%d"/>' % i for i in (1, 2, 3))),
+                 'OEBPS/c1.xhtml': chs[0], 'OEBPS/c2.xhtml': chs[1], 'OEBPS/c3.xhtml': chs[2]})
+
+
 def main(out):
     os.makedirs(out, exist_ok=True)
     p = lambda n: os.path.join(out, n)
+    longbook(p('long.epub'))
     book2(p('book2.epub'))
     book3(p('book3.epub'))
     notoc(p('notoc.epub'))
