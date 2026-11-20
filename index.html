@@ -9235,11 +9235,15 @@ const SOURCE_TOPIC_LABELS={tech:['科技','Technology'],dev:['编程','Programmi
 let sourceApplyCurrent=null, sourceApplyBusy=false;
 const sourceApplyDlg=$('#sourceApplyDlg');
 function sourceApplyLabel(pair){ return pair[state.lang==='zh'?0:1]; }
-function sourceApplyModules(){
-  const known=['featured','selected','personalized','trending','latest'];
-  const live=state.dirOps&&state.dirOps.modules instanceof Map ? [...state.dirOps.modules.values()].filter(m=>m&&m.enabled).map(m=>m.slug) : null;
-  return (live&&live.length?live:known).filter(x=>SOURCE_PLACEMENT_LABELS[x]);
+/* The sections a public submission can ask for. state.dirOps.modules is a Map slug -> {enabled, device, limit, config}: the slug is the KEY of the Map, not a field of the value
+   (reading m.slug gave undefined: five empty buttons that sent nothing). With no operations data, or none switched on, the five that every directory has. */
+const PLACEMENT_SLUGS=['featured','selected','personalized','trending','latest'], PLACEMENT_SLUG_OK=/^[a-z0-9][a-z0-9-]{0,79}$/;
+function placementSlugs(){
+  const mods=state.dirOps&&state.dirOps.modules instanceof Map ? state.dirOps.modules : null;
+  const live=mods ? [...mods.entries()].filter(([,m])=>m&&m.enabled).map(([slug])=>slug).filter(x=>PLACEMENT_SLUG_OK.test(x)) : [];
+  return live.length ? live : PLACEMENT_SLUGS;
 }
+function sourceApplyModules(){ return placementSlugs().filter(x=>SOURCE_PLACEMENT_LABELS[x]); }
 function sourceApplySelect(id,entries,value){
   return '<select id="'+id+'">'+entries.map(([key,label])=>'<option value="'+esc(key)+'"'+(key===value?' selected':'')+'>'+esc(label)+'</option>').join('')+'</select>';
 }
@@ -11953,7 +11957,10 @@ async function dirKeptPut(base,kind,o){ try{ const c=await caches.open(DIR_KEEP)
 const dirOpsParse = text => { try{ const b=JSON.parse(text); return b && b.ok && b.data && +b.data.version>=1 ? b.data : null; }catch(e){ return null; } };
 function dirBuild(d,opsRaw){                                                                           // d: a fresh parse of directory.json (it is changed here), opsRaw: the data of /api/ops or null -> state.dirData, the form that the page uses
   if(!d || d.spec!==1 || !Array.isArray(d.items)) throw new Error('directory.json');
-  d.items=d.items.filter(i=>i && typeof i==='object' && i.id && httpUrl(i.url) && (i.type!=='book' || (i.readable===true || (i.ch && typeof i.ch.s==='string' && Array.isArray(i.ch.n) && i.ch.n.length>0)))).map(i=>({...i, id:String(i.id), title:String(i.title||i.url), summary:String(i.summary||''), url:httpUrl(i.url), readable:i.readable===true,
+  /* A book that cannot be read in the site (no chapters, not a readable page) is not listed (850fe80) ... except a card that a reader submitted and the maintainer approved: it lives on the "community" shelf
+     (kind "post": the reader's posts and book cards), has only a title, an author and a summary, and its page is the hosted card. Without this it was approved and listed in the directory, and never seen. */
+  const cardShelves=new Set((Array.isArray(d.shelves)?d.shelves:[]).filter(s=>s && s.kind==='post').map(s=>String(s.id)));
+  d.items=d.items.filter(i=>i && typeof i==='object' && i.id && httpUrl(i.url) && (i.type!=='book' || cardShelves.has(String(i.shelf)) || (i.readable===true || (i.ch && typeof i.ch.s==='string' && Array.isArray(i.ch.n) && i.ch.n.length>0)))).map(i=>({...i, id:String(i.id), title:String(i.title||i.url), summary:String(i.summary||''), url:httpUrl(i.url), readable:i.readable===true,
     image:String(i.image||'').startsWith('https://')?String(i.image):'', date:String(i.date||''), lang:String(i.lang||''), shelf:String(i.shelf||''),
     type:DIR_TYPES.includes(i.type)?i.type:'article', tags:Array.isArray(i.tags)?i.tags.map(String):[], audio:feedAudio(i),
     author:String(i.author||'').slice(0,60), pages:Math.max(0,Math.min(99999,Math.floor(+i.pages)||0)), toc:Array.isArray(i.toc)?i.toc.slice(0,40).map(x=>String(x).slice(0,80)):[]}));          // (what a book's own doc.json says)
@@ -12019,6 +12026,7 @@ function dirList(skip){
     const lf=dirLf(); if(lf==='zh' && it.lang==='en') return false; if(lf==='en' && it.lang==='zh') return false;
     if(skip!=='type' && state.dType!=='all' && dirTypeOf(it)!==state.dType) return false;
     if(bkp && skip!=='type'){                                                                          // (the numbers beside the sidebar's types do not change with a book list, a genre or an author)
+      if((state.shelfMap.get(it.shelf)||{}).kind==='post') return false;                               // (the page of the picked books has the picked ones: a reader's book card is found in "all", by search and by the type "book")
       if(bkIds && !bkIds.has(it.id)) return false;
       if(skip!=='genre' && state.dGenre && bookGenre(it)!==state.dGenre) return false;
       if(state.dAuthor && it.author!==state.dAuthor) return false;
@@ -12374,8 +12382,7 @@ function applyMetaControls(r){
   const types=APPLY_TYPES.map(x=>'<option value="'+x+'"'+(x===type?' selected':'')+'>'+esc(t('type_'+x))+'</option>').join('');
   const cats=APPLY_CATEGORIES.map(x=>'<option value="'+x+'"'+(x===category?' selected':'')+'>'+esc(t('cat_'+x))+'</option>').join('');
   const langs=['zh','en','multi'].map(x=>'<option value="'+x+'"'+(x===lang?' selected':'')+'>'+esc(t('lang_'+x))+'</option>').join('');
-  const live=state.dirOps&&state.dirOps.modules instanceof Map?[...state.dirOps.modules.values()].filter(m=>m&&m.enabled).map(m=>m.slug):[];
-  const modules=(live.length?live:['featured','selected','personalized','trending','latest']).filter(x=>/^[a-z0-9][a-z0-9-]{0,79}$/.test(x));
+  const modules=placementSlugs();
   const placementHtml=modules.map(x=>{const label=t('module_'+x),pair=SOURCE_PLACEMENT_LABELS[x],fallback=pair?sourceApplyLabel(pair):x;return '<label><input type="checkbox" data-placement="'+esc(x)+'"'+(selected.has(x)?' checked':'')+'><span>'+esc(label&&label!=='module_'+x?label:fallback)+'</span></label>';}).join('');
   const topicHTML=r.what==='url'
     ? '<label for="applyTopics">'+esc(t('applyMetaTopics'))+'</label><input id="applyTopics" type="text" value="'+esc((r.topics||r.tags||[]).join(', '))+'" autocomplete="off"><p class="apply-meta-note">'+esc(t('applyMetaTagsHint'))+'</p>'
