@@ -1,6 +1,6 @@
 # 运营后台重设计：本机测试环境、订阅池、推荐与排序、栏目、分析、广告（2026-11-20）
 
-状态：已确认（用户 11-20：D1 用他本机的数据库，D5 可以，D6 “优化即可，现有的很好”，其余“按你的意思”），开发中：先做 R0，做完给用户测试，再开 R1。
+状态：已确认（用户 11-20：D1 用他本机的数据库，D5 可以，D6 “优化即可，现有的很好”，其余“按你的意思”），R0 已在两个仓库的分支 `claude/ops-sandbox` 上做完并测过（11-20），等用户测试；用户测过、说“下一期”再开 R1。
 
 背景：用户 11-20 的两条长消息（运营后台与内容分发方案；对词汇、八个问题的说明）加上“我要走一遍提交、审核、进公共空间、运营控制显示的流程”。上一份规划 `2026-11-20-submission-visibility.md`（S1–S6）已在分支上做完，是这套设计的第一步；本规划是它之后的部分。
 
@@ -76,7 +76,7 @@ R0 → R1 → R2 → R3 → R4 → R5 → R6 → R7。每一期单独分支、�
 
 | 期 | 仓库 | 分支 · worktree | 会改的文件 | 不许碰 |
 |---|---|---|---|---|
-| R0 | shelf-directory | `claude/ops-sandbox` · `E:\Ztree\wt\claude-ops-sandbox-sd` | 新增 `devtools/ops_sandbox.py`、`devtools/ops_sandbox.ps1`、测试 | 业务代码（`opsapi.py`、`admin.js`） |
+| R0 | shelf-directory | `claude/ops-sandbox` · `E:\Ztree\wt\claude-ops-sandbox-sd` | 新增 `devtools/ops_sandbox.py`、`devtools/ops_sandbox.ps1`、`devtools/OPS_SANDBOX.md`、`tests/test_ops_sandbox.py`；`docs/admin/admin.js` 只改待审卡片的字段表一处（走查中发现的真问题，见 R0） | 业务代码（`opsapi.py`、`submission.py`、`aggregate.py`） |
 | R0 | my-archive | `claude/ops-sandbox` · `E:\Ztree\wt\claude-ops-sandbox` | `index.html`（读运营数据的地址判断，见 R0）；新增 `devtools/e2e/tests/s_ops_flow.js`；`run_all.ps1` 的列表 | 翻译词典 |
 | R1+R2 | shelf-directory | `claude/ops-pool` · `…\claude-ops-pool-sd` | `opsapi.py`、`migrations/014_ops_pool.sql`（新增）、`docs/admin/admin.js`、`admin.css`、`tests/test_opsapi.py` | 评分、栏目、广告、分析 |
 | R1+R2 | my-archive | `claude/ops-pool` · `…\claude-ops-pool` | 基本不改页面（页面已读 `recommend_enabled`）；只在需要读 `program.placement_slugs` 时改 `applyPublicOps` 和 `hasPlacement` | 同上 |
@@ -104,7 +104,13 @@ R0 → R1 → R2 → R3 → R4 → R5 → R6 → R7。每一期单独分支、�
 - 读者页：演示站（8820）的 manifest 指向沙盒的目录和 `submit_api`。**读者页现在只在 https 地址上读运营数据**（`index.html` 里的早期请求和 `opsApiForDirectory`），本机是 http，所以读不到。办法（D2 已定）：本机回环地址（`127.0.0.1`、`localhost`）的 http 也算，别的地址仍必须 https，线上行为不变。
 - 种子数据：用仓库里 `docs/directory.json` 的副本经“同步目录到运营库”导入；再放几张待审申请、一条“申请加入公共空间”，让你一打开就有东西可点。
 - 走查说明：写成一页，每一步写“点哪里、看到什么、哪一步是模拟的”。`s_ops_flow.js` 用无头浏览器自动走一遍并截图，每次改动后跑，保证它一直能走通。
-- 启动一条命令：`powershell -File devtools/ops_sandbox.ps1`，停止加 `-Stop`；只用 8860–8879（和 9446 给数据库）。
+- 启动一条命令：`powershell -File devtools/ops_sandbox.ps1`，停止加 `-Stop`，重来加 `-Reset`；只用 8861、8871、8872（本机假订阅源用 8841、8843）。
+- **做的时候和上面写的不一样、或新发现的**（11-20 记）：
+  - “收录一个网址”这条在本机走不通：提交服务会把 `http://` 改成 `https://` 再去读，本机假订阅源是 http。所以走查入口一用**书籍卡片**（不用联网，也正好是 S1、S2、S5 要验证的那条），沙盒里预放两张网址申请给你点“通过”；订阅源走入口二，那里本机地址可以。
+  - 为了让本机 http 订阅源进得了订阅池，沙盒里放宽了**一处**：审核申请和触发采集时，本机地址的 http 也算数（`allow_loopback_feeds`，别的校验照旧，线上不放宽）。
+  - 沙盒启动时会清掉进程环境里的邮件、AI 审核、缓存、GitHub 令牌等变量，换成只在本机的假值（单元测试保证）。
+  - **走查中发现并修了一个真问题**：管理页“待审”卡片的“标签”一栏，把投稿窗口写在标签后面的四个字段（内容形式、分类、语言、栏目）也当成标签显示（“标签：科技 ### 内容形式 / Content type article ### …”）。`aggregate.py` 早就认这四个字段，管理页自己的字段表漏了。已补，并让卡片多显示一行“形式、分类、语言、申请进入的栏目”。线上的管理页是同一份代码，待审卡片应该也是这样（我没法看线上，要你在线上的待审里核对一下）。
+  - 又看到的词汇不统一（留给 R4）：投稿窗口里栏目叫“精选 / 推荐 / 为你推荐 / 正在发生 / 最新”，申请加入公共空间窗口里叫“精选 / 今日精选 / 个性化推荐 / 正在发生 / 最新”，管理页里叫“今日值得看 / 首页推荐 / 为你精选 / 正在发生 / 最新更新”，同样五个栏目三套名字。
 
 **R1 推荐池**
 
