@@ -1,6 +1,6 @@
 # 运营后台重设计：本机测试环境、订阅池、推荐与排序、栏目、分析、广告（2026-11-20）
 
-状态：已确认（用户 11-20：D1 用他本机的数据库，D5 可以，D6 “优化即可，现有的很好”，其余“按你的意思”），R0 已在两个仓库的分支 `claude/ops-sandbox` 上做完并测过（11-20），等用户测试；用户测过、说“下一期”再开 R1。
+状态：已确认（用户 11-20：D1 用他本机的数据库，D5 可以，D6 “优化即可，现有的很好”，其余“按你的意思”），R0（11-20）、R1（11-21）已在两个仓库的分支 `claude/ops-sandbox`、`claude/ops-pool` 上做完并测过，等用户测试；用户测过、说“下一期”再开 R2。
 
 背景：用户 11-20 的两条长消息（运营后台与内容分发方案；对词汇、八个问题的说明）加上“我要走一遍提交、审核、进公共空间、运营控制显示的流程”。上一份规划 `2026-11-20-submission-visibility.md`（S1–S6）已在分支上做完，是这套设计的第一步；本规划是它之后的部分。
 
@@ -120,6 +120,15 @@ R0 → R1 → R2 → R3 → R4 → R5 → R6 → R7。每一期单独分支、�
 - `sync_directory` 把登记表快照的 `fails` 写进 `consecutive_failures`（现在从不写），自动资格才有依据。
 - 后台节目卡片：“允许推荐”改成三选一“自动 / 开 / 关”，旁边写“自动：符合”或“自动：不符合（原因）”。
 - 影响：部署后发现页推荐区会一下子变多（90 条变成一千多条）。先在 R0 沙盒里用线上形状的数据看效果；出了问题后台有“全部改为关”的批量（R2）可退。**迁移要先于代码上线**：新列旧代码不读，所以顺序安全。
+- **做的时候和上面写的不一样、或新发现的**（11-21 记）：
+  - 迁移文件叫 `014_ops_recommend_mode.sql`，只含 R1 的这一列；R2 的 `ops.program_placements` 另开 `015`。迁移里“已开推荐的变成 on”只在这一列第一次建出来时做（重复执行不会把后来的 auto 改成 on），并且有取值约束。
+  - 登记表快照里的连续失败次数服务端读不到（管理接口只放行 `registry/shelves.json` 和 `docs/directory.json` 两个文件），所以同步用目录里每个节目的 `health`：`ok` 记 0，`error` 记 1。规则里“最多连续失败几次”因此实际是“最近一次读取失败不失败”，设成 0 表示读失败就出局。
+  - 精选的节目和自动生成的书架（社区投稿、精选图书）建出来是 `on`，不是 `auto`：社区投稿只有一两条内容，按“至少 3 条”会被挤出去，而 S5 的本意就是让这 40 条留在推荐池里。
+  - 保存节目时仍接受旧的“是/否”参数（`recommend_enabled`，对应 on/off），旧页面或旧客户端不会坏；库里存的 `recommend_enabled` 现在只表示“运营亲手开了”（订阅池的种子还读它）。
+  - **代码先于迁移上线也不会让读者页没有数据**：读不到新列时，`public_config` 退回原来的做法。后台“运营”页则会明确提示“数据库尚未完成迁移”。
+  - 新增 action（规划里没写）：`recommend_rule`（读规则）、`save_recommend_rule`（存规则，存在 `ops.app_settings` 的 `recommend_auto`）。`programs` 的每一行多了 `recommend_mode`、`items`（目录里几条内容）、`recommend_auto`（`ok` 和不符合的原因）；`recommend_enabled` 变成服务端算出的结果。
+  - 沙盒可以同时开第二套（`-Offset 20`：端口 8881、8891、8892，库 `zt_ops_sandbox_20`，数据 `.sandbox-20`），这样测新分支不用动你正在用的那套。**踩过的坑**：第一次我用了偏移 1，它的读者页端口恰好是第一套的 8872，启动脚本把你的沙盒进程关掉了；已原样恢复（数据没丢），并把偏移限定为 0 或 12–27，加了测试保证不会再撞。
+  - 同一份线上形状数据，推荐池：R0 的旧逻辑下 2 个节目、39 条内容；R1 下 48 个节目、1231 条（1436 条里）。
 
 **R2 订阅池大表**
 
@@ -169,7 +178,7 @@ R0 → R1 → R2 → R3 → R4 → R5 → R6 → R7。每一期单独分支、�
 
 - `GET /api/ops?public=1`（读者页）：**只加字段，不改旧字段**。新增：`programs[].placement_slugs`（R2）、`programs[].recommend_mode`（R1，页面不读，给后台）、`modules[].config` 里的新键（R4）、`ads[].starts_at / ends_at`（R6）。`recommend_enabled` 的含义不变，只是改由服务端算出来。老页面读到新字段不受影响；新页面读不到新字段时，回落到今天的行为。
 - `POST /api/ops`（后台）：新增 action：`save_programs_bulk`（R2，`{ids: [...≤200], set: {public_enabled?, recommend_mode?, topics?, category?}, add_modules?: [...], remove_modules?: [...]}`）、`save_program_placements`（R2）、`save_ranking_preset`、`ranking_presets`（R3）、`analytics-funnel`（R5，只读）。旧 action 的参数和返回不变。
-- 迁移 `014_ops_pool.sql`：`ops.programs.recommend_mode`、`ops.program_placements`（`ops.programs.status` 没有约束，直接用新值 `removed`）。后面几期如需列，另开 015、016，都是只加不改。**先在线上跑迁移，再部署代码**；`schema_status` 的必需字段表跟着加，缺了后台会明确提示而不是 500。
+- 迁移 `014_ops_recommend_mode.sql`（R1：`ops.programs.recommend_mode`）、`015`（R2：`ops.program_placements`；`ops.programs.status` 没有约束，直接用新值 `removed`）。后面几期如需列，另开 015、016，都是只加不改。**先在线上跑迁移，再部署代码**；`schema_status` 的必需字段表跟着加，缺了后台会明确提示而不是 500。
 - 评分函数两份一致：`index.html` 的标记段 `/* RANK-CORE BEGIN */ … /* RANK-CORE END */` ↔ `shelf-directory/docs/admin/rank-core.js`，由 `devtools/sync_rank_core.py` 生成，测试比对。
 - 页面读运营数据的地址判断（R0）：`opsApiForDirectory` 和早期请求里，`https://` 之外多认 `http://127.0.0.1`、`http://localhost`；其余不变。
 
