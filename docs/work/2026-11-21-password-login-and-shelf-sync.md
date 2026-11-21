@@ -40,8 +40,15 @@
 - 密钥策略沿用当前方便登录恢复的方向：服务端保存可恢复的密钥包装，因此这是“客户端加密、账号可恢复”，不是严格端到端加密。若改为严格 E2EE，必须由旧设备扫码批准新设备，或使用用户掌握的恢复密钥；忘记密码本身无法解开旧文件。
 - R2 需要服务端环境变量保存 bucket、访问凭据和站点配置；这些密钥不可进入浏览器。Cloudflare 当前标准存储有 10 GB-month 月度免费额度且 Internet egress 免费，超额按存储量与请求次数计费；上线前需实测主要用户网络的上传下载表现。
 - 连接文件夹的系统句柄与本机路径不跨设备同步；只有导入到应用管理的文件内容才可进入文件同步。
-- 不新增第三方对象存储与密钥；客户端仍加密后上传，账号恢复可以恢复密钥，因此不承诺端到端加密。
 - 数据库迁移编号使用 `014_account_password_auth.sql`，需兼容已有无密码账户和正在使用的验证码挑战。
+
+### 接口契约（实现前固定）
+
+- `POST /api/auth`：`send_code` 传 `purpose=register|password_reset`；`register` 传邮箱、验证码、密码、昵称及可选邀请码/推荐码；`password_login` 传邮箱和密码；`reset_password` 传邮箱、验证码和新密码。普通登录不再发验证码；无密码旧账户通过 `password_reset` 首次设密。所有成功登录复用 `zt_session`。
+- `POST /api/sync` 文件动作均要求有效 `zt_session`，并验证请求的账号同步 vault `id/auth` 属于当前账号：`file_upload_init` 创建待上传文件与 R2 multipart upload；`file_upload_part_url` 为指定 part 签发短时 PUT URL；`file_upload_complete` 校验 part/ETag、完成对象并登记密文大小；`file_download_url` 签发短时 GET URL；`file_delete` 删除对象并更新配额。文件字节不经过 Vercel Function。
+- R2 凭据通过 `R2_ACCOUNT_ID`、`R2_ACCESS_KEY_ID`、`R2_SECRET_ACCESS_KEY`、`R2_BUCKET` 配置；`SYNC_FILE_QUOTA_BYTES` 和 `SYNC_FILE_MAX_BYTES` 限制用户占用与单文件大小。未配置对象存储时，文件云同步明确显示未启用，但书架元数据同步仍可用。R2 CORS 需允许网站源的 PUT/GET 并暴露 `ETag`。
+- 浏览器以已关联 vault 的 AES-GCM 密钥逐块加密；每块独立 nonce，文档类分块只有压缩后更小时才采用压缩结果。加密帧含压缩标志、nonce 和密文长度，恢复时可逐帧解密。文件名、MIME、原始大小、分块数等只放入现有加密同步清单；数据库只保存账号、随机对象键、密文大小和状态。文件记录仍由 `syncSnapshot` 加密同步。
+- 迁移编号：`014_account_password_auth.sql` 与 `015_account_sync_files.sql`。后者为文件对象/待完成上传提供 owner、对象键、密文大小、状态与时间字段，并支持配额核算和过期 multipart 清理。
 
 ### 验收标准
 
@@ -63,7 +70,8 @@
 
 - [x] 核对现有验证码登录 API、Postgres 验证码限流和现有跨设备同步范围。
 - [x] 发现当前同步只传书籍/条目元数据与部分文本；PDF、二进制文件不上传，订阅源定义与缓存文章采用不同策略。
-- [ ] 等用户确认方案和文件同步配额后，建立隔离 worktree 并开发。
+- [x] 用户确认采用账号可恢复的客户端加密和对象存储方案；建立隔离 worktree。
+- [ ] 按本节接口契约开发注册/密码登录、找回密码和文件对象同步。
 
 ## 4. 合并记录
 
