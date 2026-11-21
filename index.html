@@ -2371,6 +2371,11 @@ body.dir-listen .ctl-box,body.dir-hot .ctl-box,body.dir-audio .ctl-box{display:n
 #authDlg #authSendCode{min-height:44px;margin:0 0 12px;padding-inline:12px;white-space:nowrap}
 #authDlg #authIntro{margin:4px 0 10px;line-height:1.55}
 #authDlg .auth-status{min-height:1.5em;margin:8px 0 0}
+#authDlg .auth-mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:8px 0 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2,rgba(127,127,127,.08))}
+#authDlg .auth-mode-switch button{min-height:38px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:inherit;cursor:pointer}
+#authDlg .auth-mode-switch button[aria-selected="true"]{background:var(--surface,#fff);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12);font-weight:700}
+#authDlg .auth-text-link{display:block;margin:2px 0 8px;padding:4px 0;border:0;background:transparent;color:var(--accent,var(--ink));font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#authDlg #authSendCode{align-self:end}
 #authDlg .dlg-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 #authDlg .dlg-head h2{margin:0}
 #authDlg .dlg-foot{flex-wrap:wrap}
@@ -3114,6 +3119,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
       <div id="syncOn" hidden>
         <p class="sub-hint" id="syncState"></p>
         <p class="sub-hint" id="syncQuota"></p>
+        <p class="sub-hint" id="syncFileQuota"></p>
         <p class="sub-hint" data-i="syncAutomatic"></p>
         <div class="bk-actions"><button class="btn primary" type="button" id="syncNow" data-i="syncNow">立即同步</button></div>
       </div>
@@ -3172,15 +3178,20 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
     <div class="dlg-head"><h2 id="authTitle"></h2><button class="ibtn" type="button" id="authClose" aria-label="Close">×</button></div>
     <div class="dlg-body">
       <p class="sub-hint" id="authIntro"></p>
+      <div class="auth-mode-switch" id="authModeSwitch" role="tablist"><button type="button" id="authModeLogin" role="tab"></button><button type="button" id="authModeRegister" role="tab"></button></div>
       <div class="auth-email-row" id="authEmailRow"><div class="auth-field" id="authEmailField"><label for="authEmail" id="authEmailLabel"></label><input id="authEmail" type="email" inputmode="email" autocomplete="email" maxlength="254"></div><button class="btn" type="button" id="authSendCode"></button></div>
+      <div class="auth-field" id="authPasswordField"><label for="authPassword" id="authPasswordLabel"></label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" maxlength="256"></div>
+      <div class="auth-field" id="authConfirmField" hidden><label for="authPasswordConfirm" id="authConfirmLabel"></label><input id="authPasswordConfirm" type="password" autocomplete="new-password" minlength="8" maxlength="256"></div>
       <div class="auth-code-row" id="authCodeField" hidden><div class="auth-field"><label for="authCode" id="authCodeLabel"></label><input id="authCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div></div>
       <div class="auth-field" id="authNicknameField" hidden><label for="authNickname" id="authNicknameLabel"></label><input id="authNickname" autocomplete="nickname" maxlength="32"></div>
-      <div class="auth-field" id="authInviteField"><label for="authInviteCode" id="authInviteLabel"></label><input id="authInviteCode" type="text" autocomplete="off" autocapitalize="characters" maxlength="40"></div>
+      <div class="auth-field" id="authInviteField" hidden><label for="authInviteCode" id="authInviteLabel"></label><input id="authInviteCode" type="text" autocomplete="off" autocapitalize="characters" maxlength="40"></div>
       <p class="sub-hint" id="authReferralNote" hidden></p>
+      <button class="auth-text-link" type="button" id="authForgotPassword"></button>
+      <button class="auth-text-link" type="button" id="authBackToLogin" hidden></button>
       <p class="sub-hint auth-status" id="authStatus" role="status" aria-live="polite"></p>
     </div>
     <div class="dlg-foot">
-      <button class="btn primary" type="button" id="authVerify"></button>
+      <button class="btn primary" type="button" id="authSubmit"></button>
       <button class="btn primary" type="button" id="authSaveNickname" hidden></button>
       <button class="btn danger" type="button" id="authLogout" hidden></button>
     </div>
@@ -3495,7 +3506,7 @@ const I18N = {
     syncHint:'登录后，书架、订阅、阅读进度和偏好会自动加密同步。新设备登录同一账号即可继续使用。',
     syncL1:'同步内容在传输和存储时加密；为支持登录后自动恢复，服务端会保存受账号密钥保护的同步密钥副本。',
     syncL2:'服务端需要在验证账号后恢复同步密钥，因此不能承诺服务器绝对无法读取同步内容。详情见隐私政策。',
-    syncL3:'免费空间很小（约 9 MB）。PDF 等大文件只同步书单，内容不同步：换到另一台设备后，这些文件要在原设备上用“备份与恢复”带过去。',
+    syncL3:'书架与小文本同步空间约 9 MB。配置文件存储后，PDF/EPUB 也会加密同步；单文件和账号空间上限以页面显示为准。',
     syncL4:'半年（180 天）不用，同步空间会被清掉。',
     syncStart:'登录后自动开启同步', syncHave:'跨设备使用', syncJoin:'登录并同步',
     syncNewHint:'登录同一账号即可在其他设备继续使用书架。',
@@ -3505,7 +3516,7 @@ const I18N = {
     syncOffAsk:'在这台设备上关闭同步？这里的内容不会被删除，同步空间里的数据也还在。', syncWipeAsk:'删除同步空间里的全部数据？这台设备和其它设备上的内容都不会被删除，但会停止同步。', syncWiped:'云端数据已删除。',
     syncBusyMsg:'正在同步…', syncDoneMsg:'同步完成。', syncBadCode:'同步码的格式不对：应该是 6 组、每组 4 个字母或数字。', syncNoVault:'没有找到这个同步码对应的同步空间，或者它已经过期。',
     syncErr:m=>`同步没有成功：${m}`, syncNoApi:'这个站点没有开通同步。', syncOffNow:'同步已关闭。', syncFullMsg:'同步空间已满：新加的文件只同步书单。',
-    syncNoFile:'这份文件只有书单记录，内容没有同步到这台设备（PDF 等大文件不在免费同步里）。请在原来的设备上打开，或用“备份与恢复”带过来。',
+    syncNoFile:'这台设备暂未恢复这份文件。可能是对象存储未配置、文件超出大小或空间上限，或同步失败；书架记录仍会保留。请查看同步状态，或在原设备重新同步。',
     syncCloud:'在同步空间', syncListOnly:'仅书单', syncStatBusy:'同步中…', syncStatOk:a=>`已同步 · ${a}`, syncStatErr:'同步出错', syncStatDetail:'详情',
     payTitle:'你觉得这个功能值得付费吗？', payText:'你已经用了一会儿了。目前同步是免费的，同步书单、链接、订阅和少量文本。我们在考虑：如果以后加上“大文件同步”（PDF 等，空间更大），你愿意付费使用吗？',
     payNote:'你的回答只会作为一个匿名计数发给同步服务，不含任何能认出你的信息，也不会再用来打扰你。', payYes:'愿意', payNo:'不愿意', payLater:'以后再问我', payThanks:'谢谢，已记下。',
@@ -3695,7 +3706,7 @@ const I18N = {
     syncHint:'After you sign in, your shelf, subscriptions, reading progress and preferences sync automatically in encrypted form. Sign in with the same account on another device to continue.',
     syncL1:'Sync data is encrypted in transit and at rest. To restore it after sign-in on another device, the service keeps an account-protected encrypted copy of the sync key.',
     syncL2:'The service must be able to restore the sync key after verifying your account, so it cannot promise that the server is unable to read synced content. See the privacy policy.',
-    syncL3:'The free space is small (about 9 MB). Large files such as PDFs sync only as a list entry, not their content: to have them on another device, take them over from the original with “Back up & restore”.',
+    syncL3:'The shelf and small-text sync space is about 9 MB. When file storage is configured, PDF/EPUB files are also encrypted and synced; check the page for the actual file and account limits.',
     syncL4:'The sync space is cleared after half a year (180 days) without use.',
     syncStart:'Sign in to turn on sync', syncHave:'Use sync on another device', syncJoin:'Sign in and sync',
     syncNewHint:'Sign in with the same account on another device to continue using your shelf.',
@@ -3705,7 +3716,7 @@ const I18N = {
     syncOffAsk:'Turn sync off on this device? Nothing here is deleted, and what is in the sync space stays.', syncWipeAsk:'Delete everything in the sync space? Nothing on this or other devices is deleted, but syncing stops.', syncWiped:'The cloud data is deleted.',
     syncBusyMsg:'Syncing…', syncDoneMsg:'Synced.', syncBadCode:'That is not a sync code: it should be 6 groups of 4 letters or digits.', syncNoVault:'No sync space was found for this code, or it has expired.',
     syncErr:m=>`Sync did not work: ${m}`, syncNoApi:'This site has no sync.', syncOffNow:'Sync is off.', syncFullMsg:'The sync space is full: files added from now on sync only as a list entry.',
-    syncNoFile:'This file is only a list entry here: its content was not synced to this device (large files such as PDFs are not part of the free sync). Open it on the device it came from, or bring it over with “Back up & restore”.',
+    syncNoFile:'This file has not been restored to this device. File storage may be unavailable, the file may exceed its size or account limit, or sync may have failed. The shelf entry remains; check sync status or sync it again from the original device.',
     syncCloud:'In the sync space', syncListOnly:'List only', syncStatBusy:'Syncing…', syncStatOk:a=>`Synced · ${a}`, syncStatErr:'Sync problem', syncStatDetail:'details',
     payTitle:'Is this worth paying for?', payText:'You have been here a while. Sync is free for now: your list, links, subscriptions and a little text. We are wondering: if “large-file sync” (PDFs and more, with more room) were added later, would you pay for it?',
     payNote:'Your answer goes to the sync service only as an anonymous count, with nothing that could identify you, and it is not used to pester you.', payYes:'Yes, I would', payNo:'No', payLater:'Ask me later', payThanks:'Thank you, noted.',
@@ -8606,18 +8617,18 @@ $('#bkGo').addEventListener('click',async()=>{
    (everything but the files) and the small texts, compressed first. The sync service stores the encrypted payload; because account recovery can restore its key, this is not end-to-end encryption. Each device keeps the
    list as it was at its last sync (the "base"); a sync merges base / here / there three ways, entry by entry, so that a change on one side wins over no change on the other,
    a deletion on one side is a deletion unless the other side changed that entry, and two changes at once are settled by a rule per kind (newer progress, union of bookmarks, here wins).
-   Texts come to a device when they are opened (or a few at a time after a sync); a PDF is a list entry only. */
+   Texts come to a device when they are opened (or a few at a time after a sync); PDF and EPUB files use encrypted object storage when it is configured. */
 const SYNC_PREFS=['reader','lang','theme','view','sort'];
-const SYNC_LS=new Set(['cols','marks','flags','seeds','progress','lastRead',...SYNC_PREFS]), SYNC_TEXT_MAX=1048576, SYNC_BLOB_MAX=700000, SYNC_DEBOUNCE=2000;
-const syncSt={ready:null, busy:false, applying:false, pending:false, keys:null, timer:0, msg:'', accountStarting:false, accountPrepared:false, accountLinked:false, migrationNeeded:false};
+const SYNC_LS=new Set(['cols','marks','flags','seeds','progress','lastRead','epPlace',...SYNC_PREFS]), SYNC_TEXT_MAX=1048576, SYNC_BLOB_MAX=700000, SYNC_DEBOUNCE=2000;
+const syncSt={ready:null, filesReady:false, fileMaxBytes:104857600, fileQuotaBytes:268435456, busy:false, applying:false, pending:false, keys:null, timer:0, msg:'', fileMsg:'', accountStarting:false, accountPrepared:false, accountLinked:false, migrationNeeded:false};
 const syncCfg=()=>LS.get('sync',null), syncOn=()=>{ const c=syncCfg(); return !!(c && c.code && accountAuth.user && !accountAuth.preview); };
 function syncApi(){
   const d=state.dirData, own=String((d&&d.sync_api)||''), s=String((d&&d.submit_api)||''), a=own || (/\/submit\/?$/.test(s) ? s.replace(/\/submit\/?$/,'/sync') : '');
   return /^https:\/\//.test(a) || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(a) ? a : '';
 }
 async function syncProbe(){
-  syncSt.ready=false; const a=syncApi();
-  if(a && window.crypto && crypto.subtle){ try{ const r=await fetch(a,{cache:'no-store'}); const d=await r.json(); syncSt.ready=!!(d && d.configured); }catch(e){} }
+  syncSt.ready=false; syncSt.filesReady=false; const a=syncApi();
+  if(a && window.crypto && crypto.subtle){ try{ const r=await fetch(a,{cache:'no-store'}); const d=await r.json(); syncSt.ready=!!(d && d.configured); syncSt.filesReady=!!(d && d.files_configured); syncSt.fileMaxBytes=Math.max(1,Math.min(5*1024**3,+d.file_max_bytes||104857600)); syncSt.fileQuotaBytes=Math.max(1,Math.min(50*1024**3,+d.file_quota_bytes||268435456)); }catch(e){} }
   syncUI();
 }
 const SYNC_ALPHA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', enc8=new TextEncoder(), dec8=new TextDecoder();
@@ -8668,14 +8679,16 @@ const canon = v => JSON.stringify(v,(k,x)=>x && typeof x==='object' && !Array.is
 const SYNC_SKIP_ITEM = id => String(id).startsWith('local:feed:');                // the articles of a subscription come back from the feed itself
 function syncItemMeta(r){
   const m={}; for(const k of BK_KEYS){ if(r[k]!==undefined && k!=='unread' && k!=='path') m[k]=r[k]; }
-  if(r.bk) m.bk=r.bk; if(r.nd) m.nd=1; return m;
+  if(r.bk) m.bk=r.bk; if(r.nd) m.nd=1;
+  const f=syncCleanCloudFile(r.cloudFile); if(f)m.cloudFile=f;
+  return m;
 }
 async function syncSnapshot(){
   const map={};
-  for(const r of await idb.all()){ if(!SYNC_SKIP_ITEM(r.id) && r.type!=='epub') map['i:'+r.id]=canon(syncItemMeta(r)); }          // (a book added here stays in this browser: not in the list that is synced)
+  for(const r of await idb.all()){ if(!SYNC_SKIP_ITEM(r.id)) map['i:'+r.id]=canon(syncItemMeta(r)); }
   for(const c of LS.get('cols',[])){ const o={id:c.id,name:c.name,at:c.at}; if(c.feed) o.feed={url:c.feed.url,home:c.feed.home||'',gone:(c.feed.gone||[]).slice(-400)}; map['c:'+c.id]=canon(o); }
   const put=(p,obj)=>{ for(const [id,v] of Object.entries(obj||{})) map[p+id]=canon(v); };
-  put('p:',LS.get('progress',{})); put('m:',LS.get('marks',{})); put('f:',LS.get('flags',{})); put('s:',LS.get('seeds',{})); put('r:',LS.get('lastRead',{}));
+  put('p:',LS.get('progress',{})); put('m:',LS.get('marks',{})); put('f:',LS.get('flags',{})); put('s:',LS.get('seeds',{})); put('r:',LS.get('lastRead',{})); put('e:',LS.get('epPlace',{}));
   for(const k of SYNC_PREFS){ const v=LS.get(k,undefined), clean=syncCleanPref(k,v); if(clean!==undefined) map['q:'+k]=canon(clean); }
   return map;
 }
@@ -8696,6 +8709,7 @@ function syncResolve(k,l,r){                                                    
     const a=JSON.parse(l), b=JSON.parse(r), kind=k[0];
     if(kind==='p') return (b.at||0)>(a.at||0) ? r : l;                            // the later reading place
     if(kind==='r') return +b>+a ? r : l;
+    if(kind==='e') return (b.at||0)>(a.at||0) ? r : l;                            // later EPUB chapter position
     if(kind==='q') return r;                                                       // on another device, keep the account's last synced preference
     if(kind==='m'){ const seen=new Set(), out=[]; for(const x of [].concat(a,b)){ const q=(x.at||0)+'|'+(x.pct||0); if(!seen.has(q)){ seen.add(q); out.push(x); } } return canon(out.sort((x,y)=>(x.at||0)-(y.at||0))); }
     if(kind==='c' && a.feed && b.feed){ a.feed.gone=[...new Set([].concat(a.feed.gone||[],b.feed.gone||[]))].slice(-400); return canon(a); }
@@ -8713,12 +8727,13 @@ function merge3(base,loc,rem){
 }
 const sameMap=(a,b)=>{ const ka=Object.keys(a); return ka.length===Object.keys(b).length && ka.every(k=>a[k]===b[k]); };
 function syncRecord(m, ex){                                                        // an entry of the list -> a record here (the text stays what it is here, or is not here yet)
-  if(!m || typeof m!=='object' || typeof m.id!=='string' || !/^local:[\w.:-]{1,120}$/.test(m.id) || !['html','md','txt','pdf','link'].includes(m.type)) return null;
+  if(!m || typeof m!=='object' || typeof m.id!=='string' || !/^local:[\w.:-]{1,120}$/.test(m.id) || !['html','md','txt','pdf','epub','link'].includes(m.type)) return null;
   const moved = !!(ex && m.bk && ex.bk && m.bk!==ex.bk);                               // the other device changed the text: the one kept here is the old one (it is fetched again when wanted)
   const r=bkRecord({...m, hash:m.hash}, ex && !moved ? ex.data : undefined); if(!r) return null;
   if(r.data===undefined) delete r.data;
   if(ex && !moved && ex.html!==undefined && r.data===undefined) r.html=ex.html;
   if(m.bk) r.bk=String(m.bk).replace(/[^0-9a-f]/g,'').slice(0,32); if(m.nd) r.nd=true;
+  const cloudFile=syncCleanCloudFile(m.cloudFile); if(cloudFile)r.cloudFile=cloudFile; else delete r.cloudFile;
   if(ex && r.type==='link'){ if(ex.content){ r.content=ex.content; if(ex.contentCut) r.contentCut=true; } if(ex.noread) r.noread=ex.noread; }        // the text of a link is not synced (it is read again): what is here stays
   return r;
 }
@@ -8751,7 +8766,8 @@ async function syncApply(merged, loc){
   }
   const rebuild=(name,p,fn)=>{ const cur=LS.get(name,{}), nw={}; for(const [k,v] of Object.entries(merged)){ if(k.slice(0,2)!==p) continue; const id=k.slice(2); if(BK_BAD_KEY.has(id)||!BK_SAFE_ID.test(id)) continue; try{ nw[id]=fn(JSON.parse(v)); }catch(e){} } if(canon(cur)!==canon(nw)) LS.set(name,nw); };
   const id=x=>x;
-  rebuild('progress','p:',x=>({pct:bkNum(x.pct,100),at:bkNum(x.at,4e12)}));
+  rebuild('progress','p:',x=>({pct:bkNum(x.pct,100),at:bkNum(x.at,4e12),...(Number.isInteger(x.i)?{i:Math.max(0,Math.min(100000,x.i))}:{}),...(Array.isArray(x.done)?{done:x.done.slice(0,400).map(y=>Math.max(0,Math.min(100000,Math.floor(+y||0))))}:{})}));
+  rebuild('epPlace','e:',x=>({c:Math.max(1,Math.floor(bkNum(x.c,100000))),pct:bkNum(x.pct,100),at:bkNum(x.at,4e12)}));
   rebuild('marks','m:',x=>(Array.isArray(x)?x:[]).slice(0,200).map(y=>({pct:bkNum(y.pct,100),label:cut(y.label,80),at:bkNum(y.at,4e12)})));
   rebuild('flags','f:',x=>Object.fromEntries(Object.entries(x||{}).filter(([a,b])=>!BK_BAD_KEY.has(a)&&['string','number','boolean'].includes(typeof b))));
   rebuild('seeds','s:',id); rebuild('lastRead','r:',x=>bkNum(x,4e12));
@@ -8772,12 +8788,109 @@ async function syncApply(merged, loc){
 async function syncMark(r){                                                           // the record (here, and in the list on screen) now says where its text is
   await idb.put(r);
   const it=state.items.find(x=>x.id===r.id);
-  if(it){ if(r.bk) it.bk=r.bk; else delete it.bk; if(r.nd) it.nd=true; else delete it.nd; syncSt.redraw=true; }
+  if(it){ if(r.bk) it.bk=r.bk; else delete it.bk; if(r.nd) it.nd=true; else delete it.nd; if(r.cloudFile)it.cloudFile=r.cloudFile;else delete it.cloudFile; syncSt.redraw=true; }
+}
+const SYNC_FILE_PART=8*1024*1024;
+function syncCleanCloudFile(f){
+  if(!f||typeof f!=='object')return null;
+  const id=String(f.id||''),hash=String(f.hash||'').toLowerCase(),sourceSize=+f.source_size,encryptedSize=+f.encrypted_size,parts=+f.part_count;
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)||!/^[0-9a-f]{40}$/.test(hash)||!Number.isSafeInteger(sourceSize)||sourceSize<0||sourceSize>5*1024**3||!Number.isSafeInteger(encryptedSize)||encryptedSize<28||!Number.isInteger(parts)||parts<1||parts>10000||parts!==Math.max(1,Math.ceil(sourceSize/SYNC_FILE_PART))||encryptedSize!==sourceSize+parts*28)return null;
+  return {v:1,id,hash,source_size:sourceSize,encrypted_size:encryptedSize,part_count:parts,part_bytes:SYNC_FILE_PART};
+}
+function syncFileType(r){return !!r&&['pdf','epub'].includes(r.type);}
+async function syncFilePartSeal(blob,fileId,part){
+  const iv=crypto.getRandomValues(new Uint8Array(12)),aad=enc8.encode('zhitree-file-v1|'+fileId+'|'+part),plain=await blob.arrayBuffer();
+  const cipher=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad},syncSt.keys.enc,plain));
+  return new Blob([iv,cipher],{type:'application/octet-stream'});
+}
+async function syncFileOpen(response,ref){
+  const reader=response.body?response.body.getReader():new Blob([await response.arrayBuffer()]).stream().getReader();
+  let queue=[],queued=0,ended=false,total=0;
+  const take=async n=>{
+    while(queued<n){const x=await reader.read();if(x.done){ended=true;throw new Error('cloud_file_part');}if(x.value&&x.value.length){queue.push(x.value);queued+=x.value.length;}}
+    const out=new Uint8Array(n);let at=0;
+    while(at<n){const head=queue[0],size=Math.min(head.length,n-at);out.set(head.subarray(0,size),at);at+=size;queued-=size;if(size===head.length)queue.shift();else queue[0]=head.subarray(size);}
+    return out;
+  };
+  const out=[];
+  for(let part=1;part<=ref.part_count;part++){
+    const plainSize=Math.min(ref.part_bytes,ref.source_size-(part-1)*ref.part_bytes),cipherSize=plainSize+28,block=await take(cipherSize);
+    const iv=block.subarray(0,12),aad=enc8.encode('zhitree-file-v1|'+ref.id+'|'+part);
+    out.push(await crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:aad},syncSt.keys.enc,block.subarray(12)));total+=cipherSize;
+  }
+  if(total!==ref.encrypted_size||queued)throw new Error('cloud_file_size');
+  for(;;){const x=await reader.read();if(x.done){ended=true;break;}if(x.value&&x.value.length)throw new Error('cloud_file_tail');}
+  if(!ended)throw new Error('cloud_file_tail');
+  return new Blob(out,{type:'application/octet-stream'});
+}
+async function syncUploadFileRecord(r){
+  if(!syncFileType(r)||!(r.data instanceof Blob))return false;
+  const blob=r.data,old=syncCleanCloudFile(r.cloudFile),hash=/^[0-9a-f]{40}$/i.test(r.hash||'')?String(r.hash).toLowerCase():await fileHash(blob);
+  if(!hash)throw new Error('file_fingerprint');
+  if(old&&old.hash===hash&&old.source_size===blob.size){if(r.nd){delete r.nd;await syncMark(r);}return false;}
+  if(!syncSt.filesReady){if(old&&old.hash!==hash)delete r.cloudFile;if(!r.nd||old&&old.hash!==hash){r.nd=true;await syncMark(r);}syncSt.fileFailures++;syncSt.fileErrors.push(state.lang==='zh'?'对象存储未配置或不可用：'+(r.filename||r.title):'Object storage unavailable: '+(r.filename||r.title));return false;}
+  if(blob.size>syncSt.fileMaxBytes){if(!old){r.nd=true;await syncMark(r);}syncSt.fileFailures++;syncSt.fileErrors.push(state.lang==='zh'?'文件超过单文件同步上限：'+(r.filename||r.title):'File exceeds sync size limit: '+(r.filename||r.title));return false;}
+  let fileId='';
+  try{
+    const partCount=Math.max(1,Math.ceil(blob.size/SYNC_FILE_PART)),encryptedSize=blob.size+partCount*28;
+    const init=await syncCall({action:'file_upload_init',encrypted_size:encryptedSize,part_count:partCount});fileId=init.file_id;
+    const parts=[];
+    for(let i=0;i<partCount;i++){
+      const partNumber=i+1,sealed=await syncFilePartSeal(blob.slice(i*SYNC_FILE_PART,Math.min(blob.size,(i+1)*SYNC_FILE_PART)),fileId,partNumber);
+      const signed=await syncCall({action:'file_upload_part_url',file_id:fileId,part_number:partNumber});
+      const uploaded=await fetch(signed.url,{method:'PUT',body:sealed});
+      if(!uploaded.ok)throw new Error('r2_upload_'+uploaded.status);
+      const etag=uploaded.headers.get('ETag');if(!etag)throw new Error('r2_etag_cors');
+      parts.push({part_number:partNumber,etag});
+    }
+    await syncCall({action:'file_upload_complete',file_id:fileId,parts});
+    r.hash=hash;r.cloudFile={v:1,id:fileId,hash,source_size:blob.size,encrypted_size:encryptedSize,part_count:partCount,part_bytes:SYNC_FILE_PART};delete r.nd;await syncMark(r);
+    return true;
+  }catch(e){
+    if(fileId)try{await syncCall({action:'file_delete',file_id:fileId});}catch(x){}
+    if(old&&old.hash!==hash){delete r.cloudFile;r.nd=true;await syncMark(r);}
+    else if(!old&&!r.nd){r.nd=true;await syncMark(r);}
+    syncSt.fileFailures++;syncSt.fileErrors.push((r.filename||r.title||'File')+': '+(e.message||'upload failed'));return false;
+  }
+}
+async function syncUploadFiles(){
+  syncSt.fileFailures=0;syncSt.fileErrors=[];let uploaded=0;
+  for(const r of await idb.all()){
+    if(SYNC_SKIP_ITEM(r.id)||!syncFileType(r))continue;
+    try{if(await syncUploadFileRecord(r))uploaded++;}catch(e){syncSt.fileFailures++;syncSt.fileErrors.push((r.filename||r.title||'File')+': '+(e.message||'upload failed'));}
+  }
+  if(!syncSt.filesReady&&syncSt.fileFailures===0){const missing=(await idb.all()).filter(r=>syncFileType(r)&&r.cloudFile).length;if(missing){syncSt.fileFailures=missing;syncSt.fileErrors=[state.lang==='zh'?'对象存储暂不可用，文件暂未下载':'Object storage is unavailable; files were not downloaded'];}}
+  if(syncSt.fileFailures)syncSt.fileMsg=state.lang==='zh'?`有 ${syncSt.fileFailures} 个文件尚未同步：${syncSt.fileErrors.slice(0,2).join('；')}`:`${syncSt.fileFailures} file(s) did not sync: ${syncSt.fileErrors.slice(0,2).join('; ')}`;
+  return uploaded;
+}
+async function syncRestoreFiles(){
+  syncSt.fileFailures=syncSt.fileFailures||0;syncSt.fileErrors=syncSt.fileErrors||[];let restored=0;
+  const rows=(await idb.all()).filter(r=>syncFileType(r)&&syncCleanCloudFile(r.cloudFile)&&!(r.data instanceof Blob));
+  if(rows.length&&!syncSt.filesReady){syncSt.fileFailures+=rows.length;syncSt.fileErrors.push(state.lang==='zh'?'对象存储暂不可用，无法恢复文件':'Object storage is unavailable; files cannot be restored');}
+  for(const r of rows){
+    if(!syncSt.filesReady)break;
+    const ref=syncCleanCloudFile(r.cloudFile);
+    try{
+      const signed=await syncCall({action:'file_download_url',file_id:ref.id}),response=await fetch(signed.url,{cache:'no-store'});
+      if(!response.ok)throw new Error('r2_download_'+response.status);
+      const data=await syncFileOpen(response,ref);if(data.size!==ref.source_size)throw new Error('cloud_file_size');
+      const rec={...r,data,cloudFile:ref,hash:ref.hash};
+      if(rec.type==='pdf'){
+        const cv=await pcConvert(data).catch(()=>null);if(cv!==null)Object.assign(rec,pcFields(cv||null,rec));
+      }else if(rec.type==='epub'){
+        const cv=await epConvert(data).catch(()=>null);if(cv&&cv.ok)Object.assign(rec,epFields(cv,rec));
+      }
+      await idb.put(rec);restored++;
+    }catch(e){syncSt.fileFailures++;syncSt.fileErrors.push((r.filename||r.title||'File')+': '+(e.message||'restore failed'));}
+  }
+  if(restored){syncSt.pending=true;await loadAll();}
+  if(syncSt.fileFailures)syncSt.fileMsg=state.lang==='zh'?`有 ${syncSt.fileFailures} 个文件尚未同步：${syncSt.fileErrors.slice(0,2).join('；')}`:`${syncSt.fileFailures} file(s) did not sync: ${syncSt.fileErrors.slice(0,2).join('; ')}`;
+  return restored;
 }
 async function syncUploadBodies(serverKeys){
   const have=new Set(serverKeys||[]); let full=false, n=0;
   for(const r of await idb.all()){
-    if(SYNC_SKIP_ITEM(r.id) || r.type==='link' || r.type==='epub' || r.data===undefined || r.data===null) continue;                   // nothing here to give
+    if(SYNC_SKIP_ITEM(r.id) || r.type==='link' || syncFileType(r) || r.data===undefined || r.data===null) continue;                   // binary files use encrypted object storage
     const text = ['md','txt','html'].includes(r.type) && typeof r.data==='string' ? r.data : null;
     if(text===null || text.length>SYNC_TEXT_MAX){ if(!r.nd || r.bk){ r.nd=true; delete r.bk; await syncMark(r); } continue; }       // a PDF, or a text too long: a list entry only
     const bytes=enc8.encode(text), key=hexOf(new Uint8Array(await crypto.subtle.sign('HMAC',syncSt.keys.mac,bytes))).slice(0,32);
@@ -8804,7 +8917,7 @@ async function syncRun(opts){
   opts=opts||{}; if(!syncOn() || syncSt.busy || !syncSt.ready) return;
   if(!syncSt.accountPrepared){ if(!syncSt.accountStarting)syncAccountStart(); return; }
   if(navigator.onLine===false){ if(opts.manual) syncMsg(t('fsOffline')); return; }
-  clearTimeout(syncSt.timer); syncSt.busy=true; syncSt.applying=true; syncSt.msg=''; syncUI(); if(opts.manual) syncMsg(t('syncBusyMsg'));
+  clearTimeout(syncSt.timer); syncSt.busy=true; syncSt.applying=true; syncSt.msg=''; syncSt.fileMsg=''; syncUI(); if(opts.manual) syncMsg(t('syncBusyMsg'));
   const cfg=syncCfg();
   try{
     await syncEnsureKeys();
@@ -8816,11 +8929,18 @@ async function syncRun(opts){
         const mk=await syncCall({action:'push',base_rev:0,blob:await syncSeal(enc8.encode(JSON.stringify({v:1,map:{}})))});
         base.rev=mk.rev; base.map={}; pr=await syncCall({action:'pull',rev:-1});
       }
+      if(accountAuth.user && !accountAuth.preview && !syncSt.accountLinked){
+        await syncCall({action:'account_link',code:cfg.code});
+        syncSt.accountLinked=true; syncSt.migrationNeeded=false;
+        LS.set('syncAccountUserId',String(accountAuth.user.id||accountAuth.user.email||''));
+      }
+      await syncUploadFiles();
       await syncUploadBodies(pr.bodies);
       const loc=await syncSnapshot();
       const rem = pr.unchanged ? base.map : (JSON.parse(dec8.decode(await syncOpen(pr.blob))).map || {});
       const merged=merge3(base.map,loc,rem);
       if(!sameMap(merged,loc)) await syncApply(merged,loc);
+      await syncRestoreFiles();
       let rev=pr.rev;
       if(!sameMap(merged,rem)){
         try{ rev=(await syncCall({action:'push',base_rev:pr.rev,blob:await syncSeal(enc8.encode(JSON.stringify({v:1,map:merged})))})).rev; }
@@ -8833,11 +8953,7 @@ async function syncRun(opts){
       for(let i=0;i<orphans.length;i+=100) await syncCall({action:'body_del',keys:orphans.slice(i,i+100)});
     }
     if(!fin) throw new Error(t('fsSlow'));
-    if(accountAuth.user && !accountAuth.preview && !syncSt.accountLinked){
-      await syncCall({action:'account_link',code:cfg.code});
-      syncSt.accountLinked=true; syncSt.migrationNeeded=false;
-      LS.set('syncAccountUserId',String(accountAuth.user.id||accountAuth.user.email||''));
-    }
+    if(syncSt.fileMsg)syncSt.msg=[syncSt.msg,syncSt.fileMsg].filter(Boolean).join(' · ');
     Object.assign(cfg,{last:Date.now(), rev:fin.rev, quota:fin.quota, expires:fin.expires, err:''}); LS.set('sync',cfg);
     if(opts.manual) syncMsg(syncSt.msg||t('syncDoneMsg'));
     if(syncSt.redraw){ syncSt.redraw=false; render(); }
@@ -8903,6 +9019,9 @@ function syncPanels(){
   $('#syncOff').hidden=on; $('#syncOn').hidden=!on;
   if(on){
     $('#syncState').textContent=t('syncState',true,c.last?ago(c.last):'');
+    $('#syncFileQuota').textContent=syncSt.filesReady
+      ? (state.lang==='zh'?'文件同步已开启：PDF/EPUB，单文件最多 '+fmtSize(syncSt.fileMaxBytes)+'，账号空间 '+fmtSize(syncSt.fileQuotaBytes)+'。':'File sync is on for PDF/EPUB: up to '+fmtSize(syncSt.fileMaxBytes)+' per file and '+fmtSize(syncSt.fileQuotaBytes)+' per account.')
+      : (state.lang==='zh'?'文件云存储未配置：书架、订阅和阅读数据仍会同步，PDF/EPUB 文件内容保留在本机。':'Cloud file storage is not configured: your shelf, subscriptions and reading data still sync; PDF/EPUB file contents remain on this device.');
     $('#syncQuota').textContent=c.quota?t('syncQuota',fmtSize(c.quota.used*0.75),fmtSize(c.quota.limit*0.75),c.expires?new Date(c.expires*1000).toLocaleDateString(state.lang==='zh'?'zh-CN':'en'):''):'';
   }
 }
@@ -13476,10 +13595,10 @@ if(authLandingParams.has('invite')||authLandingParams.has('ref')){
  authLandingParams.delete('invite');authLandingParams.delete('ref');
  const cleanQuery=authLandingParams.toString();history.replaceState(history.state,'',location.pathname+(cleanQuery?'?'+cleanQuery:'')+location.hash);
 }
-const accountAuth={user:null,configured:false,inviteRequired:false,ready:false,busy:false,referralBusy:false,mode:'login',codeSent:false,needsNickname:false,status:'',preview:false,previewRole:'',inviteCode:authLandingInvite,referralCode:authLandingReferral,referralLink:''};
+const accountAuth={user:null,configured:false,emailConfigured:false,inviteRequired:false,ready:false,busy:false,referralBusy:false,mode:'login',codeSent:false,status:'',preview:false,previewRole:'',inviteCode:authLandingInvite,referralCode:authLandingReferral,referralLink:''};
 const AUTH_I18N={
- zh:{loginTitle:'邮箱注册 / 登录',loginIntro:'输入邮箱获取验证码。首次验证后设置昵称；登录后书架自动加密同步。',loginIntroTest:'输入邮箱获取验证码。首次验证后设置昵称；邀请码仅用于新用户会员活动。',email:'邮箱地址',code:'邮箱验证码',inviteOptional:'邀请码（选填，仅新用户活动）',inviteRequired:'邀请码（内测必填）',nickname:'个人昵称',send:'发送验证码',sendAgain:'重新发送',verify:'验证并登录',saveNickname:'保存昵称',editNickname:'修改昵称',logout:'退出登录',member:'已登录',guest:'本机访客',guestHint:'浏览和本地收藏无需登录。登录后可同步书架，订阅不再受 30 个上限限制。',serviceOff:'登录服务尚未配置，暂时不能发送验证码。',serviceBusy:'账户服务暂时不可用，请稍后重试。',sent:'如果邮箱可用，验证码已发送。',needNickname:'这是新账户，请设置昵称后继续。',updated:'昵称已更新。',loggedOut:'已退出登录。',sending:'正在发送…',checking:'正在验证…',saving:'正在保存…',emailFirst:'请先填写邮箱。',codeFirst:'请填写验证码。',syncPreview:'本地预览不会连接云端同步。',syncStarting:'正在准备自动同步。'},
- en:{loginTitle:'Email sign up / sign in',loginIntro:'Enter your email to get a verification code. Choose a nickname on first sign-in; your shelf then syncs automatically.',loginIntroTest:'Enter your email to get a verification code. Choose a nickname on first sign-in; invitation codes are only for new-member offers.',email:'Email address',code:'Verification code',inviteOptional:'Invitation code (optional, for new-member offers)',inviteRequired:'Invitation code (required for trial)',nickname:'Nickname',send:'Send code',sendAgain:'Resend code',verify:'Verify and sign in',saveNickname:'Save nickname',editNickname:'Edit nickname',logout:'Sign out',member:'Signed in',guest:'On this device',guestHint:'Browse and save locally without an account. Sign in to sync your shelf and remove the 30-subscription cap.',serviceOff:'Sign-in is not configured yet, so codes cannot be sent.',serviceBusy:'Account service is temporarily unavailable. Try again shortly.',sent:'If the address can receive mail, a code has been sent.',needNickname:'This is a new account. Choose a nickname to continue.',updated:'Nickname updated.',loggedOut:'You have signed out.',sending:'Sending…',checking:'Checking…',saving:'Saving…',emailFirst:'Enter your email first.',codeFirst:'Enter the code.',syncPreview:'Local preview does not connect to cloud sync.',syncStarting:'Automatic sync is starting.'}
+ zh:{loginTitle:'登录知树阅读',registerTitle:'创建账户',resetTitle:'设置或重置密码',loginIntro:'使用邮箱和密码登录。旧账户首次设置密码，请点“忘记密码”。登录后书架自动同步。',registerIntro:'首次注册需要邮箱验证码和密码。邀请码选填，可领取活动会员。',resetIntro:'输入注册邮箱获取验证码，然后设置新密码。',email:'邮箱地址',code:'邮箱验证码',password:'密码',newPassword:'新密码',confirmPassword:'确认密码',loginMode:'密码登录',registerMode:'注册账户',forgotPassword:'忘记密码 / 首次设置密码',backToLogin:'返回密码登录',inviteOptional:'邀请码（选填，会员活动）',nickname:'个人昵称（选填）',send:'发送验证码',sendAgain:'重新发送',loginSubmit:'登录',registerSubmit:'验证并注册',resetSubmit:'验证并设置密码',passwordHint:'至少 8 个字符',passwordMismatch:'两次输入的密码不一致。',passwordShort:'密码至少需要 8 个字符。',saveNickname:'保存昵称',editNickname:'修改昵称',logout:'退出登录',member:'已登录',guest:'本机访客',guestHint:'浏览和本地收藏无需登录。登录后可同步书架，订阅不再受 30 个上限限制。',serviceOff:'账户服务暂不可用，请稍后重试。',emailUnavailable:'邮箱验证码服务尚未配置，暂时不能注册或重置密码。',serviceBusy:'账户服务暂时不可用，请稍后重试。',sent:'如果邮箱可用，验证码已发送。',updated:'昵称已更新。',loggedOut:'已退出登录。',sending:'正在发送…',checking:'正在处理…',saving:'正在保存…',emailFirst:'请先填写邮箱。',passwordFirst:'请填写密码。',codeFirst:'请填写验证码。',signedIn:'登录成功。',registered:'注册成功。',passwordReset:'密码已设置，已登录。',syncPreview:'本地预览不会连接云端同步。',syncStarting:'正在准备自动同步。'},
+ en:{loginTitle:'Sign in to ZhiTree',registerTitle:'Create an account',resetTitle:'Set or reset password',loginIntro:'Sign in with your email and password. Use “Forgot password” to set a password for an older account. Your shelf syncs after sign-in.',registerIntro:'New accounts need an email code and a password. An invitation code is optional and may grant a membership offer.',resetIntro:'Request a code for your account email, then choose a new password.',email:'Email address',code:'Email verification code',password:'Password',newPassword:'New password',confirmPassword:'Confirm password',loginMode:'Password sign-in',registerMode:'Create account',forgotPassword:'Forgot password / set password for an older account',backToLogin:'Back to sign in',inviteOptional:'Invitation code (optional)',nickname:'Nickname (optional)',send:'Send code',sendAgain:'Resend code',loginSubmit:'Sign in',registerSubmit:'Verify and create account',resetSubmit:'Verify and set password',passwordHint:'At least 8 characters',passwordMismatch:'The passwords do not match.',passwordShort:'Password must be at least 8 characters.',saveNickname:'Save nickname',editNickname:'Edit nickname',logout:'Sign out',member:'Signed in',guest:'On this device',guestHint:'Browse and save locally without an account. Sign in to sync your shelf and remove the 30-subscription cap.',serviceOff:'Account service is unavailable. Try again shortly.',emailUnavailable:'Email verification is not configured. Registration and password reset are unavailable.',serviceBusy:'Account service is temporarily unavailable. Try again shortly.',sent:'If the address can receive mail, a code has been sent.',updated:'Nickname updated.',loggedOut:'You have signed out.',sending:'Sending…',checking:'Working…',saving:'Saving…',emailFirst:'Enter your email first.',passwordFirst:'Enter your password.',codeFirst:'Enter the code.',signedIn:'Signed in.',registered:'Account created.',passwordReset:'Password set and signed in.',syncPreview:'Local preview does not connect to cloud sync.',syncStarting:'Automatic sync is starting.'}
 };
 const authT=k=>(AUTH_I18N[state.lang]||AUTH_I18N.zh)[k]||AUTH_I18N.zh[k]||k;
 const AUTH_REFERRAL_I18N={zh:{button:'生成分享链接',note:'好友完成注册后，你可获得 30 天会员。',landing:'你通过好友邀请链接进入。完成注册后，邀请人将获得 30 天会员。',copy:'复制邀请链接',copied:'邀请链接已复制。',ready:'每位新用户完成注册后，你可获得 30 天会员。',generating:'正在生成…',fail:'暂时无法生成邀请链接，请稍后重试。',copyFail:'复制失败，请手动复制链接。'},en:{button:'Create invite link',note:'You receive 30 days of membership after a friend completes signup.',landing:'You opened a friend’s invite link. After signup, the inviter receives 30 days of membership.',copy:'Copy invite link',copied:'Invite link copied.',ready:'You receive 30 days of membership for each new account that completes signup.',generating:'Generating…',fail:'Could not create an invite link. Try again shortly.',copyFail:'Copy failed; copy the selected link manually.'}};
@@ -13497,7 +13616,7 @@ function authPreviewPermissions(role){
 }
 function authPreviewSet(role){
   role=['guest','member','paid'].includes(role)?role:'member';
-  accountAuth.preview=true; accountAuth.previewRole=role; accountAuth.configured=false; accountAuth.ready=true;
+  accountAuth.preview=true; accountAuth.previewRole=role; accountAuth.configured=false; accountAuth.emailConfigured=false; accountAuth.ready=true;
   accountAuth.user=role==='guest'?null:{id:'local-preview-'+role,email:'preview-'+role+'@example.invalid',
     nickname:role==='paid'?'预览付费会员':'预览会员',role,permissions:authPreviewPermissions(role)};
   if($('#accountDlg')&&$('#accountDlg').open)accountRender();else authProfileRender(); syncUI();
@@ -13545,15 +13664,16 @@ async function authFetch(payload){const a=authApi();if(!a)throw new Error(authT(
 async function authInit(){
   const preview=authPreviewRoleFromUrl();
   if(preview){authPreviewSet(preview);return;}
-  accountAuth.preview=false;accountAuth.previewRole='';accountAuth.ready=false;accountAuth.configured=false;accountAuth.user=null;
+  accountAuth.preview=false;accountAuth.previewRole='';accountAuth.ready=false;accountAuth.configured=false;accountAuth.emailConfigured=false;accountAuth.user=null;
   const a=authApi();
   if(!a){accountAuth.ready=true;authProfileRender();return;}
   try{
     const health=await fetch(a,{cache:'no-store'}),hd=await health.json();
     accountAuth.configured=!!(health.ok&&hd&&hd.configured);
+    accountAuth.emailConfigured=!!(health.ok&&hd&&hd.email_configured);
     accountAuth.inviteRequired=!!(hd&&hd.registration_mode==='invite_required');
     if(accountAuth.configured){const r=await fetch(a+'?action=me',{cache:'no-store',credentials:'include'}),d=await r.json();accountAuth.user=d&&d.ok?d.user:null;}
-  }catch(e){accountAuth.configured=false;accountAuth.inviteRequired=false;}
+  }catch(e){accountAuth.configured=false;accountAuth.emailConfigured=false;accountAuth.inviteRequired=false;}
   accountAuth.ready=true;
   if($('#accountDlg')&&$('#accountDlg').open)accountRender();else authProfileRender();
   syncUI();
@@ -13588,35 +13708,51 @@ async function authCopyReferralLink(){
  catch(e){const input=$('#accountAuthControls input[readonly]');if(input){input.focus();input.select();toast(authReferralT('copyFail'));}}
 }
 function authDialogRender(){
-  const mode=accountAuth.mode,login=mode==='login';
-  $('#authTitle').textContent=login?authT('loginTitle'):authT('editNickname');
-  $('#authIntro').textContent=login?(accountAuth.configured?authT(accountAuth.inviteRequired?'loginIntroTest':'loginIntro'):authT('serviceOff')):'';
-  $('#authReferralNote').hidden=!login||!accountAuth.referralCode;
+  const mode=accountAuth.mode,login=mode==='login',register=mode==='register',reset=mode==='reset',nickname=mode==='nickname',emailFlow=register||reset;
+  $('#authTitle').textContent=login?authT('loginTitle'):register?authT('registerTitle'):reset?authT('resetTitle'):authT('editNickname');
+  $('#authIntro').textContent=nickname?'':authT(!accountAuth.configured?'serviceOff':emailFlow&&!accountAuth.emailConfigured?'emailUnavailable':login?'loginIntro':register?'registerIntro':'resetIntro');
+  $('#authModeSwitch').hidden=nickname||reset;
+  $('#authModeLogin').textContent=authT('loginMode');$('#authModeRegister').textContent=authT('registerMode');
+  $('#authModeLogin').setAttribute('aria-selected',String(login));$('#authModeRegister').setAttribute('aria-selected',String(register));
+  $('#authReferralNote').hidden=!register||!accountAuth.referralCode;
   $('#authReferralNote').textContent=accountAuth.referralCode?authReferralT('landing'):'';
-  $('#authEmailLabel').textContent=authT('email');$('#authCodeLabel').textContent=authT('code');$('#authInviteLabel').textContent=authT(accountAuth.inviteRequired&&!accountAuth.referralCode?'inviteRequired':'inviteOptional');$('#authNicknameLabel').textContent=authT('nickname');
-  $('#authEmailRow').hidden=!login;$('#authEmailField').hidden=!login;$('#authInviteField').hidden=!login;$('#authCodeField').hidden=!login||!accountAuth.codeSent;$('#authNicknameField').hidden=login?!accountAuth.needsNickname:false;
+  $('#authEmailLabel').textContent=authT('email');$('#authCodeLabel').textContent=authT('code');$('#authInviteLabel').textContent=authT('inviteOptional');$('#authNicknameLabel').textContent=authT('nickname');
+  $('#authPasswordLabel').textContent=login?authT('password'):authT('newPassword');$('#authConfirmLabel').textContent=authT('confirmPassword');
+  $('#authEmailRow').hidden=nickname;$('#authEmailField').hidden=nickname;$('#authPasswordField').hidden=nickname;$('#authPassword').autocomplete=login?'current-password':'new-password';
+  $('#authConfirmField').hidden=!emailFlow;$('#authCodeField').hidden=!emailFlow||!accountAuth.codeSent;$('#authNicknameField').hidden=!register;$('#authInviteField').hidden=!register;
   if($('#authInviteCode').value!==accountAuth.inviteCode)$('#authInviteCode').value=accountAuth.inviteCode;
-  $('#authSendCode').textContent=accountAuth.codeSent?authT('sendAgain'):authT('send');$('#authSendCode').disabled=accountAuth.busy||!accountAuth.configured;
-  $('#authVerify').hidden=!login;$('#authVerify').textContent=accountAuth.busy?authT('checking'):authT('verify');$('#authVerify').disabled=accountAuth.busy||!accountAuth.configured||(login&&!accountAuth.codeSent);
-  $('#authSaveNickname').hidden=login;$('#authSaveNickname').textContent=accountAuth.busy?authT('saving'):authT('saveNickname');$('#authLogout').hidden=login;$('#authLogout').textContent=authT('logout');
-  $('#authStatus').textContent=accountAuth.status;$('#authEmail').disabled=accountAuth.busy;$('#authInviteCode').disabled=accountAuth.busy;$('#authCode').disabled=accountAuth.busy;$('#authNickname').disabled=accountAuth.busy;
-  if(mode==='nickname')$('#authNickname').value=accountAuth.user&&accountAuth.user.nickname||'';
+  $('#authSendCode').hidden=!emailFlow;$('#authSendCode').textContent=accountAuth.codeSent?authT('sendAgain'):authT('send');$('#authSendCode').disabled=accountAuth.busy||!accountAuth.configured||!accountAuth.emailConfigured;
+  $('#authForgotPassword').hidden=!login;$('#authForgotPassword').textContent=authT('forgotPassword');
+  $('#authBackToLogin').hidden=!reset;$('#authBackToLogin').textContent=authT('backToLogin');
+  $('#authSubmit').hidden=nickname;$('#authSubmit').textContent=accountAuth.busy?authT('checking'):authT(login?'loginSubmit':register?'registerSubmit':'resetSubmit');
+  $('#authSubmit').disabled=accountAuth.busy||!accountAuth.configured||(emailFlow&&(!accountAuth.emailConfigured||!accountAuth.codeSent));
+  $('#authSaveNickname').hidden=!nickname;$('#authSaveNickname').textContent=accountAuth.busy?authT('saving'):authT('saveNickname');$('#authLogout').hidden=login||register||reset;$('#authLogout').textContent=authT('logout');
+  $('#authStatus').textContent=accountAuth.status;for(const id of ['authEmail','authInviteCode','authCode','authNickname','authPassword','authPasswordConfirm'])$('#'+id).disabled=accountAuth.busy;
+  if(nickname)$('#authNickname').value=accountAuth.user&&accountAuth.user.nickname||'';
 }
-function authOpen(mode){accountAuth.mode=mode||'login';accountAuth.busy=false;accountAuth.status='';if(accountAuth.mode==='login'){accountAuth.codeSent=false;accountAuth.needsNickname=false;$('#authEmail').value='';$('#authCode').value='';$('#authNickname').value='';}authDialogRender();$('#authDlg').showModal();if(accountAuth.mode==='login')$('#authEmail').focus();else $('#authNickname').focus();}
-async function authSendCode(){if(accountAuth.busy)return;const email=$('#authEmail').value.trim();if(!email){accountAuth.status=authT('emailFirst');authDialogRender();return;}accountAuth.busy=true;accountAuth.status=authT('sending');authDialogRender();try{const d=await authFetch({action:'send_code',email});accountAuth.codeSent=true;accountAuth.status=d.message||authT('sent');$('#authCode').focus();}catch(e){accountAuth.status=e.message;}finally{accountAuth.busy=false;authDialogRender();}}
-async function authVerify(){
+function authOpen(mode){accountAuth.mode=mode||'login';accountAuth.busy=false;accountAuth.codeSent=false;accountAuth.status='';if(accountAuth.mode==='login'){accountAuth.inviteCode=accountAuth.inviteCode||authLandingInvite;$('#authEmail').value='';$('#authCode').value='';$('#authPassword').value='';$('#authPasswordConfirm').value='';}authDialogRender();$('#authDlg').showModal();setTimeout(()=>$(accountAuth.mode==='nickname'?'#authNickname':accountAuth.mode==='login'?'#authPassword':'#authEmail').focus(),0);}
+function authSetMode(mode){accountAuth.mode=mode;accountAuth.busy=false;accountAuth.codeSent=false;accountAuth.status='';$('#authCode').value='';$('#authPassword').value='';$('#authPasswordConfirm').value='';authDialogRender();setTimeout(()=>$(mode==='login'?'#authPassword':mode==='nickname'?'#authNickname':'#authEmail').focus(),0);}
+async function authSendCode(){if(accountAuth.busy)return;const email=$('#authEmail').value.trim(),purpose=accountAuth.mode==='reset'?'password_reset':'register';if(!email){accountAuth.status=authT('emailFirst');authDialogRender();return;}if(!accountAuth.emailConfigured){accountAuth.status=authT('emailUnavailable');authDialogRender();return;}accountAuth.busy=true;accountAuth.status=authT('sending');authDialogRender();try{const d=await authFetch({action:'send_code',email,purpose});accountAuth.codeSent=true;accountAuth.status=d.message||authT('sent');$('#authCode').focus();}catch(e){accountAuth.status=e.message;}finally{accountAuth.busy=false;authDialogRender();}}
+async function authCompleteSignIn(d,message){if(!d||!d.user)return;syncSt.accountPrepared=false;syncSt.accountLinked=false;accountAuth.user=d.user;accountAuth.referralCode='';accountAuth.inviteCode='';accountAuth.status='';accountAuth.ready=true;try{sessionStorage.removeItem('zt_pending_invite');sessionStorage.removeItem('zt_pending_referral');}catch(e){}$('#authDlg').close();accountRender();syncUI();toast(message);syncAccountStart();}
+async function authSubmit(){
   if(accountAuth.busy)return;
-  const email=$('#authEmail').value.trim(),code=$('#authCode').value.trim(),invite=$('#authInviteCode').value.trim();
-  accountAuth.inviteCode=invite;
-  if(!email||!code){accountAuth.status=!email?authT('emailFirst'):authT('codeFirst');authDialogRender();return;}
-  if(accountAuth.needsNickname&&!$('#authNickname').value.trim()){accountAuth.status=authT('needNickname');authDialogRender();$('#authNickname').focus();return;}
-  accountAuth.busy=true;accountAuth.status=authT('checking');authDialogRender();
+  const mode=accountAuth.mode,email=$('#authEmail').value.trim(),password=$('#authPassword').value,confirmPassword=$('#authPasswordConfirm').value,code=$('#authCode').value.trim();
+  if(mode!=='nickname'&&!email){accountAuth.status=authT('emailFirst');authDialogRender();$('#authEmail').focus();return;}
+  if(mode==='login'&&!password){accountAuth.status=authT('passwordFirst');authDialogRender();$('#authPassword').focus();return;}
+  if(mode==='register'||mode==='reset'){
+    if(!code){accountAuth.status=authT('codeFirst');authDialogRender();$('#authCode').focus();return;}
+    if(password.length<8){accountAuth.status=authT('passwordShort');authDialogRender();$('#authPassword').focus();return;}
+    if(password!==confirmPassword){accountAuth.status=authT('passwordMismatch');authDialogRender();$('#authPasswordConfirm').focus();return;}
+  }
+  accountAuth.inviteCode=$('#authInviteCode').value.trim();accountAuth.busy=true;accountAuth.status=authT('checking');authDialogRender();
   try{
-    const d=await authFetch({action:'verify',email,code,...(invite?{invite_code:invite}:{}),...(accountAuth.referralCode?{referral_code:accountAuth.referralCode}:{}),...(accountAuth.needsNickname?{nickname:$('#authNickname').value.trim()}:{})});
-    if(d.needs_nickname){accountAuth.needsNickname=true;accountAuth.status=authT('needNickname');}
-    else if(d.user){syncSt.accountPrepared=false;syncSt.accountLinked=false;accountAuth.user=d.user;accountAuth.referralCode='';accountAuth.inviteCode='';accountAuth.status='';accountAuth.ready=true;try{sessionStorage.removeItem('zt_pending_invite');sessionStorage.removeItem('zt_pending_referral');}catch(e){}$('#authDlg').close();accountRender();syncUI();toast(state.lang==='zh'?'登录成功':'Signed in');syncAccountStart();}
-  }catch(e){if(e.code==='referral_invalid'){accountAuth.referralCode='';try{sessionStorage.removeItem('zt_pending_referral');}catch(x){}accountAuth.status=state.lang==='zh'?'好友邀请链接无效，请填写有效的邀请码或直接继续注册。':'This friend link is invalid. Enter a valid activation code or continue without it.';}else accountAuth.status=e.message;}
-  finally{accountAuth.busy=false;authDialogRender();}
+    let d,message;
+    if(mode==='login'){d=await authFetch({action:'password_login',email,password});message=authT('signedIn');}
+    else if(mode==='register'){const invite=accountAuth.inviteCode;d=await authFetch({action:'register',email,code,password,...($('#authNickname').value.trim()?{nickname:$('#authNickname').value.trim()}:{}),...(invite?{invite_code:invite}:{}),...(accountAuth.referralCode?{referral_code:accountAuth.referralCode}:{})});message=authT('registered');}
+    else if(mode==='reset'){d=await authFetch({action:'reset_password',email,code,password});message=authT('passwordReset');}
+    if(d&&d.user)await authCompleteSignIn(d,message);
+  }catch(e){if(e.code==='referral_invalid'){accountAuth.referralCode='';try{sessionStorage.removeItem('zt_pending_referral');}catch(x){}accountAuth.status=state.lang==='zh'?'好友邀请链接无效；可直接去掉邀请后重新提交。':'The referral link is invalid. You can retry without it.';}else accountAuth.status=e.message;}
+  finally{accountAuth.busy=false;if($('#authDlg').open)authDialogRender();}
 }
 async function authSaveNickname(){if(accountAuth.busy)return;const nickname=$('#authNickname').value.trim();if(!nickname){accountAuth.status=authT('nickname')+' required';authDialogRender();return;}if(accountAuth.preview&&accountAuth.user){accountAuth.user.nickname=nickname;accountAuth.status='';$('#authDlg').close();accountRender();toast(authT('updated'));return;}accountAuth.busy=true;accountAuth.status=authT('saving');authDialogRender();try{const d=await authFetch({action:'update_nickname',nickname});accountAuth.user=d.user;accountAuth.status='';$('#authDlg').close();accountRender();toast(authT('updated'));}catch(e){accountAuth.status=e.message;}finally{accountAuth.busy=false;authDialogRender();}}
 async function authLogout(){if(accountAuth.busy)return;if(accountAuth.preview){authPreviewSet('guest');$('#authDlg').close();accountRender();return;}accountAuth.busy=true;accountAuth.status='';authDialogRender();try{if(syncSt.accountStarting){const deadline=Date.now()+35000;while(syncSt.accountStarting&&Date.now()<deadline)await new Promise(r=>setTimeout(r,100));if(syncSt.accountStarting)throw new Error(t('syncBusyMsg'));}if(syncOn()&&syncSt.accountPrepared){accountAuth.status=state.lang==='zh'?'正在同步最新更改…':'Syncing the latest changes…';authDialogRender();try{await syncFlush();}catch(e){accountAuth.status=(state.lang==='zh'?'退出前同步失败，仍保持登录：':'Sync before sign-out failed; you are still signed in: ')+e.message;toast(accountAuth.status);return;}}await authFetch({action:'logout'});syncSt.accountPrepared=false;syncSt.accountLinked=false;accountAuth.user=null;accountAuth.referralLink='';$('#authDlg').close();accountRender();syncUI();toast(authT('loggedOut'));}catch(e){accountAuth.status=e.message;toast(accountAuth.status);}finally{accountAuth.busy=false;if($('#authDlg').open)authDialogRender();}}
@@ -13742,12 +13878,15 @@ $('#accountAuthControls').addEventListener('click',e=>{const b=e.target.closest(
 $('#accountAuthControls').addEventListener('change',e=>{if(e.target.id==='authPreviewRole')authPreviewSet(e.target.value);});
 $('#authClose').addEventListener('click',()=>$('#authDlg').close());
 $('#authInviteCode').addEventListener('input',e=>{accountAuth.inviteCode=e.target.value.slice(0,40);});
+$('#authModeLogin').addEventListener('click',()=>authSetMode('login'));
+$('#authModeRegister').addEventListener('click',()=>authSetMode('register'));
+$('#authForgotPassword').addEventListener('click',()=>authSetMode('reset'));
+$('#authBackToLogin').addEventListener('click',()=>authSetMode('login'));
 $('#authSendCode').addEventListener('click',authSendCode);
-$('#authVerify').addEventListener('click',authVerify);
+$('#authSubmit').addEventListener('click',authSubmit);
 $('#authSaveNickname').addEventListener('click',authSaveNickname);
 $('#authLogout').addEventListener('click',authLogout);
-$('#authCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();authVerify();}});
-$('#authNickname').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();accountAuth.mode==='nickname'?authSaveNickname():authVerify();}});
+for(const id of ['authCode','authNickname','authPassword','authPasswordConfirm'])$('#'+id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();accountAuth.mode==='nickname'?authSaveNickname():authSubmit();}});
 $('#accountClose').addEventListener('click',()=>$('#accountDlg').close());
 $('#accountDlg').addEventListener('close',()=>document.documentElement.classList.remove('account-modal-open'));
 async function accountRemoveSaved(id){
