@@ -1,5 +1,5 @@
 window.ARCHIVE_MANIFEST = {
- "generated": "2026-11-05 19:49",
+ "generated": "2026-11-10 17:40",
  "directory": "https://adminbook.zhitree.cn/",
  "items": [
   {
@@ -20,8 +20,8 @@ window.ARCHIVE_MANIFEST = {
     "教程"
    ],
    "lang": "mixed",
-   "minutes": 35,
-   "date": "2026-11-05",
+   "minutes": 39,
+   "date": "2026-11-10",
    "cover": "cover.webp",
    "featured": false,
    "pinned": 1,
@@ -38,8 +38,8 @@ window.ARCHIVE_MANIFEST = {
     "deploy"
    ],
    "type": "html",
-   "size": 1703178,
-   "added": 1793879385,
+   "size": 1714428,
+   "added": 1794303611,
    "project": true,
    "files": 34,
    "alt_en": "library/notes/guide/en/index.html"
