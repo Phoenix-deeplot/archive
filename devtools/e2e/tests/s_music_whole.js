@@ -52,10 +52,11 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   await J(`document.querySelector('#plDlg').close()`);
 
   // ------------------------------------------------ "whole first" chosen (again): the whole song takes over at once, and the songs after it are whole
+  await sleep(2400);                                                                // (the page's own second question, a little after the first, has gone out and found nothing too: only the choice of the reader can find the whole song now)
   await svc('v2=1&rs=ok');
   const before = (await log2()).length;
   await src('whole');
-  ok('"whole first" chosen while a preview plays: the service is asked again (afresh) and the whole song takes over, from the place where the preview was', await waitFor(`pl.loaded && plAudio.currentTime>0.05 && pl.cands[pl.ci] && pl.cands[pl.ci].p==='bodian' && pl.cands[pl.ci].k==='full'`, 12000) && (await log2()).includes('resolve:Whole Song Two:fresh'), [await now(), (await log2()).slice(before)]);
+  ok('"whole first" chosen while a preview plays: the service is asked again (afresh) and the whole song takes over, for the same song', await waitFor(`pl.q[pl.i]==='tmp:ls:sr:14' && pl.loaded && plAudio.currentTime>0.05 && pl.cands[pl.ci] && pl.cands[pl.ci].p==='bodian' && pl.cands[pl.ci].k==='full'`, 12000) && (await log2()).includes('resolve:Whole Song Two:fresh'), [await now(), (await log2()).slice(before)]);
   await sheet();
   const chip2 = await J(`(()=>{ const b=document.querySelector('#plNow .pl-srcb'); return b ? b.textContent.trim() : '' })()`);
   ok('and the page now names the whole source', /波点/.test(chip2) && /整首/.test(chip2), chip2);
@@ -84,21 +85,23 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   await tap('sr:14');
   ok('(the service has nothing) the preview plays', await waitFor(`pl.loaded && plAudio.currentTime>0.05 && pl.cands[pl.ci] && pl.cands[pl.ci].p==='deezer'`, 12000), await now());
   await J(`plAudio.pause()`);
+  await sleep(3300);                                                                // (the page's own second question has gone out and found nothing too)
   await svc('v2=1&rs=ok');
   await tap('sr:14');
-  ok('the reader plays it again (the source of whole songs is back): it is looked for again, not given up for good, and the whole song plays', await waitFor(`pl.loaded && plAudio.currentTime>0.05 && pl.cands[pl.ci] && pl.cands[pl.ci].p==='bodian' && pl.cands[pl.ci].k==='full'`, 12000) && (await log2()).includes('resolve:Whole Song Two:fresh'), [await now(), await log2()]);
+  ok('the reader plays it again (the source of whole songs is back): it is looked for again, not given up for good, and the whole song plays', await waitFor(`pl.loaded && plAudio.currentTime>0.05 && pl.cands[pl.ci] && pl.cands[pl.ci].p==='bodian' && pl.cands[pl.ci].k==='full'`, 12000) && (await log2()).filter(x => x === 'resolve:Whole Song Two:fresh').length >= 2, [await now(), await log2()]);          // (two afresh questions at least: the page's own second one, and the one of this play)
   await J(`plAudio.pause()`);
 
   // ------------------------------------------------ a song that was looked for beforehand (at a look at the rows) is whole when its turn comes by itself
-  await fresh('v2=1&rs=ok', 'zh');
+  await fresh('v2=1&rs=slow', 'zh');                                               // (a slow service: the look at the rows is answered after the songs of the list were put in the bar, so that the bar's copies are the ones that are behind)
   await search('Whole Song', 4);
   await tap('sr:13');
   ok('(the service has the whole songs) the first song plays whole, though its preview says 30 seconds and the whole song is not 30 seconds long (the length of a preview is not the length of the song)', await waitFor(`pl.loaded && plAudio.currentTime>0.05 && pl.cands[pl.ci] && pl.cands[pl.ci].p==='bodian' && pl.cands[pl.ci].k==='full'`, 12000) && (await sleep(1500), await J(`pl.ci===0 && !plAudio.paused`)), await now());
   const t0 = Date.now(); while (!(await log2()).includes('resolve:Whole Song Four') && Date.now() - t0 < 9000) await sleep(200);
   ok('the rows that stay on the screen are looked for beforehand: the last song (a preview) was asked for without being played', (await log2()).includes('resolve:Whole Song Four'), await log2());
+  await sleep(2500);                                                                // (the slow answer has come)
   const finish = async id => { await J(`plAudio.currentTime=Math.max(0,plAudio.duration-0.4)`); return waitFor(`pl.q[pl.i]==='tmp:ls:${id}' && plAudio.currentTime>0.05`, 12000); };
   await finish('sr:14'); await finish('sr:15');
-  ok('and when its turn comes (the songs end one after the other by themselves) it plays whole: the song in the bar knows what the look found', await finish('sr:16') && await waitFor(`pl.cands[pl.ci] && pl.cands[pl.ci].p==='bodian' && pl.cands[pl.ci].k==='full' && pl.ci===0`, 6000), [await now(), await log2()]);
+  ok('and when its turn comes (the songs end one after the other by themselves) it plays whole: the song in the bar knows what the look found', await finish('sr:16') && await J(`pl.q[pl.i]==='tmp:ls:sr:16' && pl.ci===0 && pl.cands[pl.ci] && pl.cands[pl.ci].p==='bodian' && pl.cands[pl.ci].k==='full'`), [await now(), await log2()]);          // (at once: a preview of 6 seconds that ended would go on to the next song, and the first one of the list is whole)
   await J(`plAudio.pause()`);
 
   // ------------------------------------------------ a reader outside China: the same
