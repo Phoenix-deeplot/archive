@@ -1929,7 +1929,7 @@ body.has-player.pl-folded{--pl-h:0px}
 @media(max-width:640px){.today .hero-cover.kind-video .play.ro,.today .tc-thumb.kind-video .play.ro{right:6px;bottom:6px;width:28px;height:28px}.today .hero-cover.kind-video .play.ro .icon,.today .tc-thumb.kind-video .play.ro .icon{width:14px;height:14px}}
 .pl-hero{display:flex;gap:14px;align-items:center;margin:0 0 8px}
 .pl-hero img,.pl-hero .pl-letter{width:84px;height:84px;border-radius:12px;object-fit:cover;background:var(--rule);flex:none;display:grid;place-items:center}
-.pl-hero-t{min-width:0;display:grid;gap:3px}.pl-hero-t b{font-size:16px;line-height:1.35}.pl-hero-t span{color:var(--muted);font-size:13px}
+.pl-hero-t .pl-srcb{margin:0;justify-self:start;background:none;font:inherit;font-size:11px;line-height:1;cursor:pointer;vertical-align:baseline}.pl-hero-t{min-width:0;display:grid;gap:3px}.pl-hero-t b{font-size:16px;line-height:1.35}.pl-hero-t span{color:var(--muted);font-size:13px}
 .pl-notes{margin:6px 0 8px;font-size:14px;line-height:1.7;color:var(--muted);max-height:9.5em;overflow:auto;white-space:pre-line}
 .pl-dctl{display:flex;justify-content:center;align-items:center;gap:6px;margin:8px 0 2px}
 .pl-chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
@@ -7895,8 +7895,20 @@ const fmtDur=s=>{ s=Math.max(0,Math.floor(+s||0)); const h=Math.floor(s/3600), m
 function plAudioOf(it){ return it && it.type==='link' && it.audio && (httpUrl(it.audio.url) || it.need) ? it.audio : null; }          // (a song that has no sound yet is in the list all the same: its sound is found when it is its turn)
 const plStale=it=>!!it && it.rsExp>0 && Date.now()>it.rsExp;
 const lpAsked=x=>x.rsAsked===true || state.lp.rsDone.has(String(x.id).replace(/^tmp:ls:/,''));          // (the service was asked for this song: by this object, or earlier by another one of the same song, in a search for instance)
-const lpUpgrade=x=>!!x && !x.pod && !lpAsked(x) && !x.need && x.preview===true && plSet.src!=='free' && state.lp.v2 && lpRegionPref()==='cn' && !(Array.isArray(x.cands) && x.cands.some(c=>c.audio && c.k==='full'));          // (a song that has only a 30-second preview, for a reader in China: a whole song is looked for first (Bodian and the others), the preview is played when none is found; a reader abroad has "find the full song" in the menu)
+const lpUpgrade=x=>!!x && !x.pod && !lpAsked(x) && !x.need && x.preview===true && plSet.src!=='free' && state.lp.v2 && !(Array.isArray(x.cands) && x.cands.some(c=>c.audio && c.k==='full'));          // (a song that has only a 30-second preview: a whole song is looked for first (Bodian and the others), in every region; the preview is played when none is found)
 const lpPromise=x=>!!x && !lpAsked(x) && plSet.src!=='free' && Array.isArray(x.cands) && x.cands.some(c=>c.rs && c.k==='full' && (c.net==='any' || c.net===(lpRegionPref()==='cn' ? 'cn' : 'global'))) && !x.cands.some(c=>c.audio && c.k==='full');          // (a source of the reader's side says it has the whole song, but gave no address: it is asked for before the preview that is at hand is played)                                          // (the address of a sound that was found has run out)
+function lpRedo(o){                                                                                    // the reader asks for a song again (a tap, play again, previous / next): a song that is still only a preview is looked for afresh (the answer that was kept said "none"), not once for good
+  if(!o || o.pod) return; const k=String(o.id).replace(/^tmp:ls:/,''), x=lpSeen.get(k), it=state.tmp.get('tmp:ls:'+k);
+  if(!((x && x.preview===true) || (it && it.preview===true))) return;
+  const was=state.lp.rsDone.has(k) || !!(x && x.rsAsked===true) || !!(it && it.rsAsked===true);                // (asked before: the new question is afresh; a song that was never asked is asked as for the first time)
+  state.lp.rsDone.delete(k); lpPre.done.delete(k);
+  [x,it].forEach(z=>{ if(z){ z.rsAsked=false; z.rsTried=false; z.rsRetry=false; z.rsRedo=was; } });
+}
+function lpRedoAll(){                                                                                   // "whole first" (or a source) was chosen: every song that came back without a whole one is looked for again, when it is its turn
+  const done=state.lp.rsDone, f=z=>{ if(z && !z.pod && z.preview===true){ z.rsRedo=z.rsAsked===true || done.has(String(z.id).replace(/^tmp:ls:/,'')); z.rsAsked=false; z.rsTried=false; z.rsRetry=false; } };
+  lpSeen.forEach(f); state.tmp.forEach((z,k)=>{ if(String(k).startsWith('tmp:ls:')) f(z); });
+  done.clear(); lpPre.done.clear();
+}
 const plFind=id=>state.items.find(x=>x.id===id) || state.tmp.get(id) || null;                        // (an episode of the shelf, or one that is only being played: a recommended podcast, a card of the directory)
 const plItem=id=>{ const it=plFind(id); return plAudioOf(it) ? it : null; };
 const plCur=()=>pl.i>=0 ? plItem(pl.q[pl.i]) : null;
@@ -7987,7 +7999,7 @@ function plTrouble(id, why){                                                    
      && (it0.cands||[]).some(c=>c.rs && c.k==='full' && !c.audio && (c.net==='any' || c.net===(lpRegionPref()==='cn' ? 'cn' : 'global')))){          // (a whole sound at hand is gone, only previews are left, and a source of the reader's side has promised another whole song with no address yet: it is asked for before a preview is taken)
     const at=plAudio.currentTime>3 ? plAudio.currentTime : pl.want, go=pl.go; pl.loaded=''; plAudio.pause(); plFinding(pl.q.indexOf(id), go, at, true); return;
   }
-  if(pl.ci<pl.cands.length-1){ if(plAudio.currentTime>3) pl.want=plAudio.currentTime; pl.ci++; plStart(pl.go); return; }
+  if(pl.ci<pl.cands.length-1){ if(plAudio.currentTime>3) pl.want=plAudio.currentTime; pl.ci++; plStart(pl.go); if(plDlg.open) plSheet(); return; }
   if(why==='stall'){ toast(t('plSlow')); return; }
   const rk=id+'#'+pl.ci;
   if(why==='error' && !plRetried.has(rk)){ plRetried.add(rk); const go=pl.go, at=plAudio.currentTime>3 ? plAudio.currentTime : pl.want; pl.want=at; setTimeout(()=>{ if(pl.loaded===id) plStart(go); },900); return; }          // (a dropped connection or a server that was busy is not a sound that is gone: one more try of the same sound)
@@ -8007,6 +8019,7 @@ function plResolve(id, force){                                                  
   const it=plItem(id), x=lpSeen.get(String(id).slice(7)); if(!it || !x || !state.lp.v2) return Promise.resolve(false);
   if(plRs.has(id)) return plRs.get(id);
   const promised=lpPromise(it) || lpUpgrade(it);                                                      // (a whole song was promised: a source of the reader's side says it has it)
+  if(it.rsRedo || x.rsRedo){ force=force||'fresh'; it.rsRedo=false; x.rsRedo=false; }                   // (the reader asked again: a new question, not the answer that was kept)
   it.rsAsked=true; x.rsAsked=true; state.lp.rsDone.add(String(x.id));                                                                  // (asked for once: a promise that came to nothing is not asked for again at every play)
   const p=lpResolve(x,force).then(r=>{ if(!r) return false; lpApplyResolve(x,it,r); if(promised && !r.cands.some(c=>c.k==='full')){ it.rsMissed=true; x.rsMissed=true; } return r.cands.length>0; }).finally(()=>plRs.delete(id));
   plRs.set(id,p); return p;
@@ -8042,7 +8055,7 @@ function plFailed(id){
 function plLenCheck(){                                                                                // the length of the sound is not the song's (a cut, a wrong song): the next sound, when there is one
   const it=plCur(), c=pl.cands[pl.ci]; if(!it || !c || c.k==='preview' || pl.ci>=pl.cands.length-1) return;
   const want=plAudioOf(it).dur, d=plAudio.duration;
-  if(want>0 && isFinite(d) && d>0 && Math.abs(d-want)>Math.max(8,want*.15)) plTrouble(pl.loaded,'len');
+  if(want>45 && isFinite(d) && d>0 && Math.abs(d-want)>Math.max(8,want*.15)) plTrouble(pl.loaded,'len');          // (a length of 45 seconds or less is the length of a preview, not of the song (Apple Music says 30): it says nothing, or the whole song that was found would be given up for the preview it came from)
 }
 function plLoad(i, go, at){
   const id=pl.q[i], it=plItem(id);
@@ -8099,8 +8112,8 @@ function lpWarm(row){
   const L=state.lp; if(!L.v2 || !row) return;
   const id=row.dataset.lsGo, x=lpSeen.get(id); if(!x || x.pod || x.mode!=='stream' || lpWarmId===id) return;
   if(!(x.need || lpPromise(x) || lpUpgrade(x)) || L.rsDone.has(String(x.id))) return;          // (only a song that needs it, once)
-  lpWarmId=id;
-  lpResolve(x).then(r=>{ if(r && r.cands.length){ lpApplyResolve(x,null,r); L.rsDone.add(String(x.id)); } });
+  lpWarmId=id; const fr=x.rsRedo ? 'fresh' : undefined; x.rsRedo=false;
+  lpResolve(x,fr).then(r=>{ if(r && r.cands.length){ lpApplyResolve(x,null,r); L.rsDone.add(String(x.id)); } });
 }
 document.addEventListener('pointerover',e=>{ const b=e.target.closest && e.target.closest('.ls-main[data-ls-go]'); if(!b) return; clearTimeout(lpWarmT); lpWarmT=setTimeout(()=>lpWarm(b),180); },{passive:true});
 document.addEventListener('pointerout',()=>clearTimeout(lpWarmT),{passive:true});
@@ -8114,8 +8127,8 @@ function lpPreScan(){
     const id=row.dataset.lsGo; now.add(id);
     if(!lpPre.seen.has(id) || lpPre.busy>=2 || lpPre.done.has(id)) return;
     const x=lpSeen.get(id); if(!x || x.pod || x.mode!=='stream' || !lpUpgrade(x) || L.rsDone.has(String(x.id))) return;
-    lpPre.done.add(id); lpPre.busy++;
-    lpResolve(x).then(res=>{ if(res && res.cands.length){ lpApplyResolve(x,null,res); L.rsDone.add(String(x.id)); } }).catch(()=>{}).finally(()=>{ lpPre.busy--; });
+    lpPre.done.add(id); lpPre.busy++; const fr=x.rsRedo ? 'fresh' : undefined; x.rsRedo=false;
+    lpResolve(x,fr).then(res=>{ if(res && res.cands.length){ lpApplyResolve(x,null,res); L.rsDone.add(String(x.id)); } }).catch(()=>{}).finally(()=>{ lpPre.busy--; });
   });
   lpPre.seen=now;
 }
@@ -8129,28 +8142,29 @@ function plStop(){
 }
 function plToggle(){
   if(pl.i<0 || !plCur()) return;
-  if(!pl.loaded){ plLoad(pl.i,true,pl.want); return; }                                             // restored from the last visit: nothing was fetched until now
+  if(!pl.loaded){ plLoadUser(pl.i,true,pl.want); return; }                                         // restored from the last visit: nothing was fetched until now
   if(plAudio.paused){ const p=plAudio.play(); if(p && p.catch) p.catch(()=>{}); } else { pl.sleepAt=0; pl.sleepMin=0; plAudio.pause(); }
 }
 function plSkip(d){ if(!pl.loaded) return; const dur=plAudio.duration; plAudio.currentTime=Math.max(0, Math.min(isFinite(dur)&&dur>0?dur-1:1e9, (plAudio.currentTime||0)+d)); plTick(); }
 function plHistPush(){ if(pl.sn && pl.sn.fresh && pl.sn.from===pl.q[pl.i]) pl.hist=[]; pl.hist.push(pl.q[pl.i]); if(pl.hist.length>200) pl.hist.shift(); }          // the song that is left goes to the history (a shuffle that has played them all starts a new round here)
-function plNext(){ const k=plNextIdx(false); if(k<0) return; plSkipSignal(); if(k!==pl.i || pl.q.length===1) plHistPush(); plLoad(k,true); }
+function plLoadUser(i, go, at){ const it=plItem(pl.q[i]); if(it && plIsMusic(it)) lpRedo(it); return plLoad(i,go,at); }          // (a press of the reader: a song that was a preview is looked for again; the songs that follow by themselves keep what was asked before)
+function plNext(){ const k=plNextIdx(false); if(k<0) return; plSkipSignal(); if(k!==pl.i || pl.q.length===1) plHistPush(); plLoadUser(k,true); }
 function plSkipSignal(){                                                                              // the reader moved on: within ten seconds it counts against the song, after six tenths of it for the song
   const it=plCur(); if(!it || !plIsMusic(it) || !pl.loaded) return; const x=lpSeen.get(it.id.slice(7)), d=plAudio.duration, c=plAudio.currentTime||0;
   if(c<10) lpSignal(x,LP_SIG.skip); else if(d>0 && isFinite(d) && c/d>=.6) lpSignal(x,LP_SIG.most);
 }
 function plPrev(){
   if(pl.loaded && plAudio.currentTime>5){ plAudio.currentTime=0; return; }
-  if(plMode()==='shuffle' && pl.hist.length){ const k=pl.q.indexOf(pl.hist.pop()); if(k>=0){ plLoad(k,true); return; } }                 // (shuffled: the song that was before)
-  if(pl.i>0) plLoad(pl.i-1,true); else if(pl.loaded) plAudio.currentTime=0;
+  if(plMode()==='shuffle' && pl.hist.length){ const k=pl.q.indexOf(pl.hist.pop()); if(k>=0){ plLoadUser(k,true); return; } }                 // (shuffled: the song that was before)
+  if(pl.i>0) plLoadUser(pl.i-1,true); else if(pl.loaded) plAudio.currentTime=0;
 }
 function plSetRate(r){ pl.rate=r; plAudio.defaultPlaybackRate=r; plAudio.playbackRate=r; $('#plRate').textContent=r+'×'; plSave(); plSessionState(); if(plDlg.open) plSheet(); }
 function plPlay(id){
   if(!plItem(id)) return;
   const k=pl.q.indexOf(id);
   if(k>=0 && k===pl.i){ plToggle(); return; }
-  if(k>=0){ plLoad(k,true); return; }
-  pl.q.splice(pl.i+1,0,id); plLoad(pl.i+1,true);                                                    // "play this": next in the list, and now
+  if(k>=0){ plLoadUser(k,true); return; }
+  pl.q.splice(pl.i+1,0,id); plLoadUser(pl.i+1,true);                                                    // "play this": next in the list, and now
 }
 function plEnqueue(id){
   const it=plItem(id); if(!it) return;
@@ -8162,7 +8176,7 @@ function plSheet(){                                                             
   const it=plCur();
   if(it){
     const raw=it.content ? plPlain(it.content) : '', notes=(raw.length>40 ? raw : (it.summary||raw||'')).slice(0,900), more=raw.length>900 || !!it.content || !!httpUrl(it.url);
-    $('#plNow').innerHTML=`<div class="pl-hero">${String(it.image||'').startsWith('https://') ? `<img src="${esc(it.image)}" alt="" referrerpolicy="no-referrer">` : `<span class="pl-letter">${esc(String(plShow(it)).slice(0,1)||'♪')}</span>`}<div class="pl-hero-t"><b>${esc(it.title)}</b><span>${esc(plShow(it))}${it.date?' · '+esc(String(it.date).slice(0,10)):''}</span></div>${plIsMusic(it) ? `<button class="plp-ic plp-like" type="button" data-ls-like="${esc(it.id.slice(7))}" aria-pressed="${lpIsLiked(it.id.slice(7))}" title="${esc(t(lpIsLiked(it.id.slice(7))?'lsLiked':'lsLike'))}" aria-label="${esc(t(lpIsLiked(it.id.slice(7))?'lsLiked':'lsLike'))}">${ICON.heart}</button>` : ''}</div>`
+    $('#plNow').innerHTML=`<div class="pl-hero">${String(it.image||'').startsWith('https://') ? `<img src="${esc(it.image)}" alt="" referrerpolicy="no-referrer">` : `<span class="pl-letter">${esc(String(plShow(it)).slice(0,1)||'♪')}</span>`}<div class="pl-hero-t"><b>${esc(it.title)}</b><span>${esc(plShow(it))}${it.date?' · '+esc(String(it.date).slice(0,10)):''}</span>${(c=>c && plIsMusic(it) && state.lp.v2 && pl.loaded===it.id ? `<button class="ls-pv pl-srcb${c.k==='preview'?'':' ls-wh'}" type="button" data-pl-src="${esc(it.id.slice(7))}" title="${esc(t('lsmSrc'))}">${esc(lpSrcName(c.p||'')+' · '+t(c.k==='preview'?'lsPreviewS':'lsWholeS'))} ▾</button>` : '')(pl.cands[pl.ci])}</div>${plIsMusic(it) ? `<button class="plp-ic plp-like" type="button" data-ls-like="${esc(it.id.slice(7))}" aria-pressed="${lpIsLiked(it.id.slice(7))}" title="${esc(t(lpIsLiked(it.id.slice(7))?'lsLiked':'lsLike'))}" aria-label="${esc(t(lpIsLiked(it.id.slice(7))?'lsLiked':'lsLike'))}">${ICON.heart}</button>` : ''}</div>`
       + (notes ? `<p class="pl-notes">${esc(notes)}${notes.length>=900?'…':''}</p>` : '') + (more ? `<p><button class="btn" type="button" data-pl="notes">${esc(t('plNotes'))}</button></p>` : '');
   } else $('#plNow').innerHTML='';
   $('#plRates').innerHTML=PL_RATES.map(r=>`<button type="button" data-plrate="${r}" aria-pressed="${r===pl.rate}">${r}×</button>`).join('');
@@ -8264,6 +8278,15 @@ function plFold(on, byPage){
   plAudio.addEventListener('pause',()=>{ clearTimeout(pl.idleT); pl.idleT=setTimeout(()=>{ if(!plPlaying() && !pl.mini && plCur()) plFold(true,true); },PL_IDLE_MS); });
   plAudio.addEventListener('play',()=>clearTimeout(pl.idleT));
 })();
+function plSrcChanged(){                                                                              // which sounds to prefer was chosen: it counts at once, for the song in the bar and for the songs after it
+  const id=pl.q[pl.i], it=id ? plItem(id) : null, music=!!it && plIsMusic(it) && state.lp.v2;
+  if(plSet.src==='free'){ if(music && pl.loaded===id && pl.cands[pl.ci] && !PL_FREE.has(pl.cands[pl.ci].p) && pl.cands[pl.ci].p && plCands(it).length) plSwitch(id); return; }          // (only the free sounds: the song that plays a sound that is not free goes on with a free one, when it has one)
+  lpRedoAll();                                                                                          // (whole first, speed first: the songs that came back with a preview only are asked for again)
+  if(!music) return;
+  const c=pl.loaded===id ? pl.cands[pl.ci] : null;
+  if(c && c.k==='preview'){ const x=lpSeen.get(id.slice(7)); if(x) lpFindWhole(x); }                  // (a preview plays: a whole song is looked for now, and it takes over from the same place)
+  plWarmNext(); lpPreScan();
+}
 function plSeekInput(e){
   pl.drag=true; const it=plCur(), dur=pl.loaded && plAudio.duration>0 ? plAudio.duration : (it ? (plAudioOf(it).dur||0) : 0), f=e.target.value/1000;
   if(dur && pl.loaded) plAudio.currentTime=dur*f; else if(dur) pl.want=dur*f;
@@ -8275,7 +8298,8 @@ $('#plVol').addEventListener('input',e=>{ plAudio.volume=e.target.value/100; LS.
 plDlg.addEventListener('click',e=>{
   const p=e.target.closest('[data-plp]');
   if(p){ const k=p.dataset.plp; if(k==='collapse') plDlg.close(); else { const open=k==='set' ? $('#plSetSheet').hidden : false; $('#plSetSheet').hidden=!open; $('#plSetBtn').setAttribute('aria-expanded',String(open)); } return; }
-  const sr=e.target.closest('[data-plsrc]'); if(sr){ plSet.src=sr.dataset.plsrc; plSetSave(); plSheet(); return; }
+  const sr=e.target.closest('[data-plsrc]'); if(sr){ plSet.src=sr.dataset.plsrc; plSetSave(); plSrcChanged(); plSheet(); return; }
+  const sm=e.target.closest('[data-pl-src]'); if(sm){ const x=lpSeen.get(sm.dataset.plSrc); if(x){ lsMenu.dataset.busy=''; lsMenuOpen(x.id,'src'); if((x.cands||[]).filter(c=>c.audio).length<2) lpMoreSources(x); } return; }
   const sq=e.target.closest('[data-plq]'); if(sq){ plSet.q=sq.dataset.plq; plSetSave(); if(state.lp.rs) state.lp.rs.clear(); plSheet(); return; }          // (the sounds that were found are of the other quality: asked again when they are needed)
   if(e.target.closest('#plDataSw')){ plSet.data=!plSet.data; plSetSave(); plSheet(); return; }
   if(e.target.closest('#plLyrSw')){ plSet.lyr=!plSet.lyr; plSetSave(); plSheet(); return; }
@@ -8286,7 +8310,7 @@ plDlg.addEventListener('click',e=>{
   const r=e.target.closest('[data-plrate]'); if(r){ plSetRate(+r.dataset.plrate); return; }
   const s=e.target.closest('[data-plsleep]');
   if(s){ const m=+s.dataset.plsleep; pl.sleepMin=m; pl.sleepAt=m>0?Date.now()+m*60000:0; pl.sleepEnd=m<0; plSheet(); if(m) toast(t('plSleepSet',m)); return; }
-  const g=e.target.closest('[data-plgo]'); if(g){ const k=pl.q.indexOf(g.dataset.plgo); if(k>=0 && k!==pl.i) plLoad(k,true); else if(k===pl.i) plToggle(); return; }
+  const g=e.target.closest('[data-plgo]'); if(g){ const k=pl.q.indexOf(g.dataset.plgo); if(k>=0 && k!==pl.i) plLoadUser(k,true); else if(k===pl.i) plToggle(); return; }
   const x=e.target.closest('[data-plrm]'); if(x){ plRemove(x.dataset.plrm); if(!pl.q.length) plDlg.close(); return; }
 });
 /* the popup: the player itself (no page of its own). ⌄ folds it (the sound goes on), × closes the player (the sound stops, the bar goes, the list is kept), "clear" empties the list (and can be taken back).
@@ -10493,6 +10517,7 @@ function lpApplyResolve(x, it, r){                                              
   const whole=x.cands.find(c=>c.audio && c.k==='full'), any=whole || x.cands.find(c=>c.audio);
   x.audio=any ? any.audio : ''; x.preview=!whole; x.need=!x.audio; if(r.cands.length) x.rsExp=Date.now()+r.ttl*800;
   if(r.lyrics) x.lyrics=r.lyrics; else if(x.lyrics===undefined) x.lyrics=null;                      // (null: looked for and there are none)
+  if(!it) it=state.tmp.get('tmp:ls:'+x.id) || null;                                                 // (a question asked beforehand, at a hover or at a look, has no copy in its hands: the bar's copy of the song, when there is one, gets the answer too, or the song is played from what it knew before)
   if(it){ it.cands=x.cands; it.audio={...it.audio, url:x.audio}; it.need=x.need; it.preview=x.preview; it.rsExp=x.rsExp||0; it.lyrics=x.lyrics; }
 }
 function lpCleanGroup(g){
@@ -11173,7 +11198,7 @@ function listenGo(id, list){                                                    
     const ids=list.filter(i=>i.mode==='stream').map(listenTmp), k=ids.indexOf('tmp:ls:'+id), rest=ids.slice(k+1).filter(i=>!pl.q.includes(i));
     if(!x.pod){                                                                                      // a song: the list it is in becomes the list of the bar, from this song (as in a music app); "play next" is what puts a song in between
       if(!(pl.q.length===ids.length && ids.every((v,j)=>pl.q[j]===v))){ pl.q=ids.slice(0,LP_QMAX); plNewRound(); }
-      const at=pl.q.indexOf('tmp:ls:'+id); pl.closed=false; plLoad(at>=0 ? at : 0, true); return;
+      const at=pl.q.indexOf('tmp:ls:'+id); pl.closed=false; plLoadUser(at>=0 ? at : 0, true); return;
     }
     plPlay(ids[k]);
     if(rest.length && pl.i>=0){ pl.q.splice(pl.i+1,0,...rest); plSave(); plRender(); if(plDlg.open) plSheet(); }
@@ -11219,7 +11244,7 @@ const lpSrcName=p=>{ const k='srcN_'+p; return I18N[state.lang][k] ? t(k) : (p||
 function plSwitch(tid){ const k=pl.q.indexOf(tid); if(k<0) return; plLoad(k, plPlaying(), pl.loaded ? plAudio.currentTime : pl.want); }          // the song in the bar is played again from the sound now first, from where it was
 async function lpFindWhole(x){                                                                         // "find the whole song": a song that is a preview is looked for as a whole one; found: it is the whole one now (and plays on from where it was)
   toast(t('lsmFinding'));
-  const r=await lpResolve(x,true), tid='tmp:ls:'+x.id, it=state.tmp.get(tid);
+  const r=await lpResolve(x,'fresh'), tid='tmp:ls:'+x.id, it=state.tmp.get(tid);
   if(r) lpApplyResolve(x,it,r);
   if(!r || !r.cands.some(c=>c.k==='full')){ toast(t('lsmNoWhole'), x.url ? t('plOpenOrig') : undefined, x.url ? ()=>window.open(x.url,'_blank','noopener,noreferrer') : undefined); return; }
   document.querySelectorAll(`[data-ls-row="${CSS.escape(x.id)}"] .ls-pv:not(.ls-wh)`).forEach(e=>e.remove());

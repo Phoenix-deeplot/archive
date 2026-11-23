@@ -127,7 +127,8 @@ SEARCH_SONGS = [   # title, artist, dur, how it sounds: 'whole' (a whole sound),
     ('Search Alpha', 'Singer A', 200, 'whole'), ('Search Beta', 'Singer B', 210, 'preview'), ('Search Gamma', 'Singer C', 190, 'stub'), ('Search Delta', 'Singer A', 205, 'whole'),
     ('Search Epsilon', 'Singer G', 195, 'both'), ('Search Nothing', 'Singer D', 180, 'stub'), ('Moon River', 'Singer E', 170, 'whole'), ('Moonlight', 'Singer F', 160, 'preview'),
     ('Artist Song One', '测试歌手', 200, 'both'), ('Artist Song Two', '测试歌手', 210, 'preview'), ('Artist Song Three', '测试歌手', 190, 'whole'), ('Artist Song Four', '測試歌手', 205, 'preview'),
-    ('Broken Whole', 'Singer H', 200, 'brokenwhole')]
+    ('Broken Whole', 'Singer H', 200, 'brokenwhole'),
+                ('Whole Song One', 'Singer W', 30, 'both'), ('Whole Song Two', 'Singer W', 30, 'preview'), ('Whole Song Three', 'Singer W', 12, 'whole'), ('Whole Song Four', 'Singer W', 30, 'preview')]          # (the last four: a preview song says 30 seconds, as Apple Music does; the made-up whole sound is 12 seconds long)
 ARTIST = {'name': '测试歌手', 'cover': 'https://img.example/art.jpg', 'names': ['测试歌手', 'Test Singer', '測試歌手'], 'words': ('测试歌手', 'test singer', '測試歌手')}
 SRC_NAMES = {'bodian': '波点音乐', 'deezer': 'Deezer', 'audius': 'Audius', 'apple': 'Apple Music', 'netease': '网易云音乐'}
 
