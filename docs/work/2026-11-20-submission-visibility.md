@@ -1,6 +1,6 @@
 # 投稿通过后看得见、管得着（2026-11-20）
 
-状态：S1–S6 已在两个仓库的分支 `claude/submit-visibility` 上做完并测过（用户 11-20 说“开始”；S4 第 3 点“定时补跑”先不做），等用户测试后说“合并”。后台整体重设计和本机测试环境见 `2026-11-20-ops-backend-redesign.md`，“这次不做”里的几项也已记到那里。
+状态：**已合并（用户 11-23 说“订阅投稿的 bug 可以合并”；管理页的重设计 R0–R2 不在这次）**。S1–S6 在两个仓库的分支 `claude/submit-visibility` 上做完并测过（用户 11-20 说“开始”；S4 第 3 点“定时补跑”先不做）。后台整体重设计和本机测试环境见 `2026-11-20-ops-backend-redesign.md`，“这次不做”里的几项也已记到那里。
 
 背景：用户 11-20 提了四件事：投稿窗口里“申请进入栏目”没有栏目名；管理页里点了“通过”的 issue 一直是“处理中”；一本通过的书（《我是成龙》）前台和管理页都没有；通过的订阅源在栏目里找不到。查证见第 2 节“现状”。
 
@@ -111,12 +111,18 @@
 
 ### claude
 
-（等用户确认后开工）
+- S1：投稿窗口和“申请加入公共空间”窗口共用 `placementSlugs()`，读 `state.dirOps.modules` 这个 Map 的键（以前读 `m.slug`，值里没有这个字段，所以是五个空按钮、什么也送不出去）；没有运营数据时仍是默认五个。测试 `s_submit_sections`。
+- S2：`dirBuild` 放行“社区投稿”书架（`kind: post`）里的书籍卡片；“精选图书”页（`dirList` 的 `bkp` 分支）不放它们，所以只出现在“全部”、搜索、类型“书籍”里。测试 `s_dir_cards`。
+- S3：管理页卡片对批准后超过 5 分钟还没处理的申请写出提示，有“重试”和“看运行记录 ↗”（`docs/admin/admin.js`）。测试 `s_admin_retry`（假 GitHub，端口用 `E2E_FAKEGH_PORT`、`E2E_ADMIN_PORT`，别和本机测试环境的 8861 撞）。
+- S4：`submissions.yml` 里 `check` 每个 issue 一个并发组，`approve` / `reject` 仍在 `registry` 组。“定时补跑”没做（等你说要）。
+- S5：`sync_directory` 也为目录里自己生成的两个书架（读者的文章和书籍卡片、精选图书）建节目，公开、可推荐，这样它们的条目能在运营库里隐藏、设权重、指定栏目。上线后要在运营后台点一次“同步目录到运营库”。
+- S6：`aggregate.py` 写标签前把被 GBK 读乱的 UTF-8 还原（`norm_tags`），`devtools/fix_mojibake_tags.py` 列出并修登记表里已有的；线上数据本身的修复要等你把线上最新拉下来之后做。
 
 ### codex
 
 ## 5. 合并记录
 
-- 合并顺序：
-- 合并后的测试结果：
-- 删除的分支和 worktree：
+- 合并顺序：先把当时的 `master`（含音乐整首优先、Codex 的密码登录和文件同步）并进两个仓库的分支，再各自快进合并。页面只有 `run_all.ps1` 的测试清单冲突，两边都留；shelf-directory 没有冲突。
+- 合并后的测试结果：见合并时的汇报。
+- 删除的分支和 worktree：两个仓库的 `claude/submit-visibility` 和 `claude-submit-visibility`、`claude-submit-visibility-sd`。
+- 没有推送、没有部署。生效要：推送前先把线上最新拉下来（线上有机器人提交）；部署 my-archive（S1、S2）和 shelf-directory（S3 的 `admin.js`、S5 的 `opsapi.py`）；S4 要推送到 GitHub 才有效；S5 要点一次“同步目录到运营库”。
