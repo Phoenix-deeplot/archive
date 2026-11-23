@@ -1929,7 +1929,7 @@ body.has-player.pl-folded{--pl-h:0px}
 @media(max-width:640px){.today .hero-cover.kind-video .play.ro,.today .tc-thumb.kind-video .play.ro{right:6px;bottom:6px;width:28px;height:28px}.today .hero-cover.kind-video .play.ro .icon,.today .tc-thumb.kind-video .play.ro .icon{width:14px;height:14px}}
 .pl-hero{display:flex;gap:14px;align-items:center;margin:0 0 8px}
 .pl-hero img,.pl-hero .pl-letter{width:84px;height:84px;border-radius:12px;object-fit:cover;background:var(--rule);flex:none;display:grid;place-items:center}
-.pl-hero-t{min-width:0;display:grid;gap:3px}.pl-hero-t b{font-size:16px;line-height:1.35}.pl-hero-t span{color:var(--muted);font-size:13px}
+.pl-hero-t .pl-srcb{margin:0;justify-self:start;background:none;font:inherit;font-size:11px;line-height:1;cursor:pointer;vertical-align:baseline}.pl-hero-t{min-width:0;display:grid;gap:3px}.pl-hero-t b{font-size:16px;line-height:1.35}.pl-hero-t span{color:var(--muted);font-size:13px}
 .pl-notes{margin:6px 0 8px;font-size:14px;line-height:1.7;color:var(--muted);max-height:9.5em;overflow:auto;white-space:pre-line}
 .pl-dctl{display:flex;justify-content:center;align-items:center;gap:6px;margin:8px 0 2px}
 .pl-chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
@@ -2371,6 +2371,11 @@ body.dir-listen .ctl-box,body.dir-hot .ctl-box,body.dir-audio .ctl-box{display:n
 #authDlg #authSendCode{min-height:44px;margin:0 0 12px;padding-inline:12px;white-space:nowrap}
 #authDlg #authIntro{margin:4px 0 10px;line-height:1.55}
 #authDlg .auth-status{min-height:1.5em;margin:8px 0 0}
+#authDlg .auth-mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:8px 0 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2,rgba(127,127,127,.08))}
+#authDlg .auth-mode-switch button{min-height:38px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:inherit;cursor:pointer}
+#authDlg .auth-mode-switch button[aria-selected="true"]{background:var(--surface,#fff);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12);font-weight:700}
+#authDlg .auth-text-link{display:block;margin:2px 0 8px;padding:4px 0;border:0;background:transparent;color:var(--accent,var(--ink));font:inherit;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+#authDlg #authSendCode{align-self:end}
 #authDlg .dlg-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
 #authDlg .dlg-head h2{margin:0}
 #authDlg .dlg-foot{flex-wrap:wrap}
@@ -3114,6 +3119,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
       <div id="syncOn" hidden>
         <p class="sub-hint" id="syncState"></p>
         <p class="sub-hint" id="syncQuota"></p>
+        <p class="sub-hint" id="syncFileQuota"></p>
         <p class="sub-hint" data-i="syncAutomatic"></p>
         <div class="bk-actions"><button class="btn primary" type="button" id="syncNow" data-i="syncNow">立即同步</button></div>
       </div>
@@ -3172,15 +3178,20 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
     <div class="dlg-head"><h2 id="authTitle"></h2><button class="ibtn" type="button" id="authClose" aria-label="Close">×</button></div>
     <div class="dlg-body">
       <p class="sub-hint" id="authIntro"></p>
+      <div class="auth-mode-switch" id="authModeSwitch" role="tablist"><button type="button" id="authModeLogin" role="tab"></button><button type="button" id="authModeRegister" role="tab"></button></div>
       <div class="auth-email-row" id="authEmailRow"><div class="auth-field" id="authEmailField"><label for="authEmail" id="authEmailLabel"></label><input id="authEmail" type="email" inputmode="email" autocomplete="email" maxlength="254"></div><button class="btn" type="button" id="authSendCode"></button></div>
+      <div class="auth-field" id="authPasswordField"><label for="authPassword" id="authPasswordLabel"></label><input id="authPassword" type="password" autocomplete="current-password" minlength="8" maxlength="256"></div>
+      <div class="auth-field" id="authConfirmField" hidden><label for="authPasswordConfirm" id="authConfirmLabel"></label><input id="authPasswordConfirm" type="password" autocomplete="new-password" minlength="8" maxlength="256"></div>
       <div class="auth-code-row" id="authCodeField" hidden><div class="auth-field"><label for="authCode" id="authCodeLabel"></label><input id="authCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div></div>
       <div class="auth-field" id="authNicknameField" hidden><label for="authNickname" id="authNicknameLabel"></label><input id="authNickname" autocomplete="nickname" maxlength="32"></div>
-      <div class="auth-field" id="authInviteField"><label for="authInviteCode" id="authInviteLabel"></label><input id="authInviteCode" type="text" autocomplete="off" autocapitalize="characters" maxlength="40"></div>
+      <div class="auth-field" id="authInviteField" hidden><label for="authInviteCode" id="authInviteLabel"></label><input id="authInviteCode" type="text" autocomplete="off" autocapitalize="characters" maxlength="40"></div>
       <p class="sub-hint" id="authReferralNote" hidden></p>
+      <button class="auth-text-link" type="button" id="authForgotPassword"></button>
+      <button class="auth-text-link" type="button" id="authBackToLogin" hidden></button>
       <p class="sub-hint auth-status" id="authStatus" role="status" aria-live="polite"></p>
     </div>
     <div class="dlg-foot">
-      <button class="btn primary" type="button" id="authVerify"></button>
+      <button class="btn primary" type="button" id="authSubmit"></button>
       <button class="btn primary" type="button" id="authSaveNickname" hidden></button>
       <button class="btn danger" type="button" id="authLogout" hidden></button>
     </div>
@@ -3495,7 +3506,7 @@ const I18N = {
     syncHint:'登录后，书架、订阅、阅读进度和偏好会自动加密同步。新设备登录同一账号即可继续使用。',
     syncL1:'同步内容在传输和存储时加密；为支持登录后自动恢复，服务端会保存受账号密钥保护的同步密钥副本。',
     syncL2:'服务端需要在验证账号后恢复同步密钥，因此不能承诺服务器绝对无法读取同步内容。详情见隐私政策。',
-    syncL3:'免费空间很小（约 9 MB）。PDF 等大文件只同步书单，内容不同步：换到另一台设备后，这些文件要在原设备上用“备份与恢复”带过去。',
+    syncL3:'书架与小文本同步空间约 9 MB。配置文件存储后，PDF/EPUB 也会加密同步；单文件和账号空间上限以页面显示为准。',
     syncL4:'半年（180 天）不用，同步空间会被清掉。',
     syncStart:'登录后自动开启同步', syncHave:'跨设备使用', syncJoin:'登录并同步',
     syncNewHint:'登录同一账号即可在其他设备继续使用书架。',
@@ -3505,7 +3516,7 @@ const I18N = {
     syncOffAsk:'在这台设备上关闭同步？这里的内容不会被删除，同步空间里的数据也还在。', syncWipeAsk:'删除同步空间里的全部数据？这台设备和其它设备上的内容都不会被删除，但会停止同步。', syncWiped:'云端数据已删除。',
     syncBusyMsg:'正在同步…', syncDoneMsg:'同步完成。', syncBadCode:'同步码的格式不对：应该是 6 组、每组 4 个字母或数字。', syncNoVault:'没有找到这个同步码对应的同步空间，或者它已经过期。',
     syncErr:m=>`同步没有成功：${m}`, syncNoApi:'这个站点没有开通同步。', syncOffNow:'同步已关闭。', syncFullMsg:'同步空间已满：新加的文件只同步书单。',
-    syncNoFile:'这份文件只有书单记录，内容没有同步到这台设备（PDF 等大文件不在免费同步里）。请在原来的设备上打开，或用“备份与恢复”带过来。',
+    syncNoFile:'这台设备暂未恢复这份文件。可能是对象存储未配置、文件超出大小或空间上限，或同步失败；书架记录仍会保留。请查看同步状态，或在原设备重新同步。',
     syncCloud:'在同步空间', syncListOnly:'仅书单', syncStatBusy:'同步中…', syncStatOk:a=>`已同步 · ${a}`, syncStatErr:'同步出错', syncStatDetail:'详情',
     payTitle:'你觉得这个功能值得付费吗？', payText:'你已经用了一会儿了。目前同步是免费的，同步书单、链接、订阅和少量文本。我们在考虑：如果以后加上“大文件同步”（PDF 等，空间更大），你愿意付费使用吗？',
     payNote:'你的回答只会作为一个匿名计数发给同步服务，不含任何能认出你的信息，也不会再用来打扰你。', payYes:'愿意', payNo:'不愿意', payLater:'以后再问我', payThanks:'谢谢，已记下。',
@@ -3695,7 +3706,7 @@ const I18N = {
     syncHint:'After you sign in, your shelf, subscriptions, reading progress and preferences sync automatically in encrypted form. Sign in with the same account on another device to continue.',
     syncL1:'Sync data is encrypted in transit and at rest. To restore it after sign-in on another device, the service keeps an account-protected encrypted copy of the sync key.',
     syncL2:'The service must be able to restore the sync key after verifying your account, so it cannot promise that the server is unable to read synced content. See the privacy policy.',
-    syncL3:'The free space is small (about 9 MB). Large files such as PDFs sync only as a list entry, not their content: to have them on another device, take them over from the original with “Back up & restore”.',
+    syncL3:'The shelf and small-text sync space is about 9 MB. When file storage is configured, PDF/EPUB files are also encrypted and synced; check the page for the actual file and account limits.',
     syncL4:'The sync space is cleared after half a year (180 days) without use.',
     syncStart:'Sign in to turn on sync', syncHave:'Use sync on another device', syncJoin:'Sign in and sync',
     syncNewHint:'Sign in with the same account on another device to continue using your shelf.',
@@ -3705,7 +3716,7 @@ const I18N = {
     syncOffAsk:'Turn sync off on this device? Nothing here is deleted, and what is in the sync space stays.', syncWipeAsk:'Delete everything in the sync space? Nothing on this or other devices is deleted, but syncing stops.', syncWiped:'The cloud data is deleted.',
     syncBusyMsg:'Syncing…', syncDoneMsg:'Synced.', syncBadCode:'That is not a sync code: it should be 6 groups of 4 letters or digits.', syncNoVault:'No sync space was found for this code, or it has expired.',
     syncErr:m=>`Sync did not work: ${m}`, syncNoApi:'This site has no sync.', syncOffNow:'Sync is off.', syncFullMsg:'The sync space is full: files added from now on sync only as a list entry.',
-    syncNoFile:'This file is only a list entry here: its content was not synced to this device (large files such as PDFs are not part of the free sync). Open it on the device it came from, or bring it over with “Back up & restore”.',
+    syncNoFile:'This file has not been restored to this device. File storage may be unavailable, the file may exceed its size or account limit, or sync may have failed. The shelf entry remains; check sync status or sync it again from the original device.',
     syncCloud:'In the sync space', syncListOnly:'List only', syncStatBusy:'Syncing…', syncStatOk:a=>`Synced · ${a}`, syncStatErr:'Sync problem', syncStatDetail:'details',
     payTitle:'Is this worth paying for?', payText:'You have been here a while. Sync is free for now: your list, links, subscriptions and a little text. We are wondering: if “large-file sync” (PDFs and more, with more room) were added later, would you pay for it?',
     payNote:'Your answer goes to the sync service only as an anonymous count, with nothing that could identify you, and it is not used to pester you.', payYes:'Yes, I would', payNo:'No', payLater:'Ask me later', payThanks:'Thank you, noted.',
@@ -7782,7 +7793,8 @@ const CHANGELOG=[{v:'2026-10-22',
       '“今日听什么”能搜歌了：推荐页顶栏右边的放大镜，至少输入两个字，同时问好几个来源，每一首标明是“整首”还是“试听”。⋯ 菜单里多了“找整首”（试听的歌去找整首）和“换音源”（这首歌的每个音源列出来，点哪个就先用哪个）；没有声音地址的歌（比如抖音热歌榜）放的时候才去找声音，找到的地址过期了会自己再找，一首歌的声音全放不出来时也会再问一次。有歌词的歌，“正在播放”里列表旁边多一格“歌词”：当前这句高亮，点一句跳到那里（设置里可以关）。“为你推荐”现在会学你的口味：喜欢、听完、点“不想听这类”、很快切走都会记一笔（只记在这台设备上，30 天减半，“清除这台设备上的听歌记录”一键清掉），国内读者七成是国内的歌，每五首里有一首是没听过的歌手；第一次会问你爱听什么。原来只有 30 秒试听的歌，在国内会先去找整首（波点等来源），找不到才放试听；手机流量下放很大的整首（约 30 MB）不再弹窗，播放条上用小字写一句“手机流量 · 约 30 MB”。',
       '新增故事类播客：“今日听什么 → 播客”里，热门播客后面是故事的几张列表——悬疑怪谈、真实罪案、真实故事、历史野史、轻松段子、睡前故事，以及喜马拉雅、小宇宙、荔枝FM 的故事热门（各平台节目在 Apple 播客中国榜上的位置）；“推荐订阅”里多了一组“故事 · 悬疑 · 段子 · 睡前”，热榜那一组也多了抖音、头条、小红书、公众号、微信读书、起点、QQ 音乐、Apple 播客榜、36氪、雪球、豆瓣的榜单，公共目录也收了几个，带“故事”标签。“精选图书”里多了“有声书”：第 1 章在前、一章一章往后放、放完自动放下一章、“接着听”回到上次的章和秒、一章放不了不会跳过去；只收公版的书和电台自己的节目（《红楼梦》《西游记》《水浒传》《聊斋志异》，“民国往事”里的《金粉世家》《骆驼祥子》《啼笑因缘》《四世同堂》《民国风云史》《闲话上海滩》等，和 LibriVox 的经典与故事；LibriVox 的声音在国外，标“海外”）。各页的标题、标题下的开关和按钮统一了样子：标题不再一页大一页小。',
       '搜索按栏目分：页面最上面的搜索框左边多了个小标签，写着它搜什么（全站 / 音乐 / 播客 / 书籍 / 有声书 / 文章 / 视频 / 热榜 / 书架）；在“今日听什么”里直接在这个框里搜歌或搜播客节目，不再跳到全站搜索；书籍、文章、视频里搜不到时旁边有“在全站搜 ›”。搜到歌手时，结果最上面是歌手卡（播放全部、存为歌单），下面是各个来源合在一起的热门歌曲和相关歌单，邓紫棋、G.E.M.、鄧紫棋认作同一个人；每首歌的小字里写着它能从哪些来源听到（波点、网易云、Deezer 试听……）。点歌更快了：鼠标放在一行上就先去找它的声音，开始播放时会提前找接下来两首的声音。“今日听什么”里的搜索放大镜去掉了，只用最上面的搜索框；点一下空的搜索框，它下面就列出搜索记录。繁体和简体写的同一首歌（告白气球 / 告白氣球）合成一首。播放设置里选“速度优先”时，VIP 歌曲也会放整首，不再退到 30 秒试听。发现世界的列表现在默认按“综合”排：热度和点赞乘上随时间的衰减（视频 2 天、文章 7 天、音频 30 天减半），最近两天的内容排在最前，订阅的节目更靠前，同一个节目连着最多两条，新的内容带一个小标“新”。精选文章、看什么、全部三页多了“今天 / 本周 / 本月 / 全部”，选定范围里不足 12 条会自动补上更早的并写明；一页的最新内容已经超过两天，会写“内容最近更新于……”。语言筛选的按钮加了地球图标，点一下会说“内容语言：中文”。',
-      '订阅发现中心：推荐订阅页最上面是四个公开的订阅源合集（awesome-rss-feeds、中文独立博客、Kagi Small Web、RSSHub 内置路由），每个只收最火的 300 个（先看订阅人数，没有就看网站流量，再看最近有没有更新；去了重复的，读过确认能用）；先列最火的 10 个，点“更多”看全部，可以按分类看。每个订阅源有封面小图和“预览”：订阅前先看它最近的内容。顶部搜索框搜到的订阅源（只显示最火的 5 个）和“添加 → 订阅”里直接输入的名字，也能从这里找到。推荐订阅里新增“图集”：风景与太空、摄影、艺术与设计、海报与平面设计、历史影像、游戏概念与数字绘画、屏幕壁纸、人像与时尚。'],
+      '订阅发现中心：推荐订阅页最上面是四个公开的订阅源合集（awesome-rss-feeds、中文独立博客、Kagi Small Web、RSSHub 内置路由），每个只收最火的 300 个（先看订阅人数，没有就看网站流量，再看最近有没有更新；去了重复的，读过确认能用）；先列最火的 10 个，点“更多”看全部，可以按分类看。每个订阅源有封面小图和“预览”：订阅前先看它最近的内容。顶部搜索框搜到的订阅源（只显示最火的 5 个）和“添加 → 订阅”里直接输入的名字，也能从这里找到。推荐订阅里新增“图集”：风景与太空、摄影、艺术与设计、海报与平面设计、历史影像、游戏概念与数字绘画、屏幕壁纸、人像与时尚。',
+      '音乐真正做到“整首优先”：只有 30 秒试听的歌（Apple Music、Deezer 的），不管在国内还是国外，点一下都会先自动去找整首，找不到才放试听。再点一遍、按上一首 / 下一首，或在播放器设置里点“整首优先”，会再找一次：正在放试听的歌马上换成整首（从同一个位置接上），后面的歌也一样。“正在播放”页歌名下多了来源标签（比如“波点音乐 · 整首”），点开就是这首歌的音源列表。'],
   en:['New: “Back up & restore”: export the files, collections, subscriptions and reading places you added into one file, and restore it when you change device or fear a loss.',
       'Subscribed and saved links can now be read in the page: when a feed carries the full text it is shown at once; otherwise, and for any article link you paste and for the articles of the public directory, the original page is read and shown here and kept in your browser. Pages that need a login or do not let programs read them still open the original site (the card says “Original only”).',
       'New in the reading settings: “Download as a web page (HTML)” and “Print / save as PDF”.',
@@ -7828,7 +7840,8 @@ const CHANGELOG=[{v:'2026-10-22',
       'What to listen to today can search: the magnifier at the right end of the bar of the music side, two letters at least; several sources are asked at once and each song says “Full” or “Preview”. The “⋯” menu has “Find the full song” (for a preview) and “Change source” (every source of the song is listed, the one you tap comes first); a song with no sound yet (the Douyin chart, for one) gets its sound when it is played, an address that has run out is looked for again by itself, and when every sound of a song fails the service is asked once more. A song with lyrics has a “Lyrics” tab beside the list in “Now playing”: the line that is sung is lit, a tap on a line goes there (a switch in the settings turns it off). “For you” learns your taste now: a like, a song heard to the end, “not this kind” and a quick skip each count (kept on this device only, half the weight after 30 days, and “clear the records of this device” clears it); a reader in China gets seven in ten Chinese songs, and every fifth song is an artist you have not heard; the first time you are asked what you like. In China a song that used to have only a 30-second preview is first looked for as a whole song (Bodian and the others) and the preview plays only when none is found; on mobile data a very big whole song (about 30 MB) no longer asks, the bar says “Mobile data · about 30 MB” in small letters.',
       'Story podcasts: under “What to listen to today → Podcasts”, after the top list there are lists of stories — mystery, true crime, true stories, history tales, funny talk, bedtime stories — and the hot stories of Ximalaya, Xiaoyuzhou and Lizhi FM (where the shows of each platform stand on Apple Podcasts’ China chart); “Recommended subscriptions” has a group “Stories · mystery · funny talk · bedtime” and its hot-lists group has the charts of Douyin, Toutiao, Xiaohongshu, WeChat articles, WeRead, Qidian, QQ Music, Apple Podcasts, 36Kr, Xueqiu and Douban, and the public directory took in a few, tagged “故事”. “Picked books” has “Audiobooks”: the first chapter first, chapter after chapter, the next one by itself, “Carry on” goes back to the chapter and the second you left, and a chapter that does not play is not skipped; only public-domain books and a broadcaster’s own programmes (Dream of the Red Chamber, Journey to the West, Water Margin, Strange Tales from a Chinese Studio, and LibriVox’s classics and stories; LibriVox’s sounds are abroad, marked “Overseas”).',
       'Search by section: the search box at the top has a small label that says what it searches (whole site / music / podcasts / books / audiobooks / articles / videos / hot lists / my shelf); on “What to listen to today” it searches songs or podcast shows right there, no longer jumping to a whole-site search; in books, articles and videos a “Search the whole site ›” is next to the words. When the words name an artist the top of the results is an artist card (play all, save as a play list), then the top songs of all the sources and the related play lists, and 邓紫棋, G.E.M. and 鄧紫棋 are one artist; each song says in small letters which sources it can be heard from (Bodian, NetEase, Deezer preview …). Playing is quicker: a pointer resting on a row looks for its sound beforehand, and when a song begins the sounds of the next two are looked for. The search magnifier on “What to listen to today” is gone: the box at the top is the one way in, and a click in the empty box lists what was searched before. The same song written in traditional and in simplified characters (告白气球 / 告白氣球) is one song. With “Fastest first” in the player settings a VIP song is still played whole instead of falling back to the 30-second preview. The lists of the discover world are ordered “Hot & new” at first: heat and likes against a half-life (a video 2 days, an article 7, a sound 30), what is of the last two days first, the programs you follow before the others, one program at most twice in a row, and a small “New” on what is new. The articles, the videos and the whole list have “Today / This week / This month / All”: a span with fewer than 12 is widened and says so, and a page whose newest thing is more than two days old says when it was last updated. The language button has a globe, and a press says “Content language: …”.',
-      'Discovery hubs: the recommended-sources page now starts with four public collections of feeds (awesome-rss-feeds, Chinese independent blogs, Kagi Small Web, RSSHub’s built-in routes). Each keeps only its hottest 300 (by subscribers, else site traffic, else how recently it was updated; no repeats; each one was read to check that it works); the hottest 10 are listed, “More” shows all of them, by category. Every source has a small cover and a “Preview” that shows its latest items before you subscribe. The feeds found by the search box at the top (the hottest 5 only) and by a name typed into Add → Subscribe come from the same pool. New picture groups in the recommended sources: landscapes & space, photography, art & design, posters & graphic design, historical images, concept art & digital painting, wallpapers, portraits & fashion.']}];
+      'Discovery hubs: the recommended-sources page now starts with four public collections of feeds (awesome-rss-feeds, Chinese independent blogs, Kagi Small Web, RSSHub’s built-in routes). Each keeps only its hottest 300 (by subscribers, else site traffic, else how recently it was updated; no repeats; each one was read to check that it works); the hottest 10 are listed, “More” shows all of them, by category. Every source has a small cover and a “Preview” that shows its latest items before you subscribe. The feeds found by the search box at the top (the hottest 5 only) and by a name typed into Add → Subscribe come from the same pool. New picture groups in the recommended sources: landscapes & space, photography, art & design, posters & graphic design, historical images, concept art & digital painting, wallpapers, portraits & fashion.',
+      'Music plays whole songs first, as the setting says: a song that has only a 30-second preview (Apple Music, Deezer) is looked for as a whole song when it is played, for every reader, and the preview is played only when none is found. Playing it again, “previous” / “next”, or choosing “Whole first” in the player settings looks again: a preview that plays is replaced by the whole song at once, from the same place, and the songs after it are whole too. The “now playing” page shows the source under the title (for example “Bodian · Full”); tap it for the list of sources of the song.']}];
 const guideItem = () => state.items.find(x=>(x.source==='static'||x.source==='server') && /(^|\/)notes\/guide\/index\.html$/.test(x.id));
 const canAsk=()=>!!state.dirCfg && !LS.get('dirIntroOff',0) && !state.dPickT.size;               // the question "what do you feel like reading?" is for somebody who has not answered it, where the site has a public space
 function introStep(n, ask){                                                                  // which buttons go with which step of the window
@@ -7895,8 +7908,20 @@ const fmtDur=s=>{ s=Math.max(0,Math.floor(+s||0)); const h=Math.floor(s/3600), m
 function plAudioOf(it){ return it && it.type==='link' && it.audio && (httpUrl(it.audio.url) || it.need) ? it.audio : null; }          // (a song that has no sound yet is in the list all the same: its sound is found when it is its turn)
 const plStale=it=>!!it && it.rsExp>0 && Date.now()>it.rsExp;
 const lpAsked=x=>x.rsAsked===true || state.lp.rsDone.has(String(x.id).replace(/^tmp:ls:/,''));          // (the service was asked for this song: by this object, or earlier by another one of the same song, in a search for instance)
-const lpUpgrade=x=>!!x && !x.pod && !lpAsked(x) && !x.need && x.preview===true && plSet.src!=='free' && state.lp.v2 && lpRegionPref()==='cn' && !(Array.isArray(x.cands) && x.cands.some(c=>c.audio && c.k==='full'));          // (a song that has only a 30-second preview, for a reader in China: a whole song is looked for first (Bodian and the others), the preview is played when none is found; a reader abroad has "find the full song" in the menu)
+const lpUpgrade=x=>!!x && !x.pod && !lpAsked(x) && !x.need && x.preview===true && plSet.src!=='free' && state.lp.v2 && !(Array.isArray(x.cands) && x.cands.some(c=>c.audio && c.k==='full'));          // (a song that has only a 30-second preview: a whole song is looked for first (Bodian and the others), in every region; the preview is played when none is found)
 const lpPromise=x=>!!x && !lpAsked(x) && plSet.src!=='free' && Array.isArray(x.cands) && x.cands.some(c=>c.rs && c.k==='full' && (c.net==='any' || c.net===(lpRegionPref()==='cn' ? 'cn' : 'global'))) && !x.cands.some(c=>c.audio && c.k==='full');          // (a source of the reader's side says it has the whole song, but gave no address: it is asked for before the preview that is at hand is played)                                          // (the address of a sound that was found has run out)
+function lpRedo(o){                                                                                    // the reader asks for a song again (a tap, play again, previous / next): a song that is still only a preview is looked for afresh (the answer that was kept said "none"), not once for good
+  if(!o || o.pod) return; const k=String(o.id).replace(/^tmp:ls:/,''), x=lpSeen.get(k), it=state.tmp.get('tmp:ls:'+k);
+  if(!((x && x.preview===true) || (it && it.preview===true))) return;
+  const was=state.lp.rsDone.has(k) || !!(x && x.rsAsked===true) || !!(it && it.rsAsked===true);                // (asked before: the new question is afresh; a song that was never asked is asked as for the first time)
+  state.lp.rsDone.delete(k); lpPre.done.delete(k);
+  [x,it].forEach(z=>{ if(z){ z.rsAsked=false; z.rsTried=false; z.rsRetry=false; z.rsRedo=was; } });
+}
+function lpRedoAll(){                                                                                   // "whole first" (or a source) was chosen: every song that came back without a whole one is looked for again, when it is its turn
+  const done=state.lp.rsDone, f=z=>{ if(z && !z.pod && z.preview===true){ z.rsRedo=z.rsAsked===true || done.has(String(z.id).replace(/^tmp:ls:/,'')); z.rsAsked=false; z.rsTried=false; z.rsRetry=false; } };
+  lpSeen.forEach(f); state.tmp.forEach((z,k)=>{ if(String(k).startsWith('tmp:ls:')) f(z); });
+  done.clear(); lpPre.done.clear();
+}
 const plFind=id=>state.items.find(x=>x.id===id) || state.tmp.get(id) || null;                        // (an episode of the shelf, or one that is only being played: a recommended podcast, a card of the directory)
 const plItem=id=>{ const it=plFind(id); return plAudioOf(it) ? it : null; };
 const plCur=()=>pl.i>=0 ? plItem(pl.q[pl.i]) : null;
@@ -7987,7 +8012,7 @@ function plTrouble(id, why){                                                    
      && (it0.cands||[]).some(c=>c.rs && c.k==='full' && !c.audio && (c.net==='any' || c.net===(lpRegionPref()==='cn' ? 'cn' : 'global')))){          // (a whole sound at hand is gone, only previews are left, and a source of the reader's side has promised another whole song with no address yet: it is asked for before a preview is taken)
     const at=plAudio.currentTime>3 ? plAudio.currentTime : pl.want, go=pl.go; pl.loaded=''; plAudio.pause(); plFinding(pl.q.indexOf(id), go, at, true); return;
   }
-  if(pl.ci<pl.cands.length-1){ if(plAudio.currentTime>3) pl.want=plAudio.currentTime; pl.ci++; plStart(pl.go); return; }
+  if(pl.ci<pl.cands.length-1){ if(plAudio.currentTime>3) pl.want=plAudio.currentTime; pl.ci++; plStart(pl.go); if(plDlg.open) plSheet(); return; }
   if(why==='stall'){ toast(t('plSlow')); return; }
   const rk=id+'#'+pl.ci;
   if(why==='error' && !plRetried.has(rk)){ plRetried.add(rk); const go=pl.go, at=plAudio.currentTime>3 ? plAudio.currentTime : pl.want; pl.want=at; setTimeout(()=>{ if(pl.loaded===id) plStart(go); },900); return; }          // (a dropped connection or a server that was busy is not a sound that is gone: one more try of the same sound)
@@ -8007,6 +8032,7 @@ function plResolve(id, force){                                                  
   const it=plItem(id), x=lpSeen.get(String(id).slice(7)); if(!it || !x || !state.lp.v2) return Promise.resolve(false);
   if(plRs.has(id)) return plRs.get(id);
   const promised=lpPromise(it) || lpUpgrade(it);                                                      // (a whole song was promised: a source of the reader's side says it has it)
+  if(it.rsRedo || x.rsRedo){ force=force||'fresh'; it.rsRedo=false; x.rsRedo=false; }                   // (the reader asked again: a new question, not the answer that was kept)
   it.rsAsked=true; x.rsAsked=true; state.lp.rsDone.add(String(x.id));                                                                  // (asked for once: a promise that came to nothing is not asked for again at every play)
   const p=lpResolve(x,force).then(r=>{ if(!r) return false; lpApplyResolve(x,it,r); if(promised && !r.cands.some(c=>c.k==='full')){ it.rsMissed=true; x.rsMissed=true; } return r.cands.length>0; }).finally(()=>plRs.delete(id));
   plRs.set(id,p); return p;
@@ -8042,7 +8068,7 @@ function plFailed(id){
 function plLenCheck(){                                                                                // the length of the sound is not the song's (a cut, a wrong song): the next sound, when there is one
   const it=plCur(), c=pl.cands[pl.ci]; if(!it || !c || c.k==='preview' || pl.ci>=pl.cands.length-1) return;
   const want=plAudioOf(it).dur, d=plAudio.duration;
-  if(want>0 && isFinite(d) && d>0 && Math.abs(d-want)>Math.max(8,want*.15)) plTrouble(pl.loaded,'len');
+  if(want>45 && isFinite(d) && d>0 && Math.abs(d-want)>Math.max(8,want*.15)) plTrouble(pl.loaded,'len');          // (a length of 45 seconds or less is the length of a preview, not of the song (Apple Music says 30): it says nothing, or the whole song that was found would be given up for the preview it came from)
 }
 function plLoad(i, go, at){
   const id=pl.q[i], it=plItem(id);
@@ -8099,8 +8125,8 @@ function lpWarm(row){
   const L=state.lp; if(!L.v2 || !row) return;
   const id=row.dataset.lsGo, x=lpSeen.get(id); if(!x || x.pod || x.mode!=='stream' || lpWarmId===id) return;
   if(!(x.need || lpPromise(x) || lpUpgrade(x)) || L.rsDone.has(String(x.id))) return;          // (only a song that needs it, once)
-  lpWarmId=id;
-  lpResolve(x).then(r=>{ if(r && r.cands.length){ lpApplyResolve(x,null,r); L.rsDone.add(String(x.id)); } });
+  lpWarmId=id; const fr=x.rsRedo ? 'fresh' : undefined; x.rsRedo=false;
+  lpResolve(x,fr).then(r=>{ if(r && r.cands.length){ lpApplyResolve(x,null,r); L.rsDone.add(String(x.id)); } });
 }
 document.addEventListener('pointerover',e=>{ const b=e.target.closest && e.target.closest('.ls-main[data-ls-go]'); if(!b) return; clearTimeout(lpWarmT); lpWarmT=setTimeout(()=>lpWarm(b),180); },{passive:true});
 document.addEventListener('pointerout',()=>clearTimeout(lpWarmT),{passive:true});
@@ -8114,8 +8140,8 @@ function lpPreScan(){
     const id=row.dataset.lsGo; now.add(id);
     if(!lpPre.seen.has(id) || lpPre.busy>=2 || lpPre.done.has(id)) return;
     const x=lpSeen.get(id); if(!x || x.pod || x.mode!=='stream' || !lpUpgrade(x) || L.rsDone.has(String(x.id))) return;
-    lpPre.done.add(id); lpPre.busy++;
-    lpResolve(x).then(res=>{ if(res && res.cands.length){ lpApplyResolve(x,null,res); L.rsDone.add(String(x.id)); } }).catch(()=>{}).finally(()=>{ lpPre.busy--; });
+    lpPre.done.add(id); lpPre.busy++; const fr=x.rsRedo ? 'fresh' : undefined; x.rsRedo=false;
+    lpResolve(x,fr).then(res=>{ if(res && res.cands.length){ lpApplyResolve(x,null,res); L.rsDone.add(String(x.id)); } }).catch(()=>{}).finally(()=>{ lpPre.busy--; });
   });
   lpPre.seen=now;
 }
@@ -8129,28 +8155,29 @@ function plStop(){
 }
 function plToggle(){
   if(pl.i<0 || !plCur()) return;
-  if(!pl.loaded){ plLoad(pl.i,true,pl.want); return; }                                             // restored from the last visit: nothing was fetched until now
+  if(!pl.loaded){ plLoadUser(pl.i,true,pl.want); return; }                                         // restored from the last visit: nothing was fetched until now
   if(plAudio.paused){ const p=plAudio.play(); if(p && p.catch) p.catch(()=>{}); } else { pl.sleepAt=0; pl.sleepMin=0; plAudio.pause(); }
 }
 function plSkip(d){ if(!pl.loaded) return; const dur=plAudio.duration; plAudio.currentTime=Math.max(0, Math.min(isFinite(dur)&&dur>0?dur-1:1e9, (plAudio.currentTime||0)+d)); plTick(); }
 function plHistPush(){ if(pl.sn && pl.sn.fresh && pl.sn.from===pl.q[pl.i]) pl.hist=[]; pl.hist.push(pl.q[pl.i]); if(pl.hist.length>200) pl.hist.shift(); }          // the song that is left goes to the history (a shuffle that has played them all starts a new round here)
-function plNext(){ const k=plNextIdx(false); if(k<0) return; plSkipSignal(); if(k!==pl.i || pl.q.length===1) plHistPush(); plLoad(k,true); }
+function plLoadUser(i, go, at){ const it=plItem(pl.q[i]); if(it && plIsMusic(it)) lpRedo(it); return plLoad(i,go,at); }          // (a press of the reader: a song that was a preview is looked for again; the songs that follow by themselves keep what was asked before)
+function plNext(){ const k=plNextIdx(false); if(k<0) return; plSkipSignal(); if(k!==pl.i || pl.q.length===1) plHistPush(); plLoadUser(k,true); }
 function plSkipSignal(){                                                                              // the reader moved on: within ten seconds it counts against the song, after six tenths of it for the song
   const it=plCur(); if(!it || !plIsMusic(it) || !pl.loaded) return; const x=lpSeen.get(it.id.slice(7)), d=plAudio.duration, c=plAudio.currentTime||0;
   if(c<10) lpSignal(x,LP_SIG.skip); else if(d>0 && isFinite(d) && c/d>=.6) lpSignal(x,LP_SIG.most);
 }
 function plPrev(){
   if(pl.loaded && plAudio.currentTime>5){ plAudio.currentTime=0; return; }
-  if(plMode()==='shuffle' && pl.hist.length){ const k=pl.q.indexOf(pl.hist.pop()); if(k>=0){ plLoad(k,true); return; } }                 // (shuffled: the song that was before)
-  if(pl.i>0) plLoad(pl.i-1,true); else if(pl.loaded) plAudio.currentTime=0;
+  if(plMode()==='shuffle' && pl.hist.length){ const k=pl.q.indexOf(pl.hist.pop()); if(k>=0){ plLoadUser(k,true); return; } }                 // (shuffled: the song that was before)
+  if(pl.i>0) plLoadUser(pl.i-1,true); else if(pl.loaded) plAudio.currentTime=0;
 }
 function plSetRate(r){ pl.rate=r; plAudio.defaultPlaybackRate=r; plAudio.playbackRate=r; $('#plRate').textContent=r+'×'; plSave(); plSessionState(); if(plDlg.open) plSheet(); }
 function plPlay(id){
   if(!plItem(id)) return;
   const k=pl.q.indexOf(id);
   if(k>=0 && k===pl.i){ plToggle(); return; }
-  if(k>=0){ plLoad(k,true); return; }
-  pl.q.splice(pl.i+1,0,id); plLoad(pl.i+1,true);                                                    // "play this": next in the list, and now
+  if(k>=0){ plLoadUser(k,true); return; }
+  pl.q.splice(pl.i+1,0,id); plLoadUser(pl.i+1,true);                                                    // "play this": next in the list, and now
 }
 function plEnqueue(id){
   const it=plItem(id); if(!it) return;
@@ -8162,7 +8189,7 @@ function plSheet(){                                                             
   const it=plCur();
   if(it){
     const raw=it.content ? plPlain(it.content) : '', notes=(raw.length>40 ? raw : (it.summary||raw||'')).slice(0,900), more=raw.length>900 || !!it.content || !!httpUrl(it.url);
-    $('#plNow').innerHTML=`<div class="pl-hero">${String(it.image||'').startsWith('https://') ? `<img src="${esc(it.image)}" alt="" referrerpolicy="no-referrer">` : `<span class="pl-letter">${esc(String(plShow(it)).slice(0,1)||'♪')}</span>`}<div class="pl-hero-t"><b>${esc(it.title)}</b><span>${esc(plShow(it))}${it.date?' · '+esc(String(it.date).slice(0,10)):''}</span></div>${plIsMusic(it) ? `<button class="plp-ic plp-like" type="button" data-ls-like="${esc(it.id.slice(7))}" aria-pressed="${lpIsLiked(it.id.slice(7))}" title="${esc(t(lpIsLiked(it.id.slice(7))?'lsLiked':'lsLike'))}" aria-label="${esc(t(lpIsLiked(it.id.slice(7))?'lsLiked':'lsLike'))}">${ICON.heart}</button>` : ''}</div>`
+    $('#plNow').innerHTML=`<div class="pl-hero">${String(it.image||'').startsWith('https://') ? `<img src="${esc(it.image)}" alt="" referrerpolicy="no-referrer">` : `<span class="pl-letter">${esc(String(plShow(it)).slice(0,1)||'♪')}</span>`}<div class="pl-hero-t"><b>${esc(it.title)}</b><span>${esc(plShow(it))}${it.date?' · '+esc(String(it.date).slice(0,10)):''}</span>${(c=>c && plIsMusic(it) && state.lp.v2 && pl.loaded===it.id ? `<button class="ls-pv pl-srcb${c.k==='preview'?'':' ls-wh'}" type="button" data-pl-src="${esc(it.id.slice(7))}" title="${esc(t('lsmSrc'))}">${esc(lpSrcName(c.p||'')+' · '+t(c.k==='preview'?'lsPreviewS':'lsWholeS'))} ▾</button>` : '')(pl.cands[pl.ci])}</div>${plIsMusic(it) ? `<button class="plp-ic plp-like" type="button" data-ls-like="${esc(it.id.slice(7))}" aria-pressed="${lpIsLiked(it.id.slice(7))}" title="${esc(t(lpIsLiked(it.id.slice(7))?'lsLiked':'lsLike'))}" aria-label="${esc(t(lpIsLiked(it.id.slice(7))?'lsLiked':'lsLike'))}">${ICON.heart}</button>` : ''}</div>`
       + (notes ? `<p class="pl-notes">${esc(notes)}${notes.length>=900?'…':''}</p>` : '') + (more ? `<p><button class="btn" type="button" data-pl="notes">${esc(t('plNotes'))}</button></p>` : '');
   } else $('#plNow').innerHTML='';
   $('#plRates').innerHTML=PL_RATES.map(r=>`<button type="button" data-plrate="${r}" aria-pressed="${r===pl.rate}">${r}×</button>`).join('');
@@ -8264,6 +8291,15 @@ function plFold(on, byPage){
   plAudio.addEventListener('pause',()=>{ clearTimeout(pl.idleT); pl.idleT=setTimeout(()=>{ if(!plPlaying() && !pl.mini && plCur()) plFold(true,true); },PL_IDLE_MS); });
   plAudio.addEventListener('play',()=>clearTimeout(pl.idleT));
 })();
+function plSrcChanged(){                                                                              // which sounds to prefer was chosen: it counts at once, for the song in the bar and for the songs after it
+  const id=pl.q[pl.i], it=id ? plItem(id) : null, music=!!it && plIsMusic(it) && state.lp.v2;
+  if(plSet.src==='free'){ if(music && pl.loaded===id && pl.cands[pl.ci] && !PL_FREE.has(pl.cands[pl.ci].p) && pl.cands[pl.ci].p && plCands(it).length) plSwitch(id); return; }          // (only the free sounds: the song that plays a sound that is not free goes on with a free one, when it has one)
+  lpRedoAll();                                                                                          // (whole first, speed first: the songs that came back with a preview only are asked for again)
+  if(!music) return;
+  const c=pl.loaded===id ? pl.cands[pl.ci] : null;
+  if(c && c.k==='preview'){ const x=lpSeen.get(id.slice(7)); if(x) lpFindWhole(x); }                  // (a preview plays: a whole song is looked for now, and it takes over from the same place)
+  plWarmNext(); lpPreScan();
+}
 function plSeekInput(e){
   pl.drag=true; const it=plCur(), dur=pl.loaded && plAudio.duration>0 ? plAudio.duration : (it ? (plAudioOf(it).dur||0) : 0), f=e.target.value/1000;
   if(dur && pl.loaded) plAudio.currentTime=dur*f; else if(dur) pl.want=dur*f;
@@ -8275,7 +8311,8 @@ $('#plVol').addEventListener('input',e=>{ plAudio.volume=e.target.value/100; LS.
 plDlg.addEventListener('click',e=>{
   const p=e.target.closest('[data-plp]');
   if(p){ const k=p.dataset.plp; if(k==='collapse') plDlg.close(); else { const open=k==='set' ? $('#plSetSheet').hidden : false; $('#plSetSheet').hidden=!open; $('#plSetBtn').setAttribute('aria-expanded',String(open)); } return; }
-  const sr=e.target.closest('[data-plsrc]'); if(sr){ plSet.src=sr.dataset.plsrc; plSetSave(); plSheet(); return; }
+  const sr=e.target.closest('[data-plsrc]'); if(sr){ plSet.src=sr.dataset.plsrc; plSetSave(); plSrcChanged(); plSheet(); return; }
+  const sm=e.target.closest('[data-pl-src]'); if(sm){ const x=lpSeen.get(sm.dataset.plSrc); if(x){ lsMenu.dataset.busy=''; lsMenuOpen(x.id,'src'); if((x.cands||[]).filter(c=>c.audio).length<2) lpMoreSources(x); } return; }
   const sq=e.target.closest('[data-plq]'); if(sq){ plSet.q=sq.dataset.plq; plSetSave(); if(state.lp.rs) state.lp.rs.clear(); plSheet(); return; }          // (the sounds that were found are of the other quality: asked again when they are needed)
   if(e.target.closest('#plDataSw')){ plSet.data=!plSet.data; plSetSave(); plSheet(); return; }
   if(e.target.closest('#plLyrSw')){ plSet.lyr=!plSet.lyr; plSetSave(); plSheet(); return; }
@@ -8286,7 +8323,7 @@ plDlg.addEventListener('click',e=>{
   const r=e.target.closest('[data-plrate]'); if(r){ plSetRate(+r.dataset.plrate); return; }
   const s=e.target.closest('[data-plsleep]');
   if(s){ const m=+s.dataset.plsleep; pl.sleepMin=m; pl.sleepAt=m>0?Date.now()+m*60000:0; pl.sleepEnd=m<0; plSheet(); if(m) toast(t('plSleepSet',m)); return; }
-  const g=e.target.closest('[data-plgo]'); if(g){ const k=pl.q.indexOf(g.dataset.plgo); if(k>=0 && k!==pl.i) plLoad(k,true); else if(k===pl.i) plToggle(); return; }
+  const g=e.target.closest('[data-plgo]'); if(g){ const k=pl.q.indexOf(g.dataset.plgo); if(k>=0 && k!==pl.i) plLoadUser(k,true); else if(k===pl.i) plToggle(); return; }
   const x=e.target.closest('[data-plrm]'); if(x){ plRemove(x.dataset.plrm); if(!pl.q.length) plDlg.close(); return; }
 });
 /* the popup: the player itself (no page of its own). ⌄ folds it (the sound goes on), × closes the player (the sound stops, the bar goes, the list is kept), "clear" empties the list (and can be taken back).
@@ -8606,18 +8643,18 @@ $('#bkGo').addEventListener('click',async()=>{
    (everything but the files) and the small texts, compressed first. The sync service stores the encrypted payload; because account recovery can restore its key, this is not end-to-end encryption. Each device keeps the
    list as it was at its last sync (the "base"); a sync merges base / here / there three ways, entry by entry, so that a change on one side wins over no change on the other,
    a deletion on one side is a deletion unless the other side changed that entry, and two changes at once are settled by a rule per kind (newer progress, union of bookmarks, here wins).
-   Texts come to a device when they are opened (or a few at a time after a sync); a PDF is a list entry only. */
+   Texts come to a device when they are opened (or a few at a time after a sync); PDF and EPUB files use encrypted object storage when it is configured. */
 const SYNC_PREFS=['reader','lang','theme','view','sort'];
-const SYNC_LS=new Set(['cols','marks','flags','seeds','progress','lastRead',...SYNC_PREFS]), SYNC_TEXT_MAX=1048576, SYNC_BLOB_MAX=700000, SYNC_DEBOUNCE=2000;
-const syncSt={ready:null, busy:false, applying:false, pending:false, keys:null, timer:0, msg:'', accountStarting:false, accountPrepared:false, accountLinked:false, migrationNeeded:false};
+const SYNC_LS=new Set(['cols','marks','flags','seeds','progress','lastRead','epPlace',...SYNC_PREFS]), SYNC_TEXT_MAX=1048576, SYNC_BLOB_MAX=700000, SYNC_DEBOUNCE=2000;
+const syncSt={ready:null, filesReady:false, fileMaxBytes:104857600, fileQuotaBytes:268435456, busy:false, applying:false, pending:false, keys:null, timer:0, msg:'', fileMsg:'', accountStarting:false, accountPrepared:false, accountLinked:false, migrationNeeded:false};
 const syncCfg=()=>LS.get('sync',null), syncOn=()=>{ const c=syncCfg(); return !!(c && c.code && accountAuth.user && !accountAuth.preview); };
 function syncApi(){
   const d=state.dirData, own=String((d&&d.sync_api)||''), s=String((d&&d.submit_api)||''), a=own || (/\/submit\/?$/.test(s) ? s.replace(/\/submit\/?$/,'/sync') : '');
   return /^https:\/\//.test(a) || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(a) ? a : '';
 }
 async function syncProbe(){
-  syncSt.ready=false; const a=syncApi();
-  if(a && window.crypto && crypto.subtle){ try{ const r=await fetch(a,{cache:'no-store'}); const d=await r.json(); syncSt.ready=!!(d && d.configured); }catch(e){} }
+  syncSt.ready=false; syncSt.filesReady=false; const a=syncApi();
+  if(a && window.crypto && crypto.subtle){ try{ const r=await fetch(a,{cache:'no-store'}); const d=await r.json(); syncSt.ready=!!(d && d.configured); syncSt.filesReady=!!(d && d.files_configured); syncSt.fileMaxBytes=Math.max(1,Math.min(5*1024**3,+d.file_max_bytes||104857600)); syncSt.fileQuotaBytes=Math.max(1,Math.min(50*1024**3,+d.file_quota_bytes||268435456)); }catch(e){} }
   syncUI();
 }
 const SYNC_ALPHA='ABCDEFGHJKLMNPQRSTUVWXYZ23456789', enc8=new TextEncoder(), dec8=new TextDecoder();
@@ -8668,14 +8705,16 @@ const canon = v => JSON.stringify(v,(k,x)=>x && typeof x==='object' && !Array.is
 const SYNC_SKIP_ITEM = id => String(id).startsWith('local:feed:');                // the articles of a subscription come back from the feed itself
 function syncItemMeta(r){
   const m={}; for(const k of BK_KEYS){ if(r[k]!==undefined && k!=='unread' && k!=='path') m[k]=r[k]; }
-  if(r.bk) m.bk=r.bk; if(r.nd) m.nd=1; return m;
+  if(r.bk) m.bk=r.bk; if(r.nd) m.nd=1;
+  const f=syncCleanCloudFile(r.cloudFile); if(f)m.cloudFile=f;
+  return m;
 }
 async function syncSnapshot(){
   const map={};
-  for(const r of await idb.all()){ if(!SYNC_SKIP_ITEM(r.id) && r.type!=='epub') map['i:'+r.id]=canon(syncItemMeta(r)); }          // (a book added here stays in this browser: not in the list that is synced)
+  for(const r of await idb.all()){ if(!SYNC_SKIP_ITEM(r.id)) map['i:'+r.id]=canon(syncItemMeta(r)); }
   for(const c of LS.get('cols',[])){ const o={id:c.id,name:c.name,at:c.at}; if(c.feed) o.feed={url:c.feed.url,home:c.feed.home||'',gone:(c.feed.gone||[]).slice(-400)}; map['c:'+c.id]=canon(o); }
   const put=(p,obj)=>{ for(const [id,v] of Object.entries(obj||{})) map[p+id]=canon(v); };
-  put('p:',LS.get('progress',{})); put('m:',LS.get('marks',{})); put('f:',LS.get('flags',{})); put('s:',LS.get('seeds',{})); put('r:',LS.get('lastRead',{}));
+  put('p:',LS.get('progress',{})); put('m:',LS.get('marks',{})); put('f:',LS.get('flags',{})); put('s:',LS.get('seeds',{})); put('r:',LS.get('lastRead',{})); put('e:',LS.get('epPlace',{}));
   for(const k of SYNC_PREFS){ const v=LS.get(k,undefined), clean=syncCleanPref(k,v); if(clean!==undefined) map['q:'+k]=canon(clean); }
   return map;
 }
@@ -8696,6 +8735,7 @@ function syncResolve(k,l,r){                                                    
     const a=JSON.parse(l), b=JSON.parse(r), kind=k[0];
     if(kind==='p') return (b.at||0)>(a.at||0) ? r : l;                            // the later reading place
     if(kind==='r') return +b>+a ? r : l;
+    if(kind==='e') return (b.at||0)>(a.at||0) ? r : l;                            // later EPUB chapter position
     if(kind==='q') return r;                                                       // on another device, keep the account's last synced preference
     if(kind==='m'){ const seen=new Set(), out=[]; for(const x of [].concat(a,b)){ const q=(x.at||0)+'|'+(x.pct||0); if(!seen.has(q)){ seen.add(q); out.push(x); } } return canon(out.sort((x,y)=>(x.at||0)-(y.at||0))); }
     if(kind==='c' && a.feed && b.feed){ a.feed.gone=[...new Set([].concat(a.feed.gone||[],b.feed.gone||[]))].slice(-400); return canon(a); }
@@ -8713,12 +8753,13 @@ function merge3(base,loc,rem){
 }
 const sameMap=(a,b)=>{ const ka=Object.keys(a); return ka.length===Object.keys(b).length && ka.every(k=>a[k]===b[k]); };
 function syncRecord(m, ex){                                                        // an entry of the list -> a record here (the text stays what it is here, or is not here yet)
-  if(!m || typeof m!=='object' || typeof m.id!=='string' || !/^local:[\w.:-]{1,120}$/.test(m.id) || !['html','md','txt','pdf','link'].includes(m.type)) return null;
+  if(!m || typeof m!=='object' || typeof m.id!=='string' || !/^local:[\w.:-]{1,120}$/.test(m.id) || !['html','md','txt','pdf','epub','link'].includes(m.type)) return null;
   const moved = !!(ex && m.bk && ex.bk && m.bk!==ex.bk);                               // the other device changed the text: the one kept here is the old one (it is fetched again when wanted)
   const r=bkRecord({...m, hash:m.hash}, ex && !moved ? ex.data : undefined); if(!r) return null;
   if(r.data===undefined) delete r.data;
   if(ex && !moved && ex.html!==undefined && r.data===undefined) r.html=ex.html;
   if(m.bk) r.bk=String(m.bk).replace(/[^0-9a-f]/g,'').slice(0,32); if(m.nd) r.nd=true;
+  const cloudFile=syncCleanCloudFile(m.cloudFile); if(cloudFile)r.cloudFile=cloudFile; else delete r.cloudFile;
   if(ex && r.type==='link'){ if(ex.content){ r.content=ex.content; if(ex.contentCut) r.contentCut=true; } if(ex.noread) r.noread=ex.noread; }        // the text of a link is not synced (it is read again): what is here stays
   return r;
 }
@@ -8751,7 +8792,8 @@ async function syncApply(merged, loc){
   }
   const rebuild=(name,p,fn)=>{ const cur=LS.get(name,{}), nw={}; for(const [k,v] of Object.entries(merged)){ if(k.slice(0,2)!==p) continue; const id=k.slice(2); if(BK_BAD_KEY.has(id)||!BK_SAFE_ID.test(id)) continue; try{ nw[id]=fn(JSON.parse(v)); }catch(e){} } if(canon(cur)!==canon(nw)) LS.set(name,nw); };
   const id=x=>x;
-  rebuild('progress','p:',x=>({pct:bkNum(x.pct,100),at:bkNum(x.at,4e12)}));
+  rebuild('progress','p:',x=>({pct:bkNum(x.pct,100),at:bkNum(x.at,4e12),...(Number.isInteger(x.i)?{i:Math.max(0,Math.min(100000,x.i))}:{}),...(Array.isArray(x.done)?{done:x.done.slice(0,400).map(y=>Math.max(0,Math.min(100000,Math.floor(+y||0))))}:{})}));
+  rebuild('epPlace','e:',x=>({c:Math.max(1,Math.floor(bkNum(x.c,100000))),pct:bkNum(x.pct,100),at:bkNum(x.at,4e12)}));
   rebuild('marks','m:',x=>(Array.isArray(x)?x:[]).slice(0,200).map(y=>({pct:bkNum(y.pct,100),label:cut(y.label,80),at:bkNum(y.at,4e12)})));
   rebuild('flags','f:',x=>Object.fromEntries(Object.entries(x||{}).filter(([a,b])=>!BK_BAD_KEY.has(a)&&['string','number','boolean'].includes(typeof b))));
   rebuild('seeds','s:',id); rebuild('lastRead','r:',x=>bkNum(x,4e12));
@@ -8772,12 +8814,109 @@ async function syncApply(merged, loc){
 async function syncMark(r){                                                           // the record (here, and in the list on screen) now says where its text is
   await idb.put(r);
   const it=state.items.find(x=>x.id===r.id);
-  if(it){ if(r.bk) it.bk=r.bk; else delete it.bk; if(r.nd) it.nd=true; else delete it.nd; syncSt.redraw=true; }
+  if(it){ if(r.bk) it.bk=r.bk; else delete it.bk; if(r.nd) it.nd=true; else delete it.nd; if(r.cloudFile)it.cloudFile=r.cloudFile;else delete it.cloudFile; syncSt.redraw=true; }
+}
+const SYNC_FILE_PART=8*1024*1024;
+function syncCleanCloudFile(f){
+  if(!f||typeof f!=='object')return null;
+  const id=String(f.id||''),hash=String(f.hash||'').toLowerCase(),sourceSize=+f.source_size,encryptedSize=+f.encrypted_size,parts=+f.part_count;
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)||!/^[0-9a-f]{40}$/.test(hash)||!Number.isSafeInteger(sourceSize)||sourceSize<0||sourceSize>5*1024**3||!Number.isSafeInteger(encryptedSize)||encryptedSize<28||!Number.isInteger(parts)||parts<1||parts>10000||parts!==Math.max(1,Math.ceil(sourceSize/SYNC_FILE_PART))||encryptedSize!==sourceSize+parts*28)return null;
+  return {v:1,id,hash,source_size:sourceSize,encrypted_size:encryptedSize,part_count:parts,part_bytes:SYNC_FILE_PART};
+}
+function syncFileType(r){return !!r&&['pdf','epub'].includes(r.type);}
+async function syncFilePartSeal(blob,fileId,part){
+  const iv=crypto.getRandomValues(new Uint8Array(12)),aad=enc8.encode('zhitree-file-v1|'+fileId+'|'+part),plain=await blob.arrayBuffer();
+  const cipher=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad},syncSt.keys.enc,plain));
+  return new Blob([iv,cipher],{type:'application/octet-stream'});
+}
+async function syncFileOpen(response,ref){
+  const reader=response.body?response.body.getReader():new Blob([await response.arrayBuffer()]).stream().getReader();
+  let queue=[],queued=0,ended=false,total=0;
+  const take=async n=>{
+    while(queued<n){const x=await reader.read();if(x.done){ended=true;throw new Error('cloud_file_part');}if(x.value&&x.value.length){queue.push(x.value);queued+=x.value.length;}}
+    const out=new Uint8Array(n);let at=0;
+    while(at<n){const head=queue[0],size=Math.min(head.length,n-at);out.set(head.subarray(0,size),at);at+=size;queued-=size;if(size===head.length)queue.shift();else queue[0]=head.subarray(size);}
+    return out;
+  };
+  const out=[];
+  for(let part=1;part<=ref.part_count;part++){
+    const plainSize=Math.min(ref.part_bytes,ref.source_size-(part-1)*ref.part_bytes),cipherSize=plainSize+28,block=await take(cipherSize);
+    const iv=block.subarray(0,12),aad=enc8.encode('zhitree-file-v1|'+ref.id+'|'+part);
+    out.push(await crypto.subtle.decrypt({name:'AES-GCM',iv,additionalData:aad},syncSt.keys.enc,block.subarray(12)));total+=cipherSize;
+  }
+  if(total!==ref.encrypted_size||queued)throw new Error('cloud_file_size');
+  for(;;){const x=await reader.read();if(x.done){ended=true;break;}if(x.value&&x.value.length)throw new Error('cloud_file_tail');}
+  if(!ended)throw new Error('cloud_file_tail');
+  return new Blob(out,{type:'application/octet-stream'});
+}
+async function syncUploadFileRecord(r){
+  if(!syncFileType(r)||!(r.data instanceof Blob))return false;
+  const blob=r.data,old=syncCleanCloudFile(r.cloudFile),hash=/^[0-9a-f]{40}$/i.test(r.hash||'')?String(r.hash).toLowerCase():await fileHash(blob);
+  if(!hash)throw new Error('file_fingerprint');
+  if(old&&old.hash===hash&&old.source_size===blob.size){if(r.nd){delete r.nd;await syncMark(r);}return false;}
+  if(!syncSt.filesReady){if(old&&old.hash!==hash)delete r.cloudFile;if(!r.nd||old&&old.hash!==hash){r.nd=true;await syncMark(r);}syncSt.fileFailures++;syncSt.fileErrors.push(state.lang==='zh'?'对象存储未配置或不可用：'+(r.filename||r.title):'Object storage unavailable: '+(r.filename||r.title));return false;}
+  if(blob.size>syncSt.fileMaxBytes){if(!old){r.nd=true;await syncMark(r);}syncSt.fileFailures++;syncSt.fileErrors.push(state.lang==='zh'?'文件超过单文件同步上限：'+(r.filename||r.title):'File exceeds sync size limit: '+(r.filename||r.title));return false;}
+  let fileId='';
+  try{
+    const partCount=Math.max(1,Math.ceil(blob.size/SYNC_FILE_PART)),encryptedSize=blob.size+partCount*28;
+    const init=await syncCall({action:'file_upload_init',encrypted_size:encryptedSize,part_count:partCount});fileId=init.file_id;
+    const parts=[];
+    for(let i=0;i<partCount;i++){
+      const partNumber=i+1,sealed=await syncFilePartSeal(blob.slice(i*SYNC_FILE_PART,Math.min(blob.size,(i+1)*SYNC_FILE_PART)),fileId,partNumber);
+      const signed=await syncCall({action:'file_upload_part_url',file_id:fileId,part_number:partNumber});
+      const uploaded=await fetch(signed.url,{method:'PUT',body:sealed});
+      if(!uploaded.ok)throw new Error('r2_upload_'+uploaded.status);
+      const etag=uploaded.headers.get('ETag');if(!etag)throw new Error('r2_etag_cors');
+      parts.push({part_number:partNumber,etag});
+    }
+    await syncCall({action:'file_upload_complete',file_id:fileId,parts});
+    r.hash=hash;r.cloudFile={v:1,id:fileId,hash,source_size:blob.size,encrypted_size:encryptedSize,part_count:partCount,part_bytes:SYNC_FILE_PART};delete r.nd;await syncMark(r);
+    return true;
+  }catch(e){
+    if(fileId)try{await syncCall({action:'file_delete',file_id:fileId});}catch(x){}
+    if(old&&old.hash!==hash){delete r.cloudFile;r.nd=true;await syncMark(r);}
+    else if(!old&&!r.nd){r.nd=true;await syncMark(r);}
+    syncSt.fileFailures++;syncSt.fileErrors.push((r.filename||r.title||'File')+': '+(e.message||'upload failed'));return false;
+  }
+}
+async function syncUploadFiles(){
+  syncSt.fileFailures=0;syncSt.fileErrors=[];let uploaded=0;
+  for(const r of await idb.all()){
+    if(SYNC_SKIP_ITEM(r.id)||!syncFileType(r))continue;
+    try{if(await syncUploadFileRecord(r))uploaded++;}catch(e){syncSt.fileFailures++;syncSt.fileErrors.push((r.filename||r.title||'File')+': '+(e.message||'upload failed'));}
+  }
+  if(!syncSt.filesReady&&syncSt.fileFailures===0){const missing=(await idb.all()).filter(r=>syncFileType(r)&&r.cloudFile).length;if(missing){syncSt.fileFailures=missing;syncSt.fileErrors=[state.lang==='zh'?'对象存储暂不可用，文件暂未下载':'Object storage is unavailable; files were not downloaded'];}}
+  if(syncSt.fileFailures)syncSt.fileMsg=state.lang==='zh'?`有 ${syncSt.fileFailures} 个文件尚未同步：${syncSt.fileErrors.slice(0,2).join('；')}`:`${syncSt.fileFailures} file(s) did not sync: ${syncSt.fileErrors.slice(0,2).join('; ')}`;
+  return uploaded;
+}
+async function syncRestoreFiles(){
+  syncSt.fileFailures=syncSt.fileFailures||0;syncSt.fileErrors=syncSt.fileErrors||[];let restored=0;
+  const rows=(await idb.all()).filter(r=>syncFileType(r)&&syncCleanCloudFile(r.cloudFile)&&!(r.data instanceof Blob));
+  if(rows.length&&!syncSt.filesReady){syncSt.fileFailures+=rows.length;syncSt.fileErrors.push(state.lang==='zh'?'对象存储暂不可用，无法恢复文件':'Object storage is unavailable; files cannot be restored');}
+  for(const r of rows){
+    if(!syncSt.filesReady)break;
+    const ref=syncCleanCloudFile(r.cloudFile);
+    try{
+      const signed=await syncCall({action:'file_download_url',file_id:ref.id}),response=await fetch(signed.url,{cache:'no-store'});
+      if(!response.ok)throw new Error('r2_download_'+response.status);
+      const data=await syncFileOpen(response,ref);if(data.size!==ref.source_size)throw new Error('cloud_file_size');
+      const rec={...r,data,cloudFile:ref,hash:ref.hash};
+      if(rec.type==='pdf'){
+        const cv=await pcConvert(data).catch(()=>null);if(cv!==null)Object.assign(rec,pcFields(cv||null,rec));
+      }else if(rec.type==='epub'){
+        const cv=await epConvert(data).catch(()=>null);if(cv&&cv.ok)Object.assign(rec,epFields(cv,rec));
+      }
+      await idb.put(rec);restored++;
+    }catch(e){syncSt.fileFailures++;syncSt.fileErrors.push((r.filename||r.title||'File')+': '+(e.message||'restore failed'));}
+  }
+  if(restored){syncSt.pending=true;await loadAll();}
+  if(syncSt.fileFailures)syncSt.fileMsg=state.lang==='zh'?`有 ${syncSt.fileFailures} 个文件尚未同步：${syncSt.fileErrors.slice(0,2).join('；')}`:`${syncSt.fileFailures} file(s) did not sync: ${syncSt.fileErrors.slice(0,2).join('; ')}`;
+  return restored;
 }
 async function syncUploadBodies(serverKeys){
   const have=new Set(serverKeys||[]); let full=false, n=0;
   for(const r of await idb.all()){
-    if(SYNC_SKIP_ITEM(r.id) || r.type==='link' || r.type==='epub' || r.data===undefined || r.data===null) continue;                   // nothing here to give
+    if(SYNC_SKIP_ITEM(r.id) || r.type==='link' || syncFileType(r) || r.data===undefined || r.data===null) continue;                   // binary files use encrypted object storage
     const text = ['md','txt','html'].includes(r.type) && typeof r.data==='string' ? r.data : null;
     if(text===null || text.length>SYNC_TEXT_MAX){ if(!r.nd || r.bk){ r.nd=true; delete r.bk; await syncMark(r); } continue; }       // a PDF, or a text too long: a list entry only
     const bytes=enc8.encode(text), key=hexOf(new Uint8Array(await crypto.subtle.sign('HMAC',syncSt.keys.mac,bytes))).slice(0,32);
@@ -8804,7 +8943,7 @@ async function syncRun(opts){
   opts=opts||{}; if(!syncOn() || syncSt.busy || !syncSt.ready) return;
   if(!syncSt.accountPrepared){ if(!syncSt.accountStarting)syncAccountStart(); return; }
   if(navigator.onLine===false){ if(opts.manual) syncMsg(t('fsOffline')); return; }
-  clearTimeout(syncSt.timer); syncSt.busy=true; syncSt.applying=true; syncSt.msg=''; syncUI(); if(opts.manual) syncMsg(t('syncBusyMsg'));
+  clearTimeout(syncSt.timer); syncSt.busy=true; syncSt.applying=true; syncSt.msg=''; syncSt.fileMsg=''; syncUI(); if(opts.manual) syncMsg(t('syncBusyMsg'));
   const cfg=syncCfg();
   try{
     await syncEnsureKeys();
@@ -8816,11 +8955,18 @@ async function syncRun(opts){
         const mk=await syncCall({action:'push',base_rev:0,blob:await syncSeal(enc8.encode(JSON.stringify({v:1,map:{}})))});
         base.rev=mk.rev; base.map={}; pr=await syncCall({action:'pull',rev:-1});
       }
+      if(accountAuth.user && !accountAuth.preview && !syncSt.accountLinked){
+        await syncCall({action:'account_link',code:cfg.code});
+        syncSt.accountLinked=true; syncSt.migrationNeeded=false;
+        LS.set('syncAccountUserId',String(accountAuth.user.id||accountAuth.user.email||''));
+      }
+      await syncUploadFiles();
       await syncUploadBodies(pr.bodies);
       const loc=await syncSnapshot();
       const rem = pr.unchanged ? base.map : (JSON.parse(dec8.decode(await syncOpen(pr.blob))).map || {});
       const merged=merge3(base.map,loc,rem);
       if(!sameMap(merged,loc)) await syncApply(merged,loc);
+      await syncRestoreFiles();
       let rev=pr.rev;
       if(!sameMap(merged,rem)){
         try{ rev=(await syncCall({action:'push',base_rev:pr.rev,blob:await syncSeal(enc8.encode(JSON.stringify({v:1,map:merged})))})).rev; }
@@ -8833,11 +8979,7 @@ async function syncRun(opts){
       for(let i=0;i<orphans.length;i+=100) await syncCall({action:'body_del',keys:orphans.slice(i,i+100)});
     }
     if(!fin) throw new Error(t('fsSlow'));
-    if(accountAuth.user && !accountAuth.preview && !syncSt.accountLinked){
-      await syncCall({action:'account_link',code:cfg.code});
-      syncSt.accountLinked=true; syncSt.migrationNeeded=false;
-      LS.set('syncAccountUserId',String(accountAuth.user.id||accountAuth.user.email||''));
-    }
+    if(syncSt.fileMsg)syncSt.msg=[syncSt.msg,syncSt.fileMsg].filter(Boolean).join(' · ');
     Object.assign(cfg,{last:Date.now(), rev:fin.rev, quota:fin.quota, expires:fin.expires, err:''}); LS.set('sync',cfg);
     if(opts.manual) syncMsg(syncSt.msg||t('syncDoneMsg'));
     if(syncSt.redraw){ syncSt.redraw=false; render(); }
@@ -8903,6 +9045,9 @@ function syncPanels(){
   $('#syncOff').hidden=on; $('#syncOn').hidden=!on;
   if(on){
     $('#syncState').textContent=t('syncState',true,c.last?ago(c.last):'');
+    $('#syncFileQuota').textContent=syncSt.filesReady
+      ? (state.lang==='zh'?'文件同步已开启：PDF/EPUB，单文件最多 '+fmtSize(syncSt.fileMaxBytes)+'，账号空间 '+fmtSize(syncSt.fileQuotaBytes)+'。':'File sync is on for PDF/EPUB: up to '+fmtSize(syncSt.fileMaxBytes)+' per file and '+fmtSize(syncSt.fileQuotaBytes)+' per account.')
+      : (state.lang==='zh'?'文件云存储未配置：书架、订阅和阅读数据仍会同步，PDF/EPUB 文件内容保留在本机。':'Cloud file storage is not configured: your shelf, subscriptions and reading data still sync; PDF/EPUB file contents remain on this device.');
     $('#syncQuota').textContent=c.quota?t('syncQuota',fmtSize(c.quota.used*0.75),fmtSize(c.quota.limit*0.75),c.expires?new Date(c.expires*1000).toLocaleDateString(state.lang==='zh'?'zh-CN':'en'):''):'';
   }
 }
@@ -10497,6 +10642,7 @@ function lpApplyResolve(x, it, r){                                              
   const whole=x.cands.find(c=>c.audio && c.k==='full'), any=whole || x.cands.find(c=>c.audio);
   x.audio=any ? any.audio : ''; x.preview=!whole; x.need=!x.audio; if(r.cands.length) x.rsExp=Date.now()+r.ttl*800;
   if(r.lyrics) x.lyrics=r.lyrics; else if(x.lyrics===undefined) x.lyrics=null;                      // (null: looked for and there are none)
+  if(!it) it=state.tmp.get('tmp:ls:'+x.id) || null;                                                 // (a question asked beforehand, at a hover or at a look, has no copy in its hands: the bar's copy of the song, when there is one, gets the answer too, or the song is played from what it knew before)
   if(it){ it.cands=x.cands; it.audio={...it.audio, url:x.audio}; it.need=x.need; it.preview=x.preview; it.rsExp=x.rsExp||0; it.lyrics=x.lyrics; }
 }
 function lpCleanGroup(g){
@@ -11177,7 +11323,7 @@ function listenGo(id, list){                                                    
     const ids=list.filter(i=>i.mode==='stream').map(listenTmp), k=ids.indexOf('tmp:ls:'+id), rest=ids.slice(k+1).filter(i=>!pl.q.includes(i));
     if(!x.pod){                                                                                      // a song: the list it is in becomes the list of the bar, from this song (as in a music app); "play next" is what puts a song in between
       if(!(pl.q.length===ids.length && ids.every((v,j)=>pl.q[j]===v))){ pl.q=ids.slice(0,LP_QMAX); plNewRound(); }
-      const at=pl.q.indexOf('tmp:ls:'+id); pl.closed=false; plLoad(at>=0 ? at : 0, true); return;
+      const at=pl.q.indexOf('tmp:ls:'+id); pl.closed=false; plLoadUser(at>=0 ? at : 0, true); return;
     }
     plPlay(ids[k]);
     if(rest.length && pl.i>=0){ pl.q.splice(pl.i+1,0,...rest); plSave(); plRender(); if(plDlg.open) plSheet(); }
@@ -11223,7 +11369,7 @@ const lpSrcName=p=>{ const k='srcN_'+p; return I18N[state.lang][k] ? t(k) : (p||
 function plSwitch(tid){ const k=pl.q.indexOf(tid); if(k<0) return; plLoad(k, plPlaying(), pl.loaded ? plAudio.currentTime : pl.want); }          // the song in the bar is played again from the sound now first, from where it was
 async function lpFindWhole(x){                                                                         // "find the whole song": a song that is a preview is looked for as a whole one; found: it is the whole one now (and plays on from where it was)
   toast(t('lsmFinding'));
-  const r=await lpResolve(x,true), tid='tmp:ls:'+x.id, it=state.tmp.get(tid);
+  const r=await lpResolve(x,'fresh'), tid='tmp:ls:'+x.id, it=state.tmp.get(tid);
   if(r) lpApplyResolve(x,it,r);
   if(!r || !r.cands.some(c=>c.k==='full')){ toast(t('lsmNoWhole'), x.url ? t('plOpenOrig') : undefined, x.url ? ()=>window.open(x.url,'_blank','noopener,noreferrer') : undefined); return; }
   document.querySelectorAll(`[data-ls-row="${CSS.escape(x.id)}"] .ls-pv:not(.ls-wh)`).forEach(e=>e.remove());
@@ -13483,10 +13629,10 @@ if(authLandingParams.has('invite')||authLandingParams.has('ref')){
  authLandingParams.delete('invite');authLandingParams.delete('ref');
  const cleanQuery=authLandingParams.toString();history.replaceState(history.state,'',location.pathname+(cleanQuery?'?'+cleanQuery:'')+location.hash);
 }
-const accountAuth={user:null,configured:false,inviteRequired:false,ready:false,busy:false,referralBusy:false,mode:'login',codeSent:false,needsNickname:false,status:'',preview:false,previewRole:'',inviteCode:authLandingInvite,referralCode:authLandingReferral,referralLink:''};
+const accountAuth={user:null,configured:false,emailConfigured:false,inviteRequired:false,ready:false,busy:false,referralBusy:false,mode:'login',codeSent:false,status:'',preview:false,previewRole:'',inviteCode:authLandingInvite,referralCode:authLandingReferral,referralLink:''};
 const AUTH_I18N={
- zh:{loginTitle:'邮箱注册 / 登录',loginIntro:'输入邮箱获取验证码。首次验证后设置昵称；登录后书架自动加密同步。',loginIntroTest:'输入邮箱获取验证码。首次验证后设置昵称；邀请码仅用于新用户会员活动。',email:'邮箱地址',code:'邮箱验证码',inviteOptional:'邀请码（选填，仅新用户活动）',inviteRequired:'邀请码（内测必填）',nickname:'个人昵称',send:'发送验证码',sendAgain:'重新发送',verify:'验证并登录',saveNickname:'保存昵称',editNickname:'修改昵称',logout:'退出登录',member:'已登录',guest:'本机访客',guestHint:'浏览和本地收藏无需登录。登录后可同步书架，订阅不再受 30 个上限限制。',serviceOff:'登录服务尚未配置，暂时不能发送验证码。',serviceBusy:'账户服务暂时不可用，请稍后重试。',sent:'如果邮箱可用，验证码已发送。',needNickname:'这是新账户，请设置昵称后继续。',updated:'昵称已更新。',loggedOut:'已退出登录。',sending:'正在发送…',checking:'正在验证…',saving:'正在保存…',emailFirst:'请先填写邮箱。',codeFirst:'请填写验证码。',syncPreview:'本地预览不会连接云端同步。',syncStarting:'正在准备自动同步。'},
- en:{loginTitle:'Email sign up / sign in',loginIntro:'Enter your email to get a verification code. Choose a nickname on first sign-in; your shelf then syncs automatically.',loginIntroTest:'Enter your email to get a verification code. Choose a nickname on first sign-in; invitation codes are only for new-member offers.',email:'Email address',code:'Verification code',inviteOptional:'Invitation code (optional, for new-member offers)',inviteRequired:'Invitation code (required for trial)',nickname:'Nickname',send:'Send code',sendAgain:'Resend code',verify:'Verify and sign in',saveNickname:'Save nickname',editNickname:'Edit nickname',logout:'Sign out',member:'Signed in',guest:'On this device',guestHint:'Browse and save locally without an account. Sign in to sync your shelf and remove the 30-subscription cap.',serviceOff:'Sign-in is not configured yet, so codes cannot be sent.',serviceBusy:'Account service is temporarily unavailable. Try again shortly.',sent:'If the address can receive mail, a code has been sent.',needNickname:'This is a new account. Choose a nickname to continue.',updated:'Nickname updated.',loggedOut:'You have signed out.',sending:'Sending…',checking:'Checking…',saving:'Saving…',emailFirst:'Enter your email first.',codeFirst:'Enter the code.',syncPreview:'Local preview does not connect to cloud sync.',syncStarting:'Automatic sync is starting.'}
+ zh:{loginTitle:'登录知树阅读',registerTitle:'创建账户',resetTitle:'设置或重置密码',loginIntro:'使用邮箱和密码登录。旧账户首次设置密码，请点“忘记密码”。登录后书架自动同步。',registerIntro:'首次注册需要邮箱验证码和密码。邀请码选填，可领取活动会员。',resetIntro:'输入注册邮箱获取验证码，然后设置新密码。',email:'邮箱地址',code:'邮箱验证码',password:'密码',newPassword:'新密码',confirmPassword:'确认密码',loginMode:'密码登录',registerMode:'注册账户',forgotPassword:'忘记密码 / 首次设置密码',backToLogin:'返回密码登录',inviteOptional:'邀请码（选填，会员活动）',nickname:'个人昵称（选填）',send:'发送验证码',sendAgain:'重新发送',loginSubmit:'登录',registerSubmit:'验证并注册',resetSubmit:'验证并设置密码',passwordHint:'至少 8 个字符',passwordMismatch:'两次输入的密码不一致。',passwordShort:'密码至少需要 8 个字符。',saveNickname:'保存昵称',editNickname:'修改昵称',logout:'退出登录',member:'已登录',guest:'本机访客',guestHint:'浏览和本地收藏无需登录。登录后可同步书架，订阅不再受 30 个上限限制。',serviceOff:'账户服务暂不可用，请稍后重试。',emailUnavailable:'邮箱验证码服务尚未配置，暂时不能注册或重置密码。',serviceBusy:'账户服务暂时不可用，请稍后重试。',sent:'如果邮箱可用，验证码已发送。',updated:'昵称已更新。',loggedOut:'已退出登录。',sending:'正在发送…',checking:'正在处理…',saving:'正在保存…',emailFirst:'请先填写邮箱。',passwordFirst:'请填写密码。',codeFirst:'请填写验证码。',signedIn:'登录成功。',registered:'注册成功。',passwordReset:'密码已设置，已登录。',syncPreview:'本地预览不会连接云端同步。',syncStarting:'正在准备自动同步。'},
+ en:{loginTitle:'Sign in to ZhiTree',registerTitle:'Create an account',resetTitle:'Set or reset password',loginIntro:'Sign in with your email and password. Use “Forgot password” to set a password for an older account. Your shelf syncs after sign-in.',registerIntro:'New accounts need an email code and a password. An invitation code is optional and may grant a membership offer.',resetIntro:'Request a code for your account email, then choose a new password.',email:'Email address',code:'Email verification code',password:'Password',newPassword:'New password',confirmPassword:'Confirm password',loginMode:'Password sign-in',registerMode:'Create account',forgotPassword:'Forgot password / set password for an older account',backToLogin:'Back to sign in',inviteOptional:'Invitation code (optional)',nickname:'Nickname (optional)',send:'Send code',sendAgain:'Resend code',loginSubmit:'Sign in',registerSubmit:'Verify and create account',resetSubmit:'Verify and set password',passwordHint:'At least 8 characters',passwordMismatch:'The passwords do not match.',passwordShort:'Password must be at least 8 characters.',saveNickname:'Save nickname',editNickname:'Edit nickname',logout:'Sign out',member:'Signed in',guest:'On this device',guestHint:'Browse and save locally without an account. Sign in to sync your shelf and remove the 30-subscription cap.',serviceOff:'Account service is unavailable. Try again shortly.',emailUnavailable:'Email verification is not configured. Registration and password reset are unavailable.',serviceBusy:'Account service is temporarily unavailable. Try again shortly.',sent:'If the address can receive mail, a code has been sent.',updated:'Nickname updated.',loggedOut:'You have signed out.',sending:'Sending…',checking:'Working…',saving:'Saving…',emailFirst:'Enter your email first.',passwordFirst:'Enter your password.',codeFirst:'Enter the code.',signedIn:'Signed in.',registered:'Account created.',passwordReset:'Password set and signed in.',syncPreview:'Local preview does not connect to cloud sync.',syncStarting:'Automatic sync is starting.'}
 };
 const authT=k=>(AUTH_I18N[state.lang]||AUTH_I18N.zh)[k]||AUTH_I18N.zh[k]||k;
 const AUTH_REFERRAL_I18N={zh:{button:'生成分享链接',note:'好友完成注册后，你可获得 30 天会员。',landing:'你通过好友邀请链接进入。完成注册后，邀请人将获得 30 天会员。',copy:'复制邀请链接',copied:'邀请链接已复制。',ready:'每位新用户完成注册后，你可获得 30 天会员。',generating:'正在生成…',fail:'暂时无法生成邀请链接，请稍后重试。',copyFail:'复制失败，请手动复制链接。'},en:{button:'Create invite link',note:'You receive 30 days of membership after a friend completes signup.',landing:'You opened a friend’s invite link. After signup, the inviter receives 30 days of membership.',copy:'Copy invite link',copied:'Invite link copied.',ready:'You receive 30 days of membership for each new account that completes signup.',generating:'Generating…',fail:'Could not create an invite link. Try again shortly.',copyFail:'Copy failed; copy the selected link manually.'}};
@@ -13504,7 +13650,7 @@ function authPreviewPermissions(role){
 }
 function authPreviewSet(role){
   role=['guest','member','paid'].includes(role)?role:'member';
-  accountAuth.preview=true; accountAuth.previewRole=role; accountAuth.configured=false; accountAuth.ready=true;
+  accountAuth.preview=true; accountAuth.previewRole=role; accountAuth.configured=false; accountAuth.emailConfigured=false; accountAuth.ready=true;
   accountAuth.user=role==='guest'?null:{id:'local-preview-'+role,email:'preview-'+role+'@example.invalid',
     nickname:role==='paid'?'预览付费会员':'预览会员',role,permissions:authPreviewPermissions(role)};
   if($('#accountDlg')&&$('#accountDlg').open)accountRender();else authProfileRender(); syncUI();
@@ -13552,15 +13698,16 @@ async function authFetch(payload){const a=authApi();if(!a)throw new Error(authT(
 async function authInit(){
   const preview=authPreviewRoleFromUrl();
   if(preview){authPreviewSet(preview);return;}
-  accountAuth.preview=false;accountAuth.previewRole='';accountAuth.ready=false;accountAuth.configured=false;accountAuth.user=null;
+  accountAuth.preview=false;accountAuth.previewRole='';accountAuth.ready=false;accountAuth.configured=false;accountAuth.emailConfigured=false;accountAuth.user=null;
   const a=authApi();
   if(!a){accountAuth.ready=true;authProfileRender();return;}
   try{
     const health=await fetch(a,{cache:'no-store'}),hd=await health.json();
     accountAuth.configured=!!(health.ok&&hd&&hd.configured);
+    accountAuth.emailConfigured=!!(health.ok&&hd&&hd.email_configured);
     accountAuth.inviteRequired=!!(hd&&hd.registration_mode==='invite_required');
     if(accountAuth.configured){const r=await fetch(a+'?action=me',{cache:'no-store',credentials:'include'}),d=await r.json();accountAuth.user=d&&d.ok?d.user:null;}
-  }catch(e){accountAuth.configured=false;accountAuth.inviteRequired=false;}
+  }catch(e){accountAuth.configured=false;accountAuth.emailConfigured=false;accountAuth.inviteRequired=false;}
   accountAuth.ready=true;
   if($('#accountDlg')&&$('#accountDlg').open)accountRender();else authProfileRender();
   syncUI();
@@ -13595,35 +13742,51 @@ async function authCopyReferralLink(){
  catch(e){const input=$('#accountAuthControls input[readonly]');if(input){input.focus();input.select();toast(authReferralT('copyFail'));}}
 }
 function authDialogRender(){
-  const mode=accountAuth.mode,login=mode==='login';
-  $('#authTitle').textContent=login?authT('loginTitle'):authT('editNickname');
-  $('#authIntro').textContent=login?(accountAuth.configured?authT(accountAuth.inviteRequired?'loginIntroTest':'loginIntro'):authT('serviceOff')):'';
-  $('#authReferralNote').hidden=!login||!accountAuth.referralCode;
+  const mode=accountAuth.mode,login=mode==='login',register=mode==='register',reset=mode==='reset',nickname=mode==='nickname',emailFlow=register||reset;
+  $('#authTitle').textContent=login?authT('loginTitle'):register?authT('registerTitle'):reset?authT('resetTitle'):authT('editNickname');
+  $('#authIntro').textContent=nickname?'':authT(!accountAuth.configured?'serviceOff':emailFlow&&!accountAuth.emailConfigured?'emailUnavailable':login?'loginIntro':register?'registerIntro':'resetIntro');
+  $('#authModeSwitch').hidden=nickname||reset;
+  $('#authModeLogin').textContent=authT('loginMode');$('#authModeRegister').textContent=authT('registerMode');
+  $('#authModeLogin').setAttribute('aria-selected',String(login));$('#authModeRegister').setAttribute('aria-selected',String(register));
+  $('#authReferralNote').hidden=!register||!accountAuth.referralCode;
   $('#authReferralNote').textContent=accountAuth.referralCode?authReferralT('landing'):'';
-  $('#authEmailLabel').textContent=authT('email');$('#authCodeLabel').textContent=authT('code');$('#authInviteLabel').textContent=authT(accountAuth.inviteRequired&&!accountAuth.referralCode?'inviteRequired':'inviteOptional');$('#authNicknameLabel').textContent=authT('nickname');
-  $('#authEmailRow').hidden=!login;$('#authEmailField').hidden=!login;$('#authInviteField').hidden=!login;$('#authCodeField').hidden=!login||!accountAuth.codeSent;$('#authNicknameField').hidden=login?!accountAuth.needsNickname:false;
+  $('#authEmailLabel').textContent=authT('email');$('#authCodeLabel').textContent=authT('code');$('#authInviteLabel').textContent=authT('inviteOptional');$('#authNicknameLabel').textContent=authT('nickname');
+  $('#authPasswordLabel').textContent=login?authT('password'):authT('newPassword');$('#authConfirmLabel').textContent=authT('confirmPassword');
+  $('#authEmailRow').hidden=nickname;$('#authEmailField').hidden=nickname;$('#authPasswordField').hidden=nickname;$('#authPassword').autocomplete=login?'current-password':'new-password';
+  $('#authConfirmField').hidden=!emailFlow;$('#authCodeField').hidden=!emailFlow||!accountAuth.codeSent;$('#authNicknameField').hidden=!register;$('#authInviteField').hidden=!register;
   if($('#authInviteCode').value!==accountAuth.inviteCode)$('#authInviteCode').value=accountAuth.inviteCode;
-  $('#authSendCode').textContent=accountAuth.codeSent?authT('sendAgain'):authT('send');$('#authSendCode').disabled=accountAuth.busy||!accountAuth.configured;
-  $('#authVerify').hidden=!login;$('#authVerify').textContent=accountAuth.busy?authT('checking'):authT('verify');$('#authVerify').disabled=accountAuth.busy||!accountAuth.configured||(login&&!accountAuth.codeSent);
-  $('#authSaveNickname').hidden=login;$('#authSaveNickname').textContent=accountAuth.busy?authT('saving'):authT('saveNickname');$('#authLogout').hidden=login;$('#authLogout').textContent=authT('logout');
-  $('#authStatus').textContent=accountAuth.status;$('#authEmail').disabled=accountAuth.busy;$('#authInviteCode').disabled=accountAuth.busy;$('#authCode').disabled=accountAuth.busy;$('#authNickname').disabled=accountAuth.busy;
-  if(mode==='nickname')$('#authNickname').value=accountAuth.user&&accountAuth.user.nickname||'';
+  $('#authSendCode').hidden=!emailFlow;$('#authSendCode').textContent=accountAuth.codeSent?authT('sendAgain'):authT('send');$('#authSendCode').disabled=accountAuth.busy||!accountAuth.configured||!accountAuth.emailConfigured;
+  $('#authForgotPassword').hidden=!login;$('#authForgotPassword').textContent=authT('forgotPassword');
+  $('#authBackToLogin').hidden=!reset;$('#authBackToLogin').textContent=authT('backToLogin');
+  $('#authSubmit').hidden=nickname;$('#authSubmit').textContent=accountAuth.busy?authT('checking'):authT(login?'loginSubmit':register?'registerSubmit':'resetSubmit');
+  $('#authSubmit').disabled=accountAuth.busy||!accountAuth.configured||(emailFlow&&(!accountAuth.emailConfigured||!accountAuth.codeSent));
+  $('#authSaveNickname').hidden=!nickname;$('#authSaveNickname').textContent=accountAuth.busy?authT('saving'):authT('saveNickname');$('#authLogout').hidden=login||register||reset;$('#authLogout').textContent=authT('logout');
+  $('#authStatus').textContent=accountAuth.status;for(const id of ['authEmail','authInviteCode','authCode','authNickname','authPassword','authPasswordConfirm'])$('#'+id).disabled=accountAuth.busy;
+  if(nickname)$('#authNickname').value=accountAuth.user&&accountAuth.user.nickname||'';
 }
-function authOpen(mode){accountAuth.mode=mode||'login';accountAuth.busy=false;accountAuth.status='';if(accountAuth.mode==='login'){accountAuth.codeSent=false;accountAuth.needsNickname=false;$('#authEmail').value='';$('#authCode').value='';$('#authNickname').value='';}authDialogRender();$('#authDlg').showModal();if(accountAuth.mode==='login')$('#authEmail').focus();else $('#authNickname').focus();}
-async function authSendCode(){if(accountAuth.busy)return;const email=$('#authEmail').value.trim();if(!email){accountAuth.status=authT('emailFirst');authDialogRender();return;}accountAuth.busy=true;accountAuth.status=authT('sending');authDialogRender();try{const d=await authFetch({action:'send_code',email});accountAuth.codeSent=true;accountAuth.status=d.message||authT('sent');$('#authCode').focus();}catch(e){accountAuth.status=e.message;}finally{accountAuth.busy=false;authDialogRender();}}
-async function authVerify(){
+function authOpen(mode){accountAuth.mode=mode||'login';accountAuth.busy=false;accountAuth.codeSent=false;accountAuth.status='';if(accountAuth.mode==='login'){accountAuth.inviteCode=accountAuth.inviteCode||authLandingInvite;$('#authEmail').value='';$('#authCode').value='';$('#authPassword').value='';$('#authPasswordConfirm').value='';}authDialogRender();$('#authDlg').showModal();setTimeout(()=>$(accountAuth.mode==='nickname'?'#authNickname':accountAuth.mode==='login'?'#authPassword':'#authEmail').focus(),0);}
+function authSetMode(mode){accountAuth.mode=mode;accountAuth.busy=false;accountAuth.codeSent=false;accountAuth.status='';$('#authCode').value='';$('#authPassword').value='';$('#authPasswordConfirm').value='';authDialogRender();setTimeout(()=>$(mode==='login'?'#authPassword':mode==='nickname'?'#authNickname':'#authEmail').focus(),0);}
+async function authSendCode(){if(accountAuth.busy)return;const email=$('#authEmail').value.trim(),purpose=accountAuth.mode==='reset'?'password_reset':'register';if(!email){accountAuth.status=authT('emailFirst');authDialogRender();return;}if(!accountAuth.emailConfigured){accountAuth.status=authT('emailUnavailable');authDialogRender();return;}accountAuth.busy=true;accountAuth.status=authT('sending');authDialogRender();try{const d=await authFetch({action:'send_code',email,purpose});accountAuth.codeSent=true;accountAuth.status=d.message||authT('sent');$('#authCode').focus();}catch(e){accountAuth.status=e.message;}finally{accountAuth.busy=false;authDialogRender();}}
+async function authCompleteSignIn(d,message){if(!d||!d.user)return;syncSt.accountPrepared=false;syncSt.accountLinked=false;accountAuth.user=d.user;accountAuth.referralCode='';accountAuth.inviteCode='';accountAuth.status='';accountAuth.ready=true;try{sessionStorage.removeItem('zt_pending_invite');sessionStorage.removeItem('zt_pending_referral');}catch(e){}$('#authDlg').close();accountRender();syncUI();toast(message);syncAccountStart();}
+async function authSubmit(){
   if(accountAuth.busy)return;
-  const email=$('#authEmail').value.trim(),code=$('#authCode').value.trim(),invite=$('#authInviteCode').value.trim();
-  accountAuth.inviteCode=invite;
-  if(!email||!code){accountAuth.status=!email?authT('emailFirst'):authT('codeFirst');authDialogRender();return;}
-  if(accountAuth.needsNickname&&!$('#authNickname').value.trim()){accountAuth.status=authT('needNickname');authDialogRender();$('#authNickname').focus();return;}
-  accountAuth.busy=true;accountAuth.status=authT('checking');authDialogRender();
+  const mode=accountAuth.mode,email=$('#authEmail').value.trim(),password=$('#authPassword').value,confirmPassword=$('#authPasswordConfirm').value,code=$('#authCode').value.trim();
+  if(mode!=='nickname'&&!email){accountAuth.status=authT('emailFirst');authDialogRender();$('#authEmail').focus();return;}
+  if(mode==='login'&&!password){accountAuth.status=authT('passwordFirst');authDialogRender();$('#authPassword').focus();return;}
+  if(mode==='register'||mode==='reset'){
+    if(!code){accountAuth.status=authT('codeFirst');authDialogRender();$('#authCode').focus();return;}
+    if(password.length<8){accountAuth.status=authT('passwordShort');authDialogRender();$('#authPassword').focus();return;}
+    if(password!==confirmPassword){accountAuth.status=authT('passwordMismatch');authDialogRender();$('#authPasswordConfirm').focus();return;}
+  }
+  accountAuth.inviteCode=$('#authInviteCode').value.trim();accountAuth.busy=true;accountAuth.status=authT('checking');authDialogRender();
   try{
-    const d=await authFetch({action:'verify',email,code,...(invite?{invite_code:invite}:{}),...(accountAuth.referralCode?{referral_code:accountAuth.referralCode}:{}),...(accountAuth.needsNickname?{nickname:$('#authNickname').value.trim()}:{})});
-    if(d.needs_nickname){accountAuth.needsNickname=true;accountAuth.status=authT('needNickname');}
-    else if(d.user){syncSt.accountPrepared=false;syncSt.accountLinked=false;accountAuth.user=d.user;accountAuth.referralCode='';accountAuth.inviteCode='';accountAuth.status='';accountAuth.ready=true;try{sessionStorage.removeItem('zt_pending_invite');sessionStorage.removeItem('zt_pending_referral');}catch(e){}$('#authDlg').close();accountRender();syncUI();toast(state.lang==='zh'?'登录成功':'Signed in');syncAccountStart();}
-  }catch(e){if(e.code==='referral_invalid'){accountAuth.referralCode='';try{sessionStorage.removeItem('zt_pending_referral');}catch(x){}accountAuth.status=state.lang==='zh'?'好友邀请链接无效，请填写有效的邀请码或直接继续注册。':'This friend link is invalid. Enter a valid activation code or continue without it.';}else accountAuth.status=e.message;}
-  finally{accountAuth.busy=false;authDialogRender();}
+    let d,message;
+    if(mode==='login'){d=await authFetch({action:'password_login',email,password});message=authT('signedIn');}
+    else if(mode==='register'){const invite=accountAuth.inviteCode;d=await authFetch({action:'register',email,code,password,...($('#authNickname').value.trim()?{nickname:$('#authNickname').value.trim()}:{}),...(invite?{invite_code:invite}:{}),...(accountAuth.referralCode?{referral_code:accountAuth.referralCode}:{})});message=authT('registered');}
+    else if(mode==='reset'){d=await authFetch({action:'reset_password',email,code,password});message=authT('passwordReset');}
+    if(d&&d.user)await authCompleteSignIn(d,message);
+  }catch(e){if(e.code==='referral_invalid'){accountAuth.referralCode='';try{sessionStorage.removeItem('zt_pending_referral');}catch(x){}accountAuth.status=state.lang==='zh'?'好友邀请链接无效；可直接去掉邀请后重新提交。':'The referral link is invalid. You can retry without it.';}else accountAuth.status=e.message;}
+  finally{accountAuth.busy=false;if($('#authDlg').open)authDialogRender();}
 }
 async function authSaveNickname(){if(accountAuth.busy)return;const nickname=$('#authNickname').value.trim();if(!nickname){accountAuth.status=authT('nickname')+' required';authDialogRender();return;}if(accountAuth.preview&&accountAuth.user){accountAuth.user.nickname=nickname;accountAuth.status='';$('#authDlg').close();accountRender();toast(authT('updated'));return;}accountAuth.busy=true;accountAuth.status=authT('saving');authDialogRender();try{const d=await authFetch({action:'update_nickname',nickname});accountAuth.user=d.user;accountAuth.status='';$('#authDlg').close();accountRender();toast(authT('updated'));}catch(e){accountAuth.status=e.message;}finally{accountAuth.busy=false;authDialogRender();}}
 async function authLogout(){if(accountAuth.busy)return;if(accountAuth.preview){authPreviewSet('guest');$('#authDlg').close();accountRender();return;}accountAuth.busy=true;accountAuth.status='';authDialogRender();try{if(syncSt.accountStarting){const deadline=Date.now()+35000;while(syncSt.accountStarting&&Date.now()<deadline)await new Promise(r=>setTimeout(r,100));if(syncSt.accountStarting)throw new Error(t('syncBusyMsg'));}if(syncOn()&&syncSt.accountPrepared){accountAuth.status=state.lang==='zh'?'正在同步最新更改…':'Syncing the latest changes…';authDialogRender();try{await syncFlush();}catch(e){accountAuth.status=(state.lang==='zh'?'退出前同步失败，仍保持登录：':'Sync before sign-out failed; you are still signed in: ')+e.message;toast(accountAuth.status);return;}}await authFetch({action:'logout'});syncSt.accountPrepared=false;syncSt.accountLinked=false;accountAuth.user=null;accountAuth.referralLink='';$('#authDlg').close();accountRender();syncUI();toast(authT('loggedOut'));}catch(e){accountAuth.status=e.message;toast(accountAuth.status);}finally{accountAuth.busy=false;if($('#authDlg').open)authDialogRender();}}
@@ -13749,12 +13912,15 @@ $('#accountAuthControls').addEventListener('click',e=>{const b=e.target.closest(
 $('#accountAuthControls').addEventListener('change',e=>{if(e.target.id==='authPreviewRole')authPreviewSet(e.target.value);});
 $('#authClose').addEventListener('click',()=>$('#authDlg').close());
 $('#authInviteCode').addEventListener('input',e=>{accountAuth.inviteCode=e.target.value.slice(0,40);});
+$('#authModeLogin').addEventListener('click',()=>authSetMode('login'));
+$('#authModeRegister').addEventListener('click',()=>authSetMode('register'));
+$('#authForgotPassword').addEventListener('click',()=>authSetMode('reset'));
+$('#authBackToLogin').addEventListener('click',()=>authSetMode('login'));
 $('#authSendCode').addEventListener('click',authSendCode);
-$('#authVerify').addEventListener('click',authVerify);
+$('#authSubmit').addEventListener('click',authSubmit);
 $('#authSaveNickname').addEventListener('click',authSaveNickname);
 $('#authLogout').addEventListener('click',authLogout);
-$('#authCode').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();authVerify();}});
-$('#authNickname').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();accountAuth.mode==='nickname'?authSaveNickname():authVerify();}});
+for(const id of ['authCode','authNickname','authPassword','authPasswordConfirm'])$('#'+id).addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();accountAuth.mode==='nickname'?authSaveNickname():authSubmit();}});
 $('#accountClose').addEventListener('click',()=>$('#accountDlg').close());
 $('#accountDlg').addEventListener('close',()=>document.documentElement.classList.remove('account-modal-open'));
 async function accountRemoveSaved(id){

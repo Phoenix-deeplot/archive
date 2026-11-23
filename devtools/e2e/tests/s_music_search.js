@@ -39,6 +39,7 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
 
   // ------------------------------------------------ the search page
   await fresh();
+  await svc('v2=1&rs=none');                                                                 // (nothing for a preview for now: the look at the rows beforehand finds nothing; the sounds are found again when a song needs one)
   ok('a service that knows the newer questions: there is no magnifier on the music side (the box at the top is the one way in)', (await J(`state.lp.v2`)) === true && (await J(`!document.querySelector('#lpRoot [data-lp-search]') && !document.querySelector('#lpRoot .lp-sbtn')`)));
   ok('the box at the top says what it searches on this page: “Music” and a placeholder about songs and artists', await J(`document.querySelector('#qScope').textContent==='Music' && /songs, artists/.test(document.querySelector('#q').placeholder) && document.querySelector('#qScope').dataset.kind==='music'`), await J(`document.querySelector('#qScope').textContent`));
   ok('the history is not shown while there is none (nothing was searched yet)', await J(`document.querySelector('#q').focus(); document.querySelector('#qHist').hidden`));
@@ -50,7 +51,7 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   const lg = (await log2()).filter(x => x.startsWith('search:'));
   ok('typing fast sends ONE question, a third of a second after the last key', lg.length === 1 && lg[0] === 'search:Search', lg);
   const res = await results();
-  ok('the songs found: six, each says whole or preview (a song that has a preview and can be had whole says “Preview”; one that has only a promise of a whole song says “Full”)', res.length === 6 && res[0].t === 'Search Alpha' && res[0].b === 'Full' && res[1].t === 'Search Beta' && res[1].b === 'Preview' && res[2].t === 'Search Gamma' && res[2].b === 'Full' && res[4].t === 'Search Epsilon' && res[4].b === 'Preview', res);          // (Epsilon has a preview and a source of China that has the whole song: for a reader outside China it is a preview)
+  ok('the songs found: six; a song with a preview that is looked for as a whole one when it is played has no “Preview” mark, one that has a promise of a whole song says “Full” (a reader outside China too: whole first is for everyone)', res.length === 6 && res[0].t === 'Search Alpha' && res[0].b === 'Full' && res[1].t === 'Search Beta' && res[1].b === '' && res[2].t === 'Search Gamma' && res[2].b === 'Full' && res[4].t === 'Search Epsilon' && res[4].b === '', res);          // (Epsilon has a preview and a source of China that has the whole song: for a reader outside China it is a preview that is looked for, like Beta; in China it says “整首”)
 
   ok('under the results a button searches the whole site for the same words (the box at the top is the music box on this page: the whole site is one click away)', await J(`!!document.querySelector('#lpSrRes [data-qwide-top]') && /Search the whole site for/.test(document.querySelector('#lpSrRes [data-qwide-top]').textContent)`));
   // ------------------------------------------------ playing a result
@@ -58,6 +59,7 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   ok('a click on a result plays it, and the results are the list of the bar', await waitFor(`pl.q.length===6 && pl.q[pl.i]==='tmp:ls:${res[0].id}' && plAudio.currentTime>0.05`, 8000), [await J(`pl.q.length`), await J(`pl.q[pl.i]`)]);
   ok('the search is kept in the history when a result is played', (await J(`LS.get('lpSearchHist',[])`)).join() === 'Search');
   await J(`plAudio.pause()`);
+  await svc('v2=1&rs=ok');
   await J(`document.querySelector('#lpSrRes .ls-row[data-ls-row="${res[2].id}"] .ls-main').click()`);
   ok('a song that has no address yet (a promise of a whole song) is looked for when it is played: the question “resolve” goes out, then it plays', await waitFor(`pl.q[pl.i]==='tmp:ls:${res[2].id}' && plAudio.currentTime>0.05`, 9000) && (await log2()).includes('resolve:Search Gamma'), await log2());
   const g = await J(`({p:pl.cands[0] && pl.cands[0].p, k:pl.cands[0] && pl.cands[0].k, find:pl.find})`);
@@ -70,6 +72,11 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   ok('a song the service cannot find a sound for (the last one of the list) is given up with a message', await waitFor(`!pl.loaded && /couldn|play|Skip/i.test(document.querySelector('#toastMsg').textContent)`, 9000) && (await log2()).includes('resolve:Search Nothing'), await J(`document.querySelector('#toastMsg').textContent`));
 
   // ------------------------------------------------ find the whole song / change source
+  await svc('v2=1&rs=none');
+  await J(`document.querySelector('#lpSrRes .ls-row[data-ls-row="${res[1].id}"] .ls-main').click()`);
+  ok('a preview that no whole song was found for (the service has nothing just now) plays as it is', await waitFor(`pl.q[pl.i]==='tmp:ls:${res[1].id}' && plAudio.currentTime>0.05 && pl.cands[0] && pl.cands[0].p==='deezer'`, 12000) && (await log2()).includes('resolve:Search Beta'), [await J(`pl.cands.map(c=>c.p+':'+c.k).join()`), await log2()]);
+  await J(`plAudio.pause()`);
+  await svc('v2=1&rs=ok');
   await J(`document.querySelector('#lpSrRes .ls-row[data-ls-row="${res[1].id}"] .ls-more').click()`); await sleep(400);
   const menu = await J(`[...document.querySelectorAll('#lsmBody .lsm-act')].map(b=>b.textContent.trim().replace(/\\s+/g,' ')).join('|')`);
   ok('the menu of a preview: play next, add to a list, like, FIND THE FULL SONG, CHANGE SOURCE, not this kind', /Find the full song/.test(menu) && /Change source/.test(menu), menu);
@@ -86,9 +93,9 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   ok('and it is the sound that plays', await waitFor(`pl.q[pl.i]==='tmp:ls:${res[1].id}' && pl.cands[0] && pl.cands[0].p==='deezer' && plAudio.currentTime>0.05`, 8000), await J(`pl.cands.map(c=>c.p).join()`));
   await J(`plAudio.pause()`);
 
-  // ------------------------------------------------ outside China a preview at hand is played as it is
+  // ------------------------------------------------ outside China a preview is looked for as a whole song too
   await J(`document.querySelector('#lpSrRes .ls-row[data-ls-row="${res[4].id}"] .ls-main').click()`);
-  ok('a reader outside China: a song that has a preview at hand and a source of China that has the whole one plays the preview (nothing is looked for first)', await waitFor(`pl.q[pl.i]==='tmp:ls:${res[4].id}' && plAudio.currentTime>0.05 && pl.cands[0] && pl.cands[0].p==='deezer'`, 8000) && !(await log2()).includes('resolve:Search Epsilon'), await log2());
+  ok('a reader outside China: a song that has a preview at hand and a source that has the whole one is looked for first, and the whole song plays (whole first is for everyone)', await waitFor(`pl.q[pl.i]==='tmp:ls:${res[4].id}' && plAudio.currentTime>0.05 && pl.cands[0] && pl.cands[0].p==='bodian' && pl.cands[0].k==='full'`, 12000) && (await log2()).includes('resolve:Search Epsilon'), [await J(`pl.cands.map(c=>c.p+':'+c.k).join()`), await log2()]);
   await J(`plAudio.pause()`);
 
   // ------------------------------------------------ the history, the other answers
