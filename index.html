@@ -5974,7 +5974,21 @@ async function convBodyHTML(it){
 async function urlFor(it){
   if(state.blobUrl){ URL.revokeObjectURL(state.blobUrl); state.blobUrl=null; }
   if(hasText(it)) return setBlob(docShell(it.title, feedBody(it), [it.from, it.date].filter(Boolean).join(' · '), true), 'text/html;charset=utf-8');
-  if(convReady(it) && it.type==='epub'){                                                                // a book: the chapter that is opened now (the title of the book above the first one)
+  if(it.type==='epub'&&!convAvail(it)){
+    const data=await rawData(it);
+    if(!(data instanceof Blob)) throw new Error(state.lang==='zh'?'EPUB 原始文件不可用。':'The original EPUB file is unavailable.');
+    const cv=await epConvert(data);
+    if(!cv||!cv.ok){
+      const reasons=state.lang==='zh'
+        ? {bad:'格式无效或文件已损坏',nozip:'当前浏览器无法解压 EPUB',drm:'文件受 DRM 保护',fixed:'固定版式暂不支持重新排版',empty:'没有可提取的正文',toobig:'超过当前解析上限',slow:'解析超时'}
+        : {bad:'invalid or damaged file',nozip:'this browser cannot unpack EPUB',drm:'the file is DRM-protected',fixed:'fixed-layout EPUB is not supported for reflow',empty:'no readable text was found',toobig:'the book exceeds the parser limit',slow:'conversion timed out'};
+      const name=String(it.title||it.filename||'EPUB'),reason=reasons[cv&&cv.error]||(state.lang==='zh'?'暂时无法解析':'could not be parsed');
+      throw new Error(state.lang==='zh'?'《'+name+'》'+reason+'；原文件仍保留。':name+': '+reason+'; original file is still stored.');
+    }
+    Object.assign(it,epFields(cv,it));
+    await idb.put(it);
+  }
+  if(it.type==='epub'&&convAvail(it)){                                                                // a book: the chapter that is opened now (the title of the book above the first one)
     const k=epPick(it), E=epChapters(it), raw=E.chs.length ? E.chs[k.c-1].html : '', safe=window.DOMPurify ? window.DOMPurify.sanitize(raw,{ADD_ATTR:['target']}) : raw;
     return setBlob(docShell(it.title, (k.c===1 ? `<h1>${esc(it.title)}</h1>` : '')+safe, k.c===1 ? [it.author, it.date].filter(Boolean).join(' · ') : '', true), 'text/html;charset=utf-8');
   }
@@ -5984,6 +5998,7 @@ async function urlFor(it){
   const data = await rawData(it);
   if(it.type==='pdf') return setBlob(data instanceof Blob ? new Blob([data],{type:'application/pdf'}) : data, 'application/pdf');
   if(it.type==='html') return setBlob(String(data||''), 'text/html;charset=utf-8');
+  if(data instanceof Blob) throw new Error(state.lang==='zh'?'此文件无法作为普通文本阅读。':'This file cannot be read as plain text.');
   const base = direct ? new URL(it.path.replace(/[^/]*$/,''), document.baseURI).href : '';
   const meta = [it.date, t('minutes',it.minutes||1)].filter(Boolean).join('，');
   const body = it.type==='md' ? renderMarkdown(String(data||''), it, base) : `<h1>${esc(it.title)}</h1>${txtBody(String(data||''))}`;
@@ -6270,11 +6285,11 @@ async function openReader(id, push){
   await pcEnsure(it, 20000);                                                                          // a PDF added here before it could be made into a page: now (the reader shows the original after a while if it takes long)
   state.ftOpen = state.ftOn && state.ftKey===state.q.trim() && state.ftHits.has(id) ? {id, tk:ftToks(state.q), i:state.ftHits.get(id).i, u:state.ftHits.get(id).u} : null;          // a search hit: the page is opened at the place and the word is marked
   let url; try{ url=await urlFor(it); }catch(e){
-    if(convReady(it)){ const m={...convPref(), [id]:'orig'}; LS.set('convView',m); return openReader(id,push); }                       // the readable page could not be read: the original PDF
+    if(it.type==='pdf'&&convReady(it)){ const m={...convPref(), [id]:'orig'}; LS.set('convView',m); return openReader(id,push); }                       // the readable page could not be read: the original PDF
     toast(t('openFail')+(e.message==='404'?t('notFound'):e.message)); return;
   }
   rememberReaderReturn();
-  state.readingId=id; state.rkind = (it.type==='md'||it.type==='txt'||it.type==='link'||convReady(it)) ? 'doc' : 'orig'; state.rpdf = it.type==='pdf' && !convReady(it); state.toc=[]; state.tocCur=''; if(it.type==='epub' && $('#reader').hidden) tocTab='chs';          // (a book of the shelf opens its contents panel on the chapters)
+  state.readingId=id; state.rkind = (it.type==='epub'||it.type==='md'||it.type==='txt'||it.type==='link'||convReady(it)) ? 'doc' : 'orig'; state.rpdf = it.type==='pdf' && !convReady(it); state.toc=[]; state.tocCur=''; if(it.type==='epub' && $('#reader').hidden) tocTab='chs';          // (a book of the shelf opens its contents panel on the chapters)
   if(it.unread) markRead(id);
   $('#readerTitle').textContent=it.title; $('#readerProg').style.width='0%';
   $('#readerNew').href = directHref(it) || url;
@@ -8902,6 +8917,7 @@ async function syncRestoreFiles(){
       const signed=await syncCall({action:'file_download_url',file_id:ref.id}),response=await fetch(signed.url,{cache:'no-store'});
       if(!response.ok)throw new Error('r2_download_'+response.status);
       const data=await syncFileOpen(response,ref);if(data.size!==ref.source_size)throw new Error('cloud_file_size');
+      const digest=await fileHash(data);if(!digest||digest!==ref.hash)throw new Error('cloud_file_hash');
       const rec={...r,data,cloudFile:ref,hash:ref.hash};
       if(rec.type==='pdf'){
         const cv=await pcConvert(data).catch(()=>null);if(cv!==null)Object.assign(rec,pcFields(cv||null,rec));
@@ -8909,7 +8925,7 @@ async function syncRestoreFiles(){
         const cv=await epConvert(data).catch(()=>null);if(cv&&cv.ok)Object.assign(rec,epFields(cv,rec));
       }
       await idb.put(rec);restored++;
-    }catch(e){syncSt.fileFailures++;syncSt.fileErrors.push((r.filename||r.title||'File')+': '+(e.message||'restore failed'));}
+    }catch(e){syncSt.fileFailures++;const why=e.message==='cloud_file_hash'?(state.lang==='zh'?'下载文件校验失败':'downloaded file failed integrity check'):(e.message||'restore failed');syncSt.fileErrors.push((r.filename||r.title||'File')+': '+why);}
   }
   if(restored){syncSt.pending=true;await loadAll();}
   if(syncSt.fileFailures)syncSt.fileMsg=state.lang==='zh'?`有 ${syncSt.fileFailures} 个文件尚未同步：${syncSt.fileErrors.slice(0,2).join('；')}`:`${syncSt.fileFailures} file(s) did not sync: ${syncSt.fileErrors.slice(0,2).join('; ')}`;
