@@ -8222,7 +8222,7 @@ function lpPreScan(){
   lpPre.seen=now;
   if(many.length>=2 && lpPre.busy<2){ const xs=many.slice(0,6); xs.forEach(x=>lpPre.done.add(x.id)); lpResolveMany(xs); }
 }
-setInterval(lpPreScan,800);
+setInterval(lpPreScan,300);
 document.addEventListener('touchstart',e=>{ const b=e.target.closest && e.target.closest('.ls-main[data-ls-go]'); if(b) lpWarm(b); },{passive:true});
 function plStop(){
   plAudio.pause(); plAudio.removeAttribute('src'); plAudio.load();
@@ -8721,7 +8721,7 @@ $('#bkGo').addEventListener('click',async()=>{
    list as it was at its last sync (the "base"); a sync merges base / here / there three ways, entry by entry, so that a change on one side wins over no change on the other,
    a deletion on one side is a deletion unless the other side changed that entry, and two changes at once are settled by a rule per kind (newer progress, union of bookmarks, here wins).
    Texts come to a device when they are opened (or a few at a time after a sync); PDF and EPUB files use encrypted object storage when it is configured. */
-const SYNC_PREFS=['reader','lang','theme','view','sort','lpAud','lpLF'];
+const SYNC_PREFS=['reader','lang','theme','view','sort','lpAud','lpLF','plSet','plMode'];
 const SYNC_LS=new Set(['cols','marks','flags','seeds','progress','lastRead','epPlace','lpLikes','lpLists','lpFollow','lpNo','lpTaste',...SYNC_PREFS]), SYNC_TEXT_MAX=1048576, SYNC_BLOB_MAX=700000, SYNC_DEBOUNCE=2000;
 const syncSt={ready:null, filesReady:false, fileMaxBytes:104857600, fileQuotaBytes:268435456, busy:false, applying:false, pending:false, keys:null, timer:0, msg:'', fileMsg:'', accountStarting:false, accountPrepared:false, accountLinked:false, migrationNeeded:false};
 const syncCfg=()=>LS.get('sync',null), syncOn=()=>{ const c=syncCfg(); return !!(c && c.code && accountAuth.user && !accountAuth.preview); };
@@ -8802,6 +8802,8 @@ function syncCleanPref(k,v){
   if(k==='view') return ['grid','list'].includes(v)?v:undefined;
   if(k==='sort') return ['recent','date','heat','read','title'].includes(v)?v:undefined;
   if(k==='lpAud') return typeof v==='boolean'?v:undefined;
+  if(k==='plSet') return v && typeof v==='object' && !Array.isArray(v) ? {src:PL_SRCS.includes(v.src)?v.src:'whole', data:v.data!==false, lyr:v.lyr!==false, q:PL_QS.includes(v.q)?v.q:'high'} : undefined;          // (the player's few settings: which sounds, spare the data, the words, the quality)
+  if(k==='plMode') return PL_MODES.includes(v)?v:undefined;
   if(k==='lpLF') return ['','zh','yue','en','ja','ko'].includes(v)?v:undefined;
   if(k==='reader'&&v&&typeof v==='object'&&!Array.isArray(v)){
     const out={}; if(Number.isFinite(+v.fs))out.fs=Math.max(70,Math.min(200,+v.fs)); if(['follow','sepia','green','dark'].includes(v.th))out.th=v.th;
@@ -8887,6 +8889,7 @@ async function syncApply(merged, loc){
     else { try{const clean=syncCleanPref(k,JSON.parse(merged[key])); if(clean!==undefined)LS.set(k,clean);}catch(e){} }
   }
   lpSyncApply(merged);
+  { const ps=syncCleanPref('plSet',LS.get('plSet',undefined)); if(ps) Object.assign(plSet,ps); const pm=syncCleanPref('plMode',LS.get('plMode',undefined)); if(pm){ pl.mode=pm; plNewRound(); } }          // (what came is what the player uses from now on)
   const lang=syncCleanPref('lang',LS.get('lang',undefined));
   state.langAuto=lang===undefined||lang==='auto'; state.lang=state.langAuto?sysLang():lang;
   state.theme=syncCleanPref('theme',LS.get('theme','auto'))||'auto'; state.view=syncCleanPref('view',LS.get('view','grid'))||'grid'; state.sort=syncCleanPref('sort',LS.get('sort','recent'))||'recent';
@@ -10922,7 +10925,7 @@ function lpLocalMatch(w){                                                       
   const q=String(w||'').trim().toLowerCase(); if(q.length<2) return [];
   return lpSnapPool().filter(x=>(x.title+' '+x.artist).toLowerCase().includes(q)).sort((a,b)=>b.heat-a.heat).slice(0,8);
 }
-/* ---- a short listen to a song without playing it in the bar: the pointer rests on a row (a mouse) or a finger is held on it, and about nine seconds of the song play, quietly, from its middle; it stops when the pointer or the finger goes,
+/* ---- a short listen to a song without playing it in the bar: the pointer rests on a row (a mouse) or a finger is held on it, and about fifteen seconds of the song play, quietly, from its middle (and count a little for it); it stops when the pointer or the finger goes,
    and does not start while the bar plays. On where there is a mouse that hovers, off on a touch screen; the headphones in the bar of the music side switch it. */
 const lpAudOn=()=>{ const v=LS.get('lpAud',null); return v===null ? matchMedia('(hover:hover) and (pointer:fine)').matches : v===true || v===1; };
 const lpAud={a:null, id:'', T:0, kill:0, fade:0, long:0};
@@ -10944,7 +10947,7 @@ async function lpAudGo(id, force){
   a.onloadedmetadata=()=>{ if(lpAud.id!==id) return; const d=a.duration; if(isFinite(d) && d>70) try{ a.currentTime=Math.min(d*.38, d-25); }catch(e){} };
   const p=a.play(); if(p && p.catch) p.catch(()=>{ if(lpAud.id===id) lpAud.id=''; });
   lpAud.fade=setInterval(()=>{ if(lpAud.id!==id){ clearInterval(lpAud.fade); return; } a.volume=Math.min(.55,a.volume+.11); if(a.volume>=.55) clearInterval(lpAud.fade); },60);
-  lpAud.kill=setTimeout(lpAudStop,9000);
+  lpAud.kill=setTimeout(()=>{ if(lpAud.id===id) lpSignal(x, LP_SIG.most); lpAudStop(); },15000);          // (heard for fifteen seconds: a little for the song and its artist)
 }
 document.addEventListener('pointerover',e=>{ if(e.pointerType!=='mouse') return; const b=e.target.closest && e.target.closest('.ls-main[data-ls-go]'); if(!b || !lpAudOn()) return; clearTimeout(lpAud.T); lpAud.T=setTimeout(()=>lpAudGo(b.dataset.lsGo),450); },{passive:true});
 document.addEventListener('pointerout',e=>{ if(e.pointerType!=='mouse') return; const b=e.target.closest && e.target.closest('.ls-main[data-ls-go]'); if(b && e.relatedTarget && b.contains(e.relatedTarget)) return; if(b) lpAudStop(); },{passive:true});
@@ -11429,6 +11432,8 @@ function lpSearchGo(q, now){                                                    
   lpSrT=setTimeout(()=>pod ? lpPodSearchRun(w) : lpSearchRun(w), now ? 0 : 300);
 }
 const lpHttps=u=>typeof u==='string' && u.startsWith('https://') ? u : '';
+const lpSrSig=new Set();
+function lpSearchSignal(name){ const k=todayKey()+'|'+name; if(!name || lpSrSig.has(k)) return; lpSrSig.add(k); lpSignal({artist:name, tags:[], market:'', lang:''}, 1.5); }          // (an artist that was searched for, or whose page was opened: once a day each)
 async function lpSearchRun(w){
   const L=state.lp, api=listenApi(); if(!api) return;
   if(lpSrAbort) lpSrAbort.abort(); const ab=lpSrAbort=new AbortController();
@@ -11440,7 +11445,7 @@ async function lpSearchRun(w){
     if(L.sq.trim()!==w) return;
     const artist=d.artist && typeof d.artist.name==='string' && d.artist.name ? {name:cut(d.artist.name,40), cover:lpHttps(d.artist.cover)} : null;
     if(items.length<10) lpLocalMatch(w).forEach(x=>{ if(!items.some(y=>lpSongKey(y)===lpSongKey(x)) && items.length<10) items.push(x); });          // (what the catalogue has for the words is there when the service has less)
-    L.sres={state:'ok', items, partial:d.partial===true, q:w, artist};
+    L.sres={state:'ok', items, partial:d.partial===true, q:w, artist}; if(artist) lpSearchSignal(artist.name);
     if(artist){ if(!L.sart || L.sart.name!==artist.name) lpArtistLoad(artist.name); }
     else if(d.artist_pending===true && /^[^\s]{1,12}( [^\s]{1,12})?$/.test(w)) lpArtistLoad(w, true);          // (the service was still looking the artist up: the page of the artist is asked for once, quietly; there is a card only when the words are an artist)
   }catch(e){ if(e.name==='AbortError' || L.sq.trim()!==w) return; L.sres={state:'err', items:[], q:w}; }
@@ -11456,6 +11461,7 @@ async function lpArtistLoad(name, probe){                                       
     const songs=d.songs.slice(0,50).map(listenClean).filter(Boolean); songs.forEach(x=>{ x.sr=true; });
     const lists=(Array.isArray(d.lists) ? d.lists : []).slice(0,6).map(l=>({id:/^ne:pl:\d{1,14}$/.test(String(l && l.id || '')) ? l.id : '', name:cut(String(l && l.name || ''),40), cover:lpHttps(l && l.cover)})).filter(l=>l.id && l.name);
     if(probe){ if(!L.sres || L.sres.q!==name || !songs.length) return; const nm=cut(String(d.artist.name),40); L.sres.artist={name:nm, cover:lpHttps(d.artist.cover)}; name=nm; }
+    if(!probe && songs.length) lpSearchSignal(name);
     if(probe || (L.sart && L.sart.name===name)) L.sart={name, state:songs.length ? 'ok' : 'err', songs, lists, names:(d.artist && Array.isArray(d.artist.names) ? d.artist.names : []).slice(0,6).map(v=>cut(String(v),30))};
   }catch(e){ if(!probe && L.sart && L.sart.name===name) L.sart={name, state:'err', songs:[], lists:[], names:[]}; }
   if(L.search) lpSearchPaintRes();
