@@ -11454,7 +11454,7 @@ function lpRecHTML(all){                                                        
   const lists=all.filter(g=>g.type==='music' && g.kind==='list' && !lpIsChart(g)).slice(0,20);
   const shelf=`<div class="lp-secbar"><h3 class="lp-h">${esc(t('lpShelf'))}</h3></div><div class="lp-shelf">${mine}${lists.map(lpGcCard).join('')}</div>`;
   if(wide){
-    const rc=lpRecent(), cont=rc.length ? `<button class="lp-gc lp-cont" type="button" data-lp-cont><span class="lp-gcv lp-contv ls-cv">${lpSongCover(rc[0])}<i aria-hidden="true">${ICON.play}</i></span><span class="lp-gct">${esc(t('lpContPlay'))} · ${esc(cut(rc[0].title,12))}</span></button>` : '';
+    const rc=lpRecent(), cont=rc.length ? `<button class="lp-gc lp-cont" type="button" data-lp-cont><span class="lp-gcv lp-contv">${lpSongCover(rc[0])}<i aria-hidden="true">${ICON.play}</i></span><span class="lp-gct">${esc(t('lpContPlay'))} · ${esc(cut(rc[0].title,12))}</span></button>` : '';
     const first=`<div class="lp-secbar"><h3 class="lp-h">${esc(t('lpContinue'))}</h3></div><div class="lp-shelf">${cont}${mine}</div>`;
     const feat=lists.length ? `<div class="lp-secbar"><h3 class="lp-h">${esc(t('lpShelf'))}</h3></div><div class="lp-shelf">${lists.map(lpGcCard).join('')}</div>` : '';
     return first+lpAskHTML()+lpRadiosHTML()+lpBecauseHTML()+lpBrowseHTML()+lpArtistsHTML()+lpFollowHTML()+feat+lpStyleCarouselHTML(all)+songs;
