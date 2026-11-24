@@ -783,7 +783,9 @@ body.noting{overflow:hidden}
 dialog.lpf .plp-top h2{flex:1;margin:0;text-align:center;font-family:var(--sans);font-size:16px}
 dialog.lpf .lp-fl{margin:6px 0 14px}
 .lp-bar{align-items:center;position:relative}
-.lp-aud{position:absolute;right:0;top:0;width:40px;height:40px;color:var(--muted)}          /* (at the right end of the bar and out of its flow: the bar does not get a row more on a phone) */
+.lp-aud{position:absolute;right:0;top:0;width:auto;height:40px;padding:0 14px 0 11px;display:inline-flex;align-items:center;gap:6px;border-radius:999px;background:var(--accent);color:#fff;font-size:14px;font-weight:600;box-shadow:0 2px 10px color-mix(in srgb,var(--accent) 38%,transparent)}
+.lp-aud:hover{background:var(--accent);filter:brightness(1.08)}
+.lp-aud .icon{width:19px;height:19px}          /* (at the right end of the bar and out of its flow: the bar does not get a row more on a phone) */
 .ls-main{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .ls-row.sw{transition:none;position:relative}
 .ls-row[data-sw="like"]{background:color-mix(in srgb,var(--accent) 14%,transparent)}
@@ -2880,7 +2882,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
     <div class="rb-right">
       <button class="rbtn ico" type="button" id="readerPlay" hidden><svg class="icon fill" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg><span class="lbl" data-i="plListen">播放这一集</span></button>
       <button class="rbtn ico" type="button" id="readerOrig" hidden><svg class="icon" viewBox="0 0 24 24"><path d="M7 4h7l4 4v12H7zM14 4v4h4M10 13h5M10 16h5"/></svg><span class="lbl" id="readerOrigLbl"></span></button>
-      <button class="rbtn ico" type="button" id="readerFocus" data-i-aria="focusReadTip"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg><span class="lbl" data-i="focusRead">专注阅读</span></button>
+      <button class="rbtn ico" type="button" id="readerFocus" data-i-aria="focusReadTip"><svg class="icon" viewBox="0 0 24 24"><path d="M20 14.3A8 8 0 0 1 9.7 4a8 8 0 1 0 10.3 10.3z"/><path d="M17.2 3.2v3.2M15.6 4.8h3.2"/></svg><span class="lbl" data-i="focusRead">专注阅读</span></button>
       <button class="rbtn ico" type="button" id="readerTrans" hidden data-i-aria="trTip"><svg class="icon" viewBox="0 0 24 24"><path d="M4 5h9M8.5 3v2M6 5c.4 3.8 3 6.6 7 8M12 5c-.6 3.6-3.4 6.6-7.5 8.5M13 20l4-9 4 9M14.5 17h5"/></svg><span class="lbl" id="readerTransLbl" data-i="trBtn">翻译</span></button>
       <button class="rbtn ico" type="button" id="readerToc" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="lbl" data-i="tocTab">目录</span></button>
       <button class="rbtn ico" type="button" id="readerSave" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14"/></svg><span class="lbl" data-i="readerSave">保存</span></button>
@@ -3077,7 +3079,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
   <div class="pl-more">
     <button class="pl-btn pl-rate" type="button" id="plRate" data-pl="rate" data-i-aria="plRateTip">1×</button>
     <label class="pl-vol"><svg class="icon" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><input type="range" id="plVol" min="0" max="100" step="1" value="100" data-i-aria="plVolume"></label>
-    <button class="pl-btn" type="button" data-pl="focus" data-i-aria="focusOpen"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <button class="pl-btn" type="button" data-pl="focus" data-i-aria="focusOpen"><svg class="icon" viewBox="0 0 24 24"><path d="M20 14.3A8 8 0 0 1 9.7 4a8 8 0 1 0 10.3 10.3z"/><path d="M17.2 3.2v3.2M15.6 4.8h3.2"/></svg></button>
     <button class="pl-btn" type="button" data-pl="menu" data-i-aria="plMenu"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7h11M4 12h11M4 17h6M17 14l4 3-4 3z"/></svg></button>
   </div>
 </div>
@@ -3088,7 +3090,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
 <div class="rf-pill" id="rfPill" role="group" data-i-aria="focusRead">
   <button type="button" id="rfToggle" data-rf="toggle"></button>
   <button type="button" data-rf="next" data-i-aria="plNextEp"><svg class="icon fill" viewBox="0 0 24 24"><path d="M15.5 5h2v14h-2zM5 5.5v13L14.5 12z"/></svg></button>
-  <button type="button" data-rf="art" data-i-aria="focusOpen"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></button>
+  <button type="button" data-rf="art" data-i-aria="focusOpen"><svg class="icon" viewBox="0 0 24 24"><path d="M20 14.3A8 8 0 0 1 9.7 4a8 8 0 1 0 10.3 10.3z"/><path d="M17.2 3.2v3.2M15.6 4.8h3.2"/></svg></button>
   <button type="button" data-rf="exit" data-i-aria="focusExit"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </div>
 <dialog class="focus" id="fcDlg" data-pat="breath" data-i-aria="focusTitle">
@@ -11443,8 +11445,8 @@ const LP_CLOCK='<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r=
 /* ---- the first tab with the catalogue (a service that has none keeps the older page): "继续" (the song that was playing, my songs, my lists), "今日为你" (radio cards: a language and a kind of music that the taste likes most; a tap
    plays them), "因为你喜欢 / 你搜过" (songs like those of an artist the reader likes, the songs of one they searched for), "逛" (the language, the kind of music and the scene; this week's hot songs, new, rising, or the songs
    that fit the choice, worked out here), then the artists, the lists of the editors and "为你推荐". */
-Object.assign(I18N.zh,{lpFocusT:'专注模式', lpContinue:'继续', lpContPlay:'继续播放', lpRadioH:'今日为你', lpRadioHot:l=>l+'热门', lpBecauseLike:n=>'因为你喜欢 '+n, lpBecauseSearch:n=>'你搜过 '+n, lpBrowseH:'逛', lpFilter:'筛选', lpFlLang:'语言', lpFlSty:'风格', lpFlScn:'场景', lpFlAll:'全部', lpHotWeek:'本周热歌', lpNewSongs:'新歌', lpRising:'飙升', lpFilterTitle:'筛选', lpBrowseNone:'没有符合的歌', lpSty_pop:'流行', lpSty_rap:'说唱', lpSty_folk:'民谣', lpSty_rock:'摇滚', lpSty_guofeng:'国风', lpSty_dj:'电音', lpSty_acg:'动漫', lpSty_ins:'纯音乐', lpScn_chill:'放松', lpScn_focus:'专注', lpScn_sleep:'助眠', lpScn_workout:'运动', lpScn_commute:'通勤', lpScn_study:'学习'});
-Object.assign(I18N.en,{lpFocusT:'Focus mode', lpContinue:'Continue', lpContPlay:'Play on', lpRadioH:'For you today', lpRadioHot:l=>l+' hits', lpBecauseLike:n=>'Because you like '+n, lpBecauseSearch:n=>'You searched '+n, lpBrowseH:'Browse', lpFilter:'Filter', lpFlLang:'Language', lpFlSty:'Style', lpFlScn:'Mood', lpFlAll:'All', lpHotWeek:'Hot this week', lpNewSongs:'New', lpRising:'Rising', lpFilterTitle:'Filter', lpBrowseNone:'No songs fit', lpSty_pop:'Pop', lpSty_rap:'Rap', lpSty_folk:'Folk', lpSty_rock:'Rock', lpSty_guofeng:'Guofeng', lpSty_dj:'Electronic', lpSty_acg:'Anime', lpSty_ins:'Instrumental', lpScn_chill:'Chill', lpScn_focus:'Focus', lpScn_sleep:'Sleep', lpScn_workout:'Workout', lpScn_commute:'Commute', lpScn_study:'Study'});
+Object.assign(I18N.zh,{lpFocusS:'专注', lpFocusT:'专注模式', lpContinue:'继续', lpContPlay:'继续播放', lpRadioH:'今日为你', lpRadioHot:l=>l+'热门', lpBecauseLike:n=>'因为你喜欢 '+n, lpBecauseSearch:n=>'你搜过 '+n, lpBrowseH:'逛', lpFilter:'筛选', lpFlLang:'语言', lpFlSty:'风格', lpFlScn:'场景', lpFlAll:'全部', lpHotWeek:'本周热歌', lpNewSongs:'新歌', lpRising:'飙升', lpFilterTitle:'筛选', lpBrowseNone:'没有符合的歌', lpSty_pop:'流行', lpSty_rap:'说唱', lpSty_folk:'民谣', lpSty_rock:'摇滚', lpSty_guofeng:'国风', lpSty_dj:'电音', lpSty_acg:'动漫', lpSty_ins:'纯音乐', lpScn_chill:'放松', lpScn_focus:'专注', lpScn_sleep:'助眠', lpScn_workout:'运动', lpScn_commute:'通勤', lpScn_study:'学习'});
+Object.assign(I18N.en,{lpFocusS:'Focus', lpFocusT:'Focus mode', lpContinue:'Continue', lpContPlay:'Play on', lpRadioH:'For you today', lpRadioHot:l=>l+' hits', lpBecauseLike:n=>'Because you like '+n, lpBecauseSearch:n=>'You searched '+n, lpBrowseH:'Browse', lpFilter:'Filter', lpFlLang:'Language', lpFlSty:'Style', lpFlScn:'Mood', lpFlAll:'All', lpHotWeek:'Hot this week', lpNewSongs:'New', lpRising:'Rising', lpFilterTitle:'Filter', lpBrowseNone:'No songs fit', lpSty_pop:'Pop', lpSty_rap:'Rap', lpSty_folk:'Folk', lpSty_rock:'Rock', lpSty_guofeng:'Guofeng', lpSty_dj:'Electronic', lpSty_acg:'Anime', lpSty_ins:'Instrumental', lpScn_chill:'Chill', lpScn_focus:'Focus', lpScn_sleep:'Sleep', lpScn_workout:'Workout', lpScn_commute:'Commute', lpScn_study:'Study'});
 const LP_STYLES=[['pop',['pop','zh-pop']],['rap',['hiphop','zh-rap']],['folk',['zh-folk','folk']],['rock',['rock','zh-rock']],['guofeng',['zh-guofeng']],['dj',['zh-dj','electronic','dance']],['acg',['acg']],['ins',['ins']]];
 const LP_SCN=['chill','focus','sleep','workout','commute','study'];
 const lpStyleOf=x=>{ const tg=x.tags||[]; for(const [id,ts] of LP_STYLES) if(tg.some(v=>ts.includes(v))) return id; return ''; };
@@ -11708,7 +11710,7 @@ function lpMusicHTML(all){
   const tabs=LP_TABS.map(k=>`<button class="lp-tab" type="button" role="tab" aria-selected="${k===L.tab}" data-lp-tab="${k}">${esc(t('lpTab_'+k))}</button>`).join('') ;
   if(L.v2 && L.search) return `<div class="lp lp-sp">${lpSearchHTML()}</div>`;
   const body=L.tab==='chart' ? lpChartHTML(all) : L.open ? (L.g==='my:lists' ? lpListsHTML() : lpSongsHTML(L.g, all)) : lpRecHTML(all);
-  const audB=`<button class="ibtn lp-aud" type="button" data-lp-focus-open title="${esc(t('lpFocusT'))}" aria-label="${esc(t('lpFocusT'))}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></button>`;          // (the focus mode: the quiet page with the sound under it)
+  const audB=`<button class="ibtn lp-aud" type="button" data-lp-focus-open title="${esc(t('lpFocusT'))}" aria-label="${esc(t('lpFocusT'))}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.3A8 8 0 0 1 9.7 4a8 8 0 1 0 10.3 10.3z"/><path d="M17.2 3.2v3.2M15.6 4.8h3.2"/></svg><span>${esc(t('lpFocusS'))}</span></button>`;          // (the focus mode: the quiet page with the sound under it)
   return `<div class="lp"><div class="lp-bar">${modes}<nav class="lp-tabs" role="tablist" aria-label="${esc(t('lsTitle'))}">${tabs}</nav>${audB}</div>${body}</div>`;
 }
 function lpHTML(){
