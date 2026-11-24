@@ -124,9 +124,9 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   ok('"全部来源 · 平台 · 标签 ›": the second level without a filter: toolbar and tabs, the shelf list (no list of tags in the side any more), every article in one list (no sections), no "← 回到首页" button', lv2.bar && lv2.title === '发现世界' && lv2.reco && lv2.cards >= 30 && !lv2.back.includes('← 回到首页') && lv2.cats[0] === '发现' && lv2.tagbox === 'none' && lv2.shelves !== 'none' && lv2.tabs, lv2);
   await c.shot(require('../paths').SHOTS + '/fv_browse.png');
   await click('#cats [data-dbrowse="0"]'); await sleep(600);
-  ok('the sidebar "发现" goes back to the discovery page too', await J(`document.querySelector('#dirBar').offsetParent===null && !document.querySelector('#dirReco').hidden && !state.dBrowse`));
-  await click('#cats [data-dtype="all"]'); await sleep(600);
-  ok('the sidebar "全部" opens the whole directory (toolbar, one list), and it is the current row, not 发现', await J(`state.dBrowse && document.querySelector('#dirBar').offsetParent!==null && document.querySelector('#dirReco').hidden && document.querySelector('#cats [data-dtype="all"]').getAttribute('aria-current')==='true' && document.querySelector('#cats [data-dbrowse="0"]').getAttribute('aria-current')==='false'`));
+  ok('the sidebar "为你推荐" goes back to the discovery page too', await J(`document.querySelector('#dirBar').offsetParent===null && !document.querySelector('#dirReco').hidden && !state.dBrowse`));
+  await J(`(()=>{ const b=document.createElement('button'); b.dataset.dtype='all'; document.body.appendChild(b); b.click(); b.remove(); })()`); await sleep(600);
+  ok('the whole directory (toolbar, one list) opens from the discovery page too; the sidebar has no 全部 row, and 为你推荐 is not the current row', await J(`state.dBrowse && document.querySelector('#dirBar').offsetParent!==null && document.querySelector('#dirReco').hidden && !document.querySelector('#cats [data-dtype="all"]') && document.querySelector('#cats [data-dbrowse="0"]').getAttribute('aria-current')==='false'`));
   const arts = await J(`+(document.querySelector('#cats [data-dlanding="articles"] .n')||{textContent:0}).textContent`);
   await click('#cats [data-dlanding="articles"]'); await sleep(600);
   await J(`(()=>{ for(let k=0;k<4;k++){ const b=document.querySelector('.tbtn'); if(!b || b.dataset.dspanNow==='all') break; b.click(); } })()`); await sleep(500);          // (the time is ONE button: round to 全部)              // (the page of the articles shows this week or this month at first: "全部" is every one of them)

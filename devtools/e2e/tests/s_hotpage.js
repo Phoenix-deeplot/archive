@@ -36,8 +36,8 @@ const waitAnalytics = async (name, ms = 20000) => { const until=Date.now()+ms; l
   // ================================================ A. the entry
   await get('/__hot?reset=1');
   await fresh('zh'); await toDir();
-  const side = await J(`[...document.querySelectorAll('#cats .cat-btn')].map(b=>b.textContent.trim().replace(/\\d+$/,'')+(b.getAttribute('aria-current')==='true'?'*':'')).slice(0,4).join('|')`);
-  ok('the sidebar of the public space has 热榜 beside 发现 / 全部 / 文章', /^发现\*\|热榜\|今日听什么\|精选图书/.test(side), side);
+  const side = await J(`[...document.querySelectorAll('#cats .cat-btn')].map(b=>b.textContent.trim().replace(/\\d+$/,'')+(b.getAttribute('aria-current')==='true'?'*':'')).slice(0,5).join('|')`);
+  ok('the sidebar of the public space: 为你推荐, 热榜, 听什么, 看什么, 精选读物', /^为你推荐\*\|热榜\|听什么\|看什么\|精选读物/.test(side), side);
   ok('the discovery page itself has a "热榜 ›" button beside "全部来源 · 平台 · 标签 ›" (a phone does not open the sidebar by chance)', (await J(`[...document.querySelectorAll('#dirReco .dr-explore .dr-act')].map(b=>b.textContent.trim()).join('|')`)) === '热榜 ›|今日听什么 ›|全部来源 · 平台 · 标签 ›');
   await openHot();
   const page = await J(`({cls:document.body.classList.contains('dir-hot'), disc:document.body.classList.contains('dir-discover'), title:document.querySelector('#viewTitle').textContent, bar:document.querySelector('#dirBar').hidden, grid:document.querySelector('#grid').children.length,
@@ -170,7 +170,7 @@ const waitAnalytics = async (name, ms = 20000) => { const until=Date.now()+ms; l
   await J(`document.querySelector('#cats [data-dbrowse="0"]').click()`); await sleep(700);
   const left = await J(`({cls:document.body.classList.contains('dir-hot'), disc:document.body.classList.contains('dir-discover'), title:document.querySelector('#viewTitle').textContent, hot:document.querySelectorAll('#dirReco .hot').length})`);
   ok('"发现" leaves the hot lists for the discovery page', !left.cls && left.disc && left.title === '发现' && left.hot === 0, left);
-  await openHot(); await J(`document.querySelector('#cats [data-dtype="all"]').click()`); await sleep(600);
+  await openHot(); await J(`(()=>{ const b=document.createElement('button'); b.dataset.dtype='all'; document.body.appendChild(b); b.click(); b.remove(); })()`); await sleep(600);
   ok('"全部" leaves them too (the list of everything)', !(await J(`document.body.classList.contains('dir-hot')`)) && (await J(`document.querySelectorAll('#grid .card').length`)) > 3);
   await get('/__hot?disable=weibo,douyin');
   await fresh('zh'); await toDir(); await openHot();

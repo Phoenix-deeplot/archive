@@ -121,7 +121,7 @@ def listen_index(mode, lang='zh'):
 
 
 # ---- the newer questions of /api/listen (B1: caps=resolve, search, resolve, pool): the fake service answers them from a fixed catalogue (/__listen?v2=1 turns them on; without it the service is the one of before)
-REGION_OF = {'hot-cn': 'cn', 'hot-west': 'west', 'kr': 'jp-kr', 'dzp-1313621735': 'west', 'dzp-1111142221': 'west', 'dy-hot': 'cn', 'pod-cn': 'cn', 'pod-us': 'west'}
+REGION_OF = {'wk-zh': 'cn', 'hot-cn': 'cn', 'hot-west': 'west', 'kr': 'jp-kr', 'dzp-1313621735': 'west', 'dzp-1111142221': 'west', 'dy-hot': 'cn', 'pod-cn': 'cn', 'pod-us': 'west'}
 LRC = ('[00:00.50]First line of the song\n[00:03.00]Second line of the song\n[00:06.00]Third line of the song\n[00:09.00]Fourth line of the song')
 SEARCH_SONGS = [   # title, artist, dur, how it sounds: 'whole' (a whole sound), 'preview' (a preview and a stub that resolve can fill), 'stub' (only a stub)
     ('Search Alpha', 'Singer A', 200, 'whole'), ('Search Beta', 'Singer B', 210, 'preview'), ('Search Gamma', 'Singer C', 190, 'stub'), ('Search Delta', 'Singer A', 205, 'whole'),
@@ -136,6 +136,8 @@ SRC_NAMES = {'bodian': '波点音乐', 'deezer': 'Deezer', 'audius': 'Audius', '
 def listen_index_v2(lang, region):
     groups = [dict(x) for x in listen_index('ok', lang)['groups']]
     groups.append({'id': 'dy-hot', 'name': '抖音热歌榜', 'name_en': 'Douyin hot songs', 'kind': 'chart', 'type': 'music', 'net': 'cn', 'lang': 'zh', 'resolve': True})
+    if LISTEN['snap'] == 'ok':                                               # (a list made of all the platforms, as the catalogue makes them: wk-zh)
+        groups.append({'id': 'wk-zh', 'name': '本周跨平台热歌', 'name_en': 'Hot this week', 'kind': 'chart', 'type': 'music', 'net': 'cn', 'lang': 'zh', 'resolve': True})
     for i, (gid, zh, en) in enumerate((('workout', '运动', 'Workout'), ('commute', '通勤', 'Commute'), ('study', '学习', 'Study'))):
         groups.append({'id': gid, 'name': zh, 'name_en': en, 'kind': 'scene', 'type': 'music', 'net': 'cn'})
     for x in groups:
@@ -660,6 +662,9 @@ class H(BaseHTTPRequestHandler):
                         return self.reply(200, listen_index_v2(lang, region))
                     if gid == 'dy-hot':
                         return self.reply(200, {'ok': True, 'date': '2026-10-28', 'updated': 0, 'group': dy_group()})
+                    if gid == 'wk-zh' and LISTEN['snap'] == 'ok':
+                        items = [{'id': o['i'], 'title': o['t'], 'artist': o['a'], 'cover': '', 'dur': o['d'], 'mode': 'stream', 'audio': o.get('u', ''), 'url': '', 'lic': '', 'from': '', 'lang': 'zh', **({} if o.get('u') else {'resolve': True}), 'cands': []} for o in (snap_song('zh', n) for n in range(40))]
+                        return self.reply(200, {'ok': True, 'date': '2026-10-28', 'updated': 0, 'group': {'id': 'wk-zh', 'name': '本周跨平台热歌', 'name_en': 'Hot this week', 'kind': 'chart', 'type': 'music', 'net': 'cn', 'region': 'cn', 'lang': 'zh', 'items': items}})
             if not gid:
                 return self.reply(200, listen_index(LISTEN['mode'], lang))
             if LISTEN['mode'] == 'empty' or gid in LISTEN['fail']:

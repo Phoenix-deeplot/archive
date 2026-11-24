@@ -99,7 +99,7 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   // a page of one program: no sentence of introduction and no name-tag (the name is the heading); the visit link stays, and a tap on a section of the top bar leaves the page
   const intro = await J(`(()=>{ const id=[...state.shelfMap.keys()][0]; if(!id) return null; const sh=state.shelfMap.get(id); sh.description='一段简介的文字，不该出现在页面上'; state.dShelf=id; render(); const sub=document.querySelector('#viewSub'); const r={ has:sub.textContent.includes('一段简介'), chip:!!sub.querySelector('[data-clear="dshelf"]'), anyChip:sub.querySelectorAll('.chip').length, link:!!sub.querySelector('a'), title:document.querySelector('#viewTitle').textContent, name:sh.name }; return r; })()`);
   ok('a page of one program has no sentence of introduction, no name-tag, no link to the site, and the name of the program is not the heading', intro && intro.has === false && intro.chip === false && intro.anyChip === 0 && intro.link === false && intro.title !== intro.name && intro.title.length > 0, intro);
-  await click('#cats [data-dtype="all"]', 600);
+  await click('#cats [data-dlanding="articles"]', 600);
   ok('a tap on a section of the bar leaves the page of one program', (await J(`state.dShelf`)) === '', await J(`state.dShelf`));
   await J(`(()=>{ state.dShelf=''; render(); })()`);
   await click(`#dTabs [data-dtab="${dchips[1]}"]`, 700); await click('#lfBtn', 700);

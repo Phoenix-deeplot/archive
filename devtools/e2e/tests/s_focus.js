@@ -81,11 +81,20 @@ const get = p => fetch(SVC + p).then(r => r.json());
   // ---- the pattern
   const pats = [];
   for (let i = 0; i < 4; i++) { await J(`document.querySelector('#fcPat').click()`); await sleep(120); pats.push((await st()).pat + ':' + (await st()).patL); }
-  ok('the pattern button goes round: 极光 → 暗 → 呼吸 (and again)', pats.join() === 'aurora:图案：极光,dark:图案：暗,breath:图案：呼吸,aurora:图案：极光', pats);
-  ok('aurora: the drifting lights, no ring', await fc(`getComputedStyle(d.querySelector('.fc-ring')).display==='none' && getComputedStyle(d.querySelector('.fc-b1')).opacity==='1'`));
+  ok('the pattern button goes round: 呼吸 → 水面 → 星河 → 山雾 → 极光 → 暗', pats.join() === 'ripple:图案：水面,stars:图案：星河,mist:图案：山雾,aurora:图案：极光', pats);
+  ok('aurora: the slow ribbons of light, no ring', await fc(`getComputedStyle(d.querySelector('.fc-ring')).display==='none' && getComputedStyle(d.querySelector('.fc-b1')).display==='block' && getComputedStyle(d.querySelector('.fc-cv')).display==='none'`));
   await J(`document.querySelector('#fcPat').click()`); await sleep(2800);
   ok('dark: nearly black (the lights are gone, the ring is dim)', await fc(`getComputedStyle(d).backgroundColor==='rgb(2, 3, 4)' && getComputedStyle(d.querySelector('.fc-b1')).display==='none'`), await fc(`getComputedStyle(d).backgroundColor`));
   ok('the pattern chosen is remembered', (await J(`LS.get('focusPat','')`)) === 'dark');
+  // ---- what is drawn: the three of the canvas (a picture on it after a moment), the mist (mountains, a moon), none of them together
+  const shows = {};
+  for (const p of ['breath', 'ripple', 'stars', 'mist']) {
+    await J(`state.fc.pat='${p}'`); await sleep(1700);
+    shows[p] = await fc(`(()=>{ const cv=d.querySelector('#fcCv'), ms=d.querySelector('#fcMist'), px=cv.width>0 && getComputedStyle(cv).display!=='none' ? cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data : [], n=(()=>{ let k=0; for(let i=3;i<px.length;i+=4*97) if(px[i]>8) k++; return k; })(); return {canvas:getComputedStyle(cv).display, drawn:n, mist:getComputedStyle(ms).display, paths:ms.querySelectorAll('svg path').length, moon:!!ms.querySelector('.moon')}; })()`);
+  }
+  ok('breath, ripple and stars are drawn on the canvas (something is on it, the mist is not shown)', ['breath', 'ripple', 'stars'].every(p => shows[p].canvas === 'block' && shows[p].drawn > 20 && shows[p].mist === 'none'), shows);
+  ok('the mist is a drawing: five layers of mountains and a moon (the canvas is not shown)', shows.mist.mist === 'block' && shows.mist.paths === 5 && shows.mist.moon && shows.mist.canvas === 'none', shows.mist);
+  await J(`state.fc.pat='dark'; LS.set('focusPat','dark')`); await sleep(1400);
   await J(`document.querySelector('#fcPat').click()`); await sleep(200);
 
   // ---- music / podcasts

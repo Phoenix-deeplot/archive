@@ -72,6 +72,16 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   ok('a scene ("放松") shows the songs of that scene', await waitFor(`document.querySelectorAll('#lpRoot .lp-browse .ls-row').length>0`, 8000), await J(`document.querySelectorAll('#lpRoot .lp-browse .ls-row').length`));
   await J(`document.querySelector('#lpRoot [data-lp-fl="scene:"]').click()`); await sleep(300);
 
+  // ------------------------------------------------ the list of all the platforms has no places; the sort of the podcast side does not touch the songs
+  await J(`LS.set('lpSort','dur'); state.lp.sort='dur'; window.scrollTo(0,0); document.querySelector('#lpRoot [data-lp-tab="chart"]').click()`); await sleep(500);
+  await J(`document.querySelector('#lpRoot [data-lp-cgb="wk-zh"]').click()`);
+  await waitFor(`document.querySelectorAll('#lpRoot .lp-rows .ls-row').length>=30`, 8000);
+  const wk = await J(`({n:document.querySelectorAll('#lpRoot .lp-rows .ls-row').length, places:document.querySelectorAll('#lpRoot .lp-rows .ls-n').length, first:[...document.querySelectorAll('#lpRoot .lp-rows .ls-row .ls-t')].slice(0,3).map(e=>e.firstChild.textContent)})`);
+  ok('"本周跨平台热歌" (all the platforms together) has no place number in front of the songs, and its order is the service\'s although the sort of the podcast side is on "length"', wk.n >= 30 && wk.places === 0 && wk.first.join() === 'Snap Zh Song 0,Snap Zh Song 1,Snap Zh Song 2', wk);
+  await J(`document.querySelector('#lpRoot [data-lp-cgb="hot-cn"]').click()`); await waitFor(`document.querySelectorAll('#lpRoot .lp-rows .ls-n').length>0`, 8000);
+  ok('a chart of one platform keeps its places (1, 2, 3 ...) in the order of the chart', await J(`[...document.querySelectorAll('#lpRoot .lp-rows .ls-n em')].slice(0,3).map(e=>e.textContent).join()`) === '1,2,3');
+  await J(`LS.set('lpSort','rank'); state.lp.sort='rank'; document.querySelector('#lpRoot [data-lp-tab="rec"]').click()`); await sleep(400);
+
   // ------------------------------------------------ "because you like", "you searched"
   await fresh('v2=1&snap=1', `localStorage.setItem('archive.lpTaste', JSON.stringify({v:1, a:{'Zh Artist 3':[4,Date.now()]}, g:{}, m:{}, l:{zh:[2,Date.now()]}, n:6})); localStorage.setItem('archive.lpSearchHist', JSON.stringify(['Zh Artist 4']));`);
   const h1 = await heads();
