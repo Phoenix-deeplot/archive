@@ -33,10 +33,10 @@ FEED_TOC = {}                           # item id -> the headings of its content
 FEED_TOC_MAX, FEED_TOC_TITLE = 30, 60
 CONVERTED = 'converted'                # the readable HTML / data of PDFs and articles (convert.py): copied per published item, never as a whole folder
 PUBLIC_SECTIONS = (
-    ('discover', 'discover', '发现', '发现来自不同订阅源的文章、图文、视频与音频内容，浏览公共目录中的精选推荐。', True),
+    ('discover', 'discover', '为你推荐', '发现来自不同订阅源的文章、图文、视频与音频内容，浏览公共目录中的精选推荐。', True),
     ('hot', 'hot', '今日精选与平台热榜', '查看国内外平台榜单与今日精选，快速发现社交、科技、财经和国际时事热点。', True),
-    ('listen', 'listen', '今日听什么', '浏览音乐推荐、歌单与播客节目，查看曲目来源和节目更新，在知树阅读发现每天值得听的内容。', True),
-    ('picks/books', 'books', '精选图书', '浏览知树阅读精选的中文图书、电子书与阅读书单；公开书目持续整理中。', False),
+    ('listen', 'listen', '听什么', '浏览音乐推荐、歌单与播客节目，查看曲目来源和节目更新，在知树阅读发现每天值得听的内容。', True),
+    ('picks/books', 'books', '精选读物', '浏览知树阅读精选的中文图书、电子书与阅读书单；公开书目持续整理中。', False),
     ('picks/articles', 'articles', '精选文章', '浏览精选文章、订阅更新与值得阅读的网页内容，查看来源、主题和可用的站内正文。', True),
     ('watch', 'watch', '看什么', '发现精选视频与创作者更新；支持站内播放的内容可直接观看，其余可前往来源平台。', True),
     ('watch/gallery', 'gallery', '图集', '浏览图片与图文合集，查看图片、说明和来源，发现风景、插画、人像等视觉内容。', True),

@@ -17,7 +17,7 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   const svc = q => fetch(SVC + '/__listen?mode=ok&' + q).then(r => r.json());
   const log2 = () => fetch(SVC + '/__listen_log2').then(r => r.json());
   const scope = () => J(`({chip:document.querySelector('#qScope').textContent, kind:document.querySelector('#qScope').dataset.kind, ph:document.querySelector('#q').placeholder, w:Math.round(document.querySelector('#qScope').getBoundingClientRect().width), padL:parseFloat(getComputedStyle(document.querySelector('#q')).paddingLeft)})`);
-  const go = async name => { await J(`(()=>{ const b=[...document.querySelectorAll('.cat-btn')].find(x=>(x.textContent||'').trim().startsWith(${JSON.stringify(name)})); b.click(); })()`); await sleep(1800); };
+  const go = async name => { if (name === 'All') { await J(`document.querySelector('[data-dr-browse]').click()`); await sleep(1800); return; } await J(`(()=>{ const b=[...document.querySelectorAll('.cat-btn')].find(x=>(x.textContent||'').trim().startsWith(${JSON.stringify(name)})); b.click(); })()`); await sleep(1800); };
   const type = async (text, enter) => { await J(`(()=>{ const i=document.querySelector('#q'); i.focus(); i.value=${JSON.stringify(text)}; i.dispatchEvent(new Event('input',{bubbles:true})); ${enter ? "i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));" : ''} })()`); };
   await c.desktop(1280, 900, 1);
   await svc('reset=1&v2=1');
@@ -36,7 +36,7 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   ok('the discovery page searches the whole site', disc.kind === 'all' && disc.chip === 'Whole site' && /whole site/i.test(disc.ph), disc);
   await go('All');
   ok('the whole list searches the whole site', (await scope()).kind === 'all');
-  await go('Book picks');
+  await go('Reading picks');
   ok('the picked books: “Books”', await J(`document.querySelector('#qScope').dataset.kind`) === 'books' && /books/i.test(await J(`document.querySelector('#q').placeholder`)), await scope());
   await go('Article picks');
   ok('the picked articles: “Articles”', (await scope()).kind === 'articles' && (await scope()).chip === 'Articles', await scope());
@@ -66,7 +66,7 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   } else console.log('NOTE the hot lists have no entries in this rig: the filter is not tried');
 
   // ------------------------------------------------ the listening page: music and podcasts
-  await go('What to listen to');
+  await go('Listen');
   await waitFor(`document.querySelector('#lpRoot .lp-tabs')`, 9000);
   ok('the listening page, music side: “Music”', (await scope()).kind === 'music' && (await scope()).chip === 'Music', await scope());
   await type('Search Alpha', true);
@@ -93,7 +93,7 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   await svc('reset=1&v2=0');
   await c.goto(BASE + '?lang=en', 2500);
   await J(`document.querySelector('[data-space="dir"]').click()`); await sleep(1500);
-  await go('What to listen to');
+  await go('Listen');
   ok('a service that cannot search music: the listening page says “Whole site” (what is typed searches the whole site, as before)', (await scope()).kind === 'all', await scope());
 
   ok('no errors in the page', errs.length === 0, errs);

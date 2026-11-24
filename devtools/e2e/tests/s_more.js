@@ -40,7 +40,7 @@ const withBulk = n => {
   await fresh('zh');
   await J(`document.querySelector('[data-space="dir"]').click()`); await sleep(1800);
   ok('the discovery page has no count line ("共 N 条，来自 N 个书架，更新于…")', !/共\s*\d+\s*条|来自\s*\d+\s*个书架|更新于/.test(await J(`document.querySelector('#viewSub').textContent`)) && !/共\s*\d+\s*条/.test(await J(`document.querySelector('#dirReco').textContent`)), await J(`document.querySelector('#viewSub').textContent`));
-  await J(`[...document.querySelectorAll('#cats .cat-btn')].find(b=>b.textContent.trim().startsWith('全部')).click()`); await sleep(1200);
+  await J(`document.querySelector('[data-dr-browse]').click()`); await sleep(1200);
   ok('all: the first page (sixty) is drawn and the row for more is there', (await shown()) === 60 && !(await row()).hidden, [await cards(), await row()]);
   ok('the list has no count line either', !/共\s*\d+\s*条|来自\s*\d+\s*个书架/.test(await J(`document.querySelector('#viewSub').textContent`)), await J(`document.querySelector('#viewSub').textContent`));
   const t0 = (await row()).text;
@@ -70,7 +70,7 @@ const withBulk = n => {
   await fresh('zh');
   await J(`document.querySelector('[data-space="dir"]').click()`); await sleep(1800);
   await J(`document.body.classList.add('drawer')`); await sleep(300);
-  await J(`[...document.querySelectorAll('#cats .cat-btn')].find(b=>b.textContent.trim().startsWith('全部')).click()`); await sleep(1200);
+  await J(`document.querySelector('[data-dr-browse]').click()`); await sleep(1200);
   const n0 = await shown();
   await end(); await end();
   ok('a phone: the end of the list loads the next page too', n0 === 60 && (await shown()) >= 120, [n0, await row()]);

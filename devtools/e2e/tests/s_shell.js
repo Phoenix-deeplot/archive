@@ -221,7 +221,7 @@ const get = p => fetch(SVC + p).then(r => r.json());
   const pb0 = await J(`({d:getComputedStyle(document.querySelector('#themeBtn')).display, txt:document.querySelector('#themeBtn').textContent, inSide:!!document.querySelector('#themeBtn').closest('.side-foot'), top:getComputedStyle(document.querySelector('#themeTop')).display, pal:!!document.querySelector('#paletteBtn')})`);
   ok('a wide screen: "主题：经典" in the foot of the side list is the one button for the theme (no separate palette button); the top bar has no theme button', pb0.d !== 'none' && pb0.txt === '主题：经典' && pb0.inSide && pb0.top === 'none' && !pb0.pal, pb0);
   await J(`document.querySelector('[data-space="dir"]').click()`); await settle(2200);
-  await J(`document.querySelector('#cats [data-dbrowse="1"], #cats [data-dtype="all"]').click()`); await settle(1200);
+  await J(`document.querySelector('[data-dr-browse]').click()`); await settle(1200);
   const dl = await J(`({inLine:!!document.querySelector('#dirBar .dir-line #ctlBox #sort'), barVisible:!document.querySelector('#dirBar').hidden, level:(()=>{ const a=document.querySelector('#dirBar .dir-line').getBoundingClientRect(), b=document.querySelector('#ctlBox').getBoundingClientRect(); return Math.abs(a.top-b.top)<30 && b.right>a.right-20; })()})`);
   ok('the whole list of the directory: sort / language / view are on the row of the tabs (the column | platform choice), at its right end', dl.inLine && dl.barVisible && dl.level, dl);
   const h1 = await rect('.view-head');

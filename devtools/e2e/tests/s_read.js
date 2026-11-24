@@ -93,7 +93,7 @@ const resetLog = () => fetch(SITE + '/__reset').then(r => r.json());
   // ------------------------------------------------ the public directory: its articles are read in the page too
   await J(`(()=>{ const d=state.dirData; d.items.unshift({id:'zz1',url:'${SITE}/a/2',title:'目录里的一篇文章',summary:'s',image:'',date:'2026-10-20',lang:'en',shelf:'',type:'article',tags:[]},{id:'zz2',url:'https://video.example/v',title:'目录里的视频',summary:'v',image:'',date:'2026-10-19',lang:'en',shelf:'',type:'video',tags:[]}); document.querySelector('[data-space="dir"]').click(); })()`); await settle(800);
   // (the directory opens on its discovery page now, which shows a picked few: the whole list, narrowed by the search box to the two entries added above, has their cards)
-  await J(`document.querySelector('#cats [data-dtype="all"]').click()`); await settle(500);
+  await J(`document.querySelector('[data-dr-browse]').click()`); await settle(500);
   await J(`(()=>{ const i=document.querySelector('#q'); i.value='目录里的'; i.dispatchEvent(new Event('input',{bubbles:true})); })()`); await settle(700);
   await stubOpen();
   await J(`${card('目录里的一篇文章')}.querySelector('.card-title a').click()`); await waitFrame('Lead time is the gap');

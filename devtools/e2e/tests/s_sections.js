@@ -38,16 +38,16 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   ok('"更多视频" is over the list only when the list has something in it (one recommended video per program: the rest follow)', v.picks + v.cards >= 1 && ((v.cards > 0) === (v.more === '更多视频')), v);
   await open('picks/books/');
   v = await view();
-  ok('/picks/books/: "精选图书", its row is on; books are listed or, when there are none, the page says so', v.landing === 'books' && v.title === '精选图书｜知树阅读' && v.curLanding === 'books' && (v.cards > 0 || /还没有可推荐的图书/.test(v.empty)), v);
+  ok('/picks/books/: "精选读物", its row is on; books are listed or, when there are none, the page says so', v.landing === 'books' && v.title === '精选读物｜知树阅读' && v.curLanding === 'books' && (v.cards > 0 || /还没有可推荐的图书/.test(v.empty)), v);
   await open('discover/');
   v = await view();
-  ok('/discover/: the discovery page, the row "发现" is on', v.path === '/discover/' && v.space === 'dir' && v.title === '发现｜知树阅读' && /^发现/.test(v.cur) && !v.landing, v);
+  ok('/discover/: the discovery page, the row "为你推荐" is on', v.path === '/discover/' && v.space === 'dir' && v.title === '为你推荐｜知树阅读' && /^为你推荐/.test(v.cur) && !v.landing, v);
   await open('hot/');
   v = await view();
   ok('/hot/: the hot lists, the row "热榜" is on', v.hot && v.title === '热榜｜知树阅读' && /^热榜/.test(v.cur), v);
   await open('listen/');
   v = await view();
-  ok('/listen/: today\'s listening, the row "今日听什么" is on', v.listen && v.title === '今日听什么｜知树阅读' && /^今日听什么/.test(v.cur), v);
+  ok('/listen/: listening, the row "听什么" is on', v.listen && v.title === '听什么｜知树阅读' && /^听什么/.test(v.cur), v);
 
   // ---- from the side list: the address changes, the page is not loaded again
   await open('');
@@ -84,7 +84,7 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   await open('picks/articles/', 'en');
   v = await view();
   ok('English: "Article picks", the heading, the row and the title say the same word; the rows of the other sections are in English', v.title === 'Article picks｜ZhiTree Books' && v.h1 === 'Article picks' && /^Article picks/.test(v.cur) && v.more === 'More articles', v);
-  ok('English: "What to watch" and "Book picks" in the side list', await J(`(()=>{ const t=[...document.querySelectorAll('#cats [data-dlanding]')].map(b=>b.textContent.trim().replace(/\\d+$/,'')); return t.includes('What to watch') && t.includes('Book picks') && t.includes('Article picks'); })()`));
+  ok('English: "What to watch" and "Reading picks" in the side list', await J(`(()=>{ const t=[...document.querySelectorAll('#cats [data-dlanding]')].map(b=>b.textContent.trim().replace(/\\d+$/,'')); return t.includes('What to watch') && t.includes('Reading picks') && t.includes('Article picks'); })()`));
 
   // ---- a phone: the same rows are in the drawer
   await c.mobile(375, 812, 2);
