@@ -7970,7 +7970,8 @@ const CHANGELOG=[{v:'2026-10-22',
       '左边列表改成：为你推荐、热榜、听什么、看什么、精选读物、精选文章；榜单里的歌照榜单的顺序排，不再被播客的排序打乱，跨平台的榜没有名次数字。',
       '歌可以快速挑：手机上在一首歌上向右滑是喜欢、向左滑是不要这首（有“撤销”）；推荐页的“刷歌”把歌做成一摞卡片，最上面这首静静地放中间一段，右滑喜欢、左滑跳过。原来的悬停试听和长按试听去掉了。听满 15 秒算一点点喜欢，搜过、点开的歌手也会影响推荐。',
       '登录后，喜欢的歌、歌单、关注的歌手、听歌口味、播放设置和播放模式会跟着账号同步（没登录只在这台设备上）。',
-      '专注模式重新设计：安静的动态图案有六种（呼吸、水面涟漪、星空、雾中的山、极光、暗），可以定时；入口是播放条上主题色的“专注”按钮（月亮和星星）。'],
+      '专注模式重新设计：安静的动态图案有六种（呼吸、水面涟漪、星空、雾中的山、极光、暗），可以定时；入口是播放条上主题色的“专注”按钮（月亮和星星）。',
+      '播放器改版：手机的播放条有了上一首 / 下一首（条上左右滑也换歌）；点条打开全屏的“正在播放”页，封面和歌词一页、播放列表一页，电脑上是左边列表、右边封面和歌词；收起的 ⌄ 在最上面正中间（向下滑、Esc、返回键也是收起），关闭播放器放进右上角 ⋯ 菜单的最下面（红色，6 秒内可以撤销），不会再误关；⋯ 里还有播放相似的歌、加入歌单、专注模式。'],
   en:['New: “Back up & restore”: export the files, collections, subscriptions and reading places you added into one file, and restore it when you change device or fear a loss.',
       'Subscribed and saved links can now be read in the page: when a feed carries the full text it is shown at once; otherwise, and for any article link you paste and for the articles of the public directory, the original page is read and shown here and kept in your browser. Pages that need a login or do not let programs read them still open the original site (the card says “Original only”).',
       'New in the reading settings: “Download as a web page (HTML)” and “Print / save as PDF”.',
@@ -8024,7 +8025,8 @@ const CHANGELOG=[{v:'2026-10-22',
       'The list on the left is now: For you, Hot lists, What to listen to, What to watch, Picked reading, Picked articles. The songs of a chart keep the order of the chart (the sort of the podcast side no longer shuffles them) and a chart of all the platforms has no place numbers.',
       'Songs can be picked fast: on a phone a swipe right on a song likes it, a swipe left says “not this one” (with “Undo”); “Swipe songs” on the recommended page makes a stack of cards, the top one plays its middle quietly, right likes, left goes on. Listening by hovering or holding is gone. Fifteen seconds of listening count a little, and an artist that you searched for or opened counts for your taste.',
       'When you are signed in, your liked songs, lists, followed artists, taste, player settings and play mode follow the account (without signing in they stay on this device).',
-      'Focus mode was redesigned: six quiet moving patterns (breath, ripples on water, stars, mountains in mist, aurora, dark) and a timer; it is opened with the “Focus” button in the accent colour on the player bar (a moon and a star).']}];
+      'Focus mode was redesigned: six quiet moving patterns (breath, ripples on water, stars, mountains in mist, aurora, dark) and a timer; it is opened with the “Focus” button in the accent colour on the player bar (a moon and a star).',
+      'The player was redone: the bar of a phone has previous / next (a swipe on the bar changes the song too); a tap on it opens the full-screen “Now playing” page, the cover with the words on one page and the play list on the other, on a wide screen the list on the left and the cover and words on the right; the fold ⌄ is in the middle at the top (a swipe down, Esc and the Back key fold it too), and “Close the player” is the last item of the ⋯ menu (red, with 6 seconds to take it back), so it is no longer closed by a slip; ⋯ also has similar songs, add to a list and focus mode.']}];
 const guideItem = () => state.items.find(x=>(x.source==='static'||x.source==='server') && /(^|\/)notes\/guide\/index\.html$/.test(x.id));
 const canAsk=()=>!!state.dirCfg && !LS.get('dirIntroOff',0) && !state.dPickT.size;               // the question "what do you feel like reading?" is for somebody who has not answered it, where the site has a public space
 function introStep(n, ask){                                                                  // which buttons go with which step of the window
