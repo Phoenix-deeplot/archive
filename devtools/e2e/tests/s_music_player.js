@@ -98,20 +98,20 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   // ------------------------------------------------ folding
   await J(`document.querySelector('.plp-fold').click()`); await sleep(300);
   ok('⌄ folds the page, and the song goes on', !(await open()) && await J(`!plAudio.paused`));
-  await J(`document.querySelector('#plCover').click()`); await sleep(400);
+  await waitFor(`!pl.backing`, 3000); await J(`document.querySelector('#plCover').click()`); await sleep(400);
   const top = await box('#plTop');
   await touch(195, top.cy, 195, top.cy + 260);
   ok('a swipe down from the top folds the page', await waitFor(`!document.getElementById('plDlg').open`, 3000));
-  await J(`document.querySelector('#plCover').click()`); await sleep(400);
+  await waitFor(`!pl.backing`, 3000); await J(`document.querySelector('#plCover').click()`); await sleep(400);
   const url0 = await J(`location.href`);
   await J(`history.back()`);
   ok('the Back key folds the page (it does not leave the page, and the song goes on)', await waitFor(`!document.getElementById('plDlg').open`, 3000) && (await J(`location.href`)) === url0 && await J(`!plAudio.paused`), [url0, await J(`location.href`)]);
-  await J(`document.querySelector('#plCover').click()`); await sleep(400);
-  await J(`document.querySelector('.plp-fold').click()`); await sleep(500);
+  await waitFor(`!pl.backing`, 3000); await J(`document.querySelector('#plCover').click()`); await sleep(400);
+  await J(`document.querySelector('.plp-fold').click()`); await sleep(500); await waitFor(`!pl.backing`, 3000);
   ok('opened and folded again with the button: what was pushed for the Back key is taken away (the page is where it was)', await J(`!history.state || !history.state.plfull`) && (await J(`location.href`)) === url0, [await J(`JSON.stringify(history.state)`)]);
 
   // ------------------------------------------------ closing the player, and taking it back
-  await J(`document.querySelector('#plCover').click()`); await sleep(400);
+  await waitFor(`!pl.backing`, 3000); await J(`document.querySelector('#plCover').click()`); await sleep(400);
   await J(`document.getElementById('plMoreBtn').click()`); await sleep(200);
   const cur = await J(`pl.q[pl.i]`);
   await J(`document.getElementById('plShut').click()`); await sleep(500);

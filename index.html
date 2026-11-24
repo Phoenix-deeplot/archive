@@ -8405,7 +8405,7 @@ function plOpenFull(page){
   if(pl.backing){ pl.openAfter=page||0; return; }          // (the Back that takes the last page's entry away has not come yet: the page opens when it has, so that the two do not cross)
   if(!plDlg.open){
     plDlg.showModal(); $('#plSetSheet').hidden=true; $('#plMore').hidden=true; $('#plMoreBtn').setAttribute('aria-expanded','false');
-    try{ history.pushState({...(history.state||{}), plfull:1}, ''); pl.hist1=true; }catch(e){}
+    if(!pl.hist1){ try{ history.pushState({...(history.state||{}), plfull:1}, ''); pl.hist1=true; }catch(e){} }          // (the 'close' event of a page that was folded comes a moment after it: when the page is opened again before it came, the entry that is there is the page's)
   }
   plSheet(); plPage(page||0,false);
 }
@@ -8510,7 +8510,7 @@ plDlg.addEventListener('click',e=>{
 /* the popup: the player itself (no page of its own). ⌄ folds it (the sound goes on), × closes the player (the sound stops, the bar goes, the list is kept), "clear" empties the list (and can be taken back).
    It folds by itself when a finger is put outside of it, and after three minutes without a touch, a scroll or a key. */
 pl.popAt=0;
-plDlg.addEventListener('close',()=>{ $('#plSetSheet').hidden=true; $('#plMore').hidden=true; $('#plMoreBtn').setAttribute('aria-expanded','false'); if(pl.hist1){ pl.hist1=false; if(history.state && history.state.plfull){ pl.backing=true; history.back(); clearTimeout(pl.backT); pl.backT=setTimeout(()=>{ if(pl.backing){ pl.backing=false; if(pl.openAfter!==null){ const p=pl.openAfter; pl.openAfter=null; plOpenFull(p); } } },900); } } });          // (the Back key of a phone folds the page, and what was pushed for it is taken away when it is folded another way)
+plDlg.addEventListener('close',()=>{ $('#plSetSheet').hidden=true; $('#plMore').hidden=true; $('#plMoreBtn').setAttribute('aria-expanded','false'); if(!plDlg.open && pl.hist1){ pl.hist1=false; if(history.state && history.state.plfull){ pl.backing=true; history.back(); clearTimeout(pl.backT); pl.backT=setTimeout(()=>{ if(pl.backing){ pl.backing=false; if(pl.openAfter!==null){ const p=pl.openAfter; pl.openAfter=null; plOpenFull(p); } } },900); } } });          // (the Back key of a phone folds the page, and what was pushed for it is taken away when it is folded another way)
 (function(){                                                                                            // a swipe down from the top or from the cover folds the page; a double tap on the cover goes to the other page (a phone)
   let s=null, tap=0;
   const start=e=>{ s=e.touches.length===1 && !e.target.closest('input') && !(e.target.closest('button') && !e.target.closest('.plp-fold')) ? {x:e.touches[0].clientX, y:e.touches[0].clientY} : null; };
