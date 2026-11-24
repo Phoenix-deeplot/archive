@@ -123,7 +123,7 @@ const addBooks = () => {
 
   // ------------------------------------------------ what is kept, and cleared
   await J(`document.querySelector('#player [data-pl="menu"]').click()`); await sleep(400);
-  await J(`document.querySelector('#plSetBtn').click()`); await sleep(250);
+  await J(`document.querySelector('#plMoreBtn').click(); document.querySelector('#plMore [data-plm="set"]').click()`); await sleep(250);
   await J(`document.querySelector('#plWipe').click()`); await sleep(300);
   ok('“清除这台设备上的听歌记录” clears where the books were left and how far the chapters were heard', await J(`Object.keys(LS.get('abLast',{})).length`) === 0 && await J(`Object.keys(LS.get('plProg',{})).filter(k=>k.startsWith('tmp:ls:ab:')).length`) === 0);
   await J(`document.querySelector('#plDlg').close()`);

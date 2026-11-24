@@ -46,31 +46,29 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   // ------------------------------------------------ the words
   await J(`plAudio.currentTime=0.1`);
   await popup();
-  const tab = await J(`({hidden:document.querySelector('#plLyrTab').hidden, text:document.querySelector('#plLyrTab').textContent, first:document.querySelector('#plDlg .plp-qtab').textContent})`);
-  ok('the popup of a song with words: the tabs “播放列表 | 歌词”', !tab.hidden && tab.text === '歌词' && tab.first === '播放列表', tab);
-  await J(`document.querySelector('#plLyrTab').click()`); await sleep(300);
-  const ly = await J(`({list:document.querySelector('#plList').hidden, pane:!document.querySelector('#plLyr').hidden, lines:[...document.querySelectorAll('#plLyr p')].map(p=>p.textContent), from:(document.querySelector('#plLyr small')||{}).textContent, sel:document.querySelector('#plLyrTab').getAttribute('aria-selected'), qn:document.querySelector('#plQn').hidden})`);
-  ok('the words tab: the list is gone, four lines and where they come from; the choice is kept', ly.list && ly.pane && ly.lines.length === 4 && /First line/.test(ly.lines[0]) && /波点音乐/.test(ly.from) && ly.sel === 'true' && (await J(`LS.get('plQTab','q')`)) === 'lyr', ly);
+  const tab = await J(`({pane:!document.querySelector('#plLyr').hidden, cover:document.querySelector('#plP0').classList.contains('has-lyr'), list:document.querySelector('#plP1 .plp-qt').textContent})`);
+  ok('the full-screen page of a song with words: the words are on the first page under the cover, the list is the second page', tab.pane && tab.cover && tab.list === '播放列表', tab);
+  await sleep(300);
+  const ly = await J(`({pane:!document.querySelector('#plLyr').hidden, lines:[...document.querySelectorAll('#plLyr p')].map(p=>p.textContent), from:(document.querySelector('#plLyr small')||{}).textContent})`);
+  ok('the words: four lines and where they come from', ly.pane && ly.lines.length === 4 && /First line/.test(ly.lines[0]) && /波点音乐/.test(ly.from), ly);
   ok('the line that is sung now is lit (the first one at half a second) and, three seconds on, the second', await waitFor(`document.querySelector('#plLyr p.on') && document.querySelector('#plLyr p.on').textContent.startsWith('First')`, 4000) && await waitFor(`document.querySelector('#plLyr p.on') && document.querySelector('#plLyr p.on').textContent.startsWith('Second')`, 6000));
   await J(`document.querySelectorAll('#plLyr p')[3].click()`);
   ok('a click on a line goes there (the fourth is at nine seconds) and lights it', await waitFor(`plAudio.currentTime>=8.9 && document.querySelector('#plLyr p.on') && document.querySelector('#plLyr p.on').textContent.startsWith('Fourth')`, 4000), await J(`plAudio.currentTime`));
-  await J(`document.querySelector('#plDlg [data-plq="q"]').click()`); await sleep(200);
-  ok('the first tab brings the list back', await J(`!document.querySelector('#plList').hidden && document.querySelector('#plLyr').hidden && !document.querySelector('#plQn').hidden`));
-  await J(`document.querySelector('#plDlg [data-plq="lyr"]').click()`); await sleep(200);
+  ok('the list is there too (the second page; on a wide screen beside the words)', await J(`document.querySelectorAll('#plList li[data-plid]').length>0 && !document.querySelector('#plLyr').hidden`));
 
   // ------------------------------------------------ the switch
-  await J(`document.querySelector('#plSetBtn').click()`); await sleep(300);
+  await J(`document.querySelector('#plMoreBtn').click(); document.querySelector('#plMore [data-plm="set"]').click()`); await sleep(300);
   ok('the settings have a switch “显示歌词”, on', await J(`!document.querySelector('#plLyrRow').hidden && document.querySelector('#plLyrSw').getAttribute('aria-checked')==='true' && /显示歌词/.test(document.querySelector('#plLyrRow').textContent)`));
   await J(`document.querySelector('#plLyrSw').click()`); await sleep(300);
-  ok('switched off: no tab, the list is shown, the choice is kept', await J(`document.querySelector('#plLyrTab').hidden && !document.querySelector('#plList').hidden && document.querySelector('#plLyr').hidden && LS.get('plSet',{}).lyr===false`));
+  ok('switched off: no words (the cover is big), the list is shown, the choice is kept', await J(`document.querySelector('#plLyr').hidden && !document.querySelector('#plP0').classList.contains('has-lyr') && !document.querySelector('#plList').hidden && LS.get('plSet',{}).lyr===false`));
   await popClose(); await J(`document.querySelector('#plDlg [data-plp="collapse"]')`).catch(() => {});
   await J(`plAudio.pause()`);
   const n0 = (await log2()).length;
   await J(`document.querySelector('#lpRoot .lp-rows .ls-row:nth-child(5) .ls-main').click()`);
   await waitFor(`plAudio.currentTime>0.05`, 8000); await popup(); await sleep(400);
-  ok('with the words off the popup asks nothing and has no tab', (await log2()).filter(x => x === 'resolve:Douyin Song 4').length === 1 && await J(`document.querySelector('#plLyrTab').hidden`), await log2());
-  await J(`document.querySelector('#plSetBtn').click()`); await sleep(200); await J(`document.querySelector('#plLyrSw').click()`); await sleep(300);
-  ok('switched on again: the words are there (the song has them)', await J(`!document.querySelector('#plLyrTab').hidden`));
+  ok('with the words off the page asks nothing and has no words', (await log2()).filter(x => x === 'resolve:Douyin Song 4').length === 1 && await J(`document.querySelector('#plLyr').hidden`), await log2());
+  await J(`document.querySelector('#plMoreBtn').click(); document.querySelector('#plMore [data-plm="set"]').click()`); await sleep(200); await J(`document.querySelector('#plLyrSw').click()`); await sleep(300);
+  ok('switched on again: the words are there (the song has them)', await J(`!document.querySelector('#plLyr').hidden`));
   await popClose();
 
   // ------------------------------------------------ a song without words
@@ -78,7 +76,7 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   await J(`document.querySelector('#lpRoot .lp-rows .ls-row:nth-child(26) .ls-main').click()`);          // (far down the chart: the songs just after a song that was played were looked for ahead of time, with their words)
   await waitFor(`plAudio.currentTime>0.05 && pl.q[pl.i].endsWith(':dy:25')`, 12000);
   await popup(); await sleep(300);
-  ok('a song the service has no words for: no tab, the list is shown', await J(`document.querySelector('#plLyrTab').hidden && !document.querySelector('#plList').hidden`));
+  ok('a song the service has no words for: no words, the list is shown', await J(`document.querySelector('#plLyr').hidden && !document.querySelector('#plList').hidden`));
   await popClose();
 
   // ------------------------------------------------ a song of an ordinary chart that has only a 30-second preview: in China a whole song is looked for first
@@ -90,10 +88,10 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   await J(`document.querySelector('#lpRoot .lp-rows .ls-row:nth-child(3) .ls-main').click()`);
   ok('such a song is looked for as a whole song when it is played (one question), and what plays is the whole song, not the preview', await waitFor(`plAudio.currentTime>0.05 && pl.cands[0] && pl.cands[0].p==='bodian' && pl.cands[0].k==='full'`, 9000) && (await log2()).slice(before).filter(x => /^resolve:/.test(x)).length >= 1, [await J(`pl.cands.map(c=>c.p+':'+c.k).join()`), (await log2()).slice(before)]);
   await popup(); await sleep(500);
-  const afterPlay = (await log2()).filter(x => /^resolve:/.test(x)).length;
-  ok('its words came with that answer: the tab is there', await J(`!document.querySelector('#plLyrTab').hidden`));
+  const curT = 'resolve:' + (await J(`state.tmp.get(pl.q[pl.i]).title`)); const afterPlay = (await log2()).filter(x => x === curT).length;          // (the songs after it are looked for by themselves: only this song's questions are counted)
+  ok('its words came with that answer: they are there', await J(`!document.querySelector('#plLyr').hidden`));
   await popClose(); await popup(); await sleep(500);
-  ok('opening the popup again asks nothing more', (await log2()).filter(x => /^resolve:/.test(x)).length === afterPlay);
+  ok('opening the popup again asks nothing more', (await log2()).filter(x => x === curT).length === afterPlay);
   await popClose(); await J(`plAudio.pause()`);
 
   // ------------------------------------------------ a whole song from an ordinary list: nothing is asked by itself; the popup asks once for its words
@@ -105,7 +103,7 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   const mine = await J(`'resolve:'+state.tmp.get(pl.q[pl.i]).title`), asks = async () => (await log2()).slice(before2).filter(x => x === mine);
   ok('a whole song (Audius) that plays from a list asks nothing by itself (the next song, a preview, is looked for ahead of time: that is another question)', (await asks()).length === 0, (await log2()).slice(before2));
   await popup(); await sleep(900);
-  ok('opening the popup asks once for its words, and the tab comes', (await asks()).length === 1 && await J(`!document.querySelector('#plLyrTab').hidden`), await log2());
+  ok('opening the page asks once for its words, and they come', (await asks()).length === 1 && await J(`!document.querySelector('#plLyr').hidden`), await log2());
   await popClose(); await popup(); await sleep(500);
   ok('opening it again asks nothing more', (await asks()).length === 1);
   await popClose();

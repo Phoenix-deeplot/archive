@@ -105,7 +105,7 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
 
   // ------------------------------------------------ clear the records
   await J(`document.querySelector('#player [data-pl="menu"]').click()`); await sleep(400);
-  await J(`document.querySelector('#plSetBtn').click()`); await sleep(300);
+  await J(`document.querySelector('#plMoreBtn').click(); document.querySelector('#plMore [data-plm="set"]').click()`); await sleep(300);
   await J(`LS.set('lpSearchHist',['x'])`);
   await J(`document.querySelector('#plWipe').click()`); await sleep(300);
   ok('“清除这台设备上的听歌记录” clears what the recommendation learned and the searches (the songs liked and the play lists stay)', (await J(`Z.lpTaste().n`)) === 0 && (await J(`LS.get('lpSearchHist',[]).length`)) === 0 && (await J(`LS.get('lpRecent',[]).length`)) === 0, await J(`Z.lpTaste()`));

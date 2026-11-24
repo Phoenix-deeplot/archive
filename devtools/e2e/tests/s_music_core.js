@@ -30,9 +30,9 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
 
   // ------------------------------------------------ what is in the popup
   await open(); await sleep(300);
-  const top = await J(`({open:document.querySelector('#plDlg').open, title:document.querySelector('#plDlgTitle').textContent, btns:[...document.querySelectorAll('#plDlg .plp-top .plp-ic')].map(b=>b.dataset.plp||b.id).join(), done:!!document.querySelector('#plDone'), foot:!!document.querySelector('#plDlg .dlg-foot'),
+  const top = await J(`({open:document.querySelector('#plDlg').open, title:document.querySelector('#plDlgTitle').textContent, btns:[...document.querySelectorAll('#plDlg .plp-top button')].map(b=>b.dataset.plp||b.id).join(), done:!!document.querySelector('#plDone'), foot:!!document.querySelector('#plDlg .dlg-foot'),
     ctl:[...document.querySelectorAll('#plDlg .pl-dctl .pl-btn')].filter(b=>getComputedStyle(b).display!=='none').map(b=>b.getAttribute('data-pl')).join(), qn:document.querySelector('#plQn').textContent, clear:document.querySelector('#plClear').textContent.trim(), set:document.querySelector('#plSetSheet').hidden, rows:document.querySelectorAll('#plList li[data-plid]').length})`);
-  ok('the popup: ⌄ (fold) at the left, 正在播放, ⚙ and × (close the player) at the right', top.open && top.title === '正在播放' && top.btns === 'collapse,set,plShut', top);
+  ok('the full-screen page: ⌄ (fold) in the middle of the top and ⋯ at the right (the gear and the × are inside ⋯)', top.open && top.title === '正在播放' && top.btns === 'collapse,more', top);
   ok('there is no "完成" button and no row of buttons at the foot', !top.done && !top.foot, top);
   ok('music: the controls are the play mode, previous, play, next (no −15 / +30); the list says how many songs and has "清空" at its right; the settings are not shown', top.ctl === 'mode,prev,toggle,next' && top.qn === '4 首' && top.clear === '清空' && top.set && top.rows === 4, top);
 
@@ -42,14 +42,11 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
 
   // ------------------------------------------------ a tap outside folds it
   await open(); await sleep(300);
-  const r = await J(`(()=>{ const b=document.querySelector('#plDlg .plp-in').getBoundingClientRect(); return {top:Math.round(b.top), left:Math.round(b.left), vh:innerHeight}; })()`);
-  await c.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: 60, y: Math.max(20, Math.round(r.top / 2)), button: 'left', clickCount: 1 });
-  await c.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 60, y: Math.max(20, Math.round(r.top / 2)), button: 'left', clickCount: 1 }); await sleep(300);
-  ok('a tap on what is behind the popup folds it (the player is not closed)', !(await isOpen()) && !(await J(`document.querySelector('#player').hidden`)) && !(await J(`plAudio.paused`)), [r, await isOpen()]);
-  await open(); await sleep(300);
-  await c.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: r.left + 120, y: r.top + 150, button: 'left', clickCount: 1 });
-  await c.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: r.left + 120, y: r.top + 150, button: 'left', clickCount: 1 }); await sleep(300);
-  ok('...a tap inside it does not', await isOpen());
+  const r = await J(`(()=>{ const b=document.querySelector('#plDlg .plp-in').getBoundingClientRect(); return {top:Math.round(b.top), left:Math.round(b.left), w:Math.round(b.width), h:Math.round(b.height), vw:innerWidth, vh:innerHeight}; })()`);
+  ok('the page is the whole window: there is no backdrop behind it to tap', r.top === 0 && r.left === 0 && r.w >= r.vw - 20 && r.h >= r.vh - 2, r);
+  await c.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: 600, y: 300, button: 'left', clickCount: 1 });
+  await c.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 600, y: 300, button: 'left', clickCount: 1 }); await sleep(300);
+  ok('a tap on the page does not fold it', await isOpen());
 
   // ------------------------------------------------ three minutes without a touch
   await J(`(()=>{ window.__t={off:0}; const R=Date.now.bind(Date); Date.now=()=>R()+window.__t.off; })()`);
@@ -59,15 +56,15 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   await J(`window.__t.off=170000+170000`); await sleep(1500);
   ok('a touch starts the three minutes again: 170 seconds after it, still open', await isOpen());
   await J(`window.__t.off=170000+170000+20000`); await sleep(1700);
-  ok('after three minutes without a touch it folds by itself, and the sound goes on', !(await isOpen()) && !(await J(`plAudio.paused`)));
+  ok('after three minutes without a touch it stays open (a page with the words is read, not tapped), and the sound goes on', (await isOpen()) && !(await J(`plAudio.paused`)));
   await J(`window.__t.off=0`);
 
   // ------------------------------------------------ the settings behind the gear
   await open(); await sleep(300);
-  await J(`document.querySelector('[data-plp="set"]').click()`); await sleep(200);
-  const st = await J(`({shown:!document.querySelector('#plSetSheet').hidden, exp:document.querySelector('#plSetBtn').getAttribute('aria-expanded'), rows:[...document.querySelectorAll('#plSetSheet .plp-row')].filter(r=>!r.hidden).map(r=>r.querySelector('.l').textContent), srcs:[...document.querySelectorAll('#plSrcs button')].map(b=>b.textContent+(b.getAttribute('aria-pressed')==='true'?'*':'')).join('|'),
+  await J(`document.querySelector('#plMoreBtn').click(); document.querySelector('#plMore [data-plm="set"]').click()`); await sleep(200);
+  const st = await J(`({shown:!document.querySelector('#plSetSheet').hidden, rows:[...document.querySelectorAll('#plSetSheet .plp-row')].filter(r=>!r.hidden).map(r=>r.querySelector('.l').textContent), srcs:[...document.querySelectorAll('#plSrcs button')].map(b=>b.textContent+(b.getAttribute('aria-pressed')==='true'?'*':'')).join('|'),
     sw:document.querySelector('#plDataSw').getAttribute('aria-checked'), sleeps:document.querySelectorAll('#plSleeps button').length, links:[...document.querySelectorAll('#plSetSheet .plp-link')].map(b=>b.textContent.trim()).join('|')})`);
-  ok('the gear shows the settings: four things for music (the source, the quality, the line about mobile data, the timer), each with a default', st.shown && st.exp === 'true' && st.rows.join('|') === '音源|音质|手机流量下小字提示|定时关闭' && st.srcs === '整首优先*|速度优先|只用免费合规源' && st.sw === 'true' && st.sleeps === 5, st);
+  ok('"播放设置" in ⋯ shows the settings: four things for music (the source, the quality, the line about mobile data, the timer), each with a default', st.shown && st.rows.join('|') === '音源|音质|手机流量下小字提示|定时关闭' && st.srcs === '整首优先*|速度优先|只用免费合规源' && st.sw === 'true' && st.sleeps === 5, st);
   ok('...and two small links at its foot: the focus mode, and clearing what this device remembers', st.links === '专注模式 ›|清除这台设备上的听歌记录', st.links);
   await J(`document.querySelector('[data-plsrc="speed"]').click()`); await sleep(150);
   ok('a choice of sounds is applied and kept', (await J(`plSet.src`)) === 'speed' && (await J(`LS.get('plSet',{}).src`)) === 'speed' && (await J(`document.querySelector('[data-plsrc="speed"]').getAttribute('aria-pressed')`)) === 'true');
@@ -82,7 +79,7 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   ok('"clear what this device remembers" says it did', /已清除/.test(await J(`document.querySelector('#toastMsg').textContent`)));
   await J(`document.querySelector('[data-plp="setx"]').click()`); await sleep(150);
   ok('the settings close again (the popup stays)', (await J(`document.querySelector('#plSetSheet').hidden`)) && (await isOpen()));
-  await J(`document.querySelector('[data-plp="set"]').click()`); await sleep(100);
+  await J(`document.querySelector('#plMoreBtn').click(); document.querySelector('#plMore [data-plm="set"]').click()`); await sleep(100);
   await J(`document.querySelector('[data-plp="collapse"]').click()`); await sleep(150); await open(); await sleep(200);
   ok('a popup that was folded with the settings open comes back with them closed', await J(`document.querySelector('#plSetSheet').hidden`));
 
@@ -112,9 +109,9 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   await J(`listenGo(lpGroupItems('chill','').items[0].id, lpGroupItems('chill','').items.slice(0,4))`); await waitFor(`pl.q.length===4 && pl.loaded`);
   await J(`document.querySelector('#plMiniOpen').click()`).catch(() => {}); await open().catch(() => {}); await sleep(400);
   if (!(await isOpen())) await J(`document.querySelector('#player [data-pl="menu"], #plMini [data-pl]').click()`).catch(() => {});
-  await J(`document.querySelector('[data-plp="set"]').click()`); await sleep(200);
+  await J(`document.querySelector('#plMoreBtn').click(); document.querySelector('#plMore [data-plm="set"]').click()`); await sleep(200);
   const ph = await J(`(()=>{ const d=document.querySelector('#plDlg').getBoundingClientRect(), small=[...document.querySelectorAll('#plDlg .plp-ic, #plDlg .pl-chips button, #plDlg .plp-clear, #plDlg .plp-link, #plDlg .pl-dctl .pl-btn')].filter(b=>b.offsetParent!==null).map(b=>{ const r=b.getBoundingClientRect(); return [Math.round(r.width),Math.round(r.height)]; }); return {l:Math.round(d.left), r:Math.round(d.right), b:Math.round(d.bottom), vw:innerWidth, vh:innerHeight, small:small.filter(([w,h])=>h<44||w<40).length, n:small.length, x:document.documentElement.scrollWidth-document.documentElement.clientWidth}; })()`);
-  ok('phone: the popup fits the screen at the bottom, every button of it is at least 44px high, nothing scrolls sideways', ph.l >= 0 && ph.r <= ph.vw && ph.b <= ph.vh && ph.small === 0 && ph.n >= 10 && ph.x <= 1, ph);
+  ok('phone: the page fits the screen, every button of it is at least 44px high, nothing scrolls sideways', ph.l >= 0 && ph.r <= ph.vw && ph.b <= ph.vh && ph.small === 0 && ph.n >= 10 && ph.x <= 1, ph);
   await c.shot(require('../paths').SHOTS + '/mc_popup_phone.png');
   await J(`document.querySelector('[data-plp="setx"]').click()`); await sleep(200);
   await c.shot(require('../paths').SHOTS + '/mc_popup_phone_queue.png');

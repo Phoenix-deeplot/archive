@@ -1782,7 +1782,9 @@ body.pl-music .pl-btn.sk,body.pl-music .pl-btn.pl-rate{display:none}
   .pl-mid{display:contents}
   .pl-line:not(.d){position:absolute;left:0;right:0;top:-9px;max-width:none;gap:0}
   .pl-line:not(.d) .pl-t{display:none}
-  .pl-pn,.pl-rate,.pl-vol,.pl-more [data-pl="focus"]{display:none}                    /* (the focus button is in the "now playing" page on a phone: the title keeps its room) */
+  .pl-rate,.pl-vol,.pl-more [data-pl="focus"],body.pl-music .player .pl-btn.pl-mode{display:none}                    /* (a phone's bar: previous, play, next and the list; the play mode and the focus button are in the full page) */
+  .player .pl-btn{width:40px;height:40px}.player .pl-main{width:46px;height:46px}
+  body:not(.pl-music) .player .pl-pn{display:none}          /* (an episode: −15 and +30 are on the bar of a phone, previous and next are in the full page; a song: previous and next) */
   .pl-tm{display:inline}
   .pl-cover{width:46px;height:46px}
   .pl-btn.sk{width:42px}
@@ -2011,6 +2013,56 @@ dialog#lsMenu.plp{margin:auto;border-radius:16px;width:min(420px,calc(100% - 32p
 .plp-foot{display:flex;flex-direction:column;align-items:flex-start;padding-top:8px}
 .plp-link{border:0;background:none;color:var(--muted);font:inherit;font-size:13.5px;min-height:44px;padding:0;text-align:left;cursor:pointer}
 .plp-link:hover{color:var(--ink)}
+/* ---- the full-screen player page: ⌄ in the middle of the top, ⋯ at the right (the last item of it closes the player); a phone: the cover and the words | the list, side by side; a wide screen: the list on the left, the cover and the words on the right */
+dialog#plDlg.plp{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;border-radius:0;background:var(--surface);overflow:hidden}
+#plDlg .plp-in{height:100dvh;max-height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#plDlg .plp-top{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;padding:6px 8px 0}
+.plp-fold{justify-self:center;width:96px;height:44px;border:0;border-radius:22px;background:none;color:var(--muted);display:grid;place-items:center;padding:0;cursor:pointer}
+.plp-fold .icon{width:30px;height:30px}
+.plp-fold:hover,.plp-fold:focus-visible{color:var(--ink);background:var(--rule)}
+.plp-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0)}
+.plp-sr:focus{outline:none}
+.plp-stage{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior:contain}
+.plp-stage::-webkit-scrollbar{display:none}
+.plp-pg{flex:0 0 100%;min-width:0;min-height:0;scroll-snap-align:start;display:flex;flex-direction:column;padding:0 20px}
+.plp-p1{overflow-y:auto;scrollbar-width:none}
+.plp-p1 .plp-qh{border-top:0;margin-top:0}
+#plDlg .pl-now{flex:none}
+.plp-p0:not(.has-lyr) .pl-now{flex:1;display:grid;align-content:center;overflow-y:auto}
+#plDlg .pl-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"cv cv" "t like";justify-items:center;align-items:center;column-gap:8px;row-gap:12px;margin:4px 0 8px}
+#plDlg .pl-hero img,#plDlg .pl-hero .pl-letter{grid-area:cv;width:min(58vw,300px);height:min(58vw,300px);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+#plDlg .plp-p0.has-lyr .pl-hero img,#plDlg .plp-p0.has-lyr .pl-hero .pl-letter{width:min(34vw,150px);height:min(34vw,150px)}
+#plDlg .pl-hero-t{grid-area:t;justify-self:stretch;text-align:left}
+#plDlg .pl-hero-t b{font-size:19px}
+#plDlg .plp-like{grid-area:like}
+#plDlg .pl-lyr{flex:1;min-height:0;max-height:none;margin:0;position:relative;scrollbar-width:none;padding:18vh 0;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
+#plDlg .pl-lyr p{font-size:17px;padding:9px 10px}
+#plDlg .pl-lyr p.on{font-size:20px}
+.plp-dots{display:flex;justify-content:center;gap:6px;flex:none}
+.plp-dots button{width:24px;height:24px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer}
+.plp-dots button::after{content:'';width:7px;height:7px;border-radius:50%;background:var(--rule)}
+.plp-dots button[aria-pressed="true"]::after{background:var(--ink)}
+.plp-ctl{flex:none;padding:0 20px 10px}
+.plp-more{position:absolute;right:10px;top:54px;z-index:4;min-width:210px;padding:6px;border:1px solid var(--rule);border-radius:14px;background:var(--surface);box-shadow:0 12px 32px rgba(0,0,0,.22)}
+.plp-more[hidden]{display:none}
+.plp-more button{display:block;width:100%;min-height:46px;padding:0 14px;border:0;background:none;color:var(--ink);font:inherit;font-size:15px;text-align:left;border-radius:10px;cursor:pointer}
+.plp-more button:hover{background:var(--rule)}
+.plp-more button[hidden]{display:none}
+.plp-more .danger{color:#c0392b;margin-top:4px;border-top:1px solid var(--rule);border-radius:0 0 10px 10px}
+.plp-listbtn[aria-pressed="true"]{color:var(--accent)}
+@media(min-width:900px){
+  .plp-stage{display:grid;grid-template-columns:minmax(300px,36%) minmax(0,1fr);gap:32px;overflow:hidden;padding:0 40px;scroll-snap-type:none}
+  .plp-pg{padding:0;flex:none}
+  .plp-p1{order:-1}
+  #plDlg .pl-hero{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"cv t like";justify-items:start;column-gap:18px;margin:8px 0 10px}
+  #plDlg .pl-hero img,#plDlg .pl-hero .pl-letter,#plDlg .plp-p0.has-lyr .pl-hero img,#plDlg .plp-p0.has-lyr .pl-hero .pl-letter{width:120px;height:120px}
+  #plDlg .plp-p0:not(.has-lyr) .pl-hero{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"cv cv" "t like";justify-items:center}
+  #plDlg .plp-p0:not(.has-lyr) .pl-hero img,#plDlg .plp-p0:not(.has-lyr) .pl-hero .pl-letter{width:300px;height:300px}
+  #plDlg .pl-lyr p{font-size:20px;padding:10px 12px}
+  #plDlg .pl-lyr p.on{font-size:26px}
+  .plp-dots,.plp-listbtn{display:none}
+  .plp-ctl{width:100%;max-width:780px;margin:0 auto;padding:0 20px 14px}
+}
 .pl-empty{color:var(--muted);font-size:14px;margin:6px 0 0}
 .rc-play{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 12px;margin:0 8px 0 0}
 .rc-play .icon{width:14px;height:14px}
@@ -3035,7 +3087,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
     <button class="pl-btn pl-rate" type="button" id="plRate" data-pl="rate" data-i-aria="plRateTip">1×</button>
     <label class="pl-vol"><svg class="icon" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><input type="range" id="plVol" min="0" max="100" step="1" value="100" data-i-aria="plVolume"></label>
     <button class="pl-btn" type="button" data-pl="focus" data-i-aria="focusOpen"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></button>
-    <button class="pl-btn" type="button" data-pl="menu" data-i-aria="plMenu"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7h11M4 12h11M4 17h6M17 14l4 3-4 3z"/></svg></button>
+    <button class="pl-btn" type="button" data-pl="queue" data-i-aria="plMenu"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7h11M4 12h11M4 17h6M17 14l4 3-4 3z"/></svg></button>
   </div>
 </div>
 <div class="pl-mini" id="plMini" role="region" data-i-aria="plPlayer" hidden>
@@ -3067,14 +3119,24 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
 </dialog>
 <dialog id="plDlg" class="plp" aria-labelledby="plDlgTitle">
   <div class="plp-in">
-    <div class="plp-top">
-      <button class="plp-ic" type="button" data-plp="collapse" data-i-aria="plCollapse"><svg class="icon" viewBox="0 0 24 24"><path d="M6 10l6 6 6-6"/></svg></button>
-      <h2 id="plDlgTitle" data-i="plNowLbl">正在播放</h2>
-      <button class="plp-ic" type="button" id="plSetBtn" data-plp="set" aria-expanded="false" data-i-aria="plSetTip"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21M5.6 5.6l1.8 1.8M16.6 16.6l1.8 1.8M5.6 18.4l1.8-1.8M16.6 7.4l1.8-1.8"/></svg></button>
-      <button class="plp-ic" type="button" id="plShut" data-i-aria="plShut"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="plp-top" id="plTop">
+      <span></span>
+      <button class="plp-fold" type="button" data-plp="collapse" data-i-aria="plCollapse"><svg class="icon" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></svg></button>
+      <button class="plp-ic" type="button" id="plMoreBtn" data-plp="more" aria-expanded="false" aria-haspopup="menu" data-i-aria="plMoreTip"><svg class="icon" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></svg></button>
     </div>
-    <div class="plp-body">
-      <div class="pl-now" id="plNow"></div>
+    <h2 id="plDlgTitle" class="plp-sr" tabindex="-1" autofocus data-i="plNowLbl">正在播放</h2>
+    <div class="plp-stage" id="plStage">
+      <section class="plp-pg plp-p0" id="plP0">
+        <div class="pl-now" id="plNow"></div>
+        <div class="pl-lyr" id="plLyr" hidden></div>
+      </section>
+      <section class="plp-pg plp-p1" id="plP1">
+        <div class="plp-qh"><h3 class="plp-qt" data-i="plNext">播放列表</h3><span class="plp-qn" id="plQn"></span><button class="plp-clear" type="button" id="plClear"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span data-i="plClearS">清空</span></button></div>
+        <ol class="pl-queue" id="plList"></ol>
+      </section>
+    </div>
+    <div class="plp-dots" id="plDots"><button type="button" data-plpage="0" aria-pressed="true" data-i-aria="plPageLyr"></button><button type="button" data-plpage="1" aria-pressed="false" data-i-aria="plPageList"></button></div>
+    <div class="plp-ctl">
       <div class="pl-line d"><span class="pl-t" id="plDT0">0:00</span><input class="pl-seek" id="plSeekD" type="range" min="0" max="1000" step="1" value="0" data-i-aria="plSeek"><span class="pl-t" id="plDT1">0:00</span></div>
       <div class="pl-dctl">
         <button class="pl-btn pl-mode" type="button" id="plModeD" data-pl="mode"></button>
@@ -3083,10 +3145,15 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
         <button class="pl-btn pl-main" type="button" id="plToggleD" data-pl="toggle"></button>
         <button class="pl-btn sk" type="button" data-pl="fwd" data-i-aria="plFwd">+30</button>
         <button class="pl-btn pl-pn2" type="button" data-pl="next" data-i-aria="plNextEp"><svg class="icon fill" viewBox="0 0 24 24"><path d="M15.5 5h2v14h-2zM5 5.5v13L14.5 12z"/></svg></button>
+        <button class="pl-btn plp-listbtn" type="button" id="plListBtn" data-plpage-toggle aria-pressed="false" data-i-aria="plPageList"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7h11M4 12h11M4 17h6M17 14l4 3-4 3z"/></svg></button>
       </div>
-      <div class="plp-qh"><h3 class="plp-qt"><button type="button" class="plp-qtab" data-plq="q" aria-selected="true" data-i="plNext">播放列表</button><button type="button" class="plp-qtab" id="plLyrTab" data-plq="lyr" aria-selected="false" hidden data-i="plLyrT">歌词</button></h3><span class="plp-qn" id="plQn"></span><button class="plp-clear" type="button" id="plClear"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span data-i="plClearS">清空</span></button></div>
-      <ol class="pl-queue" id="plList"></ol>
-      <div class="pl-lyr" id="plLyr" hidden></div>
+    </div>
+    <div class="plp-more" id="plMore" role="menu" hidden>
+      <button type="button" role="menuitem" data-plm="set" data-i="plMSet">播放设置</button>
+      <button type="button" role="menuitem" data-plm="sim" data-i="plMSim">相似的歌</button>
+      <button type="button" role="menuitem" data-plm="add" data-i="plMAdd">加入歌单</button>
+      <button type="button" role="menuitem" data-plm="focus" data-i="plMFocus">专注模式</button>
+      <button type="button" role="menuitem" class="danger" id="plShut" data-i="plMShut">关闭播放器</button>
     </div>
     <div class="plp-set" id="plSetSheet" hidden>
       <div class="plp-set-h"><b data-i="plSetT">播放设置</b><button class="plp-ic" type="button" data-plp="setx" data-i-aria="plSetClose"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
@@ -3100,7 +3167,6 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
     </div>
   </div>
 </dialog>
-
 <dialog id="lsMenu" class="plp lsm" aria-label="">
   <div class="plp-in">
     <div class="lsm-head" id="lsmHead"></div>
@@ -3943,6 +4009,8 @@ Object.assign(I18N.zh,{lpTab_rec:'推荐', lpTab_chart:'榜单', lpRegionCn:'国
 Object.assign(I18N.en,{lpTab_rec:'For you', lpTab_chart:'Charts', lpRegionCn:'China', lpRegionGlobal:'World', lpRegionTip:'China / World: whose songs to suggest first', lpRadio:'Today’s radio', lpRadioPlay:'Play', lpRadioN:n=>`${n} songs`, lpBatch:'Next batch', lpShelf:'Play lists', lpForYou:'For you', lpMyLikes:'Liked songs', lpMyRecent:'Recently played', lpMyLists:'My play lists', lpStyles:'Styles & moods', lpScenes:'Scenes', lpMoreStyles:n=>`More styles (${n})`, lpLessStyles:'Fewer', lpBack:'Back', lpR_cn:'China', lpR_west:'West', 'lpR_jp-kr':'Japan · Korea', lpR_global:'World', lpChartPick:'Another chart', lsLike:'Like', lsLiked:'Unlike', lsMore:'More', lsmNext:'Play next', lsmAdd:'Add to a play list', lsmLike:'Like', lsmUnlike:'Unlike', lsmNo:'Not this kind', lsmNextDone:s=>`Plays next: ${s}`, lsmNoDone:'Hidden, and fewer like it from now on', lsmLikedDone:'Added to “Liked songs”', lsmUnlikedDone:'Unliked', lsmAdded:n=>`Added to “${n}”`, lsmHave:'It is in the play list already', lsmNewList:'New play list', lsmNewPh:'Name of the new play list', lsmCreate:'Create and add', lsmListN:n=>`${n} songs`, lpListDef:n=>`Play list ${n}`, lpNoLists:'No play lists yet. “Add to a play list” in the ⋯ of a song makes one.', lpEmptyList:'No songs here yet', lpListRename:'Rename', lpListDelete:'Delete', lpListDelAsk:n=>`Delete the play list “${n}”?`, lpListNewBtn:'New play list', lpListName:'Name of the play list'});
 Object.assign(I18N.zh,{plCollapse:'收起', plSetTip:'播放设置', plSetT:'播放设置', plSetClose:'关闭设置', plSrcL:'音源', plSrcD:'VIP 歌曲只有很大的整首文件：前两项都会放整首，“只用免费合规源”不放，只有 30 秒试听', plSrc_whole:'整首优先', plSrc_speed:'速度优先', plSrc_free:'只用免费合规源', plDataL:'手机流量下省流量', plDataD:'不自动播放大文件（无损约 30–50 MB）', plClearS:'清空', plQnSongs:n=>`${n} 首`, plQnEps:n=>`${n} 集`, plFocusL:'专注模式 ›', plWipe:'清除这台设备上的听歌记录', plWiped:'听歌记录已清除', plCleared:'已清空', plUndo:'撤销'});
 Object.assign(I18N.en,{plCollapse:'Fold', plSetTip:'Player settings', plSetT:'Player settings', plSetClose:'Close settings', plSrcL:'Source', plSrcD:'A VIP song only has a big whole file: the first two play it, “Free sources only” does not (30-second previews only)', plSrc_whole:'Whole songs first', plSrc_speed:'Fastest first', plSrc_free:'Free sources only', plDataL:'Spare mobile data', plDataD:'Big files (lossless, 30–50 MB) are not played by themselves', plClearS:'Clear', plQnSongs:n=>`${n} songs`, plQnEps:n=>`${n} episodes`, plFocusL:'Focus mode ›', plWipe:'Clear what this device remembers of listening', plWiped:'Listening history cleared', plCleared:'Cleared', plUndo:'Undo'});
+Object.assign(I18N.zh,{plMoreTip:'更多', plMSet:'播放设置', plMSim:'相似的歌', plMAdd:'加入歌单', plMFocus:'专注模式', plMShut:'关闭播放器', plPageLyr:'封面和歌词', plPageList:'播放列表', plShutDone:'播放器已关闭', plSimQueued:n=>`已排入 ${n} 首相似的歌`, plSimNone:'没有找到相似的歌'});
+Object.assign(I18N.en,{plMoreTip:'More', plMSet:'Playback settings', plMSim:'Similar songs', plMAdd:'Add to a play list', plMFocus:'Focus mode', plMShut:'Close the player', plPageLyr:'Cover and words', plPageList:'Play list', plShutDone:'Player closed', plSimQueued:n=>`${n} similar songs queued`, plSimNone:'No similar songs found'});
 Object.assign(I18N.zh,{plMode_list:'列表循环', plMode_one:'单曲循环', plMode_shuffle:'随机播放', plMode_order:'顺序播放', plSlow:'这个音源加载有点慢，再等一下', plBigAsk:mb=>`这首歌的文件很大（约 ${mb} MB），现在是手机流量`, plBigGo:'仍然播放'});
 Object.assign(I18N.en,{plMode_list:'Repeat the list', plMode_one:'Repeat one', plMode_shuffle:'Shuffle', plMode_order:'In order', plSlow:'This source is slow to load; waiting a little longer', plBigAsk:mb=>`This file is big (about ${mb} MB) and you are on mobile data`, plBigGo:'Play anyway'});
 Object.assign(I18N.zh,{newVer:'有新版本了', newVerGo:'刷新', newVerLater:'以后再说', updBusy:'更新中…', pullDown:'下拉刷新', pullGo:'松开刷新', pullOk:'已更新', pullOff:'没连上网，还是上次的'});
@@ -6853,6 +6921,8 @@ $('#readerMobilePrev').addEventListener('click',()=>step(-1));
 $('#readerMobileNext').addEventListener('click',()=>step(1));
 $('#readerOrig').addEventListener('click',()=>{ const it=itemById(state.readingId); if(!it || !convAvail(it)) return; const m={...convPref()}; if(convReady(it)) m[it.id]='orig'; else delete m[it.id]; LS.set('convView',m); openReader(it.id,false); });
 window.addEventListener('popstate',e=>{
+  if(pl.backing){ pl.backing=false; clearTimeout(pl.backT); if(pl.openAfter!==null){ const p=pl.openAfter; pl.openAfter=null; plOpenFull(p); } return; }
+  if(plDlg.open){ pl.hist1=false; plDlg.close(); return; }
   if(NE.open){ neClose(true); return; }
   if(e.state && e.state.read){ openReader(e.state.read,false); return; }
   const leavingReader=!$('#reader').hidden || !!readerBackPending; readerBackPending=0;
@@ -8277,6 +8347,7 @@ function plSheet(){                                                             
   $('#plRatesRow').hidden=plIsMusic(it); $('#plQn').textContent=pl.q.length ? t(plIsMusic(it)?'plQnSongs':'plQnEps',pl.q.length) : '';
   $('#plLyrRow').hidden=!(plIsMusic(it) && state.lp.v2); { const w=$('#plLyrSw'); w.setAttribute('aria-checked',String(plSet.lyr)); w.classList.toggle('on',plSet.lyr); }
   plLyrAsk(it); plLyrPaint(it);
+  { const mus=!!it && plIsMusic(it) && state.lp.v2; $('#plMore [data-plm="sim"]').hidden=!mus || !lpSnapPool().length; $('#plMore [data-plm="add"]').hidden=!mus; }
   const rows=pl.q.map((id,i)=>[id,i,plItem(id)]).filter(x=>x[2]);
   $('#plList').innerHTML = rows.length ? rows.map(([id,i,x])=>`<li class="${i===pl.i?'cur':''}" data-plid="${esc(id)}"><span class="t" data-plgo="${esc(id)}" title="${esc(x.title)}">${i===pl.i?'▶ ':''}${esc(x.title)}</span><span class="pl-dur">${plAudioOf(x).dur?esc(fmtDur(plAudioOf(x).dur)):''}</span><button type="button" data-plrm="${esc(id)}" title="${esc(t('plRemove'))}" aria-label="${esc(t('plRemove'))}"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></li>`).join('') : `<li class="pl-empty">${esc(t('plEmpty'))}</li>`;
   plToggleIcon(); plNav(); plTick();
@@ -8293,25 +8364,22 @@ function lpLrc(text){                                                           
 }
 const plLyrOn=it=>!!it && plIsMusic(it) && plSet.lyr && state.lp.v2;
 function plLyrLines(it){ if(!it || !it.lyrics) return []; if(!it.lyrLines || it.lyrLines.src!==it.lyrics) { const a=lpLrc(it.lyrics.text); a.src=it.lyrics; it.lyrLines=a; } return it.lyrLines; }
-pl.lyrAsked=new Set(); pl.lyrK=-2; pl.qtab=LS.get('plQTab','q')==='lyr' ? 'lyr' : 'q';
+pl.lyrAsked=new Set(); pl.lyrK=-2;
 function plLyrAsk(it){                                                                                // a song that plays has no words yet: the service is asked once (its sources may have them)
   if(!plLyrOn(it) || it.lyrics!==undefined || pl.lyrAsked.has(it.id)) return; pl.lyrAsked.add(it.id);
   const x=lpSeen.get(it.id.slice(7)); if(!x) return;
   lpResolve(x).then(r=>{ if(r) lpApplyResolve(x,it,r); else { it.lyrics=null; x.lyrics=null; } if(plDlg.open) plSheet(); });
 }
-function plLyrPaint(it){                                                                              // the tabs (list | words) and the words themselves; the words only when the song has some
-  const lines=plLyrOn(it) ? plLyrLines(it) : [], have=lines.length>0, tab=$('#plLyrTab'), ly=$('#plLyr');
-  tab.hidden=!have; if(!have && pl.qtab==='lyr') { /* (no words: the list is shown, the choice is kept for the next song) */ }
-  const show=have && pl.qtab==='lyr';
-  $('#plList').hidden=show; ly.hidden=!show; $('#plQn').hidden=show;
-  document.querySelectorAll('#plDlg [data-plq]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.plq==='lyr' ? show : !show)));
-  if(!show){ ly.innerHTML=''; pl.lyrK=-2; ly.dataset.id=''; return; }
+function plLyrPaint(it){                                                                              // the words of the song under its cover (the first page); the page has no words when the song has none: the cover is big then
+  const lines=plLyrOn(it) ? plLyrLines(it) : [], have=lines.length>0, ly=$('#plLyr');
+  $('#plP0').classList.toggle('has-lyr',have); ly.hidden=!have;
+  if(!have){ ly.innerHTML=''; pl.lyrK=-2; ly.dataset.id=''; return; }
   if(ly.dataset.id!==it.id+'|'+lines.length){ ly.dataset.id=it.id+'|'+lines.length; pl.lyrK=-2; ly.scrollTop=0;
     ly.innerHTML=lines.map(l=>`<p${l.t>=0 ? ` data-lt="${l.t}"` : ''}>${esc(l.x)}</p>`).join('') + (it.lyrics.from ? `<small>${esc(t('plLyrFrom',it.lyrics.from))}</small>` : ''); }
   plLyrFollow(it);
 }
 function plLyrFollow(it){                                                                             // the line that is sung now is lit and kept in the middle; a click on a line goes there
-  const ly=$('#plLyr'); if(!plDlg.open || ly.hidden || !it) return; const ls=plLyrLines(it); if(!ls.length || ls[0].t<0) return;
+  const ly=$('#plLyr'); if(!plDlg.open || ly.hidden || !it || (pl.page===1 && !plWide())) return; const ls=plLyrLines(it); if(!ls.length || ls[0].t<0) return;
   const cur=pl.loaded ? (plAudio.currentTime||0) : pl.want; let k=-1; for(let j=0;j<ls.length;j++){ if(ls[j].t<=cur+.15) k=j; else break; }
   if(k===pl.lyrK) return; pl.lyrK=k;
   const ps=ly.querySelectorAll('p'); ps.forEach((q,j)=>q.classList.toggle('on',j===k));
@@ -8322,11 +8390,41 @@ function plRemove(id){
   if(k===pl.i){ const more=pl.q.length>1; pl.q.splice(k,1); if(!more){ plStop(); return; } const go=plPlaying(); pl.i=Math.min(k,pl.q.length-1); plLoad(pl.i,go,0); return; }
   pl.q.splice(k,1); if(k<pl.i) pl.i--; plSave(); plSheet();
 }
+/* ---- the full-screen page: the cover and the words (page 0), the list (page 1). A phone: two pages side by side, a swipe or the list button goes from one to the other; a wide screen: the list on the left, the cover and the words
+   on the right. ⌄ in the middle of the top folds it (so does a swipe down from the top or the cover, the Back key of a phone, Esc); closing the player is the last item of ⋯, and it can be taken back. */
+pl.page=0; pl.hist1=false; pl.backing=false; pl.openAfter=null; pl.noScroll=0;
+const plWide=()=>matchMedia('(min-width:900px)').matches;
+function plPage(n, smooth){
+  n=n ? 1 : 0; pl.page=n; const st=$('#plStage'); pl.noScroll=Date.now()+(smooth ? 700 : 150);
+  document.querySelectorAll('#plDots [data-plpage]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.plpage===n))); $('#plListBtn').setAttribute('aria-pressed',String(n===1));
+  if(!plWide()) st.scrollTo({left:n*st.clientWidth, behavior:smooth ? 'smooth' : 'auto'});
+  if(n===1 || plWide()){ const cur=$('#plList li.cur'); if(cur) cur.scrollIntoView({block:'center'}); } else pl.lyrK=-2;
+  if(n===0) plLyrFollow(plCur());
+}
+function plOpenFull(page){
+  if(pl.backing){ pl.openAfter=page||0; return; }          // (the Back that takes the last page's entry away has not come yet: the page opens when it has, so that the two do not cross)
+  if(!plDlg.open){
+    plDlg.showModal(); $('#plSetSheet').hidden=true; $('#plMore').hidden=true; $('#plMoreBtn').setAttribute('aria-expanded','false');
+    try{ history.pushState({...(history.state||{}), plfull:1}, ''); pl.hist1=true; }catch(e){}
+  }
+  plSheet(); plPage(page||0,false);
+}
+function lpSimilarItems(x){ return lpSimilarRows(x); }
+function plMenuAct(k){
+  const it=plCur(), x=it && plIsMusic(it) ? lpSeen.get(it.id.slice(7)) : null; $('#plMore').hidden=true; $('#plMoreBtn').setAttribute('aria-expanded','false');
+  if(k==='set') $('#plSetSheet').hidden=false;
+  else if(k==='focus') focusOpen();
+  else if(k==='add'){ if(x) lsMenuOpen(x.id,'add'); }
+  else if(k==='sim' && x){
+    const rows=lpSimilarItems(x); if(!rows.length){ toast(t('plSimNone')); return; }
+    const ids=rows.map(listenTmp); pl.q=pl.q.filter(id=>!ids.includes(id)); pl.i=pl.q.indexOf('tmp:ls:'+x.id); pl.q.splice(pl.i+1,0,...ids); plNewRound(); plSave(); plRender(); plSheet(); toast(t('plSimQueued',ids.length)); plPage(1,true);
+  }
+}
 function plAct(k){
   if(k==='toggle') plToggle(); else if(k==='back') plSkip(-PL_BACK); else if(k==='fwd') plSkip(PL_FWD); else if(k==='prev') plPrev(); else if(k==='next') plNext();
   else if(k==='mode'){ pl.mode=PL_MODES[(PL_MODES.indexOf(pl.mode)+1)%PL_MODES.length]; plNewRound(); LS.set('plMode',pl.mode); toast(t('plMode_'+pl.mode)); plRender(); plNav(); }
   else if(k==='rate') plSetRate(PL_RATES[(PL_RATES.indexOf(pl.rate)+1)%PL_RATES.length]);
-  else if(k==='menu'){ pl.popAt=Date.now(); if(!plDlg.open){ plDlg.showModal(); $('#plSetSheet').hidden=true; } plSheet(); }
+  else if(k==='menu') plOpenFull(0); else if(k==='queue') plOpenFull(1);
   else if(k==='fold') plFold(true); else if(k==='expand') plFold(false); else if(k==='focus') focusOpen();
   else if(k==='notes'){ const it=plCur(); if(it){ plDlg.close(); markRead(it.id); openReader(it.id); } }
 }
@@ -8363,7 +8461,10 @@ function plFold(on, byPage){
 (function(){
   let s=null; const bar=$('#player');
   bar.addEventListener('touchstart',e=>{ s=null; if(e.touches.length!==1 || e.target.closest('input')) return; s={x:e.touches[0].clientX,y:e.touches[0].clientY}; },{passive:true});
-  bar.addEventListener('touchend',e=>{ if(!s) return; const p=e.changedTouches[0], dy=p.clientY-s.y, dx=Math.abs(p.clientX-s.x); s=null; if(dy>48 && dy>dx*1.5) plFold(true); },{passive:true});
+  bar.addEventListener('touchend',e=>{ if(!s) return; const p=e.changedTouches[0], dy=p.clientY-s.y, dx=p.clientX-s.x, ax=Math.abs(dx), ay=Math.abs(dy); s=null;
+    if(ay>48 && ay>ax*1.5){ if(dy>0) plFold(true); else plOpenFull(0); }          // (down folds the bar to the round button, up opens the full page)
+    else if(ax>64 && ax>ay*1.5 && plCur() && matchMedia('(max-width:760px)').matches){ if(dx<0) plNext(); else plPrev(); }          // (left: the next song, right: the one before: as in a phone's music apps)
+  },{passive:true});
   new MutationObserver(()=>{ const open=!$('#reader').hidden; if(open && !pl.mini && plCur()) plFold(true,true); else if(!open && pl.auto && pl.mini) plFold(false,true); }).observe($('#reader'),{attributes:true,attributeFilter:['hidden']});
   plAudio.addEventListener('pause',()=>{ clearTimeout(pl.idleT); pl.idleT=setTimeout(()=>{ if(!plPlaying() && !pl.mini && plCur()) plFold(true,true); },PL_IDLE_MS); });
   plAudio.addEventListener('play',()=>clearTimeout(pl.idleT));
@@ -8387,13 +8488,16 @@ function plSeekInput(e){
 $('#plVol').addEventListener('input',e=>{ plAudio.volume=e.target.value/100; LS.set('plVol',+e.target.value); });
 plDlg.addEventListener('click',e=>{
   const p=e.target.closest('[data-plp]');
-  if(p){ const k=p.dataset.plp; if(k==='collapse') plDlg.close(); else { const open=k==='set' ? $('#plSetSheet').hidden : false; $('#plSetSheet').hidden=!open; $('#plSetBtn').setAttribute('aria-expanded',String(open)); } return; }
+  if(p){ const k=p.dataset.plp, mo=$('#plMore'); if(k==='collapse') plDlg.close(); else if(k==='more'){ mo.hidden=!mo.hidden; p.setAttribute('aria-expanded',String(!mo.hidden)); } else if(k==='setx') $('#plSetSheet').hidden=true; return; }
+  if(!e.target.closest('#plMore')){ $('#plMore').hidden=true; $('#plMoreBtn').setAttribute('aria-expanded','false'); }
+  const pg=e.target.closest('[data-plpage]'); if(pg){ plPage(+pg.dataset.plpage,true); return; }
+  if(e.target.closest('[data-plpage-toggle]')){ plPage(pl.page ? 0 : 1,true); return; }
+  const pm=e.target.closest('[data-plm]'); if(pm){ plMenuAct(pm.dataset.plm); return; }
   const sr=e.target.closest('[data-plsrc]'); if(sr){ plSet.src=sr.dataset.plsrc; plSetSave(); plSrcChanged(); plSheet(); return; }
   const sm=e.target.closest('[data-pl-src]'); if(sm){ const x=lpSeen.get(sm.dataset.plSrc); if(x){ lsMenu.dataset.busy=''; lsMenuOpen(x.id,'src'); if((x.cands||[]).filter(c=>c.audio).length<2) lpMoreSources(x); } return; }
   const sq=e.target.closest('[data-plq]'); if(sq){ plSet.q=sq.dataset.plq; plSetSave(); if(state.lp.rs) state.lp.rs.clear(); plSheet(); return; }          // (the sounds that were found are of the other quality: asked again when they are needed)
   if(e.target.closest('#plDataSw')){ plSet.data=!plSet.data; plSetSave(); plSheet(); return; }
   if(e.target.closest('#plLyrSw')){ plSet.lyr=!plSet.lyr; plSetSave(); plSheet(); return; }
-  const qt=e.target.closest('[data-plq]'); if(qt){ pl.qtab=qt.dataset.plq==='lyr' ? 'lyr' : 'q'; LS.set('plQTab',pl.qtab); plSheet(); return; }
   const lt=e.target.closest('#plLyr p[data-lt]'); if(lt){ const at=+lt.dataset.lt; if(pl.loaded) plAudio.currentTime=at; else pl.want=at; plTick(); return; }
   const lk=e.target.closest('[data-ls-like]'); if(lk){ lpLikeToggle(lk.dataset.lsLike); return; }
   const c=e.target.closest('[data-pl]'); if(c && c.dataset.pl!=='menu' && c.dataset.pl!=='rate'){ plAct(c.dataset.pl); return; }
@@ -8405,12 +8509,16 @@ plDlg.addEventListener('click',e=>{
 });
 /* the popup: the player itself (no page of its own). ⌄ folds it (the sound goes on), × closes the player (the sound stops, the bar goes, the list is kept), "clear" empties the list (and can be taken back).
    It folds by itself when a finger is put outside of it, and after three minutes without a touch, a scroll or a key. */
-const PL_POP_IDLE_MS=180000;
 pl.popAt=0;
-['pointerdown','keydown','touchstart','wheel','scroll','input'].forEach(ev=>plDlg.addEventListener(ev,()=>{ pl.popAt=Date.now(); },{passive:true,capture:true}));
-setInterval(()=>{ if(plDlg.open && Date.now()-pl.popAt>=PL_POP_IDLE_MS) plDlg.close(); },1000);
-plDlg.addEventListener('close',()=>{ $('#plSetSheet').hidden=true; $('#plSetBtn').setAttribute('aria-expanded','false'); });
-plDlg.addEventListener('click',e=>{ if(e.target===plDlg) plDlg.close(); });                           // (a tap on what is behind the popup)
+plDlg.addEventListener('close',()=>{ $('#plSetSheet').hidden=true; $('#plMore').hidden=true; $('#plMoreBtn').setAttribute('aria-expanded','false'); if(pl.hist1){ pl.hist1=false; if(history.state && history.state.plfull){ pl.backing=true; history.back(); clearTimeout(pl.backT); pl.backT=setTimeout(()=>{ if(pl.backing){ pl.backing=false; if(pl.openAfter!==null){ const p=pl.openAfter; pl.openAfter=null; plOpenFull(p); } } },900); } } });          // (the Back key of a phone folds the page, and what was pushed for it is taken away when it is folded another way)
+(function(){                                                                                            // a swipe down from the top or from the cover folds the page; a double tap on the cover goes to the other page (a phone)
+  let s=null, tap=0;
+  const start=e=>{ s=e.touches.length===1 && !e.target.closest('input') && !(e.target.closest('button') && !e.target.closest('.plp-fold')) ? {x:e.touches[0].clientX, y:e.touches[0].clientY} : null; };
+  const end=e=>{ if(!s) return; const p=e.changedTouches[0], dy=p.clientY-s.y, dx=Math.abs(p.clientX-s.x); s=null; if(dy>80 && dy>dx*1.5) plDlg.close(); };
+  [$('#plTop'),$('#plNow')].forEach(el=>{ el.addEventListener('touchstart',start,{passive:true}); el.addEventListener('touchend',end,{passive:true}); });
+  $('#plNow').addEventListener('click',e=>{ if(plWide() || !e.target.closest('.pl-hero img, .pl-hero .pl-letter')) return; const now=Date.now(); if(now-tap<320){ tap=0; plPage(1,true); } else tap=now; });
+  $('#plStage').addEventListener('scroll',()=>{ clearTimeout(plPage.t); plPage.t=setTimeout(()=>{ if(plWide() || Date.now()<pl.noScroll) return; const st=$('#plStage'), n=Math.round(st.scrollLeft/Math.max(1,st.clientWidth)); if(n!==pl.page){ pl.page=n; document.querySelectorAll('#plDots [data-plpage]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.plpage===n))); $('#plListBtn').setAttribute('aria-pressed',String(n===1)); if(n===1){ const cur=$('#plList li.cur'); if(cur) cur.scrollIntoView({block:'center'}); } else { pl.lyrK=-2; plLyrFollow(plCur()); } } },80); },{passive:true});
+})();
 function plClose(){                                                                                    // × : stop, hide the bar, keep the list (the next song played comes into it)
   plAudio.pause(); clearTimeout(pl.stallT); pl.loaded=''; pl.find=''; plAudio.removeAttribute('src'); plAudio.load();
   pl.closed=true; plSave(); plRender();
@@ -8423,7 +8531,11 @@ function plClearAll(){                                                          
   toast(t('plCleared'), t('plUndo'), ()=>{ pl.q=snap.q.filter(id=>plItem(id)); pl.i=pl.q.length ? Math.min(Math.max(snap.i,0),pl.q.length-1) : -1; pl.want=snap.t; pl.closed=false; plNewRound(); plRender(); plSave(); });
 }
 $('#plClear').addEventListener('click',plClearAll);
-$('#plShut').addEventListener('click',()=>{ plDlg.close(); plClose(); });
+$('#plShut').addEventListener('click',()=>{
+  const snap={q:pl.q.slice(), i:pl.i, t:Math.floor((pl.loaded?plAudio.currentTime:pl.want)||0)};
+  plDlg.close(); plClose();
+  toast(t('plShutDone'), t('plUndo'), ()=>{ pl.q=snap.q.filter(id=>plItem(id)); pl.i=pl.q.length ? Math.min(Math.max(snap.i,0),pl.q.length-1) : -1; pl.want=snap.t; pl.closed=false; plNewRound(); plRender(); plSave(); });
+});
 $('#plWipe').addEventListener('click',()=>{                                                            // what this browser remembers of the listening goes (the songs liked and the play lists stay: they were made on purpose)
   LS.set('lpRecent',[]); LS.set('abLast',{}); LS.set('lpTaste',null); LS.set('lpSearchHist',[]); state.lp.ask=null; lpRecReset(); const m=plProgMap(); Object.keys(m).forEach(k=>{ if(k.startsWith('tmp:ls:')) delete m[k]; }); LS.set('plProg',m);
   toast(t('plWiped'));
@@ -10912,12 +11024,11 @@ function lpArtistsHTML(){
 }
 const LP_LANG_BTNS=['','zh','yue','en','ja','ko'];
 const lpLangHTML=()=>`<div class="dr-pickcols lp-langs" role="group" aria-label="${esc(t('lpForYou'))}">${LP_LANG_BTNS.map(k=>`<button class="dr-chip" type="button" data-lp-lang="${k}" aria-pressed="${state.lp.lf===k}">${esc(t('lpLang_'+(k||'all')))}</button>`).join('')}</div>`;
-function lpSimilar(x){                                                                                  // the songs that are like this one: its artist, its kinds of music, its language, how hot
+function lpSimilarRows(x){                                                                              // the songs that are like this one: its artist, its kinds of music, its language, how hot
   const pool=lpSnapPool(), names=lpArtistNames(x.artist), no=new Set(lpNo().ids), tags=new Set(x.tags||[]);
-  const rows=pool.filter(y=>y.id!==x.id && !no.has(y.id)).map(y=>({y, s:(lpArtistNames(y.artist).some(n=>names.includes(n)) ? 3 : 0)+2*(y.tags||[]).filter(k=>tags.has(k)).length+(x.lang && y.lang===x.lang ? 1 : 0)+y.heat/100})).filter(e=>e.s>=1.2).sort((a,b)=>b.s-a.s).slice(0,40).map(e=>e.y);
-  if(!rows.length) return false;
-  state.lp.sim={id:x.id, title:x.title, items:rows}; lpGoMy('my:sim'); return true;
+  return pool.filter(y=>y.id!==x.id && !no.has(y.id)).map(y=>({y, s:(lpArtistNames(y.artist).some(n=>names.includes(n)) ? 3 : 0)+2*(y.tags||[]).filter(k=>tags.has(k)).length+(x.lang && y.lang===x.lang ? 1 : 0)+y.heat/100})).filter(e=>e.s>=1.2).sort((a,b)=>b.s-a.s).slice(0,40).map(e=>e.y);
 }
+function lpSimilar(x){ const rows=lpSimilarRows(x); if(!rows.length) return false; state.lp.sim={id:x.id, title:x.title, items:rows}; lpGoMy('my:sim'); return true; }
 function lpLocalMatch(w){                                                                               // what the catalogue already has for the words typed (shown at once, while the service is asked)
   const q=String(w||'').trim().toLowerCase(); if(q.length<2) return [];
   return lpSnapPool().filter(x=>(x.title+' '+x.artist).toLowerCase().includes(q)).sort((a,b)=>b.heat-a.heat).slice(0,8);

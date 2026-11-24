@@ -32,7 +32,7 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   const tap = id => J(`document.querySelector('#lpSrRes .ls-row[data-ls-row="${id}"] .ls-main').click()`);
   const now = () => J(`({id:pl.q[pl.i], p:pl.cands[pl.ci] && pl.cands[pl.ci].p, k:pl.cands[pl.ci] && pl.cands[pl.ci].k, t:+plAudio.currentTime.toFixed(2), loaded:pl.loaded})`);
   const sheet = async () => { if (!(await J(`document.querySelector('#plDlg').open`))) { await J(`document.querySelector('#player [data-pl="menu"]').click()`); await sleep(300); } };
-  const src = async which => { await sheet(); if (await J(`document.querySelector('#plSetSheet').hidden`)) await J(`document.querySelector('#plDlg [data-plp="set"]').click()`); await sleep(150); await J(`document.querySelector('#plDlg [data-plsrc="${which}"]').click()`); };
+  const src = async which => { await sheet(); if (await J(`document.querySelector('#plSetSheet').hidden`)) await J(`document.querySelector('#plMoreBtn').click(); document.querySelector('#plMore [data-plm="set"]').click()`); await sleep(150); await J(`document.querySelector('#plDlg [data-plsrc="${which}"]').click()`); };
   await c.desktop(1280, 900, 1);
   const zone = tz => c.send('Emulation.setTimezoneOverride', { timezoneId: tz });
   await zone('Asia/Shanghai');
