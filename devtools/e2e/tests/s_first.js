@@ -125,7 +125,7 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   await c.shot(require('../paths').SHOTS + '/fv_browse.png');
   await click('#cats [data-dbrowse="0"]'); await sleep(600);
   ok('the sidebar "为你推荐" goes back to the discovery page too', await J(`document.querySelector('#dirBar').offsetParent===null && !document.querySelector('#dirReco').hidden && !state.dBrowse`));
-  await J(`(()=>{ const b=document.createElement('button'); b.dataset.dtype='all'; document.body.appendChild(b); b.click(); b.remove(); })()`); await sleep(600);
+  await J(`document.querySelector('[data-dr-browse]').click()`); await sleep(600);
   ok('the whole directory (toolbar, one list) opens from the discovery page too; the sidebar has no 全部 row, and 为你推荐 is not the current row', await J(`state.dBrowse && document.querySelector('#dirBar').offsetParent!==null && document.querySelector('#dirReco').hidden && !document.querySelector('#cats [data-dtype="all"]') && document.querySelector('#cats [data-dbrowse="0"]').getAttribute('aria-current')==='false'`));
   const arts = await J(`+(document.querySelector('#cats [data-dlanding="articles"] .n')||{textContent:0}).textContent`);
   await click('#cats [data-dlanding="articles"]'); await sleep(600);
