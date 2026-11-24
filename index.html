@@ -287,6 +287,9 @@ body.dir-discover .dir-label,body.dir-discover #dir,body.dir-discover #tagbox,bo
 .view-head{max-width:1280px;padding:22px 0 10px}
 .view-head h1{font-family:var(--serif);font-weight:900;font-size:clamp(22px,2.4vw,28px);line-height:1.2;margin:0;letter-spacing:-.01em}
 .view-head p{margin:0;color:var(--muted);font-size:14px}
+body.in-dir .view-head{padding:8px 0 2px}
+body.in-dir .view-head h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}          /* (the public space has no page title: the heading is only for a reader of the screen and for search engines) */
+body.in-dir .view-head p:empty{display:none}
 .continue{max-width:1280px;margin:0 0 24px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .continue span{font-size:13px;color:var(--muted);margin-right:4px}
 .chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--rule);background:var(--surface);border-radius:999px;padding:4px 12px;font-size:13.5px;cursor:pointer;max-width:320px}
@@ -2185,6 +2188,8 @@ body.dir-listen .ctl-box,body.dir-hot .ctl-box,body.dir-audio .ctl-box{display:n
   body.shell2 .dir-line .ctl-box{margin-left:auto}
   body.shell2 .view-head p{min-height:25px}                                   /* (the heading has the same height on every page: the content under it does not move) */
   body.shell2 #viewSub br{display:none}
+  body.shell2.in-dir .view-head{min-height:0}          /* (the public space has no page title: no room kept for it; the line under it and the controls come when there are some) */
+  body.shell2.in-dir .view-head p{min-height:0}
   body.shell2 .vh-ctl{position:relative}
   body.shell2 .tag-btn{display:inline-flex;align-items:center;font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:6px 10px;cursor:pointer;white-space:nowrap}
   body.shell2 .tag-btn[hidden]{display:none}
