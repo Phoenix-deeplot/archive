@@ -235,7 +235,17 @@
 
 ### claude
 
-（等用户确认后开工）
+2026-11-24：M0–M6 全部做完，在两个分支上（`claude/music-home` 页面、`claude/music-charts` 服务，`E:\Ztree\wt\claude-music-charts-sd`），**合并前**没有推送、没有部署。
+
+- **M0** 去标题（公共空间右侧每页没有可见标题，`<h1>` 留给读屏）；网易云各榜歌数、韩语榜、抖音榜的读法修好；`?diag=1`。去掉所有“N 首 · 来源：…”之类的提示文字（用户 11-24 补充）。
+- **M1/M2** 服务：`music_catalog.py`（建快照 parts 0–7、动态榜、合并；歌的热度、语言按票数；分片 ≤ 300 首，因为 Redis 里超过 120 KB 的值不留）、`?home=1`、`?pool=<分片>&v=`、`?resolve_many=1`（12 首）、榜单过滤（短榜、48 小时没动静的不上架）、`LISTEN_BUILD_TOKEN` 令牌、`music-snapshot.yml`（每 30 分钟，第 7、37 分）。本机用真实来源建过一次：86 个榜、5541 首（两遍）。
+- **M3** 页面：目录快照消费者（`lpHomeEnsure`、`lpShardsEnsure`，Cache API 留旧副本，没有快照时退回按榜单逐个读）、口味表加语言 / 热度 / 新歌 / 看了没放（`lpScore`）、找歌 0.7 秒规则、下面 3 首先找好并预载下一首、`resolve_many` 批量找声音。
+- **M4** 推荐页新结构（继续 / 今日为你 / 因为你喜欢·你搜过 / 逛 / 热门歌手 / 精选歌单 / 为你推荐，只在有快照时；手机的筛选是底部抽屉）、行上滑动表态（带撤销）、相似的歌、本机搜索命中、关注歌手；侧栏改成 为你推荐 / 热榜 / 听什么 / 看什么 / 精选读物 / 精选文章；榜单歌曲没有名次数字（单个平台的榜除外），不再受播客排序影响。**悬停 / 长按试听去掉**（用户 11-24 夜），播放条上原来的耳机按钮改成专注模式；专注页重画（呼吸 / 水面涟漪 / 星空 / 雾中山 / 极光 / 暗）；按钮是主题色胶囊“专注”。
+- **M5** 同步：`y:` 喜欢、`u:` 歌单（`n:` 名、`x:` 序）、`a:` 关注歌手、`t:` 口味，另有 `q:lpLF`、`q:plSet`、`q:plMode`；登录时取并集，后写的赢。隐私页加了音乐一条并把同步清单补全。
+- **M6** 刷歌（卡片）。
+- **用户决定不做**（11-24 夜）：IndexedDB / 动作记录式口味表（用 Cache API + 权重表）、拼音联想、两个 `<audio>` 交替预取和 iOS / 微信解锁（一个播放过一次的 `<audio>` 在 iOS 上保持已解锁，单元素更稳）。
+- **测试**：新增 `s_music_home.js`（20）、`s_music_rec.js`（25）、`s_music_sync.js`（16）、`s_music_mobile.js`（18）；shelf-directory `tests/test_music_catalog.py`（22）；其余页面测试失败的行和 master 一样（s_dir 3 + 崩、s_first、s_shell、s_hotpage 崩在 `#tagbox`、s_bookpage 1、s_listen、s_player 1），shelf-directory 全部测试仍是已知的 25 项。
+- **没有验证的**：线上真实来源（Deezer、抖音榜在 Vercel 上读不到）要部署一个预览才能确认；快照定时任务要在 Vercel 环境变量和 GitHub secret 里设同一个 `LISTEN_BUILD_TOKEN`；滑动、长按、卡片、播放器只用合成触摸测过，要真手机看。
 
 ### codex
 

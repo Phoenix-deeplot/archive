@@ -12,4 +12,12 @@
 - 分支 `claude/music-player`，从 `claude/music-home` 开（依赖它里面的歌词、同步、测试钩子）；做完不合并，用户说“合并”再合；文档（使用指南、更新说明）合并前补。端口段 8800–8899、9440–9449。
 
 ## 进度
-（开工后在这里写）
+
+2026-11-24：做完，在 `claude/music-player`（`E:\Ztree\wt\claude-music-player`，从 `claude/music-home` 的 f04c269 开）。
+
+- 手机底部条：封面、歌名歌手、上一曲 / 播放 / 下一曲，条上左右滑切歌；点条进全屏页。
+- 全屏页 `#plDlg`：第一页封面 + 歌词，第二页当前列表（手机可滑、可点上面两个点；宽屏左边列表、右边封面和歌词）；没有歌词的歌封面居中。
+- ⌄ 收起在顶端正中（向下滑、Esc、返回键 = 收起，用一条 `plfull` 历史记录；弹窗 `close` 事件是异步的，重新打开比它快时不丢历史记录：`pl.hist1` / `pl.backing` / `pl.openAfter`）；⋯ 菜单：播放设置、相似的歌（排进列表）、加入歌单、专注模式，最后一项红色“关闭播放器”（6 秒内可撤销）；顶栏不再有 ✕。
+- 去掉：闲置自动收起、点背景收起。双击封面切换没有做（效果没有把握，用户说效果不好就不要）。
+- 测试：新增 `s_music_player.js`（29 项，连跑 5 次稳定）；`s_music_core`、`s_music_lyrics`、`s_music_whole`、`s_music_reco`、`s_player`、`s_audiobook`、`real_music_smoke` 跟着改；失败的行和 master 一样（s_player 1）。
+- 合并说明：这个分支里还有旧的悬停试听和耳机按钮，和 `claude/music-home` 的改动在同一处，合并时以 music-home 为准；合并前补使用指南、README 里的播放条说明。
