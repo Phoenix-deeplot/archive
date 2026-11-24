@@ -210,7 +210,7 @@ def snap_song(lg, n):
     """A song of the catalogue as the service gives it (music_catalog.py: k, t, a, c, d, i, u, p, ap, l, g, r, ch, nw, up); the 'u' of every third is a whole sound at hand, the English ones have a preview and no whole sound."""
     who = {'zh': 'Zh', 'yue': 'Yue', 'ja': 'Ja', 'ko': 'Ko', 'en': 'En'}[lg]
     tags = {'zh': ['zh-pop', 'zh-rap', 'zh-folk', 'zh-rock'], 'yue': ['yue'], 'ja': ['acg'], 'ko': ['kpop'], 'en': ['pop', 'rock', 'hiphop', 'electronic']}[lg]
-    o = {'k': 'snap%s%03d|%s%d' % (lg, n, who.lower(), n % 10), 't': 'Snap %s Song %d' % (who, n), 'a': '%s Artist %d' % (who, n % 10), 'c': '', 'd': 190 + n % 30, 'i': ('ap:%d' % (900000 + n)) if lg == 'en' else ('ne:%d' % (800000 + n)),
+    o = {'k': 'snap%s%03d|%s%d' % (lg, n, who.lower(), n % 10), 't': 'Snap %s Song %d' % (who, n), 'a': '%s Artist %d' % (who, n % 10), 'c': '', 'd': 190 + n % 30, 'i': ('ap:%d' % (900000 + n)) if lg == 'en' else ('ne:%d' % ({'zh': 800000, 'yue': 810000, 'ja': 820000, 'ko': 830000}[lg] + n)),
          'l': lg, 'g': [tags[n % len(tags)]], 'r': max(1, 99 - n), 'ch': [['hot-cn' if lg != 'en' else 'hot-west', n + 1]]}
     if lg == 'en':
         o['p'] = POD + '/ep3.wav'; o['ap'] = str(900000 + n)
