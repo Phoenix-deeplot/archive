@@ -66,7 +66,7 @@ if bookapi and not os.environ.get('E2E_REAL_BOOKS'):                    # (E2E_R
     bookapi.catalog = lambda: BOOKS
     bookapi.chapter_url = lambda ch, name: 'http://%s/wiki/%s' % (ch['s'], __import__('urllib.parse').parse.quote((ch['p'] + name).replace(' ', '_'), safe="/:()',;!*~"))
 STAT_STORE = syncapi.MemoryStore()                                      # the anonymous counters (a store of their own: /__peek only knows the sync keys)
-LISTEN = {'mode': 'ok', 'asked': 0, 'log': [], 'delay': 0, 'fail': set(), 'extra': False, 'v2': False, 'rs': 'ok', 'search': 'ok', 'pool': 'ok', 'ab': 'ok', 'log2': [], 'qs': []}      # extra: one more list, "fo-test", whose songs have several sounds each (/__listen?extra=1)
+LISTEN = {'mode': 'ok', 'asked': 0, 'log': [], 'delay': 0, 'fail': set(), 'extra': False, 'v2': False, 'rs': 'ok', 'search': 'ok', 'pool': 'ok', 'ab': 'ok', 'log2': [], 'qs': [], 'snap': False}      # extra: one more list, "fo-test", whose songs have several sounds each (/__listen?extra=1)
 
 # ---- Podcast Index (podcastindex.py of shelf-directory): the real handler on a made-up index; /__pidx?on=1 gives the service a key, /__pidx?on=0 takes it away (default: no key, the page has no "播客索引")
 PIDX = {'env': {}, 'calls': []}
@@ -200,6 +200,48 @@ def artist_page():
 
 def plist_items():
     return [{'id': 'ne:%d' % (7000 + i), 'title': 'List Song %d' % i, 'artist': '测试歌手', 'cover': '', 'dur': 200 + i, 'mode': 'stream', 'audio': POD + '/ep1.wav', 'url': 'https://music.163.com/#/song?id=%d' % (7000 + i), 'lic': '网易云音乐', 'from': '网易云音乐', 'cands': []} for i in range(4)]
+
+
+SNAP_SHARDS = ('zh', 'yue', 'ja', 'ko', 'en', 'ins')
+SNAP_N = {'zh': 60, 'yue': 12, 'ja': 20, 'ko': 20, 'en': 60, 'ins': 0}
+
+
+def snap_song(lg, n):
+    """A song of the catalogue as the service gives it (music_catalog.py: k, t, a, c, d, i, u, p, ap, l, g, r, ch, nw, up); the 'u' of every third is a whole sound at hand, the English ones have a preview and no whole sound."""
+    who = {'zh': 'Zh', 'yue': 'Yue', 'ja': 'Ja', 'ko': 'Ko', 'en': 'En'}[lg]
+    tags = {'zh': ['zh-pop', 'zh-rap', 'zh-folk', 'zh-rock'], 'yue': ['yue'], 'ja': ['acg'], 'ko': ['kpop'], 'en': ['pop', 'rock', 'hiphop', 'electronic']}[lg]
+    o = {'k': 'snap%s%03d|%s%d' % (lg, n, who.lower(), n % 10), 't': 'Snap %s Song %d' % (who, n), 'a': '%s Artist %d' % (who, n % 10), 'c': '', 'd': 190 + n % 30, 'i': ('ap:%d' % (900000 + n)) if lg == 'en' else ('ne:%d' % (800000 + n)),
+         'l': lg, 'g': [tags[n % len(tags)]], 'r': max(1, 99 - n), 'ch': [['hot-cn' if lg != 'en' else 'hot-west', n + 1]]}
+    if lg == 'en':
+        o['p'] = POD + '/ep3.wav'; o['ap'] = str(900000 + n)
+    elif n % 3 == 0:
+        o['u'] = POD + '/ep1.wav'
+    if n % 7 == 0:
+        o['nw'] = 1
+    if n % 11 == 0:
+        o['up'] = 1
+    return o
+
+
+def snap_pack(o):
+    p = {'i': o['i'], 't': o['t'], 'a': o['a'], 'd': o['d'], 'l': o['l']}
+    if o.get('u'):
+        p['u'] = o['u']
+    elif o.get('p'):
+        p['u'] = o['p']; p['p'] = 1
+    else:
+        p['r'] = 1
+    return p
+
+
+def snap_home(lang):
+    zh = [snap_song('zh', n) for n in range(SNAP_N['zh'])]
+    en = [snap_song('en', n) for n in range(SNAP_N['en'])]
+    jk = [snap_song('ja', n) for n in range(10)] + [snap_song('ko', n) for n in range(10)]
+    charts = [{'id': 'hot-cn', 'name': '华语热歌', 'name_en': 'Chinese hits', 'kind': 'chart', 'region': 'cn', 'lang': 'zh', 'period': 'day', 'n': 100, 'at': 1}, {'id': 'hot-west', 'name': '欧美热歌', 'name_en': 'Western hits', 'kind': 'chart', 'region': 'west', 'lang': 'en', 'period': 'day', 'n': 100, 'at': 1}]
+    artists = [{'a': 'Zh Artist %d' % i, 'c': '', 'l': 'zh'} for i in range(6)] + [{'a': 'En Artist %d' % i, 'c': '', 'l': 'en'} for i in range(4)]
+    return {'v': 'snapv1', 'at': 1, 'lang': lang, 'charts': charts, 'artists': artists,
+            'top': {'wk-zh': [snap_pack(x) for x in zh[:30]], 'wk-west': [snap_pack(x) for x in en[:30]], 'wk-jk': [snap_pack(x) for x in jk], 'wk-new': [snap_pack(x) for x in zh if x.get('nw')], 'wk-up': [snap_pack(x) for x in zh if x.get('up')]}}
 
 
 def pool_items(side):
@@ -557,6 +599,30 @@ class H(BaseHTTPRequestHandler):
                     if LISTEN['rs'] != 'nolyr':
                         body['lyrics'] = {'fmt': 'lrc', 'text': LRC, 'from': '波点音乐'}
                     return self.reply(200, body)
+                if (q.get('home') or [''])[0]:
+                    if UA:
+                        LISTEN['log2'].append('home')
+                    if LISTEN['snap'] != 'ok':
+                        return self.reply(404, {'ok': False, 'error': 'nosnap', 'message': '还没有建好的目录', 'message_en': 'No catalogue was built yet'})
+                    return self.reply(200, {'ok': True, 'home': snap_home(lang)})
+                if (q.get('pool') or [''])[0] in SNAP_SHARDS:
+                    shard = (q.get('pool') or [''])[0]
+                    if UA:
+                        LISTEN['log2'].append('shard:' + shard)
+                    if LISTEN['snap'] != 'ok':
+                        return self.reply(404, {'ok': False, 'error': 'nosnap', 'message': '还没有建好的目录', 'message_en': 'No catalogue was built yet'})
+                    return self.reply(200, {'ok': True, 'v': 'snapv1', 'items': [snap_song(shard, n) for n in range(SNAP_N[shard])]})
+                if (q.get('resolve_many') or [''])[0]:
+                    ts, ids = q.get('t') or [], q.get('id') or []
+                    if UA:
+                        LISTEN['log2'].append('many:%d' % len(ts))
+                    out = []
+                    for i, title in enumerate(ts[:12]):
+                        if 'Nothing' in title:
+                            out.append({'ok': False, 'id': ids[i] if i < len(ids) else ''})
+                        else:
+                            out.append({'ok': True, 'id': ids[i] if i < len(ids) else '', 'ttl': 600, 'cands': [{'p': 'bodian', 'k': 'full', 'audio': POD + '/ep1.wav', 'net': 'cn', 'lyr': True, 'lic': '波点音乐'}]})
+                    return self.reply(200, {'ok': True, 'items': out})
                 if (q.get('pool') or [''])[0]:
                     side = (q.get('pool') or [''])[0]
                     if UA:
@@ -617,6 +683,7 @@ class H(BaseHTTPRequestHandler):
             LISTEN['artist'] = q.get('artist', ['ok'])[0]                   # artist: ok | down
             LISTEN['pool'] = q.get('pool', ['ok'])[0]                       # pool: ok | stale | down
             LISTEN['ab'] = q.get('ab', ['ok'])[0]                           # the audiobooks: ok | down | empty | slow | stale
+            LISTEN['snap'] = 'ok' if q.get('snap', [''])[0] in ('1', 'ok') else ''     # the catalogue of music_catalog.py: ?home=1 and ?pool=zh|yue|ja|ko|en|ins (without it: 404 "nosnap", as a service with no catalogue built)
             if q.get('reset'):
                 LISTEN['asked'] = 0
                 LISTEN['log'].clear()

@@ -190,8 +190,8 @@ const N = 37;                                     // the fixture's entries
   ok('a mood ("学习进阶") ticks its columns that have articles (学习与研究, AI 与科技; 职场与产品 has none), the question goes away, the page is the reader’s own home', await J(`LS.get('dirPickT',[]).slice().sort().join()`) === 'learn,tech' && !(await J(`!!document.querySelector('.dr-intro')`)) && (await h2s()).join('|').startsWith('今日 3 件值得看|继续探索|AI 与科技|学习与研究'), [await J(`LS.get('dirPickT',[])`), await h2s()]);
   // away for more than 30 days
   await fresh('zh'); await J(`localStorage.setItem('archive.dirVisit', JSON.stringify({first:Date.now()-100*864e5,last:Date.now()-40*864e5}))`); await c.goto(BASE, 0); await settle(2500); await toDir();
-  const cold = await J(`(()=>{ const s=document.querySelector('#dirReco .dr-cold'); return s ? {h2:s.querySelector('h2').textContent, note:s.querySelector('.dr-note').textContent, n:s.querySelectorAll('.card').length, order:[...document.querySelectorAll('#dirReco section:not(.ls)')].slice(0,3).map(x=>x.className.replace('dr-sec ',''))} : null; })()`);
-  ok('away for 40 days: "你可能错过了" (the newest pieces, whole rows) comes right after today and the way on, with how long it has been', cold && cold.h2 === '你可能错过了' && /40 天/.test(cold.note) && cold.n >= 3 && cold.order[2] === 'dr-cold', cold);
+  const cold = await J(`(()=>{ const s=document.querySelector('#dirReco .dr-cold'); return s ? {h2:s.querySelector('h2').textContent, note:(s.querySelector('.dr-note')||{}).textContent||'', n:s.querySelectorAll('.card').length, order:[...document.querySelectorAll('#dirReco section:not(.ls)')].slice(0,3).map(x=>x.className.replace('dr-sec ',''))} : null; })()`);
+  ok('away for 40 days: "你可能错过了" (the newest pieces, whole rows) comes right after today and the way on, with no sentence about how long it has been', cold && cold.h2 === '你可能错过了' && !cold.note && cold.n >= 3 && cold.order[2] === 'dr-cold', cold);
   await c.goto(BASE, 0); await settle(2500); await toDir();
   ok('and the next visit is not a "cold" one any more', await J(`!document.querySelector('#dirReco .dr-cold')`));
   await fresh('zh');
@@ -252,7 +252,7 @@ const N = 37;                                     // the fixture's entries
   await J(`(()=>{ LS.set('dirVote',{}); state.vote={}; LS.set('dirRead',{}); state.dirRead={}; render(); })()`); await settle(400);
   ok('with nothing read the picks say nothing personal', !/不离开你的设备/.test(await picksNote()) && await J(`!document.querySelector('[data-dr-clear]')`));
   await J(`(()=>{ ['a1aaaaaaa1','a2aaaaaaa2','b1bbbbbbb1'].forEach(id=>markDirRead(id)); render(); })()`); await settle(500);
-  ok('after reading 3 articles the same picks say what they used (and where the data stays), and offer to clear it (a button of the page’s own look)', /不离开你的设备/.test(await picksNote()) && await J(`!!document.querySelector('[data-dr-clear]') && document.querySelector('[data-dr-clear]').classList.contains('btn')`));
+  ok('after reading 3 articles the same picks offer to clear what they used (a button of the page’s own look; no sentence about it)', !/不离开你的设备/.test(await picksNote()) && await J(`!!document.querySelector('[data-dr-clear]') && document.querySelector('[data-dr-clear]').classList.contains('btn')`));
   const you = await J(`(()=>{ const f=id=>state.dirData.items.find(i=>i.id===id); return {rec:dirWhy(f('m2mmmmmmm2'),true), plain:dirWhy(f('m2mmmmmmm2'),false), pick:dirWhy(f('a3aaaaaaa3'),true)}; })()`);
   ok('after reading 3 articles of 财经与商业, a recommendation of another one says "因为你常看 · 财经与商业" (a plain list says nothing); the owner’s pick still comes first', you.rec && you.rec[0] === 'you' && /因为你常看 · 财经与商业/.test(you.rec[1]) && you.plain === null && you.pick && you.pick[0] === 'pick', you);
   ok('there is no separate "为你推荐" section', !(await h2s()).includes('为你推荐'), await h2s());

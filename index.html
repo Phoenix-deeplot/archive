@@ -3433,7 +3433,7 @@ const I18N = {
     hotAgo:m=>m<1?'刚刚更新':m<60?`${m} 分钟前更新`:`${Math.round(m/60)} 小时前更新`, hotVia:s=>`数据来自 ${s}`, hotNewest:'按时间排列，最新在前', hotFollow:'订阅这个榜单', hotFollowed:'已订阅', hotRefresh:'刷新', hotHome:'打开平台 ↗', hotTalk:'讨论', hotFollowTip:'订阅后，上榜的新内容会像文章一样出现在你的书架里', hotLive:'看实时热榜', hotRegion:'地区', hotRegionAuto:n=>n?`自动（${n}）`:'自动',
     relTitle:'相关报道', relLoading:'正在找相关报道…', relNone:'暂时没有找到相关报道。', relFail:'相关报道现在读不到。', embedOrig:s=>`去 ${s} 看原页面`, embedDone:'关闭', epTitle:'最新几集', epPlay:'播放这一集', epNone:'这个节目现在读不到可以播放的节目。',
     pgN:n=>`第 ${n} 页`, pgOrig:'原 PDF', viewOrig:'原 PDF', viewRead:'阅读版', convReadNote:'这是从 PDF 转出来的阅读版；表格、图和公式请看原 PDF。', ftLabel:'搜正文', ftTip:'连正文一起搜（只在“我的书架”里，在你的浏览器里完成，不上传任何东西）', ftPage:n=>`第 ${n} 页`, ftPart:n=>`第 ${n} 节`, ftChap:n=>`第 ${n} 章`, epFirstCh:'已经是第一章', epLastCh:'已经是最后一章', epChN:n=>`第 ${n} 章`, epWorking:n=>`正在把《${n}》转成阅读版…`, epPage:(n,i,m)=>`正在转换《${n}》：第 ${i} / ${m} 章…`, epNeedsLocal:n=>`${n}：EPUB 目前只能放在这个浏览器里（不能放进站点服务器或已连接的文件夹），已跳过`, epDrm:n=>`${n} 有版权保护（DRM），打不开，已跳过`, epBad:n=>`${n} 不是能读的 EPUB（文件损坏，或格式不对），已跳过`, epFixed:n=>`${n} 是固定版式（绘本、杂志一类），转成文字没有意义，已跳过`, epEmpty:n=>`${n} 里读不到文字（可能是扫描图或漫画），已跳过`, epTooBig:(n,w)=>`${n} 太长了（约 ${w} 万字），超过现在能放进一页的上限，已跳过`, epNoZip:n=>`${n}：这个浏览器太旧，不能解压 EPUB，已跳过`, epSlow:n=>`${n} 转换用了太久，已跳过`, bkBooksOut:n=>`（${n} 本 EPUB 不在备份里）`, ftBusy:'正在搜正文…', pcWorking:'正在把 PDF 转成阅读版…', pcPage:(i,n)=>`正在转成阅读版：第 ${i} / ${n} 页`, pcDone:'阅读版做好了，顶栏可以切换“原 PDF / 阅读版”。', pcNoLib:'没能加载 PDF 转换组件（没有网络，或页面是直接双击打开的），先显示原 PDF。', ftCut:n=>`只在最新的 ${n} 份文档里搜了正文；把词写得更具体些，范围会小一些。`,
-    introAsk:'现在想看什么？', introPick:'或者自己选几个感兴趣的栏目（只记在这个浏览器里，随时可以改）', introGo:'看这几个栏目', introSkip:'先随便看看', drEditor:'编辑精选', drForYouTitle:'为你精选', coldTitle:'你可能错过了', coldNote:(d,n)=>`距上次来已过去 ${d} 天，期间新增了 ${n} 篇`, recentTitle:'最近读过', colMore:'更多 ›',
+    introAsk:'现在想看什么？', introPick:'或者自己选几个感兴趣的栏目', introGo:'看这几个栏目', introSkip:'先随便看看', drEditor:'编辑精选', drForYouTitle:'为你精选', coldTitle:'你可能错过了', coldNote:(d,n)=>`距上次来已过去 ${d} 天，期间新增了 ${n} 篇`, recentTitle:'最近读过', colMore:'更多 ›',
     scCol:'栏目：', scSub:'领域：', scPlat:'平台：', scType:'类型：', scLang:'语言：', scQ:'搜索：', scHome:'← 回到首页',
     dtMore:'更多 ▾', dtLess:'收起 ▴', drToday:'今日 3 件值得看', drTodaySub:'按热度和新鲜度挑，每天换一批；读过的不再出现', drLatest:'最新更新', whyRank:n=>`热榜第 ${n} 名`, whyWeek:'本周热读', whyYou:n=>`因为你常看 · ${n}`, whyPick:'站长推荐', whySub:'你订阅的', dayToday:'今天', dayYesterday:'昨天',
     langAuto:'自动', langToggle:'界面语言：中文（点一下换成 EN）', viewsTip:'浏览次数', dpAllPlat:'全部平台',
@@ -3634,7 +3634,7 @@ const I18N = {
     hotAgo:m=>m<1?'Updated just now':m<60?`Updated ${m} min ago`:`Updated ${Math.round(m/60)} h ago`, hotVia:s=>`Data from ${s}`, hotNewest:'Newest first', hotFollow:'Subscribe to this list', hotFollowed:'Subscribed', hotRefresh:'Refresh', hotHome:'Open the platform ↗', hotTalk:'Discuss', hotFollowTip:'Subscribe, and what comes onto the list shows up on your shelf like articles', hotLive:'Live hot list', hotRegion:'Country', hotRegionAuto:n=>n?`Automatic (${n})`:'Automatic',
     relTitle:'Related news', relLoading:'Looking for related news…', relNone:'No related news found for now.', relFail:'The related news cannot be read right now.', embedOrig:s=>`See the original on ${s}`, embedDone:'Close', epTitle:'Latest episodes', epPlay:'Play this episode', epNone:'No episode of this show can be played right now.',
     pgN:n=>`Page ${n}`, pgOrig:'original PDF', viewOrig:'Original PDF', viewRead:'Reader view', convReadNote:'This reader view was made from the PDF; for tables, figures and formulas see the original PDF.', ftLabel:'Full text', ftTip:'Search the text too (only in “My shelf”; done in your browser, nothing is sent anywhere)', ftPage:n=>`Page ${n}`, ftPart:n=>`Part ${n}`, ftChap:n=>`Chapter ${n}`, epFirstCh:'This is the first chapter', epLastCh:'This is the last chapter', epChN:n=>`Chapter ${n}`, epWorking:n=>`Turning “${n}” into a reader view…`, epPage:(n,i,m)=>`Converting “${n}”: chapter ${i} / ${m}…`, epNeedsLocal:n=>`${n}: an EPUB can only be kept in this browser (not on the site's server or in a connected folder); skipped`, epDrm:n=>`${n} has DRM (copy protection) and cannot be opened; skipped`, epBad:n=>`${n} is not an EPUB that can be read (damaged, or the wrong format); skipped`, epFixed:n=>`${n} has a fixed layout (a picture book, a magazine); turning it into text makes no sense; skipped`, epEmpty:n=>`${n} has no text that can be read (scanned pages or a comic?); skipped`, epTooBig:(n,w)=>`${n} is too long (about ${w}0,000 characters) for one page; skipped`, epNoZip:n=>`${n}: this browser is too old to unpack an EPUB; skipped`, epSlow:n=>`${n} took too long to convert; skipped`, bkBooksOut:n=>` (${n} EPUB not in the backup)`, ftBusy:'Searching the text…', pcWorking:'Turning the PDF into a reader view…', pcPage:(i,n)=>`Reader view: page ${i} / ${n}`, pcDone:'The reader view is ready; the top bar switches between “Original PDF / Reader view”.', pcNoLib:'The PDF converter could not be loaded (offline, or the page was opened as a file); showing the original PDF.', ftCut:n=>`Only the newest ${n} documents were searched in full; a more specific word narrows it.`,
-    introAsk:'What do you feel like reading?', introPick:'Or pick a few columns you like (kept in this browser only, change them any time)', introGo:'Show these columns', introSkip:'Just browse', drEditor:'Editor’s picks', drForYouTitle:'For you', coldTitle:'You may have missed', coldNote:(d,n)=>`${d} days since your last visit, ${n} new pieces since`, recentTitle:'Read lately', colMore:'More ›',
+    introAsk:'What do you feel like reading?', introPick:'Or pick a few columns you like', introGo:'Show these columns', introSkip:'Just browse', drEditor:'Editor’s picks', drForYouTitle:'For you', coldTitle:'You may have missed', coldNote:(d,n)=>`${d} days since your last visit, ${n} new pieces since`, recentTitle:'Read lately', colMore:'More ›',
     scCol:'Column: ', scSub:'Domain: ', scPlat:'Platform: ', scType:'Type: ', scLang:'Language: ', scQ:'Search: ', scHome:'← Back to home',
     dtMore:'More ▾', dtLess:'Less ▴', drToday:'3 to read today', drTodaySub:'Picked by heat and freshness, a new set every day; what you have read is not shown again', drLatest:'Latest', whyRank:n=>`#${n} on the chart`, whyWeek:'Hot this week', whyYou:n=>`Because you read · ${n}`, whyPick:'Owner’s pick', whySub:'You follow it', dayToday:'Today', dayYesterday:'Yesterday',
     langAuto:'Auto', langToggle:'Language: English (tap for 中文)', viewsTip:'Views', dpAllPlat:'All platforms',
@@ -10589,7 +10589,7 @@ function dirHomeHTML(){
   let cold='';                                                                                    // away for 30 days or more: what is new since
   if(v.cold){
     const news=items.filter(it=>it.date && Date.parse(String(it.date).slice(0,10))>v.prev), take=whole(news.filter(fresh).sort((a,b)=>String(b.date).localeCompare(String(a.date))).slice(0,6));
-    if(take.length>=3){ take.forEach(i=>above.add(i.id)); cold=sec('dr-cold', t('coldTitle'), esc(t('coldNote',Math.round((Date.now()-v.prev)/864e5),news.length)), grid(take,'dr-mix')); }
+    if(take.length>=3){ take.forEach(i=>above.add(i.id)); cold=sec('dr-cold', t('coldTitle'), '', grid(take,'dr-mix')); }
   }
   const back=Object.entries(state.dirRead).sort((a,b)=>b[1]-a[1]).map(([id])=>by.get(id)).filter(it=>it && state.vote[it.id]!==-1 && !above.has(it.id)).slice(0,3);          // what this browser opened last
   back.forEach(i=>above.add(i.id));
@@ -10605,7 +10605,7 @@ function dirHomeHTML(){
     const N=Math.min(12,moduleLimit('selected',6)), pool=mixTop(dirGroups(selectedScore,above,selectedItems),5,30,0), start=pool.length>N ? (state.mixSeed*N)%pool.length : 0; let picks=[];
     for(let i=0;i<Math.min(N,pool.length);i++) picks.push(pool[(start+i)%pool.length]);
     picks=whole(moduleCap(picks,'selected',N)); picks.forEach(i=>above.add(i.id));
-    const note=esc(t('drMixSub',state.dTabs,5)) + (pers ? ` · ${esc(t('drForYouNote'))} · <button class="btn dr-act" type="button" data-dr-clear>${esc(t('drForYouClear'))}</button>` : '');
+    const note=pers ? `<button class="btn dr-act" type="button" data-dr-clear>${esc(t('drForYouClear'))}</button>` : '';
     mid=sec('dr-picks', t(pers ? 'drForYouTitle' : 'drEditor'), note, picks.length ? grid(picks,'dr-mix') : '', pool.length>N ? `<button class="btn dr-act more" type="button" data-dr-shuffle>${esc(t('drMixMore'))}</button>` : '');
   }
   state.dirAbove=above;                                                                           // (what is shown here is not shown again in the list below)
@@ -10860,7 +10860,7 @@ function lpSongsHTML(cur, groups){
   const items=lpSorted(info.items, cur), rows=!isPod || lpIsRows();
   const body=!items.length ? `<p class="hot-state">${esc(t(cur.startsWith('my:') ? 'lpEmptyList' : 'hotEmpty'))}</p>` : rows ? `<ol class="ls-rows lp-rows${isPod ? '' : ' lp-forrows'}">${lpItemsHTML(items,0,L.shown)}</ol>` : `<div class="lp-grid">${lpItemsHTML(items,0,L.shown)}</div>`;          // (the songs of a chart, a play list of the discover tab or one of mine: two columns on a wide screen like "for you"; the episodes of a podcast chart stay in one)
   return `<section class="lp-songs"><header class="lp-songs-h">${back}<h3>${esc(title)}</h3><span class="lp-acts">${isPod ? `<button class="btn dr-act" type="button" data-lp-focus="${esc(cur)}">${esc(t('focusBtn'))}</button>` : ''}${ops}<button class="btn dr-act primary" type="button" data-lp-all="${esc(cur)}">${ICON.play}<span>${esc(t('lpPlayAll'))}</span></button></span>`
-    + `<p class="lp-info"><span class="lp-n">${esc(t(isPod ? 'lpEps' : 'lpCount', items.length))}</span>${info.sub ? `<span class="lp-sub">${esc(info.sub)}</span>` : ''}</p></header>` + body + lpEndHTML(items.length, L.shown) + `</section>`;
+    + `</header>` + body + lpEndHTML(items.length, L.shown) + `</section>`;
 }
 const lpEndHTML=(n, shown)=> n>shown ? `<div class="lp-end" data-lp-end><button class="btn" type="button" data-lp-next>${esc(t('lpMoreItems',Math.min(shown,n),n))}</button></div>` : '';
 function lpOrder(mode){                                                                              // (the lists of the day first, then the styles / categories: one row of choices; on the podcast side the top list, then the story lists (by style and by platform), then the rest)
@@ -11074,7 +11074,7 @@ const LP_ASK=[['pop','askPop'],['rock','askRock'],['hiphop','askHiphop'],['elect
 function lpAskHTML(){                                                                                  // once, the first time: a few kinds of music to start the recommendation with (kept on this device only); "no thanks" is kept too
   const L=state.lp; if(!L.v2 || LS.get('lpAsked',0) || lpTaste().n>0) return '';
   const A=L.ask||new Set();
-  return `<section class="lp-ask" aria-label="${esc(t('lpAskT'))}"><b>${esc(t('lpAskT'))}</b><span>${esc(t('lpAskD'))}</span><div class="dr-pickcols">${LP_ASK.map(([k,w])=>`<button class="dr-chip" type="button" data-lp-askk="${k}" aria-pressed="${A.has(k)}">${esc(t(w))}</button>`).join('')}</div>`
+  return `<section class="lp-ask" aria-label="${esc(t('lpAskT'))}"><b>${esc(t('lpAskT'))}</b><div class="dr-pickcols">${LP_ASK.map(([k,w])=>`<button class="dr-chip" type="button" data-lp-askk="${k}" aria-pressed="${A.has(k)}">${esc(t(w))}</button>`).join('')}</div>`
     + `<div class="lp-ask-go"><button class="btn primary" type="button" data-lp-askgo>${esc(t('lpAskGo'))}</button><button class="btn" type="button" data-lp-askskip>${esc(t('lpAskSkip'))}</button></div></section>`;
 }
 function lpAskDone(use){
@@ -11096,7 +11096,7 @@ function lpSearchHTML(){                                                        
 }
 function lpWideHTML(q){ return q ? `<p class="q-wide-row"><button class="btn q-wide" type="button" data-qwide-top>${esc(t('qWideQ',cut(q,24)))}</button></p>` : ''; }
 function lpHistHTML(h){
-  return h.length ? `<div class="lp-secbar"><h3 class="lp-h">${esc(t('lpSearchHist'))}</h3><button class="btn dr-act" type="button" data-lp-sclear>${esc(t('lpSearchClear'))}</button></div><div class="dr-pickcols lp-sh-chips">${h.map(v=>`<button class="dr-chip" type="button" data-lp-shist="${esc(v)}">${esc(v)}</button>`).join('')}</div>` : `<p class="hot-state">${esc(t(lpPodMode() ? 'psHint' : 'lpSearchHint'))}</p>`;
+  return h.length ? `<div class="lp-secbar"><h3 class="lp-h">${esc(t('lpSearchHist'))}</h3><button class="btn dr-act" type="button" data-lp-sclear>${esc(t('lpSearchClear'))}</button></div><div class="dr-pickcols lp-sh-chips">${h.map(v=>`<button class="dr-chip" type="button" data-lp-shist="${esc(v)}">${esc(v)}</button>`).join('')}</div>` : '';
 }
 function lpArtistHTML(a, now){                                                                          // the artist of a search: a card (name, the other names, play all, save as a play list), the best songs, the play lists that go with the name
   const L=state.lp, S=L.sart && L.sart.name===a.name ? L.sart : null, songs=S && S.state==='ok' ? S.songs : [];
@@ -11267,7 +11267,7 @@ function listenHTML(){                                                          
   const rows=info.state==='ok' || info.items.length ? info.items.slice(0,cap).map(x=>listenRowHTML(x, !!now && now==='tmp:ls:'+x.id)).join('') : '';
   return `<section class="dr-sec ls"><h2>${esc(t('lsTitle'))}<span class="ls-date">${esc(lpDate())}</span><button class="btn dr-act more" type="button" data-ls-open="${esc(cur)}">${esc(t('lpEnter'))}</button></h2>`
     + `<div class="dr-pickcols ls-chips" role="group" aria-label="${esc(t('lsTitle'))}">${chips}</div>`
-    + (info.sub ? `<p class="dr-note ls-sub">${esc(info.sub)}</p>` : '') + (rows ? `<ol class="ls-rows">${rows}</ol>` : info.state==='err' ? `<p class="hot-state">${esc(info.msg||t('lpErr'))}</p>` : `<p class="hot-state">${esc(t('lpLoading'))}</p>`) + `</section>`;
+    + (rows ? `<ol class="ls-rows">${rows}</ol>` : info.state==='err' ? `<p class="hot-state">${esc(info.msg||t('lpErr'))}</p>` : `<p class="hot-state">${esc(t('lpLoading'))}</p>`) + `</section>`;
 }
 function listenSecHTML(){ setTimeout(()=>{ lpIndex(); lsEnsure(); },0); return `<div id="lsBlock">${listenHTML()}</div>`; }          // (the lists are asked for after the page is drawn, and drawn into their place when they are here)
 function lpPaint(){
@@ -11889,7 +11889,7 @@ function hotEnsure(){                                                           
 }
 function renderHotPage(){
   $('#dirBar').hidden=true; $('#grid').innerHTML=''; $('#empty').hidden=true; $('#moreRow').hidden=true; state.dirAbove=null;
-  $('#viewTitle').textContent=t('hotTitle'); $('#viewSub').textContent=t('hotSub'); $('#source').textContent='';
+  $('#viewTitle').textContent=t('hotTitle'); $('#viewSub').textContent=''; $('#source').textContent='';
   $('#dirReco').hidden=false; paintHot(); hotEnsure();
 }
 function hotRowHTML(r,i,ranked,platformId){
@@ -11956,7 +11956,7 @@ function hotFocusHTML(){
   const events=state.hot.events.slice(0,3), cards=events.map((ev,i)=>{ const it=Array.isArray(ev.items)?ev.items[0]||{}:{}, url=httpUrl(it.url||it.source_url||ev.url), title=String(ev.title||it.title||''), excerpt=String(it.excerpt||it.summary||it.note||''), count=Math.max(0,Number(ev.source_count)||((Array.isArray(ev.items)&&ev.items.length)||0)), updated=hotEventTime(ev.last_updated), key=hotAnalyticsKey('event:'+String(ev.id||hashStr(title).toString(36))); if(!title) return ''; return `<a class="hot-focus-card" data-analytics-key="${esc(key)}" href="${esc(url||'#')}" ${url?'target="_blank" rel="nofollow ugc noopener noreferrer"':'data-hot-events-retry'}><span class="hot-focus-rank">${i+1}</span><span class="hot-event-category">${esc(hotEventCategory(ev.category))}</span><strong>${esc(title)}</strong>${excerpt?`<p>${esc(excerpt)}</p>`:''}<span class="hot-focus-meta">${esc(hotUi('eventSources',count))}${updated?' · '+esc(updated):''}</span></a>`; }).join('');
   const stateHtml=state.hot.eventsBusy&&!events.length?`<p class="hot-state">${esc(hotUi('eventLoading'))}</p>`:state.hot.eventsErr&&!events.length?`<p class="hot-state">${esc(state.hot.eventsErr)} <button class="btn" type="button" data-hot-events-retry>${esc(hotUi('eventRetry'))}</button></p>`:!events.length?`<p class="hot-state">${esc(hotUi('eventEmpty'))}</p>`:'';
   const layout=hotAnalytics.enabled&&hotAnalytics.variant!=='control'?'compact':'cards';
-  return `<section class="hot-focus" data-layout="${layout}" aria-label="${esc(hotUi('focus'))}"><header class="hot-focus-head"><div><h3>${esc(hotUi('focus'))}</h3><p>${esc(hotUi('focusSub'))}</p></div></header>${cards?`<div class="hot-focus-grid">${cards}</div>`:stateHtml}</section>`;
+  return `<section class="hot-focus" data-layout="${layout}" aria-label="${esc(hotUi('focus'))}"><header class="hot-focus-head"><div><h3>${esc(hotUi('focus'))}</h3></div></header>${cards?`<div class="hot-focus-grid">${cards}</div>`:stateHtml}</section>`;
 }
 function hotMixCardHTML(x,i,featured){
   const r=x.row,p=x.platform,url=httpUrl(r.url),title=x.displayTitle,original=state.lang==='zh'&&r.title_zh&&r.title_zh!==r.title?`<p class="hot-mix-note" lang="en">${esc(r.title)}</p>`:'',note=r.note&&String(r.note).trim()!==title?`<p class="hot-mix-note">${esc(r.note)}</p>`:'',source=[hotName(p),x.col?hotName(x.col):''].filter(Boolean).join(' · '),rank=p.ranked===false?'':(state.lang==='en'?`#${x.rank}`:`第 ${x.rank} 名`),readable=!!(p.read||p.kw||embedOf(url)||RICH_DETAIL.test(url)||String(r.body||'').length>=30),foot=[r.heat||'',r.date||''].filter(Boolean).map(v=>`<span>${esc(v)}</span>`).join(''),access=`<span class="hot-mix-access ${readable?'is-readable':'is-external'}">${esc(hotUi(readable?'siteRead':'openSite'))}</span>`;

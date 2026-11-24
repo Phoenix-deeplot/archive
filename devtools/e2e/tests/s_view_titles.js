@@ -42,6 +42,8 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
       await go(name);
       const r = await look();
       ok(label + ' · ' + name + ': the <h1> is in the page (' + JSON.stringify(r.text) + ') but is not seen: no size, nothing shows', !!r.text && r.pos === 'absolute' && r.w <= 1 && r.h <= 1 && r.seen.length === 0, r);
+      const words = await J(`document.querySelector('.main').innerText`);
+      ok(label + ' · ' + name + ': no line that explains the page (how many songs, where they come from, what is kept where)', !/来源[:：]|\d+\s*首\s*来源|只记在这个浏览器|不离开你的设备|Source[s]?:/i.test(words), words.slice(0, 300));
       ok(label + ' · ' + name + ': it takes no room: the head is small when it has nothing else, and the page comes up under the strip', (r.sub ? true : (!r.headShown || r.headH <= 56)) && r.gap >= 0 && r.gap <= 110, r);
     }
   }
