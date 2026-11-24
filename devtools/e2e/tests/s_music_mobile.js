@@ -1,5 +1,5 @@
 // e2e: the music side with a finger and with a mouse (plan M4 / M6, mobile first): no sideways scroll on a phone and rows that are easy to hit; a swipe to the right on a row likes the song, to the left says "not this one"
-// (both can be undone); a finger held on a row (or a mouse that rests on it) lets you hear a few seconds of the song without playing it in the bar, and the tap that ends a long press does not play; the headphones switch it;
+// (both can be undone); there is no listening by hovering or holding; the focus button is at the right of the bar; the headphones switch it;
 // the cards ("刷歌"): the song on top is heard, a swipe or a button likes it or goes on, a tap plays it in the bar. (demo app :8820, fake services :8840 and :8843; headless Edge)
 const { connect, sleep } = require('../cdp');
 const BASE = 'http://127.0.0.1:8820/', SVC = 'http://127.0.0.1:8840';
@@ -67,24 +67,6 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   await touch(r3.x, r3.y + 60, r3.x + 10, r3.y - 80, 8);
   ok('a move up and down is a scroll: nothing is liked, nothing is hidden', (await J(`JSON.stringify(lpLikes().map(x=>x.id))`)) === before && (await J(`lpNo().ids.length`)) === 0);
 
-  // ------------------------------------------------ a finger held on a row: a few seconds of the song, no play in the bar
-  await J(`LS.set('lpAud', true); state.lp.snapRev++;`);
-  await J(`window.scrollTo(0,0)`);
-  const sound = (await withSound())[0];
-  const r4 = await centre(sound);
-  await touch(r4.x, r4.y, r4.x, r4.y, 1, 700, false);
-  const heard = await waitFor(`lpAud.a && !lpAud.a.paused && lpAud.id===${JSON.stringify(sound)}`, 3000);
-  ok('a finger held on a row lets you hear the song (quietly, not in the bar)', heard && (await J(`lpAud.a.volume<=0.6`)) && (await J(`pl.i<0 || !pl.loaded`)), [await J(`lpAud.id`), await J(`lpAud.a && lpAud.a.paused`)]);
-  await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await sleep(500);
-  ok('the finger lifted: it stops', await J(`lpAud.a.paused`));
-  await sleep(300);
-  ok('and the tap that ends a long press does not play the song in the bar', await J(`pl.i<0 || pl.q[pl.i]!=='tmp:ls:${sound}'`), [await J(`pl.q[pl.i]`)]);
-  await J(`LS.set('lpAud', false); state.lp.snapRev++`);
-  const r4b = await centre(sound);
-  await touch(r4b.x, r4b.y, r4b.x, r4b.y, 1, 700, false); await sleep(300);
-  ok('with "listen on hold" off nothing is heard', await J(`!lpAud.a || lpAud.a.paused`));
-  await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-
   // ------------------------------------------------ the cards
   await J(`window.scrollTo(0,0); plAudio.pause()`);          // (the bar is quiet: a card is heard only when nothing plays in the bar)
   await J(`document.querySelector('#lpRoot [data-lp-cards]').click()`); await sleep(700);
@@ -105,21 +87,18 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   ok('a tap on the card plays the song in the bar and closes the cards', await waitFor(`pl.i>=0 && !document.querySelector('dialog.lpc').open`, 5000));
   await J(`document.querySelector('#plToggle') && plAudio.pause()`);
 
-  // ------------------------------------------------ a mouse
+  // ------------------------------------------------ the focus button where the headphones were, and no listening by hovering
   await c.desktop(1280, 900, 1);
   await fresh('zh');
-  ok('with a mouse that hovers "listen on hover" is on from the start, and the headphones in the bar say so', (await J(`lpAudOn()`)) === true && await J(`document.querySelector('#lpRoot .lp-aud').getAttribute('aria-pressed')==='true'`));
+  ok('the button at the right of the bar of the music side is the focus mode (the quiet page with the sound under it)', await J(`!!document.querySelector('#lpRoot .lp-aud[data-lp-focus-open]') && document.querySelector('#lpRoot .lp-aud').title==='专注模式'`));
   await J(`pl.i<0 || plStop()`);
   const sound2 = (await withSound())[0], r5 = await centre(sound2);
-  await c.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: r5.x, y: r5.y });
-  ok('a mouse that rests on a row (half a second) lets you hear the song', await waitFor(`lpAud.a && !lpAud.a.paused && lpAud.id===${JSON.stringify(sound2)}`, 3000), [await J(`lpAud.id`)]);
-  await c.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: 5 }); await sleep(400);
-  ok('the mouse goes away: it stops', await J(`lpAud.a.paused`));
-  await J(`document.querySelector('#lpRoot .lp-aud').click()`); await sleep(300);
-  ok('the headphones switch it off (kept in this browser)', (await J(`LS.get('lpAud',null)`)) === false && await J(`document.querySelector('#lpRoot .lp-aud').getAttribute('aria-pressed')==='false'`));
-  await c.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: r5.x, y: r5.y + 1 }); await sleep(900);
-  ok('off: a mouse that rests on a row plays nothing', await J(`lpAud.a.paused`));
+  await c.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: r5.x, y: r5.y }); await sleep(1100);
+  ok('a mouse that rests on a row plays nothing (there is no listening by hovering any more)', await J(`!lpAud.a || lpAud.a.paused`));
   await c.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 5, y: 5 });
+  await J(`document.querySelector('#lpRoot .lp-aud').click()`);
+  ok('a tap on it opens the focus page and the music starts', await waitFor(`document.getElementById('fcDlg').open && pl.i>=0`, 9000));
+  await J(`document.getElementById('fcDlg').close(); plAudio.pause()`);
 
   ok('no errors in the page', errs.length === 0, errs);
   console.log(`${pass} passed, ${fail} failed`);

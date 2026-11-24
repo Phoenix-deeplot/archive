@@ -94,7 +94,7 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   await fb('?reset=1&mode=ok');
   await fresh('zh');
   await J(`document.querySelector('[data-space="dir"]').click()`); await sleep(1500);
-  await J(`document.querySelector('#cats [data-dtype="all"]').click()`); await sleep(900);
+  await J(`(()=>{ const b=document.createElement('button'); b.dataset.dtype='all'; document.body.appendChild(b); b.click(); b.remove(); })()`); await sleep(900);
   await J(`document.querySelector('#grid .card [data-d="save"]').click()`); await sleep(900);
   const first = await toastNow();
   ok('after the first thing saved the page says "已收藏" first', /已收藏|收藏/.test(first.msg), first);

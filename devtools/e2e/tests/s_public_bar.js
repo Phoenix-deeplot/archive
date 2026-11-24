@@ -46,7 +46,7 @@ const get = p => fetch(SVC + p).then(r => r.json());
   writeDir(); await get('/__listen?mode=ok&reset=1');
   await c.mobile(375, 812, 2);
   await fresh('zh');
-  const pages = ['发现', '热榜', '今日听什么', '精选图书', '全部', '精选文章', '看什么'];
+  const pages = ['为你推荐', '热榜', '听什么', '精选读物', '精选文章', '看什么'];
   const L = {};
   for (const p of pages) { await go(p); L[p] = await look(); }
 
@@ -55,12 +55,12 @@ const get = p => fetch(SVC + p).then(r => r.json());
   // ---- no dropdown, no panel, no row of tools anywhere in the public space
   for (const p of pages) ok(`${p}: no dropdown, no filter panel, no row of tools, nothing wider than the screen`, L[p].selects.length === 0 && L[p].panel === 'none' && L[p].tools === 'none' && L[p].over <= 0, L[p]);
   // ---- one band under the strip (a content page: the switch and the tools, then the tabs: two short lines at most; hot and listen: one line), that slides sideways, finger-sized, every icon with its tooltip
-  for (const p of pages.filter(x => x !== '发现')) { const content = ['全部', '精选文章', '看什么', '精选图书', '今日听什么'].includes(p); /* 今日听什么 too: the segment 音乐 | 播客, and the chips 推荐 | 榜单 under it */ ok(`${p}: one band of controls under the strip (${content ? 'at most 110 px: the switch + tools, the tabs' : 'one line, at most 64 px'}); it slides sideways; no line wider than the screen; every button at least 40 px; every icon button has a tooltip`, !!L[p].row && L[p].rowH <= (content ? 110 : 64) && (L[p].slides > 0 || p === '热榜') && L[p].lineOver <= 1 && L[p].small.length === 0 && L[p].noTip.length === 0, L[p]); }
-  ok('发现: no band at all (nothing to filter on the front page)', L['发现'].row === '', L['发现']);
+  for (const p of pages.filter(x => x !== '为你推荐')) { const content = ['精选文章', '看什么', '精选读物', '听什么'].includes(p); /* 今日听什么 too: the segment 音乐 | 播客, and the chips 推荐 | 榜单 under it */ ok(`${p}: one band of controls under the strip (${content ? 'at most 110 px: the switch + tools, the tabs' : 'one line, at most 64 px'}); it slides sideways; no line wider than the screen; every button at least 40 px; every icon button has a tooltip`, !!L[p].row && L[p].rowH <= (content ? 110 : 64) && (L[p].slides > 0 || p === '热榜') && L[p].lineOver <= 1 && L[p].small.length === 0 && L[p].noTip.length === 0, L[p]); }
+  ok('为你推荐: no band at all (nothing to filter on the front page)', L['为你推荐'].row === '', L['为你推荐']);
   // ---- the language filter only where there is a lot to filter
-  ok('the language filter is on 精选图书, 精选文章 and 全部 only', pages.filter(p => L[p].lang).join() === '精选图书,全部,精选文章', pages.filter(p => L[p].lang));
+  ok('the language filter is on 精选读物 and 精选文章 only', pages.filter(p => L[p].lang).join() === '精选读物,精选文章', pages.filter(p => L[p].lang));
   // ---- the language of the content is ONE button: each tap the next one (all -> 中 -> EN -> all), it says which is on, its tooltip says what the next tap gives
-  await go('全部');
+  await go('精选文章');
   const lfRead = () => J(`({lf:state.lf, text:document.querySelector('#lfBtn').textContent, tip:document.querySelector('#lfBtn').title, n:document.querySelectorAll('#langFilter button').length, h:Math.round(document.querySelector('#lfBtn').getBoundingClientRect().height), on:document.querySelector('#lfBtn').getAttribute('aria-pressed')})`);
   const l0 = await lfRead(); await J(`document.querySelector('#lfBtn').click()`); await sleep(350);
   const l1 = await lfRead(); await J(`document.querySelector('#lfBtn').click()`); await sleep(350);
@@ -68,28 +68,28 @@ const get = p => fetch(SVC + p).then(r => r.json());
   const l3 = await lfRead();
   ok('the language is one button of at least 40 px: 全部 → 中 → EN → 全部, the list follows, the tooltip names the next one', l0.n === 1 && l0.h >= 40 && [l0, l1, l2, l3].map(x => x.lf).join() === 'all,zh,en,all' && [l0, l1, l2, l3].map(x => x.text).join() === '全部,中,EN,全部' && /^内容语言：全部（点一下换成 中文）/.test(l0.tip) && /换成 English/.test(l1.tip) && l0.on === 'false' && l1.on === 'true', [l0, l1, l2, l3]);
   // ---- the theme button of the top bar is ONE TAP (the next theme: 经典 → 深色 → 云红 → 经典), in the public space too; there is no pop-up of themes
-  await go('发现');
+  await go('为你推荐');
   const thTap = async () => { await J(`document.querySelector('#themeTop').click()`); await sleep(350); return J(`({t:document.documentElement.getAttribute('data-theme'), hint:document.querySelector('#themeTop').title, pop:!!document.querySelector('#themePop')})`); };
   const th0 = await thTap(), th1 = await thTap(), th2 = await thTap();
   ok('发现世界, phone: the theme button is one tap and no pop-up: dark, cloud, the classic one again; its tooltip names the theme that is on', th0.t === 'dark' && th1.t === 'cloud' && th2.t === 'light' && /深色/.test(th0.hint) && /云红/.test(th1.hint) && /经典/.test(th2.hint) && !th0.pop, [th0, th1, th2]);
-  await go('全部');
+  await go('精选文章');
 
   // ---- the sort button goes round and says so
-  await go('全部');
+  await go('精选文章');
   const s0 = await J(`document.querySelector('#sortBtn').title`);
   await J(`document.querySelector('#sortBtn').click()`); await sleep(500);
   const s1 = await J(`document.querySelector('#sortBtn').title`);
-  ok('全部: the sort button is an icon whose tooltip names the sort, and a tap goes to the next one', !!s0 && !!s1 && s0 !== s1 && /^排序：/.test(s0), [s0, s1]);
+  ok('精选文章: the sort button is an icon whose tooltip names the sort, and a tap goes to the next one', !!s0 && !!s1 && s0 !== s1 && /^排序：/.test(s0), [s0, s1]);
   const v0 = await J(`document.querySelector('#viewBtn').title`);
   await J(`document.querySelector('#viewBtn').click()`); await sleep(500);
-  ok('全部: the cards / rows button is an icon with a tooltip that changes with it', !!v0 && v0 !== await J(`document.querySelector('#viewBtn').title`), v0);
+  ok('精选文章: the cards / rows button is an icon with a tooltip that changes with it', !!v0 && v0 !== await J(`document.querySelector('#viewBtn').title`), v0);
 
   // ---- English
   await fresh('en');
   const E = {};
-  const names = await J(`[...document.querySelectorAll('#cats .cat-btn')].map(b=>b.textContent.trim().replace(/\\d+$/,'')).slice(0,7)`);
+  const names = await J(`[...document.querySelectorAll('#cats .cat-btn')].map(b=>b.textContent.trim().replace(/\\d+$/,'')).slice(0,6)`);
   for (const p of names) { await go(p); E[p] = await look(); }
-  ok('English: the pages found keep the same shape (no blank, no dropdown, nothing wider than the screen, finger-sized, a tooltip on every icon)', Object.keys(E).length === 7 && Object.values(E).every(x => x.gap <= 24 && x.selects.length === 0 && x.over <= 0 && x.lineOver <= 1 && x.small.length === 0 && x.noTip.length === 0), E);
+  ok('English: the pages found keep the same shape (no blank, no dropdown, nothing wider than the screen, finger-sized, a tooltip on every icon)', Object.keys(E).length === 6 && Object.values(E).every(x => x.gap <= 24 && x.selects.length === 0 && x.over <= 0 && x.lineOver <= 1 && x.small.length === 0 && x.noTip.length === 0), E);
 
   ok('no script errors in the whole run', errs.length === 0, errs);
   console.log(`\n${pass} passed, ${fail} failed`);

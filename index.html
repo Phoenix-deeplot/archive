@@ -753,9 +753,39 @@ body.noting{overflow:hidden}
 .lp-abn{font-size:12.5px;line-height:1.3;max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lp-ab:hover .lp-abv,.lp-ab:focus-visible .lp-abv{border-color:var(--accent)}
 .lp-follow{margin:0 0 8px}
+.lp-hrow{display:flex;gap:12px;overflow-x:auto;padding:2px 0 10px;margin:0 0 4px;scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain}
+.lp-hrow::-webkit-scrollbar{display:none}
+.lp-mc.ls-main{flex:none;width:112px;display:grid;grid-template-columns:none;gap:3px;align-content:start;align-items:start;min-height:0;padding:0;scroll-snap-align:start}
+.lp-mcv{display:block;width:112px;height:112px;border-radius:10px;overflow:hidden;background:var(--surface)}
+.lp-mcv img,.lp-mcv .lp-nc{width:100%;height:100%;object-fit:cover;display:block}
+.lp-mc b{font-size:13.5px;font-weight:500;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lp-mc>span:last-child{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lp-mc.is-playing b{color:var(--accent)}
+.lp-radio{position:relative;flex:none;width:148px;height:148px;border:0;border-radius:16px;overflow:hidden;padding:0;background:hsl(var(--h) 36% 28%);color:#fff;text-align:left;cursor:pointer;scroll-snap-align:start}
+.lp-rmo{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;opacity:.6}
+.lp-rmo img,.lp-rmo span{width:100%;height:100%;object-fit:cover;display:block;min-height:0}
+.lp-radio::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(0,0,0,.62))}
+.lp-radio b{position:absolute;z-index:1;left:10px;right:10px;bottom:10px;font-size:15px;font-weight:600;line-height:1.3}
+.lp-radio i{position:absolute;z-index:1;right:8px;top:8px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.92);color:#222;display:grid;place-items:center}
+.lp-radio i .icon{width:15px;height:15px}
+.lp-contv{position:relative}
+.lp-contv i{position:absolute;right:6px;bottom:6px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.92);color:#222;display:grid;place-items:center}
+.lp-contv i .icon{width:15px;height:15px}
+.lp-contv img,.lp-contv .lp-nc{width:100%;height:100%;object-fit:cover;display:block}
+.lp-sub{margin:6px 0 4px;font-size:13.5px;font-weight:600;color:var(--muted)}
+.lp-fl{display:flex;align-items:center;gap:8px;margin:0 0 6px}
+.lp-fll{flex:none;font-size:12.5px;color:var(--muted);width:2.6em}
+.lp-fl .lp-langs,.lp-fl .lp-flrow{flex:1;min-width:0;margin:0}
+.lp-flrow{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.lp-flrow::-webkit-scrollbar{display:none}
+.lp-flrow .dr-chip{flex:none}
+.lp-fopen[aria-pressed="true"]{color:var(--accent);border-color:var(--accent)}
+dialog.lpf .plp-top h2{flex:1;margin:0;text-align:center;font-family:var(--sans);font-size:16px}
+dialog.lpf .lp-fl{margin:6px 0 14px}
 .lp-bar{align-items:center;position:relative}
-.lp-aud{position:absolute;right:0;top:0;width:40px;height:40px;color:var(--muted)}          /* (at the right end of the bar and out of its flow: the bar does not get a row more on a phone) */
-.lp-aud[aria-pressed="true"]{color:var(--accent)}
+.lp-aud{position:absolute;right:0;top:0;width:auto;height:40px;padding:0 14px 0 11px;display:inline-flex;align-items:center;gap:6px;border-radius:999px;background:var(--accent);color:#fff;font-size:14px;font-weight:600;box-shadow:0 2px 10px color-mix(in srgb,var(--accent) 38%,transparent)}
+.lp-aud:hover{background:var(--accent);filter:brightness(1.08)}
+.lp-aud .icon{width:19px;height:19px}          /* (at the right end of the bar and out of its flow: the bar does not get a row more on a phone) */
 .ls-main{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .ls-row.sw{transition:none;position:relative}
 .ls-row[data-sw="like"]{background:color-mix(in srgb,var(--accent) 14%,transparent)}
@@ -938,18 +968,33 @@ dialog.focus[open]{display:grid;grid-template-rows:minmax(0,1fr) auto}
 dialog.focus::backdrop{background:#000}
 dialog.focus[data-pat="dark"]{background:#020304}
 .fc-art{position:absolute;inset:0;overflow:hidden;pointer-events:none;--fc-d:min(46vmin,340px)}
-.fc-art i{position:absolute;display:block;border-radius:50%}
-.fc-ring{left:50%;top:38%;width:var(--fc-d);height:var(--fc-d);margin:calc(var(--fc-d) / -2) 0 0 calc(var(--fc-d) / -2);background:radial-gradient(circle,hsl(var(--fc-h) 70% 72% / .6),hsl(var(--fc-h) 70% 58% / .2) 55%,transparent 70%);box-shadow:0 0 90px hsl(var(--fc-h) 70% 60% / .3);animation:fcBreath 10s ease-in-out infinite}
-.fc-b1,.fc-b2,.fc-b3{width:70vmax;height:70vmax;opacity:.22;animation:fcDrift 28s ease-in-out infinite alternate}
-.fc-b1{left:-25vmax;top:-30vmax;background:radial-gradient(circle,hsl(var(--fc-h) 70% 48% / .55),transparent 62%)}
-.fc-b2{right:-30vmax;top:10vmax;background:radial-gradient(circle,hsl(calc(var(--fc-h) + 60) 65% 45% / .5),transparent 62%);animation-duration:34s;animation-delay:-9s}
-.fc-b3{left:-10vmax;bottom:-40vmax;background:radial-gradient(circle,hsl(calc(var(--fc-h) - 55) 65% 42% / .5),transparent 62%);animation-duration:41s;animation-delay:-17s}
-dialog.focus[data-pat="aurora"] .fc-ring{display:none}
-dialog.focus[data-pat="aurora"] .fc-b1,dialog.focus[data-pat="aurora"] .fc-b2,dialog.focus[data-pat="aurora"] .fc-b3{opacity:1}
-dialog.focus[data-pat="dark"] .fc-b1,dialog.focus[data-pat="dark"] .fc-b2,dialog.focus[data-pat="dark"] .fc-b3{display:none}
-dialog.focus[data-pat="dark"] .fc-ring{filter:brightness(.55)}
+.fc-cv,.fc-mist{position:absolute;inset:0;width:100%;height:100%;display:none}
+dialog.focus[data-pat="breath"] .fc-cv,dialog.focus[data-pat="ripple"] .fc-cv,dialog.focus[data-pat="stars"] .fc-cv{display:block}
+dialog.focus[data-pat="mist"] .fc-mist{display:block}
+.fc-art i{position:absolute;display:none;border-radius:50%}
+dialog.focus[data-pat="breath"]{background:radial-gradient(120% 90% at 50% 38%,hsl(var(--fc-h) 36% 14%),hsl(var(--fc-h) 42% 6%))}
+dialog.focus[data-pat="ripple"]{background:linear-gradient(180deg,hsl(var(--fc-h) 34% 13%),hsl(var(--fc-h) 40% 5%))}
+dialog.focus[data-pat="stars"]{background:radial-gradient(120% 90% at 50% 22%,hsl(var(--fc-h) 42% 11%),hsl(var(--fc-h) 52% 3%))}
+dialog.focus[data-pat="mist"]{background:linear-gradient(180deg,hsl(var(--fc-h) 26% 25%) 0%,hsl(var(--fc-h) 24% 14%) 58%,hsl(var(--fc-h) 28% 8%) 100%)}
+dialog.focus[data-pat="aurora"]{background:radial-gradient(120% 100% at 50% 100%,hsl(var(--fc-h) 40% 10%),hsl(var(--fc-h) 50% 4%))}
+.fc-mist svg{width:100%;height:100%;display:block}
+.fc-mist .moon{animation:fcMoon 14s ease-in-out infinite alternate}
+.fc-mist .mist{animation:fcMist 62s ease-in-out infinite alternate;transform-box:fill-box}
+.fc-mist .m1{animation-duration:80s;animation-delay:-23s}
+.fc-mist .m2{animation-duration:98s;animation-delay:-51s}
+@keyframes fcMist{from{transform:translateX(-16%)}to{transform:translateX(16%)}}
+@keyframes fcMoon{from{opacity:.75}to{opacity:1}}
+.fc-ring{left:50%;top:38%;width:var(--fc-d);height:var(--fc-d);margin:calc(var(--fc-d) / -2) 0 0 calc(var(--fc-d) / -2);background:radial-gradient(circle,hsl(var(--fc-h) 70% 72% / .6),hsl(var(--fc-h) 70% 58% / .2) 55%,transparent 70%);box-shadow:0 0 90px hsl(var(--fc-h) 70% 60% / .3);animation:fcBreath 12s ease-in-out infinite}
+dialog.focus[data-pat="dark"] .fc-ring{display:block;filter:brightness(.45)}
+.fc-b1,.fc-b2,.fc-b3{width:150vmax;height:22vmax;left:-25vmax;filter:blur(38px);mix-blend-mode:screen;opacity:.5}
+dialog.focus[data-pat="aurora"] .fc-b1,dialog.focus[data-pat="aurora"] .fc-b2,dialog.focus[data-pat="aurora"] .fc-b3{display:block;animation:fcRibbon 26s ease-in-out infinite alternate}
+.fc-b1{top:12vh;background:linear-gradient(90deg,transparent 5%,hsl(var(--fc-h) 62% 46% / .7) 35%,hsl(calc(var(--fc-h) + 45) 66% 52% / .6) 65%,transparent 95%)}
+.fc-b2{top:30vh;background:linear-gradient(90deg,transparent,hsl(calc(var(--fc-h) + 80) 58% 46% / .55) 40%,hsl(calc(var(--fc-h) + 20) 62% 50% / .5) 70%,transparent)}
+.fc-b3{top:48vh;background:linear-gradient(90deg,transparent,hsl(calc(var(--fc-h) - 40) 56% 44% / .5) 50%,transparent)}
+dialog.focus[data-pat="aurora"] .fc-b2{animation-duration:34s;animation-delay:-11s}
+dialog.focus[data-pat="aurora"] .fc-b3{animation-duration:41s;animation-delay:-20s}
 @keyframes fcBreath{0%,100%{transform:scale(.6);opacity:.55}50%{transform:scale(1);opacity:1}}
-@keyframes fcDrift{from{transform:translate3d(-6vmax,-4vmax,0) scale(.92)}to{transform:translate3d(8vmax,6vmax,0) scale(1.1)}}
+@keyframes fcRibbon{from{transform:translate3d(-6vmax,-3vmax,0) rotate(-9deg) scaleY(.85)}to{transform:translate3d(7vmax,4vmax,0) rotate(-3deg) scaleY(1.15)}}
 .fc-mid{position:relative;align-self:end;text-align:center;padding:0 24px 18px;min-width:0}
 .fc-title{margin:0 auto;max-width:min(86vw,640px);font:500 17px/1.5 var(--serif);color:rgba(255,255,255,.66);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fc-sub{margin:2px 0 0;font-size:13px;color:rgba(255,255,255,.5);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2889,7 +2934,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
     <div class="rb-right">
       <button class="rbtn ico" type="button" id="readerPlay" hidden><svg class="icon fill" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg><span class="lbl" data-i="plListen">播放这一集</span></button>
       <button class="rbtn ico" type="button" id="readerOrig" hidden><svg class="icon" viewBox="0 0 24 24"><path d="M7 4h7l4 4v12H7zM14 4v4h4M10 13h5M10 16h5"/></svg><span class="lbl" id="readerOrigLbl"></span></button>
-      <button class="rbtn ico" type="button" id="readerFocus" data-i-aria="focusReadTip"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg><span class="lbl" data-i="focusRead">专注阅读</span></button>
+      <button class="rbtn ico" type="button" id="readerFocus" data-i-aria="focusReadTip"><svg class="icon" viewBox="0 0 24 24"><path d="M20 14.3A8 8 0 0 1 9.7 4a8 8 0 1 0 10.3 10.3z"/><path d="M17.2 3.2v3.2M15.6 4.8h3.2"/></svg><span class="lbl" data-i="focusRead">专注阅读</span></button>
       <button class="rbtn ico" type="button" id="readerTrans" hidden data-i-aria="trTip"><svg class="icon" viewBox="0 0 24 24"><path d="M4 5h9M8.5 3v2M6 5c.4 3.8 3 6.6 7 8M12 5c-.6 3.6-3.4 6.6-7.5 8.5M13 20l4-9 4 9M14.5 17h5"/></svg><span class="lbl" id="readerTransLbl" data-i="trBtn">翻译</span></button>
       <button class="rbtn ico" type="button" id="readerToc" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="lbl" data-i="tocTab">目录</span></button>
       <button class="rbtn ico" type="button" id="readerSave" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14"/></svg><span class="lbl" data-i="readerSave">保存</span></button>
@@ -3086,7 +3131,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
   <div class="pl-more">
     <button class="pl-btn pl-rate" type="button" id="plRate" data-pl="rate" data-i-aria="plRateTip">1×</button>
     <label class="pl-vol"><svg class="icon" viewBox="0 0 24 24"><path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg><input type="range" id="plVol" min="0" max="100" step="1" value="100" data-i-aria="plVolume"></label>
-    <button class="pl-btn" type="button" data-pl="focus" data-i-aria="focusOpen"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></button>
+    <button class="pl-btn" type="button" data-pl="focus" data-i-aria="focusOpen"><svg class="icon" viewBox="0 0 24 24"><path d="M20 14.3A8 8 0 0 1 9.7 4a8 8 0 1 0 10.3 10.3z"/><path d="M17.2 3.2v3.2M15.6 4.8h3.2"/></svg></button>
     <button class="pl-btn" type="button" data-pl="queue" data-i-aria="plMenu"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7h11M4 12h11M4 17h6M17 14l4 3-4 3z"/></svg></button>
   </div>
 </div>
@@ -3097,11 +3142,11 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
 <div class="rf-pill" id="rfPill" role="group" data-i-aria="focusRead">
   <button type="button" id="rfToggle" data-rf="toggle"></button>
   <button type="button" data-rf="next" data-i-aria="plNextEp"><svg class="icon fill" viewBox="0 0 24 24"><path d="M15.5 5h2v14h-2zM5 5.5v13L14.5 12z"/></svg></button>
-  <button type="button" data-rf="art" data-i-aria="focusOpen"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></button>
+  <button type="button" data-rf="art" data-i-aria="focusOpen"><svg class="icon" viewBox="0 0 24 24"><path d="M20 14.3A8 8 0 0 1 9.7 4a8 8 0 1 0 10.3 10.3z"/><path d="M17.2 3.2v3.2M15.6 4.8h3.2"/></svg></button>
   <button type="button" data-rf="exit" data-i-aria="focusExit"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
 </div>
 <dialog class="focus" id="fcDlg" data-pat="breath" data-i-aria="focusTitle">
-  <div class="fc-art" aria-hidden="true"><i class="fc-b1"></i><i class="fc-b2"></i><i class="fc-b3"></i><i class="fc-ring"></i></div>
+  <div class="fc-art" aria-hidden="true"><canvas class="fc-cv" id="fcCv"></canvas><div class="fc-mist" id="fcMist"></div><i class="fc-b1"></i><i class="fc-b2"></i><i class="fc-b3"></i><i class="fc-ring"></i></div>
   <button class="fc-x" type="button" data-fc="exit" data-i-aria="focusExit"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <div class="fc-mid"><p class="fc-title" id="fcTitle"></p><p class="fc-sub" id="fcSub"></p><p class="fc-msg" id="fcMsg" role="status" aria-live="polite"></p></div>
   <div class="fc-ui">
@@ -4011,6 +4056,10 @@ Object.assign(I18N.zh,{plCollapse:'收起', plSetTip:'播放设置', plSetT:'播
 Object.assign(I18N.en,{plCollapse:'Fold', plSetTip:'Player settings', plSetT:'Player settings', plSetClose:'Close settings', plSrcL:'Source', plSrcD:'A VIP song only has a big whole file: the first two play it, “Free sources only” does not (30-second previews only)', plSrc_whole:'Whole songs first', plSrc_speed:'Fastest first', plSrc_free:'Free sources only', plDataL:'Spare mobile data', plDataD:'Big files (lossless, 30–50 MB) are not played by themselves', plClearS:'Clear', plQnSongs:n=>`${n} songs`, plQnEps:n=>`${n} episodes`, plFocusL:'Focus mode ›', plWipe:'Clear what this device remembers of listening', plWiped:'Listening history cleared', plCleared:'Cleared', plUndo:'Undo'});
 Object.assign(I18N.zh,{plMoreTip:'更多', plMSet:'播放设置', plMSim:'相似的歌', plMAdd:'加入歌单', plMFocus:'专注模式', plMShut:'关闭播放器', plPageLyr:'封面和歌词', plPageList:'播放列表', plShutDone:'播放器已关闭', plSimQueued:n=>`已排入 ${n} 首相似的歌`, plSimNone:'没有找到相似的歌'});
 Object.assign(I18N.en,{plMoreTip:'More', plMSet:'Playback settings', plMSim:'Similar songs', plMAdd:'Add to a play list', plMFocus:'Focus mode', plMShut:'Close the player', plPageLyr:'Cover and words', plPageList:'Play list', plShutDone:'Player closed', plSimQueued:n=>`${n} similar songs queued`, plSimNone:'No similar songs found'});
+Object.assign(I18N.zh,{focusPat_ripple:'水面', focusPat_stars:'星河', focusPat_mist:'山雾'});
+Object.assign(I18N.en,{focusPat_ripple:'Ripples', focusPat_stars:'Stars', focusPat_mist:'Mist'});
+Object.assign(I18N.zh,{homeSide:'为你推荐', lsSide:'听什么'});
+Object.assign(I18N.en,{homeSide:'For you', lsSide:'Listen'});
 Object.assign(I18N.zh,{plMode_list:'列表循环', plMode_one:'单曲循环', plMode_shuffle:'随机播放', plMode_order:'顺序播放', plSlow:'这个音源加载有点慢，再等一下', plBigAsk:mb=>`这首歌的文件很大（约 ${mb} MB），现在是手机流量`, plBigGo:'仍然播放'});
 Object.assign(I18N.en,{plMode_list:'Repeat the list', plMode_one:'Repeat one', plMode_shuffle:'Shuffle', plMode_order:'In order', plSlow:'This source is slow to load; waiting a little longer', plBigAsk:mb=>`This file is big (about ${mb} MB) and you are on mobile data`, plBigGo:'Play anyway'});
 Object.assign(I18N.zh,{newVer:'有新版本了', newVerGo:'刷新', newVerLater:'以后再说', updBusy:'更新中…', pullDown:'下拉刷新', pullGo:'松开刷新', pullOk:'已更新', pullOff:'没连上网，还是上次的'});
@@ -7915,7 +7964,13 @@ const CHANGELOG=[{v:'2026-10-22',
       '搜索按栏目分：页面最上面的搜索框左边多了个小标签，写着它搜什么（全站 / 音乐 / 播客 / 书籍 / 有声书 / 文章 / 视频 / 热榜 / 书架）；在“今日听什么”里直接在这个框里搜歌或搜播客节目，不再跳到全站搜索；书籍、文章、视频里搜不到时旁边有“在全站搜 ›”。搜到歌手时，结果最上面是歌手卡（播放全部、存为歌单），下面是各个来源合在一起的热门歌曲和相关歌单，邓紫棋、G.E.M.、鄧紫棋认作同一个人；每首歌的小字里写着它能从哪些来源听到（波点、网易云、Deezer 试听……）。点歌更快了：鼠标放在一行上就先去找它的声音，开始播放时会提前找接下来两首的声音。“今日听什么”里的搜索放大镜去掉了，只用最上面的搜索框；点一下空的搜索框，它下面就列出搜索记录。繁体和简体写的同一首歌（告白气球 / 告白氣球）合成一首。播放设置里选“速度优先”时，VIP 歌曲也会放整首，不再退到 30 秒试听。发现世界的列表现在默认按“综合”排：热度和点赞乘上随时间的衰减（视频 2 天、文章 7 天、音频 30 天减半），最近两天的内容排在最前，订阅的节目更靠前，同一个节目连着最多两条，新的内容带一个小标“新”。精选文章、看什么、全部三页多了“今天 / 本周 / 本月 / 全部”，选定范围里不足 12 条会自动补上更早的并写明；一页的最新内容已经超过两天，会写“内容最近更新于……”。语言筛选的按钮加了地球图标，点一下会说“内容语言：中文”。',
       '订阅发现中心：推荐订阅页最上面是四个公开的订阅源合集（awesome-rss-feeds、中文独立博客、Kagi Small Web、RSSHub 内置路由），每个只收最火的 300 个（先看订阅人数，没有就看网站流量，再看最近有没有更新；去了重复的，读过确认能用）；先列最火的 10 个，点“更多”看全部，可以按分类看。每个订阅源有封面小图和“预览”：订阅前先看它最近的内容。顶部搜索框搜到的订阅源（只显示最火的 5 个）和“添加 → 订阅”里直接输入的名字，也能从这里找到。推荐订阅里新增“图集”：风景与太空、摄影、艺术与设计、海报与平面设计、历史影像、游戏概念与数字绘画、屏幕壁纸、人像与时尚。',
       '音乐真正做到“整首优先”：只有 30 秒试听的歌（Apple Music、Deezer 的），不管在国内还是国外，点一下都会先自动去找整首，找不到才放试听。再点一遍、按上一首 / 下一首，或在播放器设置里点“整首优先”，会再找一次：正在放试听的歌马上换成整首（从同一个位置接上），后面的歌也一样。“正在播放”页歌名下多了来源标签（比如“波点音乐 · 整首”），点开就是这首歌的音源列表。',
-      '投稿和审核的几处毛病：“收录”窗口里“申请进入栏目”现在写出了栏目名，勾选的栏目真的会送出；读者提交、站长通过的书籍卡片，在公共空间里能在“全部”、搜索和类型“书籍”里看到了。'],
+      '投稿和审核的几处毛病：“收录”窗口里“申请进入栏目”现在写出了栏目名，勾选的栏目真的会送出；读者提交、站长通过的书籍卡片，在公共空间里能在“全部”、搜索和类型“书籍”里看到了。',
+      '“听什么”的推荐页重做：先是“继续”（上次放的歌、我喜欢的、我的歌单），接着是“今日为你”（几张电台卡，点一下就放）、“因为你喜欢 / 你搜过”、“逛”（选语言、曲风、场景，看热门、新歌或飙升；手机上筛选从下面升起）、热门歌手、精选歌单和“为你推荐”。榜单页上的“200 首来源：…”之类的说明去掉了。',
+      '榜单更新得更勤：服务每半小时把各平台的榜单合成一份歌曲目录（歌、热度、语言、曲风），页面先读小的一份，放歌前先把下面几首的声音找好，点歌更快；太短或很久不更新的榜不再出现，新增“本周跨平台热歌”；修了几个打不开的榜。',
+      '左边列表改成：为你推荐、热榜、听什么、看什么、精选读物、精选文章；榜单里的歌照榜单的顺序排，不再被播客的排序打乱，跨平台的榜没有名次数字。',
+      '歌可以快速挑：手机上在一首歌上向右滑是喜欢、向左滑是不要这首（有“撤销”）；推荐页的“刷歌”把歌做成一摞卡片，最上面这首静静地放中间一段，右滑喜欢、左滑跳过。原来的悬停试听和长按试听去掉了。听满 15 秒算一点点喜欢，搜过、点开的歌手也会影响推荐。',
+      '登录后，喜欢的歌、歌单、关注的歌手、听歌口味、播放设置和播放模式会跟着账号同步（没登录只在这台设备上）。',
+      '专注模式重新设计：安静的动态图案有六种（呼吸、水面涟漪、星空、雾中的山、极光、暗），可以定时；入口是播放条上主题色的“专注”按钮（月亮和星星）。'],
   en:['New: “Back up & restore”: export the files, collections, subscriptions and reading places you added into one file, and restore it when you change device or fear a loss.',
       'Subscribed and saved links can now be read in the page: when a feed carries the full text it is shown at once; otherwise, and for any article link you paste and for the articles of the public directory, the original page is read and shown here and kept in your browser. Pages that need a login or do not let programs read them still open the original site (the card says “Original only”).',
       'New in the reading settings: “Download as a web page (HTML)” and “Print / save as PDF”.',
@@ -7963,7 +8018,13 @@ const CHANGELOG=[{v:'2026-10-22',
       'Search by section: the search box at the top has a small label that says what it searches (whole site / music / podcasts / books / audiobooks / articles / videos / hot lists / my shelf); on “What to listen to today” it searches songs or podcast shows right there, no longer jumping to a whole-site search; in books, articles and videos a “Search the whole site ›” is next to the words. When the words name an artist the top of the results is an artist card (play all, save as a play list), then the top songs of all the sources and the related play lists, and 邓紫棋, G.E.M. and 鄧紫棋 are one artist; each song says in small letters which sources it can be heard from (Bodian, NetEase, Deezer preview …). Playing is quicker: a pointer resting on a row looks for its sound beforehand, and when a song begins the sounds of the next two are looked for. The search magnifier on “What to listen to today” is gone: the box at the top is the one way in, and a click in the empty box lists what was searched before. The same song written in traditional and in simplified characters (告白气球 / 告白氣球) is one song. With “Fastest first” in the player settings a VIP song is still played whole instead of falling back to the 30-second preview. The lists of the discover world are ordered “Hot & new” at first: heat and likes against a half-life (a video 2 days, an article 7, a sound 30), what is of the last two days first, the programs you follow before the others, one program at most twice in a row, and a small “New” on what is new. The articles, the videos and the whole list have “Today / This week / This month / All”: a span with fewer than 12 is widened and says so, and a page whose newest thing is more than two days old says when it was last updated. The language button has a globe, and a press says “Content language: …”.',
       'Discovery hubs: the recommended-sources page now starts with four public collections of feeds (awesome-rss-feeds, Chinese independent blogs, Kagi Small Web, RSSHub’s built-in routes). Each keeps only its hottest 300 (by subscribers, else site traffic, else how recently it was updated; no repeats; each one was read to check that it works); the hottest 10 are listed, “More” shows all of them, by category. Every source has a small cover and a “Preview” that shows its latest items before you subscribe. The feeds found by the search box at the top (the hottest 5 only) and by a name typed into Add → Subscribe come from the same pool. New picture groups in the recommended sources: landscapes & space, photography, art & design, posters & graphic design, historical images, concept art & digital painting, wallpapers, portraits & fashion.',
       'Music plays whole songs first, as the setting says: a song that has only a 30-second preview (Apple Music, Deezer) is looked for as a whole song when it is played, for every reader, and the preview is played only when none is found. Playing it again, “previous” / “next”, or choosing “Whole first” in the player settings looks again: a preview that plays is replaced by the whole song at once, from the same place, and the songs after it are whole too. The “now playing” page shows the source under the title (for example “Bodian · Full”); tap it for the list of sources of the song.',
-      'Submissions: the sections that a submission asks for are named in the window and the ones you tick are really sent; a book card that a reader submitted and the maintainer approved can now be found in the public space (All, search and the type “Book”).']}];
+      'Submissions: the sections that a submission asks for are named in the window and the ones you tick are really sent; a book card that a reader submitted and the maintainer approved can now be found in the public space (All, search and the type “Book”).',
+      'The recommended page of “What to listen to” was rebuilt: first “Continue” (the song you were on, your songs, your lists), then “Made for today” (radio cards that play at one tap), “Because you like / you searched”, “Browse” (pick the language, the kind of music and the mood, then hot, new or rising; on a phone the filters come up from below), hot artists, picked lists and “For you”. The notes like “200 songs, source: …” on the charts are gone.',
+      'The charts are kept fresh: every half hour the service builds one catalogue of songs from the charts of all the platforms (songs, heat, language, kind of music); the page reads the small part first and looks for the sound of the next few songs before they are due, so a song starts sooner. Charts that are too short or have not changed for days are not offered; new: “Hot this week across platforms”; a few charts that did not open are repaired.',
+      'The list on the left is now: For you, Hot lists, What to listen to, What to watch, Picked reading, Picked articles. The songs of a chart keep the order of the chart (the sort of the podcast side no longer shuffles them) and a chart of all the platforms has no place numbers.',
+      'Songs can be picked fast: on a phone a swipe right on a song likes it, a swipe left says “not this one” (with “Undo”); “Swipe songs” on the recommended page makes a stack of cards, the top one plays its middle quietly, right likes, left goes on. Listening by hovering or holding is gone. Fifteen seconds of listening count a little, and an artist that you searched for or opened counts for your taste.',
+      'When you are signed in, your liked songs, lists, followed artists, taste, player settings and play mode follow the account (without signing in they stay on this device).',
+      'Focus mode was redesigned: six quiet moving patterns (breath, ripples on water, stars, mountains in mist, aurora, dark) and a timer; it is opened with the “Focus” button in the accent colour on the player bar (a moon and a star).']}];
 const guideItem = () => state.items.find(x=>(x.source==='static'||x.source==='server') && /(^|\/)notes\/guide\/index\.html$/.test(x.id));
 const canAsk=()=>!!state.dirCfg && !LS.get('dirIntroOff',0) && !state.dPickT.size;               // the question "what do you feel like reading?" is for somebody who has not answered it, where the site has a public space
 function introStep(n, ask){                                                                  // which buttons go with which step of the window
@@ -8292,7 +8353,7 @@ function lpPreScan(){
   lpPre.seen=now;
   if(many.length>=2 && lpPre.busy<2){ const xs=many.slice(0,6); xs.forEach(x=>lpPre.done.add(x.id)); lpResolveMany(xs); }
 }
-setInterval(lpPreScan,800);
+setInterval(lpPreScan,300);
 document.addEventListener('touchstart',e=>{ const b=e.target.closest && e.target.closest('.ls-main[data-ls-go]'); if(b) lpWarm(b); },{passive:true});
 function plStop(){
   plAudio.pause(); plAudio.removeAttribute('src'); plAudio.load();
@@ -8548,7 +8609,7 @@ window.addEventListener('pagehide',()=>{ const it=plCur(); if(it && pl.loaded) p
    Two quiet pages and nothing new to learn. The pattern page (#fcDlg): a slow ring that "breathes", a drifting light, or plain dark, with the title of what is playing in dim letters;
    the buttons fade after four seconds and come back at a touch. The reader without its bars (body.reader-focus): the text, and a small pill with play / next / pattern / leave.
    Both start the sound by themselves when nothing plays: whole songs or whole episodes only (a 30-second preview would end twice a minute), from the lists of today's listening. */
-const FC_PATS=['breath','aurora','dark'], FC_MINS=[0,15,25,45,60], fcDlg=$('#fcDlg');
+const FC_PATS=['breath','ripple','stars','mist','aurora','dark'], FC_MINS=[0,15,25,45,60], fcDlg=$('#fcDlg');
 state.fc={kind:LS.get('focusKind','music')==='podcast' ? 'podcast' : 'music', pat:(p=>FC_PATS.includes(p) ? p : 'breath')(LS.get('focusPat','breath')), busy:false, hueId:'', idleT:0, tick:0, said:0};
 const fcWhole=x=>x.mode==='stream' && !x.preview;
 async function focusItems(kind, own){                                                                // -> the whole songs (or episodes) to play: those of `own` if it has some, else those of the first lists of that kind
@@ -8573,6 +8634,70 @@ async function focusStart(kind, own){                                           
   } finally { F.busy=false; fcSync(); }
 }
 function focusEnsure(){ if(plPlaying()) return; if(plCur()) plToggle(); else focusStart(state.fc.kind); }          // (something is waiting in the bar: it goes on; the bar is empty: the sound of the focus starts)
+/* ---- the art of the focus page. A canvas for the three that are drawn (breath: a light that fills and empties in ten seconds, four in and six out, with rings and drifting dust; ripple: rings that open on a dark water, flat
+   as water seen from the side, one every few seconds; stars: a field that turns very slowly, twinkles, with a nebula and, now and then, one that falls); the mist is a drawing (mountains in five layers, each song its own ridges,
+   a moon, bands of mist that drift); the aurora is slow ribbons of light. The colour of the song is the hue of all of them, and moves from one to the next. 30 frames a second, nothing when the page is not seen, one still
+   picture when the device asks for less motion. */
+const fcArt=(()=>{
+  const cv=$('#fcCv'), ctx=cv.getContext('2d'), TAU=Math.PI*2, rnd=Math.random, DRAWN=['breath','ripple','stars'];
+  let raf=0, last=0, W=0, H=0, T0=0, pat='', hCur=215, st={};
+  const ease=x=>x<.5 ? 2*x*x : 1-Math.pow(-2*x+2,2)/2, easeOut=x=>1-Math.pow(1-x,2.2), calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+  function size(){ const dpr=Math.min(window.devicePixelRatio||1,1.5); W=cv.clientWidth; H=cv.clientHeight; if(!W || !H) return false; cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); ctx.setTransform(dpr,0,0,dpr,0,0); st={}; return true; }
+  function hue(){ const v=parseFloat(fcDlg.style.getPropertyValue('--fc-h')), tgt=isNaN(v) ? 215 : v, d=((tgt-hCur+540)%360)-180; hCur=(hCur+d*.03+360)%360; return hCur; }
+  function breath(t,h){
+    const cx=W/2, cy=H*.4, R=Math.min(W,H)*.16, c=t%10, p=c<4 ? ease(c/4) : 1-ease((c-4)/6);
+    let g=ctx.createRadialGradient(cx,cy,R*.2,cx,cy,R*(3+2*p)); g.addColorStop(0,`hsla(${h},75%,62%,${.22+.2*p})`); g.addColorStop(1,`hsla(${h},75%,50%,0)`); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    for(let k=0;k<4;k++){ ctx.strokeStyle=`hsla(${h+k*10},70%,78%,${(.34-.07*k)*(.5+.5*p)})`; ctx.lineWidth=1.2; ctx.beginPath(); ctx.arc(cx,cy,R*(1.15+.4*k)*(.78+.32*p),0,TAU); ctx.stroke(); }
+    const rc=R*(.52+.48*p); g=ctx.createRadialGradient(cx,cy-rc*.15,rc*.1,cx,cy,rc); g.addColorStop(0,`hsla(${h},85%,88%,.95)`); g.addColorStop(.55,`hsla(${h},75%,66%,.55)`); g.addColorStop(1,`hsla(${h},70%,55%,0)`); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(cx,cy,rc,0,TAU); ctx.fill();
+    if(!st.dust) st.dust=Array.from({length:36},()=>({x:rnd()*W, y:rnd()*H, v:3+rnd()*7, r:.5+rnd()*1.3, ph:rnd()*TAU}));
+    for(const d of st.dust){ d.y-=d.v*.033; d.x+=Math.sin(t*.4+d.ph)*.12; if(d.y<-4){ d.y=H+4; d.x=rnd()*W; } ctx.fillStyle=`hsla(${h},60%,90%,${.18+.18*Math.sin(t*.8+d.ph)})`; ctx.beginPath(); ctx.arc(d.x,d.y,d.r,0,TAU); ctx.fill(); }
+  }
+  function ripple(t,h){
+    const m=Math.min(W,H); let g=ctx.createRadialGradient(W*.5,H*.14,0,W*.5,H*.14,m*.7); g.addColorStop(0,`hsla(${h},55%,70%,.16)`); g.addColorStop(1,`hsla(${h},55%,50%,0)`); ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    if(!st.rip){ st.rip=[]; st.next=0; }
+    if(t>=st.next){ st.rip.push({x:W*(.22+.56*rnd()), y:H*(.42+.3*rnd()), t0:t, d:7.5+3*rnd(), R:m*(.3+.2*rnd())}); st.next=t+(st.rip.length<2 ? .6 : 2.2+2*rnd()); }
+    st.rip=st.rip.filter(r=>t-r.t0<r.d);
+    for(const r of st.rip){ const a0=(t-r.t0)/r.d; for(let k=0;k<3;k++){ const a=a0-k*.07; if(a<=0) continue; const rad=r.R*easeOut(a); ctx.strokeStyle=`hsla(${h},50%,82%,${Math.pow(1-a,1.7)*(k ? .32 : .5)})`; ctx.lineWidth=1.3; ctx.beginPath(); ctx.ellipse(r.x,r.y,rad,rad*.36,0,0,TAU); ctx.stroke(); } }
+  }
+  function stars(t,h){
+    const m=Math.max(W,H);
+    if(!st.s){ st.s=Array.from({length:Math.round(W*H/4600)},()=>({x:(rnd()-.2)*W*1.4, y:(rnd()-.2)*H*1.4, r:.35+rnd()*rnd()*1.8, ph:rnd()*TAU, sp:.5+rnd()*1.6, a:.4+rnd()*.55, k:rnd()*40-20})); st.shoot=null; st.ns=t+14+rnd()*14; }
+    for(let i=0;i<3;i++){ const x=W*(.25+.25*i)+Math.sin(t*.05+i*2)*W*.06, y=H*(.3+.12*i)+Math.cos(t*.04+i)*H*.05, g=ctx.createRadialGradient(x,y,0,x,y,m*.5); g.addColorStop(0,`hsla(${h+i*48},60%,45%,.13)`); g.addColorStop(1,`hsla(${h+i*48},60%,40%,0)`); ctx.fillStyle=g; ctx.fillRect(0,0,W,H); }
+    ctx.save(); ctx.translate(W/2,H*.42); ctx.rotate(t*.0035); ctx.translate(-W/2,-H*.42);
+    for(const q of st.s){ ctx.fillStyle=`hsla(${h+q.k},45%,92%,${q.a*(.62+.38*Math.sin(t*q.sp+q.ph))})`; ctx.beginPath(); ctx.arc(q.x,q.y,q.r,0,TAU); ctx.fill(); }
+    ctx.restore();
+    if(!st.shoot && t>=st.ns){ st.shoot={x:W*(.15+.6*rnd()), y:H*(.05+.25*rnd()), t0:t, vx:W*.5, vy:H*.22}; st.ns=t+20+rnd()*20; }
+    if(st.shoot){ const q=st.shoot, a=(t-q.t0)/1.3; if(a>1) st.shoot=null; else { const x=q.x+q.vx*a, y=q.y+q.vy*a, len=Math.min(W,H)*.18, g=ctx.createLinearGradient(x,y,x-len*.9,y-len*.4); g.addColorStop(0,`hsla(${h},40%,95%,${.8*(1-a)})`); g.addColorStop(1,`hsla(${h},40%,95%,0)`); ctx.strokeStyle=g; ctx.lineWidth=1.5; ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x-len*.9,y-len*.4); ctx.stroke(); } }
+  }
+  const draw=(t,h)=>{ ctx.clearRect(0,0,W,H); (pat==='breath' ? breath : pat==='ripple' ? ripple : stars)(t,h); };
+  function frame(ts){ raf=requestAnimationFrame(frame); if(ts-last<33) return; last=ts; draw((ts-T0)/1000, hue()); }
+  function sync(){
+    const want=fcDlg.open && DRAWN.includes(state.fc.pat) && !document.hidden;
+    if(want && (!raf || pat!==state.fc.pat) && !(calm() && pat===state.fc.pat && W)){
+      if(raf){ cancelAnimationFrame(raf); raf=0; }
+      if(!size()) return; pat=state.fc.pat; T0=performance.now(); last=0;
+      if(calm()) draw(3,hue()); else raf=requestAnimationFrame(frame);
+    } else if(!want && raf){ cancelAnimationFrame(raf); raf=0; ctx.clearRect(0,0,W,H); }
+    else if(!want && !DRAWN.includes(state.fc.pat)){ pat=''; }
+  }
+  window.addEventListener('resize',()=>{ if(raf || (fcDlg.open && DRAWN.includes(state.fc.pat))){ if(raf){ cancelAnimationFrame(raf); raf=0; } pat=''; sync(); } });
+  document.addEventListener('visibilitychange',sync);
+  return {sync, running:()=>!!raf, pat:()=>pat};
+})();
+function fcMistBuild(h){                                                                              // the mountains of the mist page: five layers, the ridges of each song its own (the hue is the seed), a moon, and bands of mist between the layers
+  const key=Math.round(h/8); if(fcMistBuild.k===key) return; fcMistBuild.k=key;
+  let seed=key*7919+13; const r=()=>{ seed=(seed*1664525+1013904223)>>>0; return seed/4294967296; };
+  const mx=Math.round(700+r()*200), my=Math.round(140+r()*60);
+  let svg=`<svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><radialGradient id="fcmg"><stop offset="0" stop-color="#fff" stop-opacity=".30"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><radialGradient id="fcmm"><stop offset="0" stop-color="hsl(${h} 50% 92%)" stop-opacity=".5"/><stop offset="1" stop-color="hsl(${h} 50% 80%)" stop-opacity="0"/></radialGradient></defs>`
+    + `<g class="moon"><circle cx="${mx}" cy="${my}" r="150" fill="url(#fcmm)"/><circle cx="${mx}" cy="${my}" r="38" fill="hsl(${h} 40% 93%)" opacity=".92"/></g>`;
+  for(let i=0;i<5;i++){
+    const base=430+i*62, A=95-i*9, f1=.004+r()*.004, f2=.009+r()*.007, f3=.021+r()*.012, p1=r()*6.28, p2=r()*6.28, p3=r()*6.28; let d=`M-20 820 L-20 ${base}`;
+    for(let x=-20;x<=1220;x+=20){ const y=base-A*(.5+.5*Math.sin(x*f1+p1))-A*.45*Math.abs(Math.sin(x*f2+p2))-A*.18*Math.sin(x*f3+p3); d+=` L${x} ${y.toFixed(1)}`; }
+    svg+=`<path d="${d} L1220 820 Z" fill="hsl(${h} ${22+i*2}% ${34-i*6}%)" opacity="${(.55+i*.11).toFixed(2)}"/>`;
+    if(i<4) svg+=`<g class="mist m${i%3}"><ellipse cx="${Math.round(280+r()*640)}" cy="${base+34}" rx="430" ry="44" fill="url(#fcmg)"/><ellipse cx="${Math.round(500+r()*500)}" cy="${base+58}" rx="360" ry="36" fill="url(#fcmg)"/></g>`;
+  }
+  $('#fcMist').innerHTML=svg+'</svg>';
+}
 function focusOpen(own, kind){
   if(plDlg.open) plDlg.close();
   if(!fcDlg.open) fcDlg.showModal();
@@ -8588,6 +8713,8 @@ function fcSync(){
   if(it && F.hueId!==it.id){ F.hueId=it.id; fcDlg.style.setProperty('--fc-h', String(Math.abs(hashStr(it.id))%360)); }          // (every sound has its own colour)
   if(F.said && Date.now()-F.said>9000){ F.said=0; $('#fcMsg').textContent=''; }
   fcDlg.dataset.pat=F.pat; $('#fcPat').textContent=t('focusPatL',t('focusPat_'+F.pat));
+  if(F.pat==='mist') fcMistBuild(parseFloat(fcDlg.style.getPropertyValue('--fc-h')) || 215);
+  fcArt.sync();
   $('#fcTime').textContent = pl.sleepAt ? t('focusTimeL',fmtDur(left)) : t('focusTime0');
   $('#fcPrev').disabled=$('#plPrev').disabled; $('#fcNext').disabled=$('#plNext').disabled;
   fcDlg.querySelectorAll('[data-fc-kind]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.fcKind===F.kind)));
@@ -8595,7 +8722,7 @@ function fcSync(){
 function fcDone(){ if(fcDlg.open){ focusSay(t('focusDone')); fcSync(); } }                              // (the timer ran out: said on this page, as the toast is under it)
 function fcWake(){ const F=state.fc; fcDlg.classList.remove('idle'); clearTimeout(F.idleT); F.idleT=setTimeout(()=>{ if(fcDlg.open) fcDlg.classList.add('idle'); },4000); }
 ['pointermove','pointerdown','touchstart','keydown'].forEach(ev=>fcDlg.addEventListener(ev,fcWake,{passive:true}));
-fcDlg.addEventListener('close',()=>{ const F=state.fc; clearInterval(F.tick); clearTimeout(F.idleT); fcDlg.classList.remove('idle'); document.body.classList.remove('fc-on'); });
+fcDlg.addEventListener('close',()=>{ const F=state.fc; fcArt.sync(); clearInterval(F.tick); clearTimeout(F.idleT); fcDlg.classList.remove('idle'); document.body.classList.remove('fc-on'); });
 fcDlg.addEventListener('click',e=>{
   const b=e.target.closest('[data-fc],[data-fc-kind]'), F=state.fc; if(!b) return;
   if(b.dataset.fcKind){ if(b.dataset.fcKind!==F.kind || !plCur()) focusStart(b.dataset.fcKind); return; }
@@ -8833,7 +8960,7 @@ $('#bkGo').addEventListener('click',async()=>{
    list as it was at its last sync (the "base"); a sync merges base / here / there three ways, entry by entry, so that a change on one side wins over no change on the other,
    a deletion on one side is a deletion unless the other side changed that entry, and two changes at once are settled by a rule per kind (newer progress, union of bookmarks, here wins).
    Texts come to a device when they are opened (or a few at a time after a sync); PDF and EPUB files use encrypted object storage when it is configured. */
-const SYNC_PREFS=['reader','lang','theme','view','sort','lpAud','lpLF'];
+const SYNC_PREFS=['reader','lang','theme','view','sort','lpLF','plSet','plMode'];
 const SYNC_LS=new Set(['cols','marks','flags','seeds','progress','lastRead','epPlace','lpLikes','lpLists','lpFollow','lpNo','lpTaste',...SYNC_PREFS]), SYNC_TEXT_MAX=1048576, SYNC_BLOB_MAX=700000, SYNC_DEBOUNCE=2000;
 const syncSt={ready:null, filesReady:false, fileMaxBytes:104857600, fileQuotaBytes:268435456, busy:false, applying:false, pending:false, keys:null, timer:0, msg:'', fileMsg:'', accountStarting:false, accountPrepared:false, accountLinked:false, migrationNeeded:false};
 const syncCfg=()=>LS.get('sync',null), syncOn=()=>{ const c=syncCfg(); return !!(c && c.code && accountAuth.user && !accountAuth.preview); };
@@ -8913,7 +9040,8 @@ function syncCleanPref(k,v){
   if(k==='theme') return ['auto','light','dark','cloud'].includes(v)?v:undefined;
   if(k==='view') return ['grid','list'].includes(v)?v:undefined;
   if(k==='sort') return ['recent','date','heat','read','title'].includes(v)?v:undefined;
-  if(k==='lpAud') return typeof v==='boolean'?v:undefined;
+  if(k==='plSet') return v && typeof v==='object' && !Array.isArray(v) ? {src:PL_SRCS.includes(v.src)?v.src:'whole', data:v.data!==false, lyr:v.lyr!==false, q:PL_QS.includes(v.q)?v.q:'high'} : undefined;          // (the player's few settings: which sounds, spare the data, the words, the quality)
+  if(k==='plMode') return PL_MODES.includes(v)?v:undefined;
   if(k==='lpLF') return ['','zh','yue','en','ja','ko'].includes(v)?v:undefined;
   if(k==='reader'&&v&&typeof v==='object'&&!Array.isArray(v)){
     const out={}; if(Number.isFinite(+v.fs))out.fs=Math.max(70,Math.min(200,+v.fs)); if(['follow','sepia','green','dark'].includes(v.th))out.th=v.th;
@@ -8999,6 +9127,7 @@ async function syncApply(merged, loc){
     else { try{const clean=syncCleanPref(k,JSON.parse(merged[key])); if(clean!==undefined)LS.set(k,clean);}catch(e){} }
   }
   lpSyncApply(merged);
+  { const ps=syncCleanPref('plSet',LS.get('plSet',undefined)); if(ps) Object.assign(plSet,ps); const pm=syncCleanPref('plMode',LS.get('plMode',undefined)); if(pm){ pl.mode=pm; plNewRound(); } }          // (what came is what the player uses from now on)
   const lang=syncCleanPref('lang',LS.get('lang',undefined));
   state.langAuto=lang===undefined||lang==='auto'; state.lang=state.langAuto?sysLang():lang;
   state.theme=syncCleanPref('theme',LS.get('theme','auto'))||'auto'; state.view=syncCleanPref('view',LS.get('view','grid'))||'grid'; state.sort=syncCleanPref('sort',LS.get('sort','recent'))||'recent';
@@ -10235,7 +10364,7 @@ state.dListen=false;                    // today's listening: what the service s
 state.dHot=false; state.hot={idx:null, err:'', busy:false, data:new Map(), view:LS.get('hotView','mix')==='boards'?'boards':'mix', openId:null, visible:{}, mixBusy:false, mixRows:[], mixRun:0, period:LS.get('hotPeriod','day')==='week'?'week':'day', events:[], eventsAt:0, eventsBusy:false, eventsErr:'', eventsRun:0, region:(r=>/^[A-Za-z]{2}$/.test(r)||r==='auto' ? String(r).toUpperCase().replace('AUTO','auto') : 'auto')(LS.get('hotRegion','auto')), sel:(()=>{ const s=LS.get('hotSel',{}); return s && typeof s==='object' && !Array.isArray(s) ? s : {}; })()};
 const PUBLIC_ROUTES={discover:'/discover/',hot:'/hot/',listen:'/listen/',books:'/picks/books/',articles:'/picks/articles/',watch:'/watch/',gallery:'/watch/gallery/'};
 const publicRouteFromPath=()=>Object.keys(PUBLIC_ROUTES).find(k=>PUBLIC_ROUTES[k]===location.pathname)||'';
-const publicLabel=k=>({discover:['发现','Discover'],hot:['热榜','Trending'],listen:['今日听什么','Listen today'],books:['精选图书','Book picks'],articles:['精选文章','Article picks'],watch:['看什么','What to watch'],gallery:['图集','Galleries']}[k]||[])[state.lang==='zh'?0:1]||'';
+const publicLabel=k=>({discover:['为你推荐','For you'],hot:['热榜','Trending'],listen:['听什么','Listen'],books:['精选读物','Reading picks'],articles:['精选文章','Article picks'],watch:['看什么','What to watch'],gallery:['图集','Galleries']}[k]||[])[state.lang==='zh'?0:1]||'';
 state.dLanding=''; state.dGenre=''; state.dList=''; state.dAuthor=''; state.dListsOpen=false;          // the picked-books page: a genre, a book list, an author (see booksPage)
 function publicRouteApply(k){
   if(!k) return;
@@ -10973,7 +11102,7 @@ async function lpHomeEnsure(){
     const r=await fetch(api+'?home=1&lang='+lang,{credentials:'omit'}), d=await r.json().catch(()=>null), h=d && d.ok===true ? lpHomeClean(d.home,lang) : null;
     if(h){ L.home=h; L.v2=true; L.snapRev++; lpKeptPut(api,'home|'+lang,d.home); } else if(!L.home) L.snapNo=Date.now();
   }catch(e){ if(!L.home) L.snapNo=Date.now(); }
-  L.homeBusy=false; lpPaint(); lpShardsEnsure(); if(!L.home && L.v2) lpPoolEnsure();
+  L.homeBusy=false; try{ lpPaint(); }catch(e){} lpShardsEnsure(); if(!L.home && L.v2) lpPoolEnsure();
 }
 async function lpShardsEnsure(){                                                                       // the songs of each language, the reader's own first
   const L=state.lp; if(!listenApi() || !L.home) return;
@@ -10989,7 +11118,7 @@ async function lpShardLoad(sh){
     const r=await fetch(api+'?pool='+sh+(L.home && L.home.v ? '&v='+encodeURIComponent(L.home.v) : ''),{credentials:'omit'}), d=await r.json().catch(()=>null);
     if(d && d.ok===true && Array.isArray(d.items)){ const items=d.items.slice(0,500).map(lpSnapClean).filter(Boolean); L.shards[sh]={v:String(d.v||(L.home && L.home.v)||''), at:Date.now(), items}; L.snapRev++; lpKeptPut(api,'shard|'+sh,{v:String(d.v||''), items:d.items.slice(0,500)}); }
   }catch(e){}
-  L.shardBusy[sh]=false; lpPaint();
+  L.shardBusy[sh]=false; try{ lpPaint(); }catch(e){}          // (a page that cannot be drawn must not stop the other languages from coming)
 }
 const lpSnapPool=()=>{ const L=state.lp, seen=new Set(), out=[]; for(const sh of ['zh','yue','en','ja','ko']){ const c=L.shards[sh]; if(c) for(const x of c.items) if(!seen.has(x.id)){ seen.add(x.id); out.push(x); } } return out; };
 function lpHomeBase(){                                                                                  // the songs of the lists of the week, the reader's side first (two of ours, one of theirs), when the lists of the day are not here (yet)
@@ -11033,16 +11162,14 @@ function lpLocalMatch(w){                                                       
   const q=String(w||'').trim().toLowerCase(); if(q.length<2) return [];
   return lpSnapPool().filter(x=>(x.title+' '+x.artist).toLowerCase().includes(q)).sort((a,b)=>b.heat-a.heat).slice(0,8);
 }
-/* ---- a short listen to a song without playing it in the bar: the pointer rests on a row (a mouse) or a finger is held on it, and about nine seconds of the song play, quietly, from its middle; it stops when the pointer or the finger goes,
-   and does not start while the bar plays. On where there is a mouse that hovers, off on a touch screen; the headphones in the bar of the music side switch it. */
-const lpAudOn=()=>{ const v=LS.get('lpAud',null); return v===null ? matchMedia('(hover:hover) and (pointer:fine)').matches : v===true || v===1; };
-const lpAud={a:null, id:'', T:0, kill:0, fade:0, long:0};
+/* ---- a few seconds of a song without playing it in the bar: the cards use it (the song on top is heard); it does not start while the bar plays, and a listen of fifteen seconds counts a little for the song */
+const lpAud={a:null, id:'', T:0, kill:0, fade:0};
 function lpAudStop(){
   clearTimeout(lpAud.T); clearTimeout(lpAud.kill); clearInterval(lpAud.fade); lpAud.id='';
   const a=lpAud.a; if(a && !a.paused){ try{ a.volume=0; a.pause(); }catch(e){} }
 }
-async function lpAudGo(id, force){
-  const x=lpSeen.get(id); if(!x || x.pod || x.mode!=='stream' || (!force && !lpAudOn()) || plPlaying()) return;
+async function lpAudGo(id){
+  const x=lpSeen.get(id); if(!x || x.pod || x.mode!=='stream' || plPlaying()) return;
   lpAud.id=id;
   if(!x.audio && !(x.cands||[]).some(c=>c.audio)){
     if(lpAsked(x) || !state.lp.v2) return;
@@ -11055,13 +11182,9 @@ async function lpAudGo(id, force){
   a.onloadedmetadata=()=>{ if(lpAud.id!==id) return; const d=a.duration; if(isFinite(d) && d>70) try{ a.currentTime=Math.min(d*.38, d-25); }catch(e){} };
   const p=a.play(); if(p && p.catch) p.catch(()=>{ if(lpAud.id===id) lpAud.id=''; });
   lpAud.fade=setInterval(()=>{ if(lpAud.id!==id){ clearInterval(lpAud.fade); return; } a.volume=Math.min(.55,a.volume+.11); if(a.volume>=.55) clearInterval(lpAud.fade); },60);
-  lpAud.kill=setTimeout(lpAudStop,9000);
+  lpAud.kill=setTimeout(()=>{ if(lpAud.id===id) lpSignal(x, LP_SIG.most); lpAudStop(); },15000);          // (heard for fifteen seconds: a little for the song and its artist)
 }
-document.addEventListener('pointerover',e=>{ if(e.pointerType!=='mouse') return; const b=e.target.closest && e.target.closest('.ls-main[data-ls-go]'); if(!b || !lpAudOn()) return; clearTimeout(lpAud.T); lpAud.T=setTimeout(()=>lpAudGo(b.dataset.lsGo),450); },{passive:true});
-document.addEventListener('pointerout',e=>{ if(e.pointerType!=='mouse') return; const b=e.target.closest && e.target.closest('.ls-main[data-ls-go]'); if(b && e.relatedTarget && b.contains(e.relatedTarget)) return; if(b) lpAudStop(); },{passive:true});
-document.addEventListener('touchstart',e=>{ if(!lpAudOn()) return; const b=e.target.closest && e.target.closest('.ls-main[data-ls-go]'); if(!b) return; clearTimeout(lpAud.T); lpAud.T=setTimeout(()=>{ lpAud.long=Date.now(); lpAudGo(b.dataset.lsGo); },450); },{passive:true});
-['touchend','touchcancel','touchmove'].forEach(ev=>document.addEventListener(ev,()=>{ clearTimeout(lpAud.T); if(lpAud.long) lpAudStop(); },{passive:true}));
-document.addEventListener('click',e=>{ lpAudStop(); if(lpAud.long){ const fresh=Date.now()-lpAud.long<1500; lpAud.long=0; if(fresh && e.target.closest && e.target.closest('.ls-main[data-ls-go]')){ e.preventDefault(); e.stopPropagation(); } } },true);          // (the tap that ends a long press listened, it did not play)
+document.addEventListener('click',()=>lpAudStop(),true);
 /* ---- a swipe on a row of the songs for you (a phone): to the right likes it, to the left says "not this one" */
 let lpSw=null;
 function lpSwOn(){ const L=state.lp; return L.tab==='rec' && !L.open && !L.search && !lpPodMode(); }
@@ -11074,7 +11197,7 @@ document.addEventListener('touchmove',e=>{
 },{passive:true});
 const lpSwEnd=()=>{
   const w=lpSw; lpSw=null; if(!w || w.lock!=='x') return;
-  const r=w.row, id=r.dataset.lsRow, x=lpSeen.get(id); r.classList.remove('sw'); r.style.transform=''; delete r.dataset.sw; lpAud.long=0;
+  const r=w.row, id=r.dataset.lsRow, x=lpSeen.get(id); r.classList.remove('sw'); r.style.transform=''; delete r.dataset.sw;
   const swallow=ev=>{ if(r.contains(ev.target)){ ev.preventDefault(); ev.stopPropagation(); } }; document.addEventListener('click',swallow,true); setTimeout(()=>document.removeEventListener('click',swallow,true),350);          // (a drag that ends on a row is not a tap: the click that some browsers send after it is not let through)
   if(!x || Math.abs(w.dx)<70) return;
   if(w.dx>0){ if(!lpIsLiked(id)){ lpLikeToggle(id); toast(t('lpSwipeLiked'), t('lpSwipeUndo'), ()=>{ if(lpIsLiked(id)) lpLikeToggle(id); }); } }
@@ -11186,7 +11309,7 @@ function lpSorted(items, id){
   if(k==='artist') return items.slice().sort((a,b)=>a.artist.localeCompare(b.artist,loc) || a.title.localeCompare(b.title,loc));
   return items;                                                                                      // (the service's order, or the newest episode first)
 }
-const lpShownItems=()=>{ const L=state.lp; if(L.search){ if(L.spl && L.spl.state==='ok') return L.spl.items; if(L.sres){ const S=L.sres.artist && L.sart && L.sart.name===L.sres.artist.name && L.sart.state==='ok' ? L.sart : null; return S ? S.songs : L.sres.items; } } const cur=lpCur(); if(!cur) return state.lp.tab==='rec' ? lpRecItems() : []; return lpSorted(lpGroupItems(cur, cur==='pod' ? state.lp.show : '').items, cur); };
+const lpShownItems=()=>{ const L=state.lp; if(L.search){ if(L.spl && L.spl.state==='ok') return L.spl.items; if(L.sres){ const S=L.sres.artist && L.sart && L.sart.name===L.sres.artist.name && L.sart.state==='ok' ? L.sart : null; return S ? S.songs : L.sres.items; } } const cur=lpCur(); if(!cur) return state.lp.tab==='rec' ? lpRecItems() : []; const gi=lpGroupItems(cur, cur==='pod' ? state.lp.show : '').items; return cur==='pod' || lpTypeOf(cur)==='podcast' ? lpSorted(gi, cur) : gi; };          // (the sort button is the podcast side's: a song list keeps the order of the service)
 function lpEnsure(){                                                                                 // the lists that the page on the screen needs are asked for (the daily picks for the radio, the chart that is shown, the list that was opened)
   if(!listenApi()) return; lpIndex(); const L=state.lp; if(L.tab==='rec' && !lpPodMode()) lpHomeEnsure(); if(L.v2 && L.tab==='rec' && !lpPodMode() && L.snapNo) lpPoolEnsure();
   if(!lpPodMode() && L.tab==='rec'){ const gs=lpGroups(), d=gs.find(g=>g.type==='music' && g.kind==='daily'), m=lpMixGroup(gs); if(d) lpLoad(d.id); if(m) lpLoad(m.id); }
@@ -11194,6 +11317,7 @@ function lpEnsure(){                                                            
 }
 function lpDate(){ const ymd=String((state.lp.idx && state.lp.idx.date) || today()).split('-').map(Number), dd=new Date(ymd[0],ymd[1]-1,ymd[2]); return isNaN(dd) ? '' : dd.toLocaleDateString(state.lang==='zh' ? 'zh-CN' : 'en', {month:'long', day:'numeric'}); }
 function lpMeta(x){ return [x.artist || x.from, x.hot ? '🔥 '+t('lpRank',x.hot) : '', x.preview ? t('lsPreviewS') : '', x.net==='global' ? t('lsGlobal') : ''].filter(Boolean); }          // (who it is by, how hot it is (the place in a chart), "preview" when it is one, "overseas": nothing else)
+const lpNoRank=id=>/^wk-/.test(id||'');          // (the lists made of all the platforms have no place in front of a song: the place on one platform's chart means nothing there)
 const lpIsRows=()=> LS.get('lpView','rows')!=='cards';                                              // (rows by default: a chart is read down a list; the cards are one tap away; the shelf's own view choice is not touched)
 const LP_BARS='<i class="ls-bars" aria-hidden="true"><b></b><b></b><b></b></i>';                       // (the little bars that dance on the row that plays)
 const lpFromLine=x=>x.sr && x.src && x.src.length ? `<span class="ls-from"> · ${esc(x.src.map(v=>v.name+(v.k==='preview' ? t('lsSrcPv') : '')).join(' · '))}</span>` : '';          // (a song that was searched for says where it can be heard from: the sources, a preview marked)
@@ -11235,8 +11359,8 @@ function lpSongsHTML(cur, groups){
   const ops=cur.startsWith('my:l:') ? `<button class="btn dr-act" type="button" data-lp-lrename="${esc(cur)}">${esc(t('lpListRename'))}</button><button class="btn dr-act" type="button" data-lp-ldel="${esc(cur)}">${esc(t('lpListDelete'))}</button>` : '';
   if(info.state==='none' || (info.state==='load' && !info.items.length)) return `<section class="lp-songs" aria-busy="true"><p class="hot-state">${esc(t('lpLoading'))}</p></section>`;
   if(info.state==='err' && !info.items.length) return `<section class="lp-songs"><p class="hot-state">${esc(info.msg||t('lpErr'))}<br><button class="btn" type="button" data-lp-retry>${esc(t('dirRetry'))}</button></p></section>`;
-  const items=lpSorted(info.items, cur), rows=!isPod || lpIsRows();
-  const body=!items.length ? `<p class="hot-state">${esc(t(cur.startsWith('my:') ? 'lpEmptyList' : 'hotEmpty'))}</p>` : rows ? `<ol class="ls-rows lp-rows${isPod ? '' : ' lp-forrows'}">${lpItemsHTML(items,0,L.shown)}</ol>` : `<div class="lp-grid">${lpItemsHTML(items,0,L.shown)}</div>`;          // (the songs of a chart, a play list of the discover tab or one of mine: two columns on a wide screen like "for you"; the episodes of a podcast chart stay in one)
+  const items=isPod ? lpSorted(info.items, cur) : info.items, rows=!isPod || lpIsRows(), plain=lpNoRank(cur);
+  const body=!items.length ? `<p class="hot-state">${esc(t(cur.startsWith('my:') ? 'lpEmptyList' : 'hotEmpty'))}</p>` : rows ? `<ol class="ls-rows lp-rows${isPod ? '' : ' lp-forrows'}">${lpItemsHTML(items,0,L.shown,plain)}</ol>` : `<div class="lp-grid">${lpItemsHTML(items,0,L.shown,plain)}</div>`;          // (the songs of a chart, a play list of the discover tab or one of mine: two columns on a wide screen like "for you"; the episodes of a podcast chart stay in one)
   return `<section class="lp-songs"><header class="lp-songs-h">${back}<h3>${esc(title)}</h3><span class="lp-acts">${isPod ? `<button class="btn dr-act" type="button" data-lp-focus="${esc(cur)}">${esc(t('focusBtn'))}</button>` : ''}${ops}<button class="btn dr-act primary" type="button" data-lp-all="${esc(cur)}">${ICON.play}<span>${esc(t('lpPlayAll'))}</span></button></span>`
     + `</header>` + body + lpEndHTML(items.length, L.shown) + `</section>`;
 }
@@ -11442,16 +11566,103 @@ function lpStyleCarouselStart(){
   },2800);
 }
 const LP_CLOCK='<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>';
+/* ---- the first tab with the catalogue (a service that has none keeps the older page): "继续" (the song that was playing, my songs, my lists), "今日为你" (radio cards: a language and a kind of music that the taste likes most; a tap
+   plays them), "因为你喜欢 / 你搜过" (songs like those of an artist the reader likes, the songs of one they searched for), "逛" (the language, the kind of music and the scene; this week's hot songs, new, rising, or the songs
+   that fit the choice, worked out here), then the artists, the lists of the editors and "为你推荐". */
+Object.assign(I18N.zh,{lpAskD:'选几个，推荐会更准。只记在这台设备上（登录后随账号同步）。', lpFocusS:'专注', lpFocusT:'专注模式', lpContinue:'继续', lpContPlay:'继续播放', lpRadioH:'今日为你', lpRadioHot:l=>l+'热门', lpBecauseLike:n=>'因为你喜欢 '+n, lpBecauseSearch:n=>'你搜过 '+n, lpBrowseH:'逛', lpFilter:'筛选', lpFlLang:'语言', lpFlSty:'风格', lpFlScn:'场景', lpFlAll:'全部', lpHotWeek:'本周热歌', lpNewSongs:'新歌', lpRising:'飙升', lpFilterTitle:'筛选', lpBrowseNone:'没有符合的歌', lpSty_pop:'流行', lpSty_rap:'说唱', lpSty_folk:'民谣', lpSty_rock:'摇滚', lpSty_guofeng:'国风', lpSty_dj:'电音', lpSty_acg:'动漫', lpSty_ins:'纯音乐', lpScn_chill:'放松', lpScn_focus:'专注', lpScn_sleep:'助眠', lpScn_workout:'运动', lpScn_commute:'通勤', lpScn_study:'学习'});
+Object.assign(I18N.en,{lpAskD:'Pick a few and the picks get better. Kept on this device (and with your account once you sign in).', lpFocusS:'Focus', lpFocusT:'Focus mode', lpContinue:'Continue', lpContPlay:'Play on', lpRadioH:'For you today', lpRadioHot:l=>l+' hits', lpBecauseLike:n=>'Because you like '+n, lpBecauseSearch:n=>'You searched '+n, lpBrowseH:'Browse', lpFilter:'Filter', lpFlLang:'Language', lpFlSty:'Style', lpFlScn:'Mood', lpFlAll:'All', lpHotWeek:'Hot this week', lpNewSongs:'New', lpRising:'Rising', lpFilterTitle:'Filter', lpBrowseNone:'No songs fit', lpSty_pop:'Pop', lpSty_rap:'Rap', lpSty_folk:'Folk', lpSty_rock:'Rock', lpSty_guofeng:'Guofeng', lpSty_dj:'Electronic', lpSty_acg:'Anime', lpSty_ins:'Instrumental', lpScn_chill:'Chill', lpScn_focus:'Focus', lpScn_sleep:'Sleep', lpScn_workout:'Workout', lpScn_commute:'Commute', lpScn_study:'Study'});
+const LP_STYLES=[['pop',['pop','zh-pop']],['rap',['hiphop','zh-rap']],['folk',['zh-folk','folk']],['rock',['rock','zh-rock']],['guofeng',['zh-guofeng']],['dj',['zh-dj','electronic','dance']],['acg',['acg']],['ins',['ins']]];
+const LP_SCN=['chill','focus','sleep','workout','commute','study'];
+const lpStyleOf=x=>{ const tg=x.tags||[]; for(const [id,ts] of LP_STYLES) if(tg.some(v=>ts.includes(v))) return id; return ''; };
+const lpFl=()=>state.lp.fl||(state.lp.fl={style:'', scene:''});
+const lpReg=items=>{ const L=state.lp, k=String(L.reg.size); L.reg.set(k,items); return k; };
+function lpMiniCard(x){ lpSeen.set(x.id,x); return `<button class="lp-mc ls-main" type="button" data-ls-go="${esc(x.id)}" data-ls-row="${esc(x.id)}"><span class="lp-mcv ls-cv">${lpSongCover(x)}</span><b>${esc(x.title)}</b><span>${esc(x.artist||x.from||'')}</span></button>`; }
+function lpSpread(items, per, n){ const out=[], c=new Map(); for(const x of items){ const k=x.artist||x.id; if((c.get(k)||0)>=per) continue; c.set(k,(c.get(k)||0)+1); out.push(x); if(out.length>=n) break; } return out; }
+function lpRadios(){                                                                                    // up to five cards: a language, or a language and a kind of music, that the taste likes most (or, with no taste, the reader's own language first); each is the songs of it in a good order
+  const L=state.lp, pool=lpSnapPool(); if(pool.length<30) return [];
+  const T=lpTaste(), key=[L.snapRev, T.n, lpRegionPref(), state.lang, todayKey()].join('|'); if(L.radioKey===key) return L.radios;
+  const now=Date.now(), no=new Set(lpNo().ids), recent=new Set(lpRecent().slice(0,40).map(x=>x.id)), cl=v=>Math.max(-3,Math.min(5,v)), by=new Map();
+  const add=(k,x,lang,sty)=>{ let e=by.get(k); if(!e){ e={k, lang, sty, items:[]}; by.set(k,e); } e.items.push(x); };
+  pool.forEach(x=>{ if(no.has(x.id) || !x.lang) return; add(x.lang+'|', x, x.lang, ''); const sg=lpStyleOf(x); if(sg) add(x.lang+'|'+sg, x, x.lang, sg); });
+  const prior=state.lang==='zh' ? {zh:.7, yue:.3, en:.4, ja:.2, ko:.2} : {en:.7, zh:.1, ja:.3, ko:.3, yue:0};
+  const cands=[...by.values()].filter(e=>e.items.length>=(e.sty ? 12 : 30)).map(e=>{
+    const ts=e.sty ? (LP_STYLES.find(v=>v[0]===e.sty)||[0,[]])[1] : [], sw=ts.reduce((m,v)=>Math.max(m,cl(lpDecay(T.g[v],now))),0);
+    return {...e, s:cl(lpDecay(T.l[e.lang],now))+.8*sw+(prior[e.lang]||0)+(e.sty ? .1 : 0)};
+  }).sort((a,b)=>b.s-a.s);
+  const out=[], perLang={};
+  for(const e of cands){ if(out.length>=5) break; if((perLang[e.lang]||0)>=2) continue; perLang[e.lang]=(perLang[e.lang]||0)+1;
+    const items=lpSpread(e.items.map(x=>({x, s:lpScore(x,T,now,recent)+x.heat/100})).sort((a,b)=>b.s-a.s).map(v=>v.x), 2, 60);
+    const ln=t('lpLang_'+e.lang); out.push({id:e.k, name:e.sty ? ln+' · '+t('lpSty_'+e.sty) : t('lpRadioHot',ln), items}); }
+  L.radioKey=key; L.radios=out; return out;
+}
+function lpRadiosHTML(){
+  const rs=lpRadios(); if(!rs.length) return '';
+  return `<div class="lp-secbar"><h3 class="lp-h">${esc(t('lpRadioH'))}</h3></div><div class="lp-hrow lp-radios">${rs.map((r,i)=>`<button class="lp-radio" type="button" data-lp-rc="${i}" style="--h:${Math.abs(hashStr(r.id))%360}"><span class="lp-rmo">${r.items.slice(0,4).map(x=>x.cover ? `<img src="${esc(x.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span></span>').join('')}</span><b>${esc(r.name)}</b><i aria-hidden="true">${ICON.play}</i></button>`).join('')}</div>`;
+}
+function lpBecause(){                                                                                   // [{title, items}]: songs like those of the artist the reader likes most, and the songs of the artist they searched for last
+  const pool=lpSnapPool(); if(!pool.length) return []; const T=lpTaste(), now=Date.now(), out=[], no=new Set(lpNo().ids);
+  const arts=Object.keys(T.a).map(k=>[k, lpDecay(T.a[k],now)]).filter(e=>e[1]>=1.5).sort((a,b)=>b[1]-a[1]);
+  for(const [name] of arts.slice(0,4)){ const seed=pool.find(x=>x.artist===name); if(!seed) continue; const items=lpSimilarRows(seed).filter(y=>y.artist!==name).slice(0,8); if(items.length>=4){ out.push({title:t('lpBecauseLike',cut(name,20)), items}); break; } }
+  for(const q of lpHist()){ const w=q.trim().toLowerCase(); if(w.length<2) continue; const items=pool.filter(x=>!no.has(x.id) && lpArtistNames(x.artist).includes(w)).sort((a,b)=>b.heat-a.heat).slice(0,8); if(items.length>=3){ out.push({title:t('lpBecauseSearch',cut(q,20)), items}); break; } }
+  return out;
+}
+function lpBecauseHTML(){ return lpBecause().map(b=>`<div class="lp-secbar"><h3 class="lp-h">${esc(b.title)}</h3></div><div class="lp-hrow" data-lp-reg="${lpReg(b.items)}">${b.items.map(lpMiniCard).join('')}</div>`).join(''); }
+function lpBrowse(){                                                                                    // {mode: 'rows', rows: [[title, items]]} (hot, new, rising of the language) or {mode: 'list', items} (a kind of music or a scene is chosen)
+  const L=state.lp, fl=lpFl(), pool=lpSnapPool(), no=new Set(lpNo().ids), sty=LP_STYLES.find(v=>v[0]===fl.style);
+  const ok=x=>!no.has(x.id) && (!L.lf || x.lang===L.lf) && (!sty || (x.tags||[]).some(v=>sty[1].includes(v))), byHeat=(a,b)=>b.heat-a.heat;
+  if(fl.scene){ const g=lpGroupItems(fl.scene,''); return {mode:'list', items:g.items.filter(x=>!no.has(x.id) && (!sty || (x.tags||[]).some(v=>sty[1].includes(v)))).slice(0,30), loading:g.state==='load' || g.state==='none'}; }
+  if(sty) return {mode:'list', items:pool.filter(ok).sort(byHeat).slice(0,30)};
+  const rows=[[t('lpHotWeek'), pool.filter(ok).sort(byHeat).slice(0,10)], [t('lpNewSongs'), pool.filter(x=>ok(x) && x.isNew).sort(byHeat).slice(0,10)], [t('lpRising'), pool.filter(x=>ok(x) && x.rising).sort(byHeat).slice(0,10)]].filter(r=>r[1].length>=4);
+  return {mode:'rows', rows};
+}
+function lpFilterRowsHTML(withLang){
+  const fl=lpFl(), chip=(k,v,label)=>`<button class="dr-chip" type="button" data-lp-fl="${k}:${v}" aria-pressed="${(fl[k]||'')===v}">${esc(label)}</button>`;
+  const row=(label,body)=>`<div class="lp-fl"><span class="lp-fll">${esc(label)}</span>${body}</div>`;
+  return (withLang ? row(t('lpFlLang'), lpLangHTML()) : '') + row(t('lpFlSty'), `<div class="dr-pickcols lp-flrow">${chip('style','',t('lpFlAll'))}${LP_STYLES.map(v=>chip('style',v[0],t('lpSty_'+v[0]))).join('')}</div>`)
+    + row(t('lpFlScn'), `<div class="dr-pickcols lp-flrow">${chip('scene','',t('lpFlAll'))}${LP_SCN.map(v=>chip('scene',v,t('lpScn_'+v))).join('')}</div>`);
+}
+function lpBrowseHTML(){
+  const L=state.lp, fl=lpFl(), narrow=matchMedia('(max-width:620px)').matches, n=(fl.style?1:0)+(fl.scene?1:0), b=lpBrowse();
+  const lang=`<div class="lp-fl"><span class="lp-fll">${esc(t('lpFlLang'))}</span>${lpLangHTML()}</div>`;
+  const head=`<div class="lp-secbar"><h3 class="lp-h">${esc(t('lpBrowseH'))}</h3>${narrow ? `<button class="btn dr-act lp-fopen" type="button" data-lp-fopen aria-pressed="${n>0}">${esc(t('lpFilter')+(n ? ' · '+n : ''))}</button>` : ''}</div>`;
+  const ctl=narrow ? lang : lpFilterRowsHTML(true);
+  let body;
+  if(b.mode==='list') body=b.items.length ? `<ol class="ls-rows lp-rows lp-browse" data-lp-reg="${lpReg(b.items)}">${lpItemsHTML(b.items,0,b.items.length,true)}</ol>` : `<p class="hot-state">${esc(b.loading ? t('lpLoading') : t('lpBrowseNone'))}</p>`;
+  else body=b.rows.length ? b.rows.map(([title,items])=>`<div class="lp-sub">${esc(title)}</div><div class="lp-hrow" data-lp-reg="${lpReg(items)}">${items.map(lpMiniCard).join('')}</div>`).join('') : `<p class="hot-state">${esc(t('lpBrowseNone'))}</p>`;
+  return head+ctl+body;
+}
+let lpFDlg=null;
+function lpFilterOpen(){
+  if(!lpFDlg){
+    lpFDlg=document.createElement('dialog'); lpFDlg.className='plp lpf'; lpFDlg.innerHTML=`<div class="plp-in"><div class="plp-top"><h2>${esc(t('lpFilterTitle'))}</h2><button class="plp-ic" type="button" data-lpf-x aria-label="${esc(t('lpCardsClose'))}"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="plp-body lpf-body"></div></div>`;
+    document.body.appendChild(lpFDlg);
+    lpFDlg.addEventListener('click',e=>{ if(e.target===lpFDlg || e.target.closest('[data-lpf-x]')){ lpFDlg.close(); return; } const b=e.target.closest('[data-lp-fl]'); if(b){ lpFlChoose(b.dataset.lpFl); } });
+  }
+  lpFDlg.querySelector('.lpf-body').innerHTML=lpFilterRowsHTML(false); if(!lpFDlg.open) lpFDlg.showModal();
+}
+function lpFlChoose(spec){
+  const [k,v]=spec.split(':'), fl=lpFl(); fl[k]= fl[k]===v ? '' : v;
+  if(k==='scene' && fl.scene) lpLoad(fl.scene);
+  if(lpFDlg && lpFDlg.open) lpFDlg.querySelector('.lpf-body').innerHTML=lpFilterRowsHTML(false);
+  lpPaint();
+}
 function lpRecHTML(all){                                                                             // the play lists in a row (it begins with my three squares: liked, recent, my lists, each with its number), then the songs for you as rows: thirty, more when the end is reached; an icon plays them, one brings another batch
   const d=all.find(g=>g.type==='music' && g.kind==='daily'), info=d ? lpGroupItems(d.id,'') : {state:'none', items:[]}, now=plPlaying() && pl.i>=0 ? pl.q[pl.i] : '', L=state.lp;
+  L.reg=new Map(); const wide=!!L.home && lpSnapPool().length>0;          // (with the catalogue: the new order; without it the page of before)
   const items=lpRecItems(all), again=`<button class="ibtn lp-refresh" type="button" data-lp-batch title="${esc(t('lpBatch'))}" aria-label="${esc(t('lpBatch'))}">${ICON.shuffle}</button>`;
   const playAll=`<button class="ibtn lp-playall" type="button" data-lp-radio title="${esc(t('lpRadioPlay'))}" aria-label="${esc(t('lpRadioPlay'))}">${ICON.play}</button>`, cardsB=`<button class="ibtn lp-cardsbtn" type="button" data-lp-cards title="${esc(t('lpCards'))}" aria-label="${esc(t('lpCards'))}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="7" width="14" height="13" rx="2"/><path d="M8 4h8"/></svg></button>`;
-  const songs=items.length || L.lf ? `<div class="lp-secbar"><h3 class="lp-h">${esc(t('lpForYou'))}</h3><span class="lp-secact">${playAll}${L.home ? cardsB : ''}${again}</span></div>${L.home ? lpLangHTML() : ''}${items.length ? '' : `<p class="hot-state">${esc(t('hotEmpty'))}</p>`}<ol class="ls-rows lp-rows lp-forrows">${lpItemsHTML(items,0,L.shown,true)}</ol>${lpEndHTML(items.length, L.shown)}`
+  const songs=items.length || L.lf ? `<div class="lp-secbar"><h3 class="lp-h">${esc(t('lpForYou'))}</h3><span class="lp-secact">${playAll}${L.home ? cardsB : ''}${again}</span></div>${L.home && !wide ? lpLangHTML() : ''}${items.length ? '' : `<p class="hot-state">${esc(t('hotEmpty'))}</p>`}<ol class="ls-rows lp-rows lp-forrows">${lpItemsHTML(items,0,L.shown,true)}</ol>${lpEndHTML(items.length, L.shown)}`
     : info.state==='err' ? `<p class="hot-state">${esc(info.msg||t('lpErr'))}<br><button class="btn" type="button" data-lp-retry>${esc(t('dirRetry'))}</button></p>` : `<p class="hot-state">${esc(t('lpLoading'))}</p>`;
   const sq=(id,icon,n)=>`<button class="lp-gc lp-my" type="button" data-lp-my="${id}"><span class="lp-gcv">${lpMyPoster(id,n)}</span><span class="lp-gct">${esc(lpMyTitle(id))}</span></button>`;
   const mine=sq('my:likes',ICON.heart,lpLikes().length)+sq('my:recent',LP_CLOCK,lpRecent().length)+sq('my:lists',ICON.list,lpLists().length);
   const lists=all.filter(g=>g.type==='music' && g.kind==='list' && !lpIsChart(g)).slice(0,20);
   const shelf=`<div class="lp-secbar"><h3 class="lp-h">${esc(t('lpShelf'))}</h3></div><div class="lp-shelf">${mine}${lists.map(lpGcCard).join('')}</div>`;
+  if(wide){
+    const rc=lpRecent(), cont=rc.length ? `<button class="lp-gc lp-cont" type="button" data-lp-cont><span class="lp-gcv lp-contv">${lpSongCover(rc[0])}<i aria-hidden="true">${ICON.play}</i></span><span class="lp-gct">${esc(t('lpContPlay'))} · ${esc(cut(rc[0].title,12))}</span></button>` : '';
+    const first=`<div class="lp-secbar"><h3 class="lp-h">${esc(t('lpContinue'))}</h3></div><div class="lp-shelf">${cont}${mine}</div>`;
+    const feat=lists.length ? `<div class="lp-secbar"><h3 class="lp-h">${esc(t('lpShelf'))}</h3></div><div class="lp-shelf">${lists.map(lpGcCard).join('')}</div>` : '';
+    return first+lpAskHTML()+lpRadiosHTML()+lpBecauseHTML()+lpBrowseHTML()+lpArtistsHTML()+lpFollowHTML()+feat+lpStyleCarouselHTML(all)+songs;
+  }
   return shelf+lpFollowHTML()+lpArtistsHTML()+lpStyleCarouselHTML(all)+lpAskHTML()+songs;
 }
 const LP_ASK=[['%zh','askLzh'],['%yue','askLyue'],['%en','askLen'],['%ja','askLja'],['%ko','askLko'],['pop','askPop'],['rock','askRock'],['hiphop','askHiphop'],['electronic','askElec'],['jazz','askJazz'],['classical','askClassic'],['folk','askFolk'],['@cn','askCn'],['@jp-kr','askJpKr'],['@west','askWest']];
@@ -11540,6 +11751,8 @@ function lpSearchGo(q, now){                                                    
   lpSrT=setTimeout(()=>pod ? lpPodSearchRun(w) : lpSearchRun(w), now ? 0 : 300);
 }
 const lpHttps=u=>typeof u==='string' && u.startsWith('https://') ? u : '';
+const lpSrSig=new Set();
+function lpSearchSignal(name){ const k=todayKey()+'|'+name; if(!name || lpSrSig.has(k)) return; lpSrSig.add(k); lpSignal({artist:name, tags:[], market:'', lang:''}, 1.5); }          // (an artist that was searched for, or whose page was opened: once a day each)
 async function lpSearchRun(w){
   const L=state.lp, api=listenApi(); if(!api) return;
   if(lpSrAbort) lpSrAbort.abort(); const ab=lpSrAbort=new AbortController();
@@ -11551,7 +11764,7 @@ async function lpSearchRun(w){
     if(L.sq.trim()!==w) return;
     const artist=d.artist && typeof d.artist.name==='string' && d.artist.name ? {name:cut(d.artist.name,40), cover:lpHttps(d.artist.cover)} : null;
     if(items.length<10) lpLocalMatch(w).forEach(x=>{ if(!items.some(y=>lpSongKey(y)===lpSongKey(x)) && items.length<10) items.push(x); });          // (what the catalogue has for the words is there when the service has less)
-    L.sres={state:'ok', items, partial:d.partial===true, q:w, artist};
+    L.sres={state:'ok', items, partial:d.partial===true, q:w, artist}; if(artist) lpSearchSignal(artist.name);
     if(artist){ if(!L.sart || L.sart.name!==artist.name) lpArtistLoad(artist.name); }
     else if(d.artist_pending===true && /^[^\s]{1,12}( [^\s]{1,12})?$/.test(w)) lpArtistLoad(w, true);          // (the service was still looking the artist up: the page of the artist is asked for once, quietly; there is a card only when the words are an artist)
   }catch(e){ if(e.name==='AbortError' || L.sq.trim()!==w) return; L.sres={state:'err', items:[], q:w}; }
@@ -11567,6 +11780,7 @@ async function lpArtistLoad(name, probe){                                       
     const songs=d.songs.slice(0,50).map(listenClean).filter(Boolean); songs.forEach(x=>{ x.sr=true; });
     const lists=(Array.isArray(d.lists) ? d.lists : []).slice(0,6).map(l=>({id:/^ne:pl:\d{1,14}$/.test(String(l && l.id || '')) ? l.id : '', name:cut(String(l && l.name || ''),40), cover:lpHttps(l && l.cover)})).filter(l=>l.id && l.name);
     if(probe){ if(!L.sres || L.sres.q!==name || !songs.length) return; const nm=cut(String(d.artist.name),40); L.sres.artist={name:nm, cover:lpHttps(d.artist.cover)}; name=nm; }
+    if(!probe && songs.length) lpSearchSignal(name);
     if(probe || (L.sart && L.sart.name===name)) L.sart={name, state:songs.length ? 'ok' : 'err', songs, lists, names:(d.artist && Array.isArray(d.artist.names) ? d.artist.names : []).slice(0,6).map(v=>cut(String(v),30))};
   }catch(e){ if(!probe && L.sart && L.sart.name===name) L.sart={name, state:'err', songs:[], lists:[], names:[]}; }
   if(L.search) lpSearchPaintRes();
@@ -11620,7 +11834,7 @@ function lpMusicHTML(all){
   const tabs=LP_TABS.map(k=>`<button class="lp-tab" type="button" role="tab" aria-selected="${k===L.tab}" data-lp-tab="${k}">${esc(t('lpTab_'+k))}</button>`).join('') ;
   if(L.v2 && L.search) return `<div class="lp lp-sp">${lpSearchHTML()}</div>`;
   const body=L.tab==='chart' ? lpChartHTML(all) : L.open ? (L.g==='my:lists' ? lpListsHTML() : lpSongsHTML(L.g, all)) : lpRecHTML(all);
-  const aud=lpAudOn(), audB=`<button class="ibtn lp-aud" type="button" data-lp-aud aria-pressed="${aud}" title="${esc(t(aud?'lpAudOn':'lpAudOff'))}" aria-label="${esc(t(aud?'lpAudOn':'lpAudOff'))}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${LP_IC.headphones}</svg></button>`;
+  const audB=`<button class="ibtn lp-aud" type="button" data-lp-focus-open title="${esc(t('lpFocusT'))}" aria-label="${esc(t('lpFocusT'))}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.3A8 8 0 0 1 9.7 4a8 8 0 1 0 10.3 10.3z"/><path d="M17.2 3.2v3.2M15.6 4.8h3.2"/></svg><span>${esc(t('lpFocusS'))}</span></button>`;          // (the focus mode: the quiet page with the sound under it)
   return `<div class="lp"><div class="lp-bar">${modes}<nav class="lp-tabs" role="tablist" aria-label="${esc(t('lsTitle'))}">${tabs}</nav>${audB}</div>${body}</div>`;
 }
 function lpHTML(){
@@ -11682,7 +11896,7 @@ function lpNext(){
   const L=state.lp, cur=lpSel(), items=lpShownItems(), from=L.shown; if(from>=items.length) return;
   L.shown=Math.min(items.length, from+LP_PAGE);
   const box=$('#lpRoot .lp-grid, #lpRoot .lp-rows'), end=$('#lpRoot .lp-end'); if(!box) return;
-  box.insertAdjacentHTML('beforeend', lpItemsHTML(items, from, L.shown, !lpCur() && !lpPodMode()));
+  box.insertAdjacentHTML('beforeend', lpItemsHTML(items, from, L.shown, (!lpCur() && !lpPodMode()) || lpNoRank(lpCur())));
   if(end){ end.outerHTML=lpEndHTML(items.length, L.shown); }
   listenMark(); lpWatch();
 }
@@ -11745,7 +11959,7 @@ async function lpPlayGroup(id){                                                 
   const L=state.lp;
   if(id!=='pod' && !id.startsWith('my:')) await lpLoad(id);
   let items=lpGroupItems(id, id==='pod' && id===L.g ? L.show : '').items;
-  if(id===lpSel()) items=lpSorted(items, id);                                                        // (the order on the screen)
+  if(id===lpSel() && (id==='pod' || lpTypeOf(id)==='podcast')) items=lpSorted(items, id);                                                        // (the order on the screen)
   const first=items.find(x=>x.mode==='stream' || x.mode==='embed'); if(first) listenGo(first.id, items);
 }
 /* ---- the menu of one song (its ⋯): play next, add to a play list (a second view of the same sheet), like, not this kind. It comes from below. */
@@ -11961,10 +12175,14 @@ function listenClick(e){
   if((b=q('[data-lp-cgb]'))){ const L=state.lp; L.cg=b.dataset.lpCgb; L.shown=LP_PAGE; lpPaint(); lpEnsure(); return true; }
   if((b=q('[data-lp-cr]'))){ const L=state.lp; L.cr=b.dataset.lpCr; L.cg=''; L.shown=LP_PAGE; LS.set('lpCR',L.cr); lpPaint(); lpEnsure(); return true; }
   if(q('[data-lp-back]')){ const L=state.lp; L.open=false; L.shown=LP_PAGE; lpPaint(); lpToTop(); return true; }
+  if((b=q('[data-lp-rc]'))){ const r=state.lp.radios && state.lp.radios[+b.dataset.lpRc]; if(r && r.items.length) listenGo(r.items[0].id, r.items); return true; }
+  if(q('[data-lp-cont]')){ const rc=lpRecent(); if(rc.length) listenGo(rc[0].id, rc); return true; }
+  if(q('[data-lp-fopen]')){ lpFilterOpen(); return true; }
+  if((b=q('[data-lp-fl]'))){ lpFlChoose(b.dataset.lpFl); return true; }
   if((b=q('[data-lp-lang]'))){ const L=state.lp; L.lf=b.dataset.lpLang; LS.set('lpLF',L.lf); L.batch=0; L.shown=LP_PAGE; lpRecReset(); lpPaint(); return true; }
   if((b=q('[data-lp-artist]'))){ const w=b.dataset.lpArtist, i=$('#q'); if(i) i.value=w; lpTopSearch(w); lpSearchGo(w,true); return true; }
   if((b=q('[data-lp-follow]'))){ const on=lpFollowToggle(b.dataset.lpFollow); b.textContent=t(on?'lpFollowed':'lpFollow'); b.setAttribute('aria-pressed',String(on)); return true; }
-  if(q('[data-lp-aud]')){ const on=!lpAudOn(); LS.set('lpAud',on); lpAudStop(); lpPaint(); toast(t(on?'lpAudOn':'lpAudOff')); return true; }
+  if(q('[data-lp-focus-open]')){ focusOpen(plCur() ? undefined : lpRecItems().filter(x=>!x.pod).slice(0,60), 'music'); return true; }
   if(q('[data-lp-cards]')){ lpCardsOpen(); return true; }
   if(q('[data-lp-batch]')){ state.lp.batch++; state.lp.shown=LP_PAGE; lpPaint(); return true; }
   if(q('[data-lp-radio]')){ const items=lpRecItems(); if(items.length) listenGo(items[0].id, items); return true; }
@@ -11979,7 +12197,7 @@ function listenClick(e){
   if(q('[data-lp-more]')){ state.lp.more=!state.lp.more; lpPaint(); return true; }
   if(q('[data-lp-next]')){ lpNext(); return true; }
   if(q('[data-lp-retry]')){ state.lp.err=''; state.lp.idxAt=0; const cur=lpSel(); if(cur && cur!=='pod') lpLoad(cur,true); lpIndex(); return true; }
-  if((b=q('[data-ls-go]'))){ if(state.lp.search && b.closest('.lp-srrows')) lpHistAdd(state.lp.sq.trim()); listenGo(b.dataset.lsGo, b.closest('#lsBlock') ? lsItems() : b.closest('.lp-follow') ? lpFollowItems() : lpShownItems()); return true; }
+  if((b=q('[data-ls-go]'))){ if(state.lp.search && b.closest('.lp-srrows')) lpHistAdd(state.lp.sq.trim()); listenGo(b.dataset.lsGo, b.closest('#lsBlock') ? lsItems() : b.closest('[data-lp-reg]') ? (state.lp.reg.get(b.closest('[data-lp-reg]').dataset.lpReg) || []) : b.closest('.lp-follow') ? lpFollowItems() : lpShownItems()); return true; }
   return false;
 }
 /* ---- what is behind a row (of a hot list, or a card of the directory that came from one) is shown here, not on another site: a video or a song plays in a window (the platform's own player,
@@ -12678,7 +12896,8 @@ function renderDir(){
   const typeOrder=['article','video',...DIR_TYPES.filter(k=>k!=='article' && k!=='video')];                  // (the articles and the videos come before the other types; "all" is the last row: it is the one that is visited least as a place to start from)
   glIndex();
   const watchOnly=()=>!counts.video && state.gl.idx ? `<a class="cat-btn" href="${PUBLIC_ROUTES.watch}" data-dlanding="watch" aria-current="${state.dLanding==='watch' || state.dLanding==='gallery'}"><span class="dot" style="background:var(--c-featured)"></span><span>${esc(publicLabel('watch'))}</span><span class="n">${state.gl.idx.total}</span></a>` : '';          // (the galleries are a tab of "what to watch"; without any video the row is there for them)
-  $('#cats').innerHTML = navRow(0,t('homeSide'),discover) + hotRow() + listenRow() + picksRow('books') + watchOnly() + typeOrder.filter(k=>counts[k] && k!=='book' && !(k==='audio' && listenOn)).map(k=>row(k,counts[k])).join('') + row('all',forType.length);          // article/video keep their type; the same sidebar row opens their recommendation section
+  const typeRows={}; typeOrder.filter(k=>counts[k] && k!=='book' && !(k==='audio' && listenOn)).forEach(k=>{ typeRows[k]=row(k,counts[k]); });
+  $('#cats').innerHTML = navRow(0,t('homeSide'),discover) + hotRow() + listenRow() + (typeRows.video||'') + watchOnly() + picksRow('books') + (typeRows.article||'') + Object.keys(typeRows).filter(k=>k!=='article' && k!=='video').map(k=>typeRows[k]).join('');          // for you, trending, listen, watch, reading (books), articles (the row that said "all" is gone: its pages are one step from "explore"); the other types, when there are any, last
   const shelves=d.shelves.filter(s=>s.kind!=='link' && s.n>0), openS=state.dirOpen.has('shelves');
   $('#dir').innerHTML = (openS?shelves:shelves.slice(0,DIR_SHELVES)).map(s=>`<button class="shelf-row" type="button" data-dshelf="${esc(s.id)}" aria-current="${s.id===state.dShelf}" title="${esc(s.name)}"><span>${esc(s.name)}</span><span class="n">${s.n}</span></button>`).join('')
     + (shelves.length>DIR_SHELVES ? `<button class="dir-more" type="button" data-fold="shelves" aria-expanded="${openS}">${esc(openS?t('dirLess'):t('dirMore',shelves.length-DIR_SHELVES))}</button>` : '');

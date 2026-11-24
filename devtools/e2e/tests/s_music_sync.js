@@ -13,13 +13,13 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   const errs = [];
   c.on(m => { if (m.method === 'Runtime.exceptionThrown') errs.push(JSON.stringify(m.params.exceptionDetails.exception && m.params.exceptionDetails.exception.description || m.params.exceptionDetails.text).slice(0, 300)); });
   await c.send('Network.enable'); await c.send('Network.setCacheDisabled', { cacheDisabled: true });
-  const J = expr => c.js(`(()=>{ const {state,LS,idb,loadAll,syncSnapshot,merge3,syncApply,lpLikes,lpLists,lpFollows,lpNo,lpTaste,lpAudOn}=window.__zt||{}; return eval(${JSON.stringify(expr)}); })()`);
+  const J = expr => c.js(`(()=>{ const {state,LS,idb,loadAll,syncSnapshot,merge3,syncApply,lpLikes,lpLists,lpFollows,lpNo,lpTaste,lpAudOn,plSet,pl}=window.__zt||{}; return eval(${JSON.stringify(expr)}); })()`);
   await c.goto('about:blank', 200); await c.clearSite('http://127.0.0.1:8820'); await c.goto(BASE, 1500);
   await J(`localStorage.setItem('archive.intro','1'); localStorage.setItem('archive.lang','"zh"')`); await c.goto(BASE, 2500);
   const song = (id, title, artist, at, extra) => ({ id, title, artist, cover: '', dur: 200, mode: 'stream', audio: '', need: true, url: '', lic: '', from: '', net: 'cn', preview: false, cands: [], pod: false, date: '', show: '', market: 'cn', tags: ['pop'], at, ...extra });
-  const KEYS = ['lpLikes', 'lpLists', 'lpFollow', 'lpNo', 'lpTaste', 'lpAud', 'lpLF'];
+  const KEYS = ['lpLikes', 'lpLists', 'lpFollow', 'lpNo', 'lpTaste', 'lpLF', 'plSet', 'plMode'];
   const setState = st => J(`(()=>{ ${JSON.stringify(KEYS)}.forEach(k=>localStorage.removeItem('archive.'+k)); const st=${JSON.stringify(st)}; for(const k in st) LS.set(k, st[k]); })()`);
-  const musicOf = m => Object.fromEntries(Object.entries(m).filter(([k]) => /^[yuanxt]:|^q:lp/.test(k)).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0));
+  const musicOf = m => Object.fromEntries(Object.entries(m).filter(([k]) => /^[yuanxt]:|^q:(lp|pl)/.test(k)).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0));
   const merge = (base, loc, rem) => J(`(async()=>{ const merged=merge3(${JSON.stringify(base)}, ${JSON.stringify(loc)}, ${JSON.stringify(rem)}); await syncApply(merged, ${JSON.stringify(loc)}); return merged; })()`);
   const view = () => J(`({likes:lpLikes().map(x=>x.id+':'+x.title).join('|'), lists:lpLists().map(l=>l.name+'='+l.songs.map(x=>x.title).join('+')).join('|'), fol:Object.keys(lpFollows()).sort().join(), no:lpNo(), taste:lpTaste(), aud:LS.get('lpAud',null), lf:LS.get('lpLF','')})`);
 
@@ -28,11 +28,11 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
     lpLikes: [song('ne:1', '晴天', '周杰伦', 3000, { lang: 'zh' }), song('ne:2', '七里香', '周杰伦', 2000), song('ne:3', 'Peach', 'Someone', 1000)],
     lpLists: [{ id: 'l1', name: '跑步', at: 5000, songs: [song('ne:10', '快歌一', '歌手甲', 0), song('ne:11', '快歌二', '歌手甲', 0)] }],
     lpFollow: { '周杰伦': { at: 4000 } }, lpNo: { ids: ['ne:99'], artists: { '某歌手': 2 } },
-    lpTaste: { v: 1, a: { '周杰伦': [4.5, 1790000000000] }, g: { pop: [2, 1790000000000] }, m: { cn: [3, 1790000000000] }, l: { zh: [2.5, 1790000000000] }, n: 12 }, lpAud: false, lpLF: 'ja' };
+    lpTaste: { v: 1, a: { '周杰伦': [4.5, 1790000000000] }, g: { pop: [2, 1790000000000] }, m: { cn: [3, 1790000000000] }, l: { zh: [2.5, 1790000000000] }, n: 12 }, lpLF: 'ja', plSet: { src: 'speed', data: false, lyr: true, q: 'low' }, plMode: 'shuffle' };
   await setState(stateA);
   const snapA = await J(`syncSnapshot()`);
   const ks = Object.keys(snapA);
-  ok('A: the map has the likes (y:), the list (u:), the artist followed (a:), what is not wanted (n: x:), the taste (t:) and the two preferences (q:)', ks.filter(k => k.startsWith('y:')).length === 3 && ks.includes('u:l1') && ks.includes('a:周杰伦') && ks.includes('n:ne:99') && ks.includes('x:某歌手') && ks.some(k => k.startsWith('t:a|')) && ks.includes('t:n') && ks.includes('q:lpAud') && ks.includes('q:lpLF'), ks.filter(k => /^[yuanxtq]:/.test(k)));
+  ok('A: the map has the likes (y:), the list (u:), the artist followed (a:), what is not wanted (n: x:), the taste (t:) and the two preferences (q:)', ks.filter(k => k.startsWith('y:')).length === 3 && ks.includes('u:l1') && ks.includes('a:周杰伦') && ks.includes('n:ne:99') && ks.includes('x:某歌手') && ks.some(k => k.startsWith('t:a|')) && ks.includes('t:n') && ks.includes('q:lpLF') && ks.includes('q:plSet') && ks.includes('q:plMode'), ks.filter(k => /^[yuanxtq]:/.test(k)));
   ok('A: and only those keys of the music are new (none of the other prefixes was touched: the shelf is empty)', ks.every(k => /^[yuanxt]:|^q:/.test(k)), ks.filter(k => !/^[yuanxt]:|^q:/.test(k)));
 
   // -------------------------------------------------------------- a new device (B) joins: nothing here, all there
@@ -43,7 +43,9 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   ok('B: the liked songs came, the newest first', b1.likes === 'ne:1:晴天|ne:2:七里香|ne:3:Peach', b1.likes);
   ok('B: the play list came with its songs; the artist followed; what is not wanted', b1.lists === '跑步=快歌一+快歌二' && b1.fol === '周杰伦' && b1.no.ids.join() === 'ne:99' && b1.no.artists['某歌手'] === 2, b1);
   ok('B: the taste table came (artist, kind, part of the world, language, how many things were done)', b1.taste.a['周杰伦'] && b1.taste.a['周杰伦'][0] === 4.5 && b1.taste.g.pop && b1.taste.m.cn && b1.taste.l.zh && b1.taste.n === 12, b1.taste);
-  ok('B: "listen on hover" is off and the language chip is Japanese, as on A', b1.aud === false && b1.lf === 'ja', [b1.aud, b1.lf]);
+  ok('B: the language chip is Japanese, as on A', b1.lf === 'ja', [b1.lf]);
+  const pset = await J(`({set:JSON.stringify(plSet), mode:pl.mode})`);
+  ok('B: the player\'s settings (which sounds, spare the data, the words, the quality) and the play mode came, and the player uses them', JSON.parse(pset.set).src === 'speed' && JSON.parse(pset.set).data === false && JSON.parse(pset.set).q === 'low' && pset.mode === 'shuffle', pset);
   const snapB1 = await J(`syncSnapshot()`);
   ok('B: the map of what is here now is what was merged (the second sync changes nothing: no ping-pong)', JSON.stringify(musicOf(snapB1)) === JSON.stringify(musicOf(merged1)), [Object.keys(musicOf(snapB1)).length, Object.keys(musicOf(merged1)).length]);
 

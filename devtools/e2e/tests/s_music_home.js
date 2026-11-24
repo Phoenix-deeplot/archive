@@ -72,6 +72,11 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   ok('typing two letters or more shows what the catalogue has for them at once (before the service answers), as rows', await waitFor(`document.querySelectorAll('#lpSrRes .ls-row').length>=3 && [...document.querySelectorAll('#lpSrRes .ls-row .ls-m')].every(m=>/Zh Artist 3/.test(m.textContent))`, 3000));
   await J(`document.querySelector('#lpRoot [data-lp-sback]').click()`); await sleep(400);
 
+  // ------------------------------------------------ an artist that is searched for tells the taste
+  await J(`(()=>{ const i=document.querySelector('#q'); i.focus(); i.value='测试歌手'; i.dispatchEvent(new Event('input',{bubbles:true})); })()`);
+  ok('an artist that is searched for (the service knows her) counts for the taste: the artist is in the table with a weight', await waitFor(`(()=>{ const t=LS.get('lpTaste',{}); return !!(t.a && t.a['测试歌手'] && t.a['测试歌手'][0]>=1.4); })()`, 6000), await J(`JSON.stringify(LS.get('lpTaste',{}).a||{})`));
+  await J(`document.querySelector('#lpRoot [data-lp-sback]').click()`); await sleep(400);
+
   // ------------------------------------------------ the followed artists
   await J(`localStorage.setItem('archive.lpFollow', JSON.stringify({'Zh Artist 3':{at:1}}))`);
   await J(`state.lp.snapRev++; document.querySelector('#lpRoot [data-lp-tab="chart"]').click()`); await sleep(400);

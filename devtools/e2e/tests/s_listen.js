@@ -84,7 +84,7 @@ const withPods = (on = true) => {
   ok('there is no line under the chips that says where the songs come from', !(await J(`!!document.querySelector('#lsBlock .ls-sub')`)));
   ok('the service was asked for the index and for one list, nothing more', JSON.stringify(await get('/__listen_log')) === JSON.stringify(['', 'daily']), await get('/__listen_log'));
   const sideTxt = await J(`[...document.querySelectorAll('#cats .cat-btn')].map(b=>b.textContent.trim().replace(/\\d+$/,''))`);
-  ok('the sidebar has 今日听什么 where "音频" was; "音频" is gone; the articles and the videos come before the types that are visited less, and "全部" is the last row', sideTxt.slice(0, 6).join('|') === '发现|热榜|今日听什么|精选图书|精选文章|看什么' && sideTxt[sideTxt.length - 1] === '全部' && !sideTxt.includes('音频'), sideTxt);
+  ok('the sidebar: 为你推荐, 热榜, 听什么 (where "音频" was), 看什么, 精选读物, 精选文章; "音频" and "全部" are gone', sideTxt.slice(0, 6).join('|') === '为你推荐|热榜|听什么|看什么|精选读物|精选文章' && !sideTxt.includes('全部') && !sideTxt.includes('音频'), sideTxt);
   await J(`[...document.querySelectorAll('#lsBlock .ls-chips .dr-chip')].find(b=>b.textContent==='热门播客').click()`); await sleep(900);
   ok('a podcast chart in the small block: episodes of shows (the show as the "artist"), six of them', (await J(`document.querySelectorAll('#lsBlock .ls-row').length`)) === 6 && /Show 0/.test(await J(`document.querySelector('#lsBlock .ls-row .ls-m').textContent`)), await J(`document.querySelector('#lsBlock .ls-row .ls-m').textContent`));
   await J(`[...document.querySelectorAll('#lsBlock .ls-chips .dr-chip')].find(b=>b.textContent==='华语热歌').click()`); await sleep(900);

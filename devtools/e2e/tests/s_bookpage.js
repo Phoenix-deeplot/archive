@@ -62,7 +62,7 @@ const addBooks = () => {
   await J(`state.dPickT=new Set(['nothing-here']); state.dTabs='topic'; state.dTab=''; render()`);           // (a choice of the other pages must not reach this one)
   await toPage();
   const h0 = await head();
-  ok('the page is "精选图书" and nothing under it (no explaining line, no line "updated ...")', h0.title === '精选图书' && h0.sub === '', h0);
+  ok('the page is "精选读物" and nothing under it (no explaining line, no line "updated ...")', h0.title === '精选读物' && h0.sub === '', h0);
   ok('there is no "已更新" line and no button for it, on this page and on the others', await J(`!document.querySelector('#updNote') && !document.querySelector('[data-dirrefresh]') && !/已更新/.test(document.querySelector('.view-head').textContent)`));
   ok('the row under the strip is the genres only: no 栏目 / 平台 switch, no dropdown of programs, and the row slides sideways (it does not wrap)', await J(`(()=>{ const t=document.querySelector('#dTabs'); return document.querySelector('#dirBar').offsetParent!==null && document.querySelector('#dTabsMode').offsetParent===null && !document.querySelector('#dPickBtn') && getComputedStyle(t).flexWrap==='nowrap' && getComputedStyle(t).overflowX==='auto'; })()`));
   ok('no list of tags in the side (the shelf list is still there)', await J(`getComputedStyle(document.querySelector('#tagbox')).display==='none' && !/标签/.test(document.querySelector('.side-scroll').innerText) && !!document.querySelector('#dir .shelf-row')`));
@@ -89,7 +89,7 @@ const addBooks = () => {
   ok('the numbers beside the sidebar\'s types do not change inside a list', await J(`(()=>{ const n=[...document.querySelectorAll('#cats .cat-btn')].find(b=>b.dataset.dtype==='all'); return !!n && +n.querySelector('.n').textContent>=6; })()`));
   await c.shot(P.SHOTS + '/bookpage_list.png');
   await J(`document.querySelector('.bkp-back').click()`); await sleep(500);
-  ok('the way back leads to all the books', (await titles()).length === 6 && (await head()).title === '精选图书');
+  ok('the way back leads to all the books', (await titles()).length === 6 && (await head()).title === '精选读物');
 
   // ------------------------------------------------ the genres
   ok('a row of genres, only those that have a book, "全部" first and chosen', (await tabs()) === '全部*|小说|哲学|技术|杂志', await tabs());
@@ -122,7 +122,7 @@ const addBooks = () => {
   const inBook = await J(`({reader:!document.querySelector('#reader').hidden, title:document.querySelector('#readerTitle').textContent})`);
   await J(`document.querySelector('#readerBack').click()`); await sleep(800);
   const out = await J(`({reader:!document.querySelector('#reader').hidden, dlg:document.querySelector('#bookDlg').open, anyDlg:!!document.querySelector('dialog[open]'), title:document.querySelector('#viewTitle').textContent, cards:document.querySelectorAll('#grid .card').length})`);
-  ok('leaving the book: it just closes, no window comes up, and the page of the books is there', inBook.reader && /The Tale/.test(inBook.title) && !out.reader && !out.dlg && !out.anyDlg && out.title === '精选图书' && out.cards === 6, [inBook, out]);
+  ok('leaving the book: it just closes, no window comes up, and the page of the books is there', inBook.reader && /The Tale/.test(inBook.title) && !out.reader && !out.dlg && !out.anyDlg && out.title === '精选读物' && out.cards === 6, [inBook, out]);
   await J(`${card('The Tale')}.querySelector('.bk-go').click()`); await sleep(2500);
   await c.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await c.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(700);
   ok('Esc leaves it the same way', await J(`document.querySelector('#reader').hidden && !document.querySelector('dialog[open]')`));
@@ -131,7 +131,7 @@ const addBooks = () => {
   ok('the back button of the browser leaves it the same way: the reader closes and no window comes up', await J(`document.querySelector('#reader').hidden && !document.querySelector('dialog[open]')`));
 
   // ------------------------------------------------ the other pages: a picked book has no badge there either
-  await J(`document.querySelector('#cats [data-dtype="all"]').click()`); await sleep(800);
+  await J(`(()=>{ const b=document.createElement('button'); b.dataset.dtype='all'; document.body.appendChild(b); b.click(); b.remove(); })()`); await sleep(800);
   await J(`state.dShelf='books'; state.dLimit=200; render()`); await sleep(600);                      // (the books among everything: the shelf of the books chosen, as the other book tests do)
   const all = await J(`(()=>{ const c=[...document.querySelectorAll('#grid .card')].find(c=>c.querySelector('.card-title a')&&c.querySelector('.card-title a').textContent==='The Tale'); return c ? {badges:!!c.querySelector('.why, .ftype, .lic, .chips, .tag, .shelf-link, .mono-sm'), all:c.textContent.replace(/\\s+/g,' ')} : null; })()`);
   ok('in the list of everything a picked book has no "站长推荐", no "书籍", no licence either; the filter bar is there again', all && !all.badges && !/站长推荐|书籍|公有领域/.test(all.all) && await J(`document.querySelector('#dirBar').offsetParent!==null`), all);
