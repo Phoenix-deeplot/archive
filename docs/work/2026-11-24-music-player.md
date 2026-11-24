@@ -21,3 +21,4 @@
 - 去掉：闲置自动收起、点背景收起。双击封面切换没有做（效果没有把握，用户说效果不好就不要）。
 - 测试：新增 `s_music_player.js`（29 项，连跑 5 次稳定）；`s_music_core`、`s_music_lyrics`、`s_music_whole`、`s_music_reco`、`s_player`、`s_audiobook`、`real_music_smoke` 跟着改；失败的行和 master 一样（s_player 1）。
 - 合并说明：这个分支里还有旧的悬停试听和耳机按钮，和 `claude/music-home` 的改动在同一处，合并时以 music-home 为准；合并前补使用指南、README 里的播放条说明。
+- **已合并**（2026-11-24 夜，在 `claude/music-home` 之后快进进 master）：冲突只有两处（宽底栏的专注按钮：新图标 + 保留列表键；两边新增的词都留）；完整测试的失败行和 master 基线相同。分支和 worktree 已删。记录见 `2026-11-24-music-home-and-charts.md` 的“合并记录”。

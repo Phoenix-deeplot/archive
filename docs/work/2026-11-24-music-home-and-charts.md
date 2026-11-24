@@ -253,6 +253,8 @@
 
 ## 5. 合并记录
 
-- 合并顺序：
-- 合并后的测试结果：
-- 删除的分支和 worktree：
+- 合并顺序（2026-11-24 夜，用户说“合并”）：① shelf-directory `claude/music-charts` 快进合并（master 在它的分支上没动过，12 个文件、+1529 行）；② 页面 `claude/music-home`（先把 master 并进分支，再快进）；③ 页面 `claude/music-player`（先并 music-home 的内容、解两处冲突：宽底栏的专注按钮用新图标并保留播放器一边的列表键、两边的词都留；再并 master，再快进）。没有推送、没有部署、没有打标签。
+- 合并前补的：README 一节（听什么：推荐页、目录快照、播放器、专注模式、同步）、使用指南各条、更新说明（中英）、隐私页（音乐服务看到什么、同步多了哪些）、shelf-directory README 的目录快照一节；`seo.py` 里三个栏目的静态页名字跟侧栏一致（为你推荐、听什么、精选读物）。
+- 合并后的测试结果：页面完整测试（64 项）和同一天的 master 基线比，失败的行相同（s_dir 3 + 崩、s_first 没有结果、s_shell 崩、s_hotpage 崩在 `#tagbox`、s_bookpage 1、s_listen 1、s_player 1、s_music_list 2 + 崩……），只多出：`s_sidefold`、`s_more`、`s_search_scope`、`s_read`、`s_sections`、`s_rich`、`s_shell`、`s_first` 里用了旧栏目名或点了已去掉的“全部”行，已改成用新名字和发现页上的“浏览全部”按钮；`s_music_search` 在播放器分支的完整测试里有一次失败（排在 audius 的声音上），单独连跑两次都过，是负载下的偶发。新增 `s_music_home`（20）、`s_music_rec`（25）、`s_music_sync`（16）、`s_music_mobile`（18）、`s_music_player`（29）全过。shelf-directory 全部 45 个测试模块：失败 17 + 出错 11，和 master 完全相同的 28 项，新增的 43 个音乐测试全过。`s_seo_sections` 在 master 上就有 12 行失败（不是这次引入的）。
+- 删除的分支和 worktree：`claude/music-home`、`claude/music-player`（页面）、`claude/music-charts`（shelf-directory）及它们的 worktree `E:\Ztree\wt\claude-music-home`、`claude-music-player`、`claude-music-charts-sd`，还有测试用的 `base-master`、`base-sd`。
+- **还要用户做的**：在 Vercel 环境变量和 GitHub Secret 里设同一个 `LISTEN_BUILD_TOKEN`（没设时目录快照的定时任务什么都不做，页面照旧按榜单逐个读）；部署一个预览确认线上能读到各来源（Deezer、抖音榜在 Vercel 上读不到）；真手机上看滑动、卡片、播放条和全屏播放页。
