@@ -6434,6 +6434,7 @@ const bkKinds = () => { const k=['books']; if(bookLists().length) k.push('lists'
 function bkTab(){
   if(state.dGenre==='audio') return 'audio';
   const k=bkKinds(); if(k.length<2) return 'books';
+  if(state.dBk==='lists' && tokens().length && !state.dList) return 'books';                         // (a search finds books: the lists have nothing to search in)
   return state.dBk==='books' || (state.dBk==='lists' && k.includes('lists')) ? state.dBk : '';
 }
 const bkListCard=(l,bm,full)=>{

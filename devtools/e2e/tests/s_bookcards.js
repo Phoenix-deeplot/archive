@@ -9,7 +9,7 @@ let pass = 0, fail = 0;
 const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name); } else { fail++; console.log('FAIL', name, extra === undefined ? '' : JSON.stringify(extra).slice(0, 800)); } };
 
 const CH = { s: '127.0.0.1:8850', p: 'Tale/', n: ['Chapter 1', 'Chapter 2', 'Chapter 3'] };
-const book = (id, title, extra) => ({ id, title, summary: '这是《' + title + '》的简介：一本用来试卡片的书，它的介绍要写得长一点，才看得出三行摘要在哪里被截断，所以这里多写几句话，再多写几句，直到足够长为止。', url: SITE + '/wiki/' + id, image: '', date: '', type: 'book', lang: 'en', tags: ['小说', '在线书籍'], shelf: 'books', author: 'A. Writer', license: 'public-domain', ...extra });
+const book = (id, title, extra) => ({ id, title, summary: '这是《' + title + '》的简介：一本用来试卡片的书，它的介绍要写得长一点，才看得出三行摘要在哪里被截断，所以这里多写几句话，再多写几句，直到足够长为止。', url: SITE + '/wiki/' + id, image: '', date: '', type: 'book', lang: 'en', tags: ['小说', '在线书籍'], shelf: 'books', author: 'A. Writer', license: 'public-domain', readable: true, ...extra });          // (the picked books page shows only what can be read here)
 const BOOKS = [
   book('tale0001', 'The Tale', { url: SITE + '/wiki/Tale', bid: 'tale', ch: CH }),
   book('onepage01', 'One Page Book', { url: SITE + '/a/2', tags: ['随笔', '在线书籍'], bid: 'page' }),

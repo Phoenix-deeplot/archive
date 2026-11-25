@@ -98,6 +98,11 @@ const addBooks = () => {
   await J(`document.querySelector('.bkp-back').click()`); await sleep(500);
   ok('the way back leads to 全部: all the books, the heading of the page', (await titles()).length === 6 && (await head()).title === '精选读物' && /^全部\*/.test(await bktabs()) && (await lists()).length === 4);
 
+  await goTab('lists');
+  await J(`state.q='tale'; render()`); await sleep(500);
+  ok('a search typed while the lists are shown finds books: the tab turns to 书籍 and the books that match are there (the lists have nothing to search in)', /^全部\|书籍\*/.test(await bktabs()) && (await titles()).join('|') === 'The Tale', [await bktabs(), await titles()]);
+  await J(`state.q=''; render()`); await sleep(300);
+
   // ------------------------------------------------ the genres (the tab 书籍)
   await goTab('books');
   ok('书籍: no lists above the books; a row of genres, only those that have a book, "全部" first and chosen', (await tabs()) === '全部*|小说|哲学|技术|杂志' && (await lists()).length === 0 && !(await J(`document.querySelector('.bkp-aud')`)), [await tabs(), await lists()]);

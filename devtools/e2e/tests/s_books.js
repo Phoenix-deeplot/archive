@@ -11,7 +11,7 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
 let base = 0;
 const log = async () => (await (await fetch(SITE + '/__log')).json()).slice(base);
 
-const book = (id, title, extra) => ({ id, title, summary: title + '：一本made-up的书，用来试页面。', url: SITE + '/wiki/' + id, image: '', date: '', type: 'book', lang: 'en', tags: ['小说', '在线书籍'], shelf: 'books', author: 'A. Writer', license: 'public-domain', ...extra });
+const book = (id, title, extra) => ({ id, title, summary: title + '：一本made-up的书，用来试页面。', url: SITE + '/wiki/' + id, image: '', date: '', type: 'book', lang: 'en', tags: ['小说', '在线书籍'], shelf: 'books', author: 'A. Writer', license: 'public-domain', readable: true, ...extra });          // (the picked books page shows only what can be read here)
 const BOOKS = [
   book('tale0001', 'The Tale', { url: SITE + '/wiki/Tale', ch: { s: '127.0.0.1:8850', p: 'Tale/', n: ['Chapter 1', 'Chapter 2', 'Chapter 3'] } }),
   book('onepage01', 'One Page Book', { url: SITE + '/a/2', tags: ['随笔', '在线书籍'] }),                                   // (no chapters, but its page can be read)
