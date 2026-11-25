@@ -88,6 +88,8 @@
 
 ## 5. 合并记录
 
-- 合并顺序：
-- 合并后的测试结果：
-- 删除的分支和 worktree：
+- 合并顺序（2026-11-25，用户说“合并”）：① shelf-directory `claude/music-trim` 快进合并（它的 master 没动过）；② 页面 `claude/music-simplify`（先补文档，再把 master 并进分支，再快进）。没有推送、没有部署、没有打标签。
+- 合并前补的：README（推荐页、点开歌单、榜单页、测试数）、使用指南“听什么”一条、更新说明（把上次合并时写的“推荐页重做”那一条改成现在的样子，中英）、隐私页（本机多存“上次放歌的歌单”）、shelf-directory README B4c（榜单目录现在提供什么、每个平台的名额、中转探测）。
+- 合并后的测试结果：shelf-directory 全部测试模块：1202 项，失败 17 + 出错 11，和合并前 master 的 28 项完全相同；页面浏览器测试（39 项，含全部音乐测试和快速回归）：失败的行和合并前的基线相同（s_dir 4、s_mobile 3、s_music_list 3、s_text 2、s_bookpage、s_dirkeep、s_first、s_hotpage、s_lang、s_listen、s_player、s_readerui、s_shell 各 1、s_seo_sections 12），没有新增；音乐测试全过：`s_music_rec`（38）、`s_music_home`（19）、`s_music_mobile`（18）、`s_music_sync`、`s_music_player`、`s_music_core`、`s_music_search`、`s_music_reco`、`s_music_data`、`s_music_lyrics`、`s_music_whole`、`s_artist`、`s_focus`、`s_view_titles`、`s_chartcols`、`s_music_modes`、`s_music_failover`、`s_sidefold`、`s_phonebar`、`s_audiobook`、`s_player2`。
+- 删除的分支和 worktree：`claude/music-simplify`、`claude/music-trim` 和它们的 worktree `E:\Ztree\wt\claude-music-simplify`、`claude-music-trim-sd`。
+- **要用户做的**：部署（页面和 shelf-directory 都要部署，榜单目录的新规则才在线上生效）；之前说的 `LISTEN_BUILD_TOKEN`（Vercel 环境变量 + GitHub Secret，同一个值）还没设的话快照不会建；部署后看线上：热门精选里的网易云歌单有没有（Vercel 能不能读 30 个当日歌单）；真手机上看滑动、两栏、全部歌单面板；中转要不要继续，跑 `devtools/relay_probe.py`。
