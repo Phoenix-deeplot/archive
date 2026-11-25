@@ -1,6 +1,5 @@
-// e2e: the first tab of the music side with the catalogue (docs/work/2026-11-24-music-home-and-charts.md, M4): "继续" (the song that was playing, my songs, my lists), "今日为你" (radio cards that play), "因为你喜欢 /
-// 你搜过" (rows of songs), "逛" (the language, the kind of music and the scene; hot / new / rising of the language, or the songs that fit), then the artists, the lists of the editors and "为你推荐"; on a phone the kind of
-// music and the scene are in a sheet from below; a service with no catalogue keeps the page of before. (demo app :8820, fake services :8840 and :8843; headless Edge)
+// e2e: the first tab of the music side with the catalogue (docs/work/2026-11-24-music-home-and-charts.md, M4; docs/work/2026-11-25-music-simplify.md): "继续" (the song that was playing, my songs, my lists), "精选歌单" (ONE list of
+// picked play lists: the languages, the kinds of music and the scenes mixed, then the lists of the day; folded), "热门歌手" and "为你推荐"; a service with no catalogue keeps the page of before. (demo app :8820, fake services :8840 and :8843; headless Edge)
 const { connect, sleep } = require('../cdp');
 const BASE = 'http://127.0.0.1:8820/', SVC = 'http://127.0.0.1:8840';
 let pass = 0, fail = 0;
@@ -33,7 +32,7 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   // ------------------------------------------------ the order of the page
   await fresh();
   const h0 = await heads();
-  ok('the order: 继续, 精选歌单, 热门歌手, 逛, 为你推荐 (the radio cards and the "because you like" rows are gone: the songs for you say it)', h0.join('|') === '继续|精选歌单|热门歌手|逛|为你推荐', h0);
+  ok('the order: 继续, 精选歌单, 热门歌手, 为你推荐 (no radio cards, no "because you like" rows, no browse block: the picked lists are the way in)', h0.join('|') === '继续|精选歌单|热门歌手|为你推荐', h0);
   const cont = await J(`[...document.querySelectorAll('#lpRoot .lp-shelf')][0].textContent.replace(/\\s+/g,'')`);
   ok('"继续" has my three squares (liked, recent, lists) and no card for a song that was playing (none was)', /我喜欢的/.test(cont) && /最近播放/.test(cont) && /我的歌单/.test(cont) && !/继续播放/.test(cont), cont);
 
@@ -49,26 +48,22 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   ok('a tap on it plays that song again', await waitFor(`pl.q[pl.i]==='tmp:ls:'+LS.get('lpRecent',[])[0].id || pl.q[pl.i]==='${first}'`, 8000), [await J(`pl.q[pl.i]`), first]);
   await J(`plAudio.pause()`);
 
-  // ------------------------------------------------ browsing
-  const sub = await J(`[...document.querySelectorAll('#lpRoot .lp-sub')].map(e=>e.textContent)`);
-  ok('"逛" without a choice: this week\'s hot songs, new and rising, each a row of cards that slides sideways', sub.join('|') === '本周热歌|新歌|飙升' && await J(`[...document.querySelectorAll('#lpRoot .lp-hrow')].every(r=>getComputedStyle(r).overflowX==='auto')`), sub);
-  const rows3 = await J(`['language','style','scene'].map((k,i)=>0)`);
-  ok('three rows of choices: language, kind of music, scene (all of them on a wide screen)', await J(`document.querySelectorAll('#lpRoot .lp-fl').length===3 && [...document.querySelectorAll('#lpRoot .lp-fll')].map(e=>e.textContent).join()==='语言,风格,场景'`));
-  await J(`document.querySelector('#lpRoot [data-lp-lang="ja"]').click()`); await sleep(400);
-  const sub2 = await J(`[...document.querySelectorAll('#lpRoot .lp-sub')].map(e=>e.textContent)`);
-  ok('"日语": the rows are of Japanese songs only (a row with fewer than four songs is left out)', sub2.join('|') === '本周热歌' && await J(`[...document.querySelectorAll('#lpRoot .lp-hrow .lp-mc')].every(b=>{ const x=lpSeen.get(b.dataset.lsGo); return x && x.lang==='ja'; })`), sub2);
-  await J(`document.querySelector('#lpRoot [data-lp-lang=""]').click()`); await sleep(300);
-  await J(`document.querySelector('#lpRoot [data-lp-fl="style:rap"]').click()`); await sleep(400);
-  const lst = await J(`({n:document.querySelectorAll('#lpRoot .lp-browse .ls-row').length, subs:document.querySelectorAll('#lpRoot .lp-sub').length, on:document.querySelector('#lpRoot [data-lp-fl="style:rap"]').getAttribute('aria-pressed'), ok:[...document.querySelectorAll('#lpRoot .lp-browse .ls-row')].every(r=>{ const x=lpSeen.get(r.dataset.lsRow); return x && (x.tags||[]).some(v=>v==='zh-rap'||v==='hiphop'); })})`);
-  ok('"说唱": the rows of cards become a list of the songs that fit (rap only), the chip is the pressed one', lst.n >= 10 && lst.n <= 30 && lst.subs === 0 && lst.on === 'true' && lst.ok, lst);
-  await J(`document.querySelector('#lpRoot .lp-browse .ls-row .ls-main').click()`);
-  ok('a click on one plays it and the list that fits is the list of the bar', await waitFor(`pl.q.length===${lst.n} && pl.loaded`, 8000), [await J(`pl.q.length`), lst.n]);
+  // ------------------------------------------------ the picked lists: ONE grid
+  const pk = await J(`[...document.querySelectorAll('#lpRoot .lp-picks .lp-gc')].map(b=>b.dataset.lpMy||b.dataset.lpG)`);
+  ok('the picked lists are one grid: the languages (华语 first), the kinds of music and the scenes mixed, so that the first ones are of each kind', pk.length >= 9 && pk[0] === 'sel:zh' && pk.slice(0, 6).some(x => /^zh-/.test(x)) && pk.slice(0, 6).some(x => ['chill', 'workout', 'commute', 'study'].includes(x)), pk);
+  ok('there is no row of choices, no sheet and no "筛选" button any more', await J(`!document.querySelector('#lpRoot .lp-fl') && !document.querySelector('#lpRoot [data-lp-fopen]') && !document.querySelector('#lpRoot [data-lp-fl]') && !document.querySelector('dialog.lpf')`));
+  ok('on a wide screen the grid wraps (it does not slide sideways) and shows at most twelve', await J(`(()=>{ const g=document.querySelector('#lpRoot .lp-picks'); return getComputedStyle(g).display==='grid' && g.scrollWidth<=g.clientWidth+1 && g.children.length<=12; })()`));
+  await J(`document.querySelector('#lpRoot [data-lp-my="sel:ja"]').click()`); await sleep(500);
+  const ja = await J(`({title:document.querySelector('#lpRoot .lp-songs-h h3').textContent, back:!!document.querySelector('#lpRoot [data-lp-back]'), all:!!document.querySelector('#lpRoot [data-lp-all]'), n:document.querySelectorAll('#lpRoot .lp-rows .ls-row').length, places:document.querySelectorAll('#lpRoot .lp-rows .ls-n').length, langs:[...document.querySelectorAll('#lpRoot .lp-rows .ls-row')].map(r=>{ const x=lpSeen.get(r.dataset.lsRow); return x && x.lang; }).filter((v,i,a)=>a.indexOf(v)===i)})`);
+  ok('a language is a list of its songs ("日语": one level: a title, a back arrow, "播放全部", rows without place numbers, Japanese songs only)', ja.title === '日语' && ja.back && ja.all && ja.n >= 10 && ja.places === 0 && ja.langs.join() === 'ja', ja);
+  await J(`document.querySelector('#lpRoot .lp-rows .ls-row .ls-main').click()`);
+  ok('a click on a row plays it and the songs of the list are the list of the bar', await waitFor(`pl.q.length===${ja.n} && pl.loaded`, 8000), [await J(`pl.q.length`), ja.n]);
   await J(`plAudio.pause()`);
-  await J(`document.querySelector('#lpRoot [data-lp-fl="style:rap"]').click()`); await sleep(300);
-  ok('the pressed chip again takes the choice away: the rows of cards are back', (await J(`document.querySelectorAll('#lpRoot .lp-sub').length`)) === 3);
-  await J(`document.querySelector('#lpRoot [data-lp-fl="scene:chill"]').click()`);
-  ok('a scene ("放松") shows the songs of that scene', await waitFor(`document.querySelectorAll('#lpRoot .lp-browse .ls-row').length>0`, 8000), await J(`document.querySelectorAll('#lpRoot .lp-browse .ls-row').length`));
-  await J(`document.querySelector('#lpRoot [data-lp-fl="scene:"]').click()`); await sleep(300);
+  await J(`document.querySelector('#lpRoot [data-lp-back]').click()`); await sleep(400);
+  ok('the back arrow is back at the page with the grid', await J(`!!document.querySelector('#lpRoot .lp-picks') && !document.querySelector('#lpRoot .lp-songs')`));
+  await J(`document.querySelector('#lpRoot .lp-picks [data-lp-g="chill"]').click()`);
+  ok('a scene ("放松") is a list of its songs, with the back arrow too', await waitFor(`document.querySelectorAll('#lpRoot .lp-songs .ls-row').length>0 && !!document.querySelector('#lpRoot [data-lp-back]')`, 8000), await J(`document.querySelectorAll('#lpRoot .lp-songs .ls-row').length`));
+  await J(`document.querySelector('#lpRoot [data-lp-back]').click()`); await sleep(400);
 
   // ------------------------------------------------ the list of all the platforms has no places; the sort of the podcast side does not touch the songs
   await J(`LS.set('lpSort','dur'); state.lp.sort='dur'; window.scrollTo(0,0); document.querySelector('#lpRoot [data-lp-tab="chart"]').click()`); await sleep(500);
@@ -89,20 +84,18 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   // ------------------------------------------------ a taste and a search do not add rows
   await fresh('v2=1&snap=1', `localStorage.setItem('archive.lpTaste', JSON.stringify({v:1, a:{'Zh Artist 3':[4,Date.now()]}, g:{}, m:{}, l:{zh:[2,Date.now()]}, n:6})); localStorage.setItem('archive.lpSearchHist', JSON.stringify(['Zh Artist 4']));`);
   const h1 = await heads();
-  ok('with a taste and a search: the same rows, no "因为你喜欢" / "你搜过"', h1.join('|') === '继续|精选歌单|热门歌手|逛|为你推荐', h1);
+  ok('with a taste and a search: the same rows, no "因为你喜欢" / "你搜过"', h1.join('|') === '继续|精选歌单|热门歌手|为你推荐', h1);
 
-  // ------------------------------------------------ a phone: the language stays on the page, the kind of music and the scene are in a sheet
+  // ------------------------------------------------ a phone: the picked lists are folded (six, then "more")
   await c.mobile(390, 844, 2);
   await fresh();
-  const ph = await J(`({fopen:!!document.querySelector('#lpRoot [data-lp-fopen]'), lang:!!document.querySelector('#lpRoot .lp-fl .lp-langs'), inlineSty:!!document.querySelector('#lpRoot [data-lp-fl="style:rap"]'), x:document.documentElement.scrollWidth-document.documentElement.clientWidth})`);
-  ok('a phone: a "筛选" button and the language row on the page, the chips of music and scene not on the page; nothing scrolls sideways', ph.fopen && ph.lang && !ph.inlineSty && ph.x <= 1, ph);
-  await J(`document.querySelector('#lpRoot [data-lp-fopen]').click()`); await sleep(400);
-  ok('the button opens a sheet from below with the kinds of music and the scenes', await J(`(()=>{ const d=document.querySelector('dialog.lpf'); return !!d && d.open && !!d.querySelector('[data-lp-fl="style:rap"]') && !!d.querySelector('[data-lp-fl="scene:chill"]'); })()`));
-  await J(`document.querySelector('dialog.lpf [data-lp-fl="style:rap"]').click()`); await sleep(500);
-  ok('a choice in the sheet counts at once (the sheet stays, the page behind shows the list that fits, the button says 1)', await J(`document.querySelector('dialog.lpf').open && document.querySelector('dialog.lpf [data-lp-fl="style:rap"]').getAttribute('aria-pressed')==='true' && document.querySelectorAll('#lpRoot .lp-browse .ls-row').length>=10 && /1/.test(document.querySelector('#lpRoot [data-lp-fopen]').textContent)`));
-  await c.shot(require('../paths').SHOTS + '/rec_phone_sheet.png');
-  await J(`document.querySelector('dialog.lpf [data-lpf-x]').click()`); await sleep(300);
-  ok('the cross closes the sheet', await J(`!document.querySelector('dialog.lpf').open`));
+  const ph = await J(`({n:document.querySelectorAll('#lpRoot .lp-picks .lp-gc').length, more:(document.querySelector('#lpRoot [data-lp-pkmore]')||{}).textContent, cols:getComputedStyle(document.querySelector('#lpRoot .lp-picks')).gridTemplateColumns.split(' ').length, x:document.documentElement.scrollWidth-document.documentElement.clientWidth})`);
+  ok('a phone: six cards in a grid of three columns and "更多 n ▾"; nothing scrolls sideways', ph.n === 6 && /^更多 \d+ ▾$/.test(ph.more) && ph.cols === 3 && ph.x <= 1, ph);
+  await J(`document.querySelector('#lpRoot [data-lp-pkmore]').click()`); await sleep(300);
+  const ph2 = await J(`({n:document.querySelectorAll('#lpRoot .lp-picks .lp-gc').length, more:document.querySelector('#lpRoot [data-lp-pkmore]').textContent, exp:document.querySelector('#lpRoot [data-lp-pkmore]').getAttribute('aria-expanded')})`);
+  ok('"更多" opens the rest (all the picked lists) and says "收起 ▴"', ph2.n > 6 && ph2.more === '收起 ▴' && ph2.exp === 'true', ph2);
+  await J(`document.querySelector('#lpRoot [data-lp-pkmore]').click()`); await sleep(300);
+  ok('"收起" folds it again to six', (await J(`document.querySelectorAll('#lpRoot .lp-picks .lp-gc').length`)) === 6);
   await J(`window.scrollTo(0,0)`); await c.shot(require('../paths').SHOTS + '/rec_phone_top.png');
   await J(`document.querySelector('dialog.lpf') && document.querySelector('dialog.lpf').open && document.querySelector('dialog.lpf').close(); document.querySelector('#lpRoot [data-lp-tab="chart"]').click()`); await sleep(500);
   const fold = await J(`({chips:[...document.querySelectorAll('#lpRoot .lp-cgs [data-lp-cgb]')].map(b=>b.dataset.lpCgb), more:(document.querySelector('#lpRoot [data-lp-cgmore]')||{}).textContent, x:document.documentElement.scrollWidth-document.documentElement.clientWidth})`);

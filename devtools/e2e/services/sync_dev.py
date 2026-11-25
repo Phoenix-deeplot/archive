@@ -140,6 +140,8 @@ def listen_index_v2(lang, region):
     groups = [dict(x) for x in listen_index('ok', lang)['groups']]
     groups.append({'id': 'dy-hot', 'name': '抖音热歌榜', 'name_en': 'Douyin hot songs', 'kind': 'chart', 'type': 'music', 'net': 'cn', 'lang': 'zh', 'resolve': True})
     if LISTEN['snap'] == 'ok':                                               # (a list made of all the platforms, as the catalogue makes them: wk-zh)
+        for gid, szh, sen in (('zh-pop', '华语流行', 'Chinese pop'), ('zh-rap', '华语说唱', 'Chinese rap'), ('zh-folk', '民谣', 'Folk')):
+            groups.append({'id': gid, 'name': szh, 'name_en': sen, 'kind': 'style', 'type': 'music', 'net': 'cn', 'lang': 'zh'})
         for wid, wzh, wen in WEEK:
             groups.append({'id': wid, 'name': wzh, 'name_en': wen, 'kind': 'chart', 'type': 'music', 'net': 'cn', 'region': 'cn', 'lang': 'zh', 'resolve': True})
     for i, (gid, zh, en) in enumerate((('workout', '运动', 'Workout'), ('commute', '通勤', 'Commute'), ('study', '学习', 'Study'))):
