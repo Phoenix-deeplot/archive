@@ -761,12 +761,18 @@ body.noting{overflow:hidden}
 .lp-mc b{font-size:13.5px;font-weight:500;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .lp-mc>span:last-child{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lp-mc.is-playing b{color:var(--accent)}
+*{scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--ink) 24%,transparent) transparent}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--ink) 22%,transparent);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--ink) 40%,transparent);background-clip:padding-box}
+::-webkit-scrollbar-corner{background:transparent}
 .lp-int .lp-gc{flex:0 0 clamp(88px,22vw,104px)}
 .lp-style-tag{position:absolute;z-index:2;left:10px;top:10px;font-style:normal;font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.45);color:#fff}
 .lp-fa{position:relative;font-size:44px;font-weight:600;color:#fff6e6}
 .lp-dt{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;min-width:0}
 .lp-dt-main{min-width:0}
-.lp-side{position:relative;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px;-webkit-mask-image:linear-gradient(to right,transparent,#000 4%,#000 92%,transparent);mask-image:linear-gradient(to right,transparent,#000 4%,#000 92%,transparent)}
+.lp-side{position:relative;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px;-webkit-mask-image:linear-gradient(to right,#000 92%,transparent);mask-image:linear-gradient(to right,#000 92%,transparent)}
 .lp-side::-webkit-scrollbar{display:none}
 .lp-si{flex:none;display:flex;align-items:center;gap:6px;padding:3px 12px 3px 3px;border:1px solid var(--rule);border-radius:999px;background:var(--bg);color:var(--ink);font:inherit;font-size:13.5px;white-space:nowrap;cursor:pointer}
 .lp-si[aria-current="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -774,17 +780,37 @@ body.noting{overflow:hidden}
 .lp-sv img{width:100%;height:100%;object-fit:cover}
 .lp-svb{width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(150deg,var(--c1),var(--c2));color:#fff6e6;font-size:12px;font-weight:600}
 .lp-svb .icon{width:15px;height:15px}
-.lp-sn{overflow:hidden;text-overflow:ellipsis}
+.lp-sn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:10.5em}
+.lp-tg{display:none;font-style:normal}
+.lp-sg{flex:none;width:1px;align-self:stretch;margin:4px 2px;background:var(--rule);font-size:0;overflow:hidden}
+.lp-sall{position:sticky;left:0;z-index:2}
+.lp-sall .lp-sv{background:none;color:var(--ink)}
+.lp-sall .lp-sv .icon{width:16px;height:16px}
+.lp-allv{display:grid;place-items:center;width:100%;height:100%;background:var(--rule);color:var(--ink)}
+.lp-allv .icon{width:30%;height:30%}
+.lp-cgrow .lp-gc{flex:0 0 clamp(84px,24vw,100px)}
+.lp-cgrow .lp-gc[aria-selected="true"] .lp-gcv{outline:2px solid var(--accent);outline-offset:2px}
+.lp-cgrow .lp-gc[aria-selected="true"] .lp-gct{font-weight:600}
+dialog.lpa .plp-top h2{flex:1;margin:0;text-align:center;font-family:var(--sans);font-size:16px}
+.lpa-g{margin:8px 0 14px}
+.lpa-g h3{margin:0 0 8px;font-size:12.5px;font-weight:500;color:var(--muted)}
+.lpa-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:12px 10px}
+.lpa-grid .lp-gct{font-size:12.5px}
+.lpa-grid .lp-gc{flex:none;min-width:0}
 @media(min-width:1000px){
   .lp-dt{grid-template-columns:236px minmax(0,1fr);gap:20px;align-items:start}
-  .lp-side{position:sticky;top:76px;flex-direction:column;gap:2px;overflow-x:hidden;overflow-y:auto;max-height:calc(100vh - 110px);padding:0 4px 0 0;-webkit-mask-image:none;mask-image:none}
+  .lp-side{position:sticky;top:76px;flex-direction:column;gap:2px;overflow-x:hidden;overflow-y:auto;max-height:calc(100vh - 110px);padding:0 4px 0 0;-webkit-mask-image:none;mask-image:none;scrollbar-width:thin}
+  .lp-side::-webkit-scrollbar{display:block;width:7px}
   .lp-si{border:0;border-radius:12px;padding:5px 8px;gap:10px;background:none;white-space:normal;text-align:left}
   .lp-si:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
   .lp-si[aria-current="true"]{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--ink)}
   .lp-sv{width:40px;height:40px;border-radius:10px}
   .lp-svb{font-size:16px}
   .lp-svb .icon{width:20px;height:20px}
-  .lp-sn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3;font-size:14px}
+  .lp-sn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;line-height:1.3;font-size:14px;white-space:normal;max-width:none}
+  .lp-tg{display:inline;color:var(--muted)}
+  .lp-sg{width:auto;align-self:auto;margin:10px 8px 2px;background:none;font-size:11.5px;color:var(--muted);overflow:visible}
+  .lp-sall{display:none}
 }
 .lp-swap{animation:lpSwap .24s ease-out}
 @keyframes lpSwap{from{opacity:.25;transform:translateY(6px)}to{opacity:1;transform:none}}
@@ -863,7 +889,7 @@ body.dir-listen #sort,body.dir-listen #viewBtn,body.dir-listen #langFilter,body.
 .lp-end{display:flex;justify-content:center;padding:18px 0 6px}
 .lp-songs{margin:12px 0 8px}
 .lp-songs-h{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;margin:0 0 8px}
-.lp-songs-h h3{flex:1 1 auto;min-width:0;margin:0;font-family:var(--serif);font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lp-songs-h h3{flex:1 1 6em;min-width:0;margin:0;font-family:var(--serif);font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lp-acts{display:flex;align-items:center;gap:8px}
 .lp-acts .btn{display:inline-flex;align-items:center;gap:6px}
 .lp-acts .btn .icon{width:14px;height:14px}
@@ -11538,7 +11564,7 @@ function lpTheme(g){                                                            
   return {c:LP_TONES[h%LP_TONES.length], deco:ds[(h>>>5)%ds.length], icon:['note1','note2','headphones','star'][(h>>>9)%4]};
 }
 function lpPoster(g){                                                                                 // a play list, a style or a scene without a picture: a poster that suits it (its colours, what is drawn, its icon), its name and what it is
-  const th=lpTheme(g), nm=lpName(g), kd=lpIsScene(g) ? t('lpPK_scene') : g.kind==='style' ? t('lpPK_style') : g.kind==='lang' ? t('lpPK_lang') : g.kind==='rec' ? t('lpPK_rec') : t('lpPK_list');
+  const th=lpTheme(g), nm=lpName(g), kd=lpIsScene(g) ? t('lpPK_scene') : g.kind==='style' ? t('lpPK_style') : g.kind==='lang' ? t('lpPK_lang') : g.kind==='rec' ? t('lpPK_rec') : g.kind==='chart' ? t('lpPK_chart') : g.kind==='art' ? t('lpPK_art') : t('lpPK_list');
   return `<span class="lp-poster" data-theme-icon="${th.icon}" style="--c1:${th.c[0]};--c2:${th.c[1]}"><svg class="deco" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${LP_DECO[th.deco]}</svg>${lpIcon(th.icon)}<span class="nm">${esc(state.lang==='en' ? nm.toUpperCase() : nm)}</span><span class="kd">${esc(kd)}${g.n ? ' · '+g.n : ''}</span></span>`;
 }
 function lpMyPoster(id, n){ const m=LP_MINE[id]; return `<span class="lp-poster lp-mypost" data-theme-icon="${m[3]}" style="--c1:${m[0]};--c2:${m[1]}"><svg class="deco" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${LP_DECO[m[2]]}</svg>${lpIcon(m[3])}<b class="big">${n}</b></span>`; }
@@ -11590,8 +11616,8 @@ const LP_CLOCK='<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r=
    that fit the choice, worked out here), then the artists, the lists of the editors and "为你推荐". */
 Object.assign(I18N.zh,{lpAskD:'选几个，推荐会更准。只记在这台设备上（登录后随账号同步）。', lpFocusS:'专注', lpFocusT:'专注模式', lpFlAll:'全部'});
 Object.assign(I18N.en,{lpAskD:'Pick a few and the picks get better. Kept on this device (and with your account once you sign in).', lpFocusS:'Focus', lpFocusT:'Focus mode', lpFlAll:'All'});
-Object.assign(I18N.zh,{lpCgMore:n=>`更多 ${n} ▾`, lpCgLess:'收起 ▴', lpPK_lang:'语言', lpPK_rec:'每日推荐', lpPK_art:'歌手', lpInterest:'感兴趣', lpFeatH:'热门精选'});
-Object.assign(I18N.en,{lpCgMore:n=>`More (${n}) ▾`, lpCgLess:'Fewer ▴', lpPK_lang:'LANGUAGE', lpPK_rec:'DAILY', lpPK_art:'Artist', lpInterest:'For you', lpFeatH:'Hot picks'});
+Object.assign(I18N.zh,{lpCgMore:n=>`更多 ${n} ▾`, lpCgLess:'收起 ▴', lpPK_lang:'语言', lpPK_rec:'每日推荐', lpPK_art:'歌手', lpInterest:'感兴趣', lpFeatH:'热门精选', lpAllT:'全部歌单', lpAllS:'全部', lpPK_chart:'榜单', lpG_mine:'为你', lpG_hot:'热门歌单', lpG_lang:'语言', lpG_style:'风格', lpG_scene:'场景', lpG_art:'歌手'});
+Object.assign(I18N.en,{lpCgMore:n=>`More (${n}) ▾`, lpCgLess:'Fewer ▴', lpPK_lang:'LANGUAGE', lpPK_rec:'DAILY', lpPK_art:'Artist', lpInterest:'For you', lpFeatH:'Hot picks', lpAllT:'All lists', lpAllS:'All', lpPK_chart:'CHART', lpG_mine:'For you', lpG_hot:'Hot lists', lpG_lang:'Languages', lpG_style:'Styles', lpG_scene:'Moods', lpG_art:'Artists'});
 function lpSpread(items, per, n){ const out=[], c=new Map(); for(const x of items){ const k=x.artist||x.id; if((c.get(k)||0)>=per) continue; c.set(k,(c.get(k)||0)+1); out.push(x); if(out.length>=n) break; } return out; }
 const LP_SEL_LANGS=['zh','en','ja','ko','yue'], LP_SEL_SCENES=['chill','focus','sleep','workout','commute','study'], LP_SEL_STYLES={zh:['zh-pop','zh-rap','zh-folk','zh-rock','zh-guofeng','zh-dj','acg','ins'], en:['pop','hiphop','rock','electronic','acg','jazz','classical']};
 function lpSelItems(lang){                                                                            // the songs of one language of the catalogue: what the taste likes first, an artist at most twice, a hundred of them
@@ -11605,9 +11631,9 @@ const LP_SCENE_HOURS={focus:[9,10,11,14,15,16,17], study:[9,10,14,15,16,17,20,21
 function lpEntries(all){                                                                              // everything that can be opened, flat: mine (what the taste picks first, liked, recent, my lists), the languages / kinds of music / scenes (the taste, the hour of the day and the day decide the order), the hot lists with their pictures (another order each day), the hot artists (those that are followed first)
   const L=state.lp, T=lpTaste(), now=Date.now(), seed=todayKey(), pool=lpSnapPool(), H=L.home, hr=new Date().getHours(), cl=v=>Math.max(-3,Math.min(5,v));
   const music=new Map(all.filter(g=>g.type==='music').map(g=>[g.id,g])), jit=id=>(Math.abs(hashStr(id+'|'+seed))%100)/100*.6, mix=[];
-  if(pool.length) for(const l of LP_SEL_LANGS) if(pool.some(x=>x.lang===l)) mix.push({id:'sel:'+l, kind:'lang', name:t('lpLang_'+l), s:cl(lpDecay(T.l[l],now))+jit('sel:'+l)});
-  for(const id of LP_SEL_STYLES[state.lang==='zh' ? 'zh' : 'en']){ const g=music.get(id); if(g) mix.push({id, kind:'group', g, name:lpName(g), s:cl(lpDecay(T.g[id],now))+jit(id)}); }
-  for(const id of LP_SEL_SCENES){ const g=music.get(id); if(g) mix.push({id, kind:'group', g, name:lpName(g), s:((LP_SCENE_HOURS[id]||[]).includes(hr) ? 1.2 : 0)+jit(id)}); }
+  if(pool.length) for(const l of LP_SEL_LANGS) if(pool.some(x=>x.lang===l)) mix.push({id:'sel:'+l, kind:'lang', grp:'lang', name:t('lpLang_'+l), s:cl(lpDecay(T.l[l],now))+jit('sel:'+l)});
+  for(const id of LP_SEL_STYLES[state.lang==='zh' ? 'zh' : 'en']){ const g=music.get(id); if(g) mix.push({id, kind:'group', grp:'style', g, name:lpName(g), s:cl(lpDecay(T.g[id],now))+jit(id)}); }
+  for(const id of LP_SEL_SCENES){ const g=music.get(id); if(g) mix.push({id, kind:'group', grp:'scene', g, name:lpName(g), s:((LP_SCENE_HOURS[id]||[]).includes(hr) ? 1.2 : 0)+jit(id)}); }
   mix.sort((a,b)=>b.s-a.s);
   const hot=all.filter(g=>g.type==='music' && g.kind==='list' && !lpIsChart(g)).map(g=>({id:g.id, kind:'group', g, name:lpName(g), cover:g.cover||'', s:jit(g.id)})).sort((a,b)=>b.s-a.s);
   const fol=lpFollows(), arts=((H && H.artists) || []).map(a=>({id:'art:'+a.a, kind:'art', name:a.a, cover:a.c||'', s:(fol[a.a] ? 5 : 0)+jit(a.a)})).sort((a,b)=>b.s-a.s);
@@ -11622,7 +11648,8 @@ function lpEntryPoster(e){
 }
 function lpInterestHTML(all){                                                                         // the first row: my things and the languages / kinds of music / scenes, one after the other, swiped by hand
   const E=lpEntries(all);
-  return `<div class="lp-secbar"><h3 class="lp-h">${esc(t('lpInterest'))}</h3></div><div class="lp-shelf lp-int">${E.mine.concat(E.mix).map(e=>`<button class="lp-gc" type="button" ${lpEAttr(e)}="${esc(e.id)}"><span class="lp-gcv">${lpEntryPoster(e)}</span><span class="lp-gct">${esc(e.name)}</span></button>`).join('')}</div>`;
+  const allT=`<button class="lp-gc lp-allt" type="button" data-lp-allopen><span class="lp-gcv"><span class="lp-allv">${ICON.grid}</span></span><span class="lp-gct">${esc(t('lpAllS'))}</span></button>`;
+  return `<div class="lp-secbar"><h3 class="lp-h">${esc(t('lpInterest'))}</h3></div><div class="lp-shelf lp-int">${E.mine.concat(E.mix).map(e=>`<button class="lp-gc" type="button" ${lpEAttr(e)}="${esc(e.id)}"><span class="lp-gcv">${lpEntryPoster(e)}</span><span class="lp-gct">${esc(e.name)}</span></button>`).join('')}${allT}</div>`;
 }
 function lpFeaturedHTML(all){                                                                         // the second row: the hot lists with their pictures and the hot artists, mixed, and it slides by itself
   const E=lpEntries(all), out=[]; let h=0, a=0;
@@ -11640,9 +11667,30 @@ function lpSideV(e){
   const m=LP_MINE[e.id], th=m ? {c:[m[0],m[1]], icon:m[3]} : e.kind==='rec' ? {c:['#7d1d3b','#ff7f8f'], icon:'star'} : e.kind==='art' ? {c:['#3a3f5c','#8b93c4'], icon:''} : lpTheme(e.g || {id:e.id, name:e.name, name_en:e.name});
   return `<span class="lp-svb" style="--c1:${th.c[0]};--c2:${th.c[1]}">${th.icon ? lpIcon(th.icon) : esc(Array.from(e.name)[0]||'♪')}</span>`;
 }
+const LP_GRP=['mine','hot','lang','style','scene','art'];
+function lpEntriesGrouped(all){                                                                       // -> [[group, entries]]: mine, the hot lists, the languages, the kinds of music, the scenes, the artists (each in the order of the day)
+  const E=lpEntries(all), by={mine:E.mine, hot:E.hot, lang:[], style:[], scene:[], art:E.arts}; E.mix.forEach(e=>by[e.grp].push(e));
+  return LP_GRP.map(k=>[k,by[k]]).filter(x=>x[1].length);
+}
+const lpNameParts=n=>{ const m=String(n).match(/^\s*([\[【『「(（][^\]】』」)）]{1,14}[\]】』」)）])\s*(.{3,})$/); return m ? [m[1],m[2]] : ['',String(n)]; };          // ("[a tag] the name": on a phone the tag is left out, so that the name fits)
 function lpSideHTML(all, cur){                                                                        // all the lists in one flat column (a strip on a phone); the one that is open is in the middle of it
-  const E=lpEntries(all), list=E.mine.concat(E.hot, E.mix, E.arts);
-  return `<nav class="lp-side" aria-label="${esc(t('lpInterest'))}">${list.map(e=>`<button class="lp-si" type="button" ${lpEAttr(e)}="${esc(e.id)}" aria-current="${e.id===cur}"><span class="lp-sv">${lpSideV(e)}</span><span class="lp-sn">${esc(e.name)}</span></button>`).join('')}</nav>`;
+  const grouped=lpEntriesGrouped(all);
+  const allB=`<button class="lp-si lp-sall" type="button" data-lp-allopen aria-label="${esc(t('lpAllT'))}"><span class="lp-sv">${ICON.grid}</span><span class="lp-sn">${esc(t('lpAllS'))}</span></button>`;
+  return `<nav class="lp-side" aria-label="${esc(t('lpInterest'))}">${allB}${grouped.map(([k,list],i)=>`<span class="lp-sg" aria-hidden="true">${esc(t('lpG_'+k))}</span>`+list.map(e=>{ const [tg,rest]=lpNameParts(e.name); return `<button class="lp-si" type="button" ${lpEAttr(e)}="${esc(e.id)}" aria-current="${e.id===cur}" title="${esc(e.name)}"><span class="lp-sv">${lpSideV(e)}</span><span class="lp-sn">${tg ? `<i class="lp-tg">${esc(tg)} </i>` : ''}${esc(rest)}</span></button>`; }).join('')).join('')}</nav>`;
+}
+let lpAllDlg=null;
+function lpAllOpen(){                                                                                 // the sheet of all the lists, grouped: what is not in the row is found here (a language, a kind of music, a scene, an artist)
+  if(!lpAllDlg){
+    lpAllDlg=document.createElement('dialog'); lpAllDlg.className='plp lpa'; lpAllDlg.innerHTML=`<div class="plp-in"><div class="plp-top"><h2>${esc(t('lpAllT'))}</h2><button class="plp-ic" type="button" data-lpa-x aria-label="${esc(t('lpCardsClose'))}"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="plp-body lpa-body"></div></div>`;
+    document.body.appendChild(lpAllDlg);
+    lpAllDlg.addEventListener('click',e=>{
+      if(e.target===lpAllDlg || e.target.closest('[data-lpa-x]')){ lpAllDlg.close(); return; }
+      const g=e.target.closest('[data-lp-g]'), m=e.target.closest('[data-lp-my]'); if(!g && !m) return;
+      lpAllDlg.close(); if(m) lpGoMy(m.dataset.lpMy); else { lpPick(g.dataset.lpG); lpPaint(); lpEnsure(); lpToTop(); }
+    });
+  }
+  lpAllDlg.querySelector('.lpa-body').innerHTML=lpEntriesGrouped(lpGroups()).map(([k,list])=>`<section class="lpa-g"><h3>${esc(t('lpG_'+k))}</h3><div class="lpa-grid">${list.map(e=>`<button class="lp-gc" type="button" ${lpEAttr(e)}="${esc(e.id)}"><span class="lp-gcv">${lpEntryPoster(e)}</span><span class="lp-gct">${esc(e.name)}</span></button>`).join('')}</div></section>`).join('');
+  if(!lpAllDlg.open) lpAllDlg.showModal();
 }
 const lpDetailHTML=(all, body)=>`<div class="lp-dt">${lpSideHTML(all, state.lp.g)}<div class="lp-dt-main">${body}</div></div>`;
 const lpSkelHTML=()=>`<div class="lp-sk" aria-hidden="true">${'<i></i>'.repeat(8)}</div>`;
@@ -11688,7 +11736,12 @@ function lpAskDone(use){
 function lpChartHTML(all){
   const c=lpChartCur(), L=state.lp; if(!c.g) return `<p class="hot-state">${esc(L.err||t('lpLoading'))}</p>`;
   const regs=`<div class="lp-regs" role="tablist" aria-label="${esc(t('lpTab_chart'))}">${c.regs.map(r=>`<button class="lp-reg" type="button" role="tab" aria-selected="${r===c.r}" data-lp-cr="${r}">${esc(t('lpR_'+r))}</button>`).join('')}</div>`;
-  const fold=matchMedia('(max-width:620px)').matches ? 4 : 8, open=!!L.cgOpen || c.list.length<=fold;
+  const narrow=matchMedia('(max-width:620px)').matches;
+  if(narrow && c.list.length>1){                                                                      // a phone: the charts of the region are tiles in a row, swiped sideways; the open one is in the middle
+    const tiles=`<div class="lp-shelf lp-cgrow" role="tablist" aria-label="${esc(t('lpChartPick'))}">${c.list.map(g=>`<button class="lp-gc" type="button" role="tab" aria-selected="${g.id===c.g.id}" data-lp-cgb="${esc(g.id)}"><span class="lp-gcv">${lpPoster(g)}</span><span class="lp-gct">${esc(lpName(g))}</span></button>`).join('')}</div>`;
+    return regs+tiles+lpSongsHTML(c.g.id, all);
+  }
+  const fold=8, open=!!L.cgOpen || c.list.length<=fold;
   let vis=c.list; if(!open){ vis=c.list.slice(0,fold); if(!vis.includes(c.g)) vis=vis.slice(0,fold-1).concat(c.g); }
   const more=c.list.length>fold ? `<button class="lp-reg lp-more" type="button" data-lp-cgmore aria-expanded="${open}">${esc(open ? t('lpCgLess') : t('lpCgMore',c.list.length-vis.length))}</button>` : '';
   const pick=c.list.length>1 ? `<div class="lp-regs lp-cgs" role="tablist" aria-label="${esc(t('lpChartPick'))}">${vis.map(g=>`<button class="lp-reg" type="button" role="tab" aria-selected="${g.id===c.g.id}" data-lp-cgb="${esc(g.id)}">${esc(lpName(g))}</button>`).join('')}${more}</div>` : '';
@@ -11889,11 +11942,13 @@ function lpPaint(){
   if(b) b.innerHTML=listenHTML();
   if(p && state.lp.search && p.querySelector('#lpSrRes')){ lpSearchPaintRes(); return; }          // (the search page is not drawn again while somebody types)
   if(p){
-    const old=p.querySelector('.lp-strip'), was=old ? old.scrollLeft : null, oldStyle=p.querySelector('#lpStyleTrack'), wasStyle=oldStyle ? oldStyle.scrollLeft : null, wasCur=p.dataset.cur, oldSide=p.querySelector('.lp-side'), wasSide=oldSide ? [oldSide.scrollLeft, oldSide.scrollTop] : null, wasDt=p.dataset.dt;
+    const old=p.querySelector('.lp-strip'), was=old ? old.scrollLeft : null, oldStyle=p.querySelector('#lpStyleTrack'), wasStyle=oldStyle ? oldStyle.scrollLeft : null, wasCur=p.dataset.cur, oldSide=p.querySelector('.lp-side'), wasSide=oldSide ? [oldSide.scrollLeft, oldSide.scrollTop] : null, wasDt=p.dataset.dt, oldCg=p.querySelector('.lp-cgrow'), wasCg=oldCg ? [oldCg.scrollLeft, (oldCg.querySelector('[aria-selected="true"]')||{dataset:{}}).dataset.lpCgb] : null;
     p.innerHTML=lpHTML(); $('#viewSub').textContent=''; p.dataset.cur=lpSel();
     const st=p.querySelector('.lp-strip'), on=st && st.querySelector('[aria-pressed="true"]');
     if(st && st.scrollWidth>st.clientWidth+2) st.scrollLeft = was!==null && wasCur===p.dataset.cur ? was : on ? Math.max(0, on.offsetLeft-(st.clientWidth-on.offsetWidth)/2) : 0;          // (a phone: the list that is on shows in the middle of the strip; a repaint does not move a strip somebody has scrolled)
     const styleTrack=p.querySelector('#lpStyleTrack'); if(styleTrack && wasStyle!==null) styleTrack.scrollLeft=wasStyle;
+    const cgr=p.querySelector('.lp-cgrow'), cgs=cgr && cgr.querySelector('[aria-selected="true"]');
+    if(cgr && cgs && cgr.scrollWidth>cgr.clientWidth+2) cgr.scrollLeft= wasCg && wasCg[1]===cgs.dataset.lpCgb ? wasCg[0] : Math.max(0,cgs.offsetLeft-(cgr.clientWidth-cgs.offsetWidth)/2);          // (the chart that is on shows in the middle of the row; a repaint does not move a row somebody has swiped)
     const dtKey=state.lp.open && state.lp.tab==='rec' ? String(state.lp.g) : '', side=p.querySelector('.lp-side'), dmain=p.querySelector('.lp-dt-main'); p.dataset.dt=dtKey;
     if(side){
       const cur2=side.querySelector('[aria-current="true"]'), row=getComputedStyle(side).flexDirection==='row';
@@ -12193,6 +12248,7 @@ function listenClick(e){
   if((b=q('[data-lp-mode]'))){ lpSetMode(b.dataset.lpMode); return true; }
   if((b=q('[data-lp-tab]'))){ lpTab(b.dataset.lpTab); return true; }
   if((b=q('[data-lp-cgb]'))){ const L=state.lp; L.cg=b.dataset.lpCgb; L.shown=LP_PAGE; lpPaint(); lpEnsure(); return true; }
+  if(q('[data-lp-allopen]')){ lpAllOpen(); return true; }
   if(q('[data-lp-cgmore]')){ const L=state.lp; L.cgOpen=!L.cgOpen; lpPaint(); return true; }
   if((b=q('[data-lp-cr]'))){ const L=state.lp; L.cr=b.dataset.lpCr; L.cg=''; L.cgOpen=false; L.shown=LP_PAGE; LS.set('lpCR',L.cr); lpPaint(); lpEnsure(); return true; }
   if(q('[data-lp-back]')){ const L=state.lp; L.open=false; L.shown=LP_PAGE; lpPaint(); if(L.homeY!=null){ window.scrollTo(0,L.homeY); L.homeY=null; } else lpToTop(); return true; }
