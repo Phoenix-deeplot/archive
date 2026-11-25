@@ -10951,7 +10951,7 @@ function dirHomeHTML(){
   }
   state.dirAbove=above;                                                                           // (what is shown here is not shown again in the list below)
   const cnt=new Map(); state.dirData.items.forEach(it=>{ dirMeta(it); if(it.col) cnt.set(it.col,(cnt.get(it.col)||0)+1); });          // the way on: every column that has something, and the whole directory behind one button
-  const explore=sec('dr-explore', t('exploreTitle'), '', `<div class="dr-pickcols">${DIR_COLS.filter(c=>cnt.get(c.id)).map(c=>`<button class="dr-chip" type="button" data-dr-explore="${esc(c.id)}">${esc(colName(c.id))}<span class="n">${cnt.get(c.id)}</span></button>`).join('')}${hotBase() ? `<button class="btn dr-act" type="button" data-dr-hot>${esc(t('hotSide'))} ›</button>` : ''}${lpAvailable() ? `<button class="btn dr-act" type="button" data-dr-listen>${esc(t('lsTitle'))} ›</button>` : ''}<button class="btn dr-act" type="button" data-dr-browse>${esc(t('exploreAll'))}</button></div>`);
+  const explore=sec('dr-explore', t('exploreTitle'), '', `<div class="dr-pickcols">${DIR_COLS.filter(c=>cnt.get(c.id)).map(c=>`<button class="dr-chip" type="button" data-dr-explore="${esc(c.id)}">${esc(colName(c.id))}<span class="n">${cnt.get(c.id)}</span></button>`).join('')}<button class="btn dr-act" type="button" data-dr-browse>${esc(t('exploreAll'))}</button></div>`);
   let out=(intro ? '' : guideTipHTML()) + intro + (moduleOn('featured') ? sec('dr-today', t('drToday'), '', todayBody) : '') + listenSecHTML() + glHomeHTML() + explore + cold + recent + mid + dirSubBlockHTML();
   return out ? out+`<h2 class="dr-all">${esc(t(state.dsort==='recent'||state.dsort==='mix' ? 'drLatest' : 'drAllTitle'))}</h2>` : '';
 }
@@ -12760,8 +12760,6 @@ $('#dirReco').addEventListener('click',e=>{
     return;
   }
   const ex=e.target.closest('[data-dr-explore]'); if(ex){ state.dTabs='topic'; LS.set('dirTabs','topic'); state.dTab='col:'+ex.dataset.drExplore; state.dSub=''; state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); return; }
-  if(e.target.closest('[data-dr-hot]')){ dirGoHome(); state.dHot=true; state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); return; }
-  if(e.target.closest('[data-dr-listen]')){ lpOpen(state.lp.g); return; }
   if(e.target.closest('[data-dr-browse]')){ state.dBrowse=true; state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); return; }
   if(e.target.closest('[data-dr-shuffle]')){ state.mixSeed++; render(); return; }
   const it0=e.target.closest('[data-dr-intent]');

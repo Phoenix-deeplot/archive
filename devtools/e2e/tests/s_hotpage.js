@@ -38,7 +38,7 @@ const waitAnalytics = async (name, ms = 20000) => { const until=Date.now()+ms; l
   await fresh('zh'); await toDir();
   const side = await J(`[...document.querySelectorAll('#cats .cat-btn')].map(b=>b.textContent.trim().replace(/\\d+$/,'')+(b.getAttribute('aria-current')==='true'?'*':'')).slice(0,5).join('|')`);
   ok('the sidebar of the public space: 为你推荐, 热榜, 听什么, 看什么, 精选读物', /^为你推荐\*\|热榜\|听什么\|看什么\|精选读物/.test(side), side);
-  ok('the discovery page itself has a "热榜 ›" button beside "全部来源 · 平台 · 标签 ›" (a phone does not open the sidebar by chance)', (await J(`[...document.querySelectorAll('#dirReco .dr-explore .dr-act')].map(b=>b.textContent.trim()).join('|')`)) === '热榜 ›|今日听什么 ›|全部来源 · 平台 · 标签 ›');
+  ok('the discovery page does not repeat the sidebar / the top row: beside the column chips there is only "全部来源 · 平台 · 标签 ›" (热榜 and 听什么 are one tap away in the row above)', (await J(`[...document.querySelectorAll('#dirReco .dr-explore .dr-act')].map(b=>b.textContent.trim()).join('|')`)) === '全部来源 · 平台 · 标签 ›' && await J(`!!document.querySelector('#cats [data-dhot]') && !!document.querySelector('#cats [data-dlisten]')`));
   await openHot();
   const page = await J(`({cls:document.body.classList.contains('dir-hot'), disc:document.body.classList.contains('dir-discover'), title:document.querySelector('#viewTitle').textContent, bar:document.querySelector('#dirBar').hidden, grid:document.querySelector('#grid').children.length,
     cur:[...document.querySelectorAll('#cats .cat-btn[aria-current="true"]')].map(b=>b.textContent.trim()).join('|'), tags:getComputedStyle(document.querySelector('#tagbox')).display, shelves:getComputedStyle(document.querySelector('#dir')).display})`);
@@ -264,7 +264,7 @@ const waitAnalytics = async (name, ms = 20000) => { const until=Date.now()+ms; l
   // ================================================ H. a phone
   await c.mobile(390, 844, 2);
   await fresh('zh', `localStorage.setItem('archive.shell', JSON.stringify('2'))`); await toDir();
-  await J(`document.querySelector('#dirReco [data-dr-hot]').click()`); await sleep(600);
+  await J(`document.querySelector('#cats [data-dhot]').click()`); await sleep(600);
   await J(`document.querySelector('#dirReco [data-hot-view="boards"]')?.click()`);
   await waitFor(`document.querySelectorAll('#dirReco .hot-row').length>0`);
   await c.shot(require('../paths').SHOTS + '/hotpage_phone.png');
