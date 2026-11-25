@@ -4164,8 +4164,8 @@ Object.assign(I18N.en,{sortBy:v=>`Sort: ${v}`, sortBooks:'Picks'});
       spanWiden:(n,w)=>`Only ${n} ${w.toLowerCase()}; older items have been added`, spanWidenShort:'Expanded', lastUpd:(d,n)=>`Last updated ${d} (${n} days ago)`, lastUpdShort:d=>`Updated ${d}`});
     Object.assign(I18N.zh,{spanWord:'时间', spanTip:(a,b)=>`时间：${a}，点一下切换到${b}`, spanToast:a=>`时间：${a}`, spanWideTip:(a,w)=>`${a}的内容太少，显示${w}`, viewNow:a=>`显示方式：${a}`, viewCards:'卡片', viewRows:'列表', bkSegBooks:'图书', bkSegAudio:'有声书'});
     Object.assign(I18N.en,{spanWord:'Time', spanTip:(a,b)=>`Time: ${a}; tap for ${b}`, spanToast:a=>`Time: ${a}`, spanWideTip:(a,w)=>`${a} has too little; showing ${w}`, viewNow:a=>`View: ${a}`, viewCards:'cards', viewRows:'list', bkSegBooks:'Books', bkSegAudio:'Audiobooks'});
-Object.assign(I18N.zh,{bkTabAll:'全部', bkTabBooks:'书籍', bkTabAudio:'有声书', bkTabLists:'书单', bkBackLists:'‹ 书单', bkBackReading:'‹ 精选读物', bkListsAll:n=>`全部 ${n} 张书单 ›`, bkAllMore:'全部 ›', lpTab_pod:'播客', psOpenShow:'这档节目的全部单集', psShowNone:n=>`没有找到“${n}”这档节目`, psContinue:n=>`继续：${n}`, psLatest:'播放最新一期', psMoreEps:'更多单集'});
-Object.assign(I18N.en,{bkTabAll:'All', bkTabBooks:'Books', bkTabAudio:'Audiobooks', bkTabLists:'Book lists', bkBackLists:'‹ Book lists', bkBackReading:'‹ Reading picks', bkListsAll:n=>`All ${n} book lists ›`, bkAllMore:'All ›', lpTab_pod:'Podcasts', psOpenShow:'All episodes of this show', psShowNone:n=>`Could not find the show “${n}”`, psContinue:n=>`Carry on: ${n}`, psLatest:'Play the newest episode', psMoreEps:'More episodes'});
+Object.assign(I18N.zh,{bkTabAll:'全部', bkTabBooks:'书籍', bkTabAudio:'有声书', bkTabLists:'书单', bkBackLists:'‹ 书单', bkBackReading:'‹ 精选读物', bkListsAll:n=>`全部 ${n} 张书单 ›`, bkAllMore:'全部 ›', lpTab_pod:'播客', psOpenShow:'这档节目的全部单集', psShowNone:n=>`没有找到“${n}”这档节目`, psContinue:n=>`继续：${n}`, psLatest:'播放最新一期', psMoreEps:'更多单集', psResumeT:'继续收听'});
+Object.assign(I18N.en,{bkTabAll:'All', bkTabBooks:'Books', bkTabAudio:'Audiobooks', bkTabLists:'Book lists', bkBackLists:'‹ Book lists', bkBackReading:'‹ Reading picks', bkListsAll:n=>`All ${n} book lists ›`, bkAllMore:'All ›', lpTab_pod:'Podcasts', psOpenShow:'All episodes of this show', psShowNone:n=>`Could not find the show “${n}”`, psContinue:n=>`Carry on: ${n}`, psLatest:'Play the newest episode', psMoreEps:'More episodes', psResumeT:'Carry on listening'});
 const t = (k,...a) => { const v=(I18N[state.lang]||I18N.zh)[k]; return typeof v==='function'?v(...a):(v==null?k:v); };
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const catName = c => (['all','featured','books','tools','notes','hidden'].includes(c)? t(c) : c);
@@ -11981,6 +11981,16 @@ async function psLoad(older){
   finally{ P.busy=false; }
   if(L.ps===P) lpPaint();
 }
+function psResumeItems(){                                                                             // the shows to carry on with: the episode begun last on each (not heard to the end), the show touched last first, two at most
+  const o=psLastMap(), pm=plProgMap();
+  return Object.keys(o).map(k=>o[k]).filter(r=>r && httpUrl(r.audio)).sort((a,b)=>(b.at||0)-(a.at||0)).map(r=>({...r, artist:r.artist||r.from||'', mode:'stream', lic:'', net:'cn', preview:false, pod:true, show:'ps:resume', cands:[], tags:[], market:'', src:[], need:false}))
+    .filter(x=>!((pm['tmp:ls:'+x.id]||[])[2])).slice(0,2);
+}
+function lpResumeHTML(){                                                                              // on the podcast tab, above the lists: "继续收听" (nothing until an episode was begun on a show page)
+  const items=psResumeItems(); if(!items.length) return '';
+  const now=plPlaying() && pl.i>=0 ? pl.q[pl.i] : '';
+  return `<section class="lp-resume"><div class="lp-secbar"><h3 class="lp-h">${esc(t('psResumeT'))}</h3></div><ol class="ls-rows lp-rows">${items.map(x=>listenRowHTML(x, !!now && now==='tmp:ls:'+x.id, 'resume')).join('')}</ol></section>`;
+}
 function lpShowHTML(){
   const L=state.lp, P=L.ps, s=P.s, items=P.items.slice(0,P.shown), now=plPlaying() && pl.i>=0 ? pl.q[pl.i] : '', res=P.state==='ok' ? psResume(P) : null;
   const cv=s.cover ? `<img src="${esc(s.cover)}" alt="" referrerpolicy="no-referrer">` : esc(Array.from(s.name)[0]||'♪');
@@ -12023,7 +12033,7 @@ function lpHTML(){
   const moreb=order.length>LP_STRIP ? `<button class="dr-chip lp-moreb" type="button" data-lp-more aria-expanded="${L.more}">${esc(L.more ? t('lpLess') : t('lpMoreN',order.length-LP_STRIP))}</button>` : '';
   const shows=cur==='pod' && P ? `<nav class="lp-shows" aria-label="${esc(t('lpShows'))}"><button class="dr-chip" type="button" data-lp-show="" aria-pressed="${!L.show}">${esc(t('lpAllShows'))}</button>`
     + P.shows.map(s=>`<button class="dr-chip" type="button" data-lp-show="${esc(s.id)}" aria-pressed="${L.show===s.id}" title="${esc(s.name)}">${esc(cut(s.name,18))}<span class="n">${s.n}</span></button>`).join('') + `</nav>` : '';
-  return `<div class="lp"><div class="lp-bar">${modes}${ctl}</div><nav class="lp-strip${L.more?' open':''}" aria-label="${esc(t('lpTop'))}">${chips}${moreb}</nav>${shows}${lpSongsHTML(cur, all)}</div>`;
+  return `<div class="lp"><div class="lp-bar">${modes}${ctl}</div>${lpResumeHTML()}<nav class="lp-strip${L.more?' open':''}" aria-label="${esc(t('lpTop'))}">${chips}${moreb}</nav>${shows}${lpSongsHTML(cur, all)}</div>`;
 }
 function lsCur(){                                                                                    // the list of the small block on the discovery page: the daily picks and two charts of the reader's language, a podcast chart
   const L=state.lp, gs=L.idx ? L.idx.groups : [], mus=gs.filter(g=>g.type!=='podcast' && (g.kind==='daily' || g.kind==='chart')).slice(0,3).map(g=>g.id), pc=gs.find(g=>g.type==='podcast' && g.kind==='chart');
@@ -12342,6 +12352,7 @@ function listenClick(e){
   if(q('[data-ps-cont]')){ const P=state.lp.ps, x=P && psResume(P); if(x){ const k=P.items.findIndex(y=>y.id===x.id); psLastSet(x.id); listenGo(x.id, k>=0 ? P.items.slice(k) : [x]); } return true; }
   if(q('[data-ps-latest]')){ const P=state.lp.ps; if(P && P.items.length){ psLastSet(P.items[0].id); listenGo(P.items[0].id, P.items); } return true; }
   if(q('[data-ps-sub2]')){ const P=state.lp.ps; if(P && P.s.feed){ const id=subscribeNow(P.s.name, P.s.feed, ''); if(id) toast(t('psSubbed',cut(P.s.name,24))); } return true; }
+  if((b=q('[data-ls-go]')) && b.closest('.lp-resume')){ listenGo(b.dataset.lsGo, psResumeItems()); return true; }          // (a row of "继续收听": that episode, the other one is not queued behind it)
   if((b=q('[data-ls-go]')) && b.closest('.lp-show')) psLastSet(b.dataset.lsGo);          // (what is begun on a show page is what "carry on" is)
   if(q('[data-lp-sback]')){ lpSearchClose(); return true; }
   if(q('[data-lp-sclear]')){ LS.set('lpSearchHist',[]); lpSearchPaintRes(); return true; }

@@ -67,7 +67,16 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   await J(`document.querySelector('#lpRoot [data-ps-cont]').click()`);
   ok('"继续" plays that episode', await waitFor(`pl.i>=0 && /Long ep 22/.test((state.tmp.get(pl.q[pl.i])||{}).title||'') && plAudio.currentTime>0.05`, 9000), await J(`pl.i>=0 ? (state.tmp.get(pl.q[pl.i])||{}).title : ''`));
   await J(`plAudio.pause()`);
-  await J(`(()=>{ const m=LS.get('plProg',{}); m[pl.q[pl.i]]=[10,10,1]; LS.set('plProg',m); })()`);          // (the episode was heard to the end)
+  await J(`document.querySelector('#lpRoot [data-ps-back]').click()`); await sleep(300);
+  await J(`document.querySelector('#lpRoot [data-lp-sback]').click()`); await sleep(600);
+  ok('on the podcast tab, above the lists, "继续收听" has that episode (the show, the day); the lists are still under it', await J(`(()=>{ const r=document.querySelectorAll('#lpRoot .lp-resume .ls-row'); return r.length===1 && /Long ep 22/.test(r[0].textContent) && /Long Podcast/.test(r[0].textContent) && !!document.querySelector('#lpRoot .lp-strip'); })()`), await J(`(document.querySelector('#lpRoot .lp-resume')||{textContent:''}).textContent`));
+  await J(`document.querySelector('#lpRoot .lp-resume .ls-main').click()`);
+  ok('a tap on it plays that episode (the other rows of the page are not queued behind it)', await waitFor(`plAudio.currentTime>0.05 && /Long ep 22/.test((state.tmp.get(pl.q[pl.i])||{}).title||'') && pl.q.length>=pl.i+1 && !pl.q.slice(pl.i+1).some(id=>/Story|Episode/.test((state.tmp.get(id)||{}).title||''))`, 9000), [await J(`pl.q.length`), await J(`pl.i`)]);
+  await J(`plAudio.pause()`);
+  await type('long', true); await waitFor(`document.querySelectorAll('#lpSrRes .ps-row').length===1`, 9000);
+  await J(`document.querySelector('#lpSrRes .ps-row .ps-tx').click()`);
+  await waitFor(`document.querySelectorAll('#lpRoot .lp-show .ls-row').length===10`, 12000);
+  await J(`(()=>{ const m=LS.get('plProg',{}); m['tmp:ls:'+LS.get('psLast',{})[Object.keys(LS.get('psLast',{}))[0]].id]=[10,10,1]; LS.set('plProg',m); })()`);          // (the episode was heard to the end)
   await J(`document.querySelector('#lpRoot [data-ps-back]').click()`); await sleep(300);
   await J(`document.querySelector('#lpSrRes .ps-row .ps-tx').click()`);
   await waitFor(`document.querySelectorAll('#lpRoot .lp-show .ls-row').length===10`, 12000);
