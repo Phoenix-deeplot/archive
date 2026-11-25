@@ -77,6 +77,7 @@
 
 - 服务 `claude/music-trim`（`E:\Ztree\wt\claude-music-trim-sd`）：榜单目录不再提供酷狗、Deezer 和抖音的榜；从没读成功过的榜不上架（当日歌单和 Audius 歌单例外：它们的编号每天、每个实例都不一样，快照里可能没有）；网易云官方榜每个地区最多 3 个，当日歌单最多 14 个（网易云一次给 30 个，取前 16）、Audius 歌单最多 2 个（它们是主页的“热门精选”，不进榜单页）。新增 `devtools/relay_probe.py`（探测中转，不打印密钥）。测试：`test_music_catalog` 补了 5 条，三个音乐测试模块 113 项全过。
 - 页面 `claude/music-simplify`（`E:\Ztree\wt\claude-music-simplify`）：主页和打开歌单按 3.2 的最终说法做了（感兴趣一排、热门精选一排自己滑、为你推荐；点歌单或歌手进两栏）；去掉“今日为你”“因为你喜欢 / 你搜过”“逛”（连同筛选抽屉）、一个网格、风格轮播和“继续”卡，连同它们的代码、样式和词；一种语言是一张本机算出来的歌单（目录里这种语言的歌，口味排前，同一歌手最多两首，100 首）；榜单页的榜折叠（手机 4 个、电脑 8 个，当前的一定可见，“更多 n ▾ / 收起 ▴”，不再横滑）；鼠标可以拖动两排。测试：`s_music_rec`（30）全过，`s_music_home`（19）、`s_music_mobile`（18）、`s_music_sync`、`s_music_player`、`s_music_core`、`s_music_data`、`s_music_reco`、`s_music_lyrics`、`s_music_whole`、`s_artist`、`s_chartcols`、`s_music_search`、`s_view_titles`、`s_focus`、`s_music_modes`、`s_music_failover`、`s_sidefold`、`s_phonebar` 全过；`s_music_list`、`s_listen` 的失败行和合并前相同（`s_music_list` 里“没有封面的歌有音符”那一行有时过有时不过，是图片加载的时序）。假服务 `sync_dev.py` 补了新歌、飙升两个跨平台榜和三个华语风格。
+- 11-25 下午的修整（用户看了预览后的意见）：歌单条里名字太长 → 加省略号并去掉开头的 `[标签]`，歌单标题缩小让按钮留在同一行；歌单分散不好找 → “全部歌单”面板（按 为你 / 热门歌单 / 语言 / 风格 / 场景 / 歌手 分组，入口是感兴趣那排的最后一块和手机上歌单条的第一个按钮），电脑上的歌单列里有分组名、手机的条里是细线；榜单页手机上改成可滑的方块（电脑上仍是标签，多于 8 个时“更多”）；滚动条改成细的、用主题色的（全局，`*{scrollbar-width:thin}` 加 webkit 的）。`s_music_rec` 33 项全过，`s_music_home`、`s_music_mobile` 过；完整的浏览器测试在跑（滚动条是全站样式）。
 - 预览（真实来源，用本机出口）：`http://127.0.0.1:8811/listen/`。
 - 还没做：文档（README、使用指南、更新说明、sd 的 README B4c）等用户说“合并”前补；中转（3.2）等用户跑探测。
 
