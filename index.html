@@ -3390,17 +3390,6 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
   </div>
 </dialog>
 
-<dialog id="payDlg" aria-labelledby="payTitle">
-  <div class="dlg">
-    <div class="dlg-head"><h2 id="payTitle" data-i="payTitle">你觉得这个功能值得付费吗？</h2></div>
-    <div class="dlg-body">
-      <p class="sub-hint" data-i="payText"></p>
-      <p class="sub-hint" data-i="payNote"></p>
-      <p class="sub-hint" id="payMsg" role="status" aria-live="polite"></p>
-    </div>
-    <div class="dlg-foot"><button class="btn primary" type="button" id="payYes" data-i="payYes">愿意</button><button class="btn" type="button" id="payNo" data-i="payNo">不愿意</button><button class="btn" type="button" id="payLater" data-i="payLater">以后再问我</button></div>
-  </div>
-</dialog>
 
 <dialog id="subDlg" aria-labelledby="subTitle">
   <div class="dlg">
@@ -3710,8 +3699,6 @@ const I18N = {
     syncErr:m=>`同步没有成功：${m}`, syncNoApi:'这个站点没有开通同步。', syncOffNow:'同步已关闭。', syncFullMsg:'同步空间已满：新加的文件只同步书单。',
     syncNoFile:'这台设备暂未恢复这份文件。可能是对象存储未配置、文件超出大小或空间上限，或同步失败；书架记录仍会保留。请查看同步状态，或在原设备重新同步。',
     syncCloud:'在同步空间', syncListOnly:'仅书单', syncStatBusy:'同步中…', syncStatOk:a=>`已同步 · ${a}`, syncStatErr:'同步出错', syncStatDetail:'详情',
-    payTitle:'你觉得这个功能值得付费吗？', payText:'你已经用了一会儿了。目前同步是免费的，同步书单、链接、订阅和少量文本。我们在考虑：如果以后加上“大文件同步”（PDF 等，空间更大），你愿意付费使用吗？',
-    payNote:'你的回答只会作为一个匿名计数发给同步服务，不含任何能认出你的信息，也不会再用来打扰你。', payYes:'愿意', payNo:'不愿意', payLater:'以后再问我', payThanks:'谢谢，已记下。',
     fullText:'全文', readOriginal:'阅读原文', contentCut:'这篇较长，这里只保存了前面一部分，全文请打开原文。',
     saveThis:'保存这一篇', saveHtml:'下载网页（HTML，付费会员）', savePdf:'打印 / 存为 PDF（付费会员）', printFail:'这一页现在不能打印',
     introTitle:'这是什么？', introLink:'这是什么', introMore:'看图文教程', introClose:'知道了',
@@ -3910,8 +3897,6 @@ const I18N = {
     syncErr:m=>`Sync did not work: ${m}`, syncNoApi:'This site has no sync.', syncOffNow:'Sync is off.', syncFullMsg:'The sync space is full: files added from now on sync only as a list entry.',
     syncNoFile:'This file has not been restored to this device. File storage may be unavailable, the file may exceed its size or account limit, or sync may have failed. The shelf entry remains; check sync status or sync it again from the original device.',
     syncCloud:'In the sync space', syncListOnly:'List only', syncStatBusy:'Syncing…', syncStatOk:a=>`Synced · ${a}`, syncStatErr:'Sync problem', syncStatDetail:'details',
-    payTitle:'Is this worth paying for?', payText:'You have been here a while. Sync is free for now: your list, links, subscriptions and a little text. We are wondering: if “large-file sync” (PDFs and more, with more room) were added later, would you pay for it?',
-    payNote:'Your answer goes to the sync service only as an anonymous count, with nothing that could identify you, and it is not used to pester you.', payYes:'Yes, I would', payNo:'No', payLater:'Ask me later', payThanks:'Thank you, noted.',
     fullText:'Full text', readOriginal:'Read the original', contentCut:'This one is long: only the first part is kept here. Open the original for all of it.',
     saveThis:'Save this one', saveHtml:'Download as a web page (paid)', savePdf:'Print / save as PDF (paid)', printFail:'This page cannot be printed right now',
     introTitle:'What is this?', introLink:'What is this?', introMore:'Read the guide', introClose:'Got it',
@@ -9586,37 +9571,7 @@ async function syncInit(){
   fbProbe();
   await syncProbe();
   if(syncOn() && syncSt.ready) syncRun();
-  payTrack();
 }
-
-/* ---- once, after a good while of using the page: would you pay for large-file sync? An anonymous count; nothing else is sent. */
-const PAY_MS=20*60*1000, PAY_AGAIN=7*86400000;
-let payActive=0, payTimer=0;
-function payTrack(){
-  if(payTimer) return;
-  ['pointerdown','keydown','scroll','touchstart'].forEach(ev=>addEventListener(ev,()=>{ payActive=Date.now()+60000; },{passive:true,capture:true}));
-  payTimer=setInterval(()=>{
-    if(document.visibilityState!=='visible' || Date.now()>payActive) return;                   // only time with the page in front of you, and doing something
-    const u=LS.get('use',{ms:0}); u.ms=(+u.ms||0)+5000; LS.set('use',u); payMaybe(u);
-  },5000);
-}
-function payMaybe(u){
-  u=u||LS.get('use',{ms:0}); const p=LS.get('pay',{});
-  if(p.done || (+u.ms||0)<PAY_MS || (p.after && Date.now()<p.after) || syncSt.ready!==true) return;
-  if(document.querySelector('dialog[open]') || !$('#reader').hidden) return;
-  $('#payMsg').textContent=''; $('#payDlg').showModal();
-}
-async function payAnswer(a){
-  const p=LS.get('pay',{});
-  if(a==='later'){ p.n=(p.n||0)+1; p.after=Date.now()+PAY_AGAIN; if(p.n>=2) p.done=1; } else { p.done=1; p.answer=a; }
-  LS.set('pay',p);
-  if(a!=='later'){ try{ const r=await fetch(syncApi(),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'poll',answer:a})}); await r.json().catch(()=>null); }catch(e){} $('#payMsg').textContent=t('payThanks'); setTimeout(()=>$('#payDlg').close(),900); }
-  else $('#payDlg').close();
-}
-$('#payYes').addEventListener('click',()=>payAnswer('yes'));
-$('#payNo').addEventListener('click',()=>payAnswer('no'));
-$('#payLater').addEventListener('click',()=>payAnswer('later'));
-$('#payDlg').addEventListener('cancel',()=>{ const p=LS.get('pay',{}); p.n=(p.n||0)+1; p.after=Date.now()+PAY_AGAIN; if(p.n>=2) p.done=1; LS.set('pay',p); });
 
 /* ================= add dialog ================= */
 const dlg=$('#addDlg');

@@ -12,7 +12,7 @@ const post = (p) => fetch(SVC + p, { method: 'POST' }).then(r => r.json());
   const settleA = await require('../settle')(A), settleB = await require('../settle')(B);
   const settleAB = ms => Promise.all([settleA(ms), settleB(ms)]);
   for (const c of [A, B]) { c.autoDialog(true); await c.desktop(1280, 900, 1); await c.send('Network.enable'); await c.send('Network.setCacheDisabled', { cacheDisabled: true }); }
-  const mk = c => expr => c.js(`(()=>{ const {state,idb,LS,loadAll,addCollection,openReader,refreshSubs,syncRun,syncCfg,syncSnapshot,syncProbe,payMaybe,merge3,syncNewCode,syncKeys,syncNorm,syncFetchBody,bkBuild,openNote,neClose}=window.__zt||{}; return eval(${JSON.stringify(expr)}); })()`);
+  const mk = c => expr => c.js(`(()=>{ const {state,idb,LS,loadAll,addCollection,openReader,refreshSubs,syncRun,syncCfg,syncSnapshot,syncProbe,merge3,syncNewCode,syncKeys,syncNorm,syncFetchBody,bkBuild,openNote,neClose}=window.__zt||{}; return eval(${JSON.stringify(expr)}); })()`);
   const a = mk(A), b = mk(B);
   const fresh = async (c, j) => { await c.goto('about:blank', 200); await c.clearSite('http://127.0.0.1:8820'); await c.goto(BASE, 1500); await j(`localStorage.setItem('archive.intro','1'); localStorage.setItem('archive.lang','"zh"')`); await c.goto(BASE, 2500); };
   await fresh(A, a); await fresh(B, b);
@@ -156,22 +156,12 @@ const post = (p) => fetch(SVC + p, { method: 'POST' }).then(r => r.json());
   // -------------------------------------------------------------- the one question
   await post('/__reset');
   await fresh(A, a);
-  ok('the question is not asked before 20 minutes of use', await a(`(payMaybe(), !document.querySelector('#payDlg').open)`));
-  await a(`LS.set('use',{ms:19*60*1000}); payMaybe(); 0`); await sleep(200);
-  ok('...not at 19 minutes', await a(`!document.querySelector('#payDlg').open`));
-  await a(`LS.set('use',{ms:20*60*1000}); payMaybe(); 0`); await settleA(400);
-  ok('...at 20 minutes it is asked, with the privacy note', await a(`document.querySelector('#payDlg').open && /匿名计数/.test(document.querySelector('#payDlg').textContent)`));
-  await A.shot(require('../paths').SHOTS + '/sync_pay.png');
-  await a(`document.querySelector('#payLater').click(); 0`); await sleep(300);
-  ok('"later" closes it and waits a week', await a(`!document.querySelector('#payDlg').open && LS.get('pay',{}).after > Date.now()+6*86400000 && !LS.get('pay',{}).done`));
-  await a(`payMaybe(); 0`); ok('...and it is not asked again at once', await a(`!document.querySelector('#payDlg').open`));
-  await a(`(()=>{ const p=LS.get('pay',{}); p.after=Date.now()-1000; LS.set('pay',p); payMaybe(); })()`); await sleep(300);
-  ok('a week later it is asked once more', await a(`document.querySelector('#payDlg').open`));
-  await a(`document.querySelector('#payYes').click(); 0`); await sleep(1500);                      // (the thanks stays on the screen for a moment and then closes by itself: a timer, not a quiet page)
-  const poll = (await (await fetch(SVC + '/api/sync')).json()).poll;
-  ok('"yes" is counted anonymously on the service, thanked, closed, and never asked again', poll.yes === 1 && poll.no === 0 && await a(`!document.querySelector('#payDlg').open && LS.get('pay',{}).done===1`), poll);
-  await a(`payMaybe(); 0`); ok('(never again)', await a(`!document.querySelector('#payDlg').open`));
-  ok('what is sent for the question is the answer only (the store holds three counters)', Object.keys((await peek()).keys).every(k => k.startsWith('poll:') || k.startsWith('rl:')), Object.keys((await peek()).keys));
+  // (the question "would you pay for large-file sync" was taken away on 11-25: the page has no such dialog, no timer for the time of use, and sends nothing for it)
+  ok('there is no pay question in the page: no dialog, no text, no hook that opens one', await a(`!document.querySelector('#payDlg') && !/值得付费|愿意付费/.test(document.body.textContent) && typeof payMaybe === 'undefined'`));
+  await a(`LS.set('use',{ms:25*60*1000}); document.dispatchEvent(new Event('pointerdown')); 0`); await sleep(6500);
+  ok('even after a long time of use (and past the old 5 s timer) nothing opens by itself', await a(`!document.querySelector('dialog[open]') && !LS.get('pay',null)`));
+  const poll = (await (await fetch(SVC + '/api/sync')).json()).poll || {};
+  ok('nothing was counted on the service', !poll.yes && !poll.no, poll);
 
   console.log(`\n${pass} passed, ${fail} failed`);
   A.close(); B.close(); process.exit(fail ? 1 : 0);
