@@ -37,20 +37,17 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   ok('the home is asked for once and the five languages one after the other (the reader\'s own first); the older pool of the charts is not asked for', lg.filter(x => x === 'home').length === 1 && lg.filter(x => x.startsWith('shard:')).join() === 'shard:zh,shard:en,shard:yue,shard:ja,shard:ko' && !lg.some(x => x.startsWith('pool:')), lg);
   const r0 = await rows();
   ok('the songs for you: thirty rows, and they come from the catalogue (its songs are in them)', r0.length === 30 && r0.some(x => /^Snap /.test(x.t)), r0.slice(0, 4));
-  const chips = await J(`[...document.querySelectorAll('#lpRoot .lp-langs .dr-chip')].map(b=>b.textContent+(b.getAttribute('aria-pressed')==='true'?'*':'')).join('|')`);
-  ok('a row of language chips over the songs: all (pressed), Chinese, Cantonese, English, Japanese, Korean; no line that explains it', chips === '全部*|华语|粤语|英语|日语|韩语', chips);
+  const langCards = await J(`[...document.querySelectorAll('#lpRoot .lp-picks [data-lp-my^="sel:"]')].map(b=>b.querySelector('.lp-gct').textContent).join('|')`);
+  ok('no row of language chips over the songs: the languages are cards among the picked lists (华语, 英语, 日语, 韩语, 粤语 as the catalogue has them)', langCards === '华语|英语|日语|韩语|粤语' && await J(`!document.querySelector('#lpRoot .lp-langs')`), langCards);
   const arts = await J(`[...document.querySelectorAll('#lpRoot .lp-artists .lp-ab')].map(b=>b.querySelector('.lp-abn').textContent)`);
   ok('the artists of the home are a row of round pictures with their names (a letter when there is no picture)', arts.length === 10 && arts[0] === 'Zh Artist 0' && await J(`!!document.querySelector('#lpRoot .lp-abv span')`), arts);
 
-  // ------------------------------------------------ the language chips
-  await J(`document.querySelector('#lpRoot [data-lp-lang="ja"]').click()`); await sleep(500);
-  const ja = await rows();
-  ok('"日语": only Japanese songs, and the chip is the pressed one', ja.length >= 10 && ja.every(x => /^Snap Ja /.test(x.t)) && await J(`document.querySelector('#lpRoot [data-lp-lang="ja"]').getAttribute('aria-pressed')==='true'`) && (await J(`LS.get('lpLF','')`)) === 'ja', ja.slice(0, 3));
-  await J(`document.querySelector('#lpRoot [data-lp-lang="en"]').click()`); await sleep(500);
+  // ------------------------------------------------ a language is a list of its songs
+  await J(`document.querySelector('#lpRoot [data-lp-my="sel:en"]').click()`); await sleep(500);
   const en = await rows();
-  ok('"英语": English songs only (their sound is a preview, found as a whole one when played)', en.length >= 10 && en.every(x => /^Snap En /.test(x.t)), en.slice(0, 3));
-  await J(`document.querySelector('#lpRoot [data-lp-lang=""]').click()`); await sleep(500);
-  ok('"全部" is every language again', (await rows()).length === 30 && (await J(`LS.get('lpLF','')`)) === '');
+  ok('"英语": English songs only, an artist at most twice (their sound is a preview, found as a whole one when played)', en.length >= 10 && en.every(x => /^Snap En /.test(x.t)) && Math.max(...Object.values(en.reduce((m, x) => (m[x.a] = (m[x.a] || 0) + 1, m), {}))) <= 2, en.slice(0, 3));
+  await J(`document.querySelector('#lpRoot [data-lp-back]').click()`); await sleep(400);
+  ok('back at the page: the songs for you are every language again', (await rows()).length === 30);
 
   // ------------------------------------------------ the taste learns the language of a song that is liked
   const first = (await rows())[0];
@@ -96,7 +93,7 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   // ------------------------------------------------ the preview waits 0.7 s for a whole song
   await fresh('v2=1&snap=1&rs=slow', 'zh');
   await waitFor(`Object.keys(state.lp.shards).length===5`, 8000);
-  await J(`document.querySelector('#lpRoot [data-lp-lang="en"]').click()`); await sleep(400);
+  await J(`document.querySelector('#lpRoot [data-lp-my="sel:en"]').click()`); await sleep(400);
   const e0 = (await rows())[0];
   const t0 = Date.now();
   await J(`document.querySelector('#lpRoot .lp-forrows .ls-row[data-ls-row="${e0.id}"] .ls-main').click()`);
