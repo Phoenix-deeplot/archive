@@ -44,6 +44,8 @@
   - 点歌单时的加载：旧的先留着、新的淡入，没有数据时显示骨架行；打开两栏后空闲时依次预读前 10 个歌单。
 - **抖音榜：先下架**（用户 11-25：“可以”）。服务的榜单目录不再提供它；中转通了以后再恢复。
 - **中转（11-25 傍晚用户要“能兼容抖音和酷狗榜接口”，已做，在 shelf-directory 的分支 `claude/music-relay`（`E:\Ztree\wt\claude-music-relay-sd`），没合并、没部署）**：新的 `music_relay.py`（酷狗、抖音榜和波点的接口经国内的 EdgeOne Pages 函数读，网易云一首歌能不能放用 `nf=1` 问第一个跳转，波点声音的大小也经它看；它不回答就回到直连，连续失败 3 次歇 60 秒）；函数是 `claude/domestic-relay` 里的 `relay/edgeone/`（只取这个文件夹和它的测试，没有合并那个分支，那里的 `aggregate.py` 读文章兜底不要），加了转发 Referer、`nf=1`、`x-relay-length`；设了中转，榜单目录把酷狗的榜（每个地区 ≤ 3）和抖音榜放回来。本机用真函数试过：服务经它读到酷狗榜 150 首、抖音榜 59 首，网易云 14 首歌的“能不能放”和直连完全一样；探测脚本 6 项全 OK。测试：`tests/test_music_relay.py` 9 项、`relay-function.test.mjs` 13 项，shelf-directory 全部测试仍是已知的 28 项。部署和配置见该分支的 `relay/README.md`。**线上通不通，要用户部署函数后跑探测。**
+  - **11-25 晚：已合并**（用户说“合并”，shelf-directory 快进到 92d93bf6，分支和 worktree 已删，没推送、没部署）。用户的中转函数（EdgeOne Pages 中国站）已部署，用 EdgeOne 环境变量里的密钥跑完整探测 6 项全 OK（酷狗榜 30 首、网易云榜 200 首、当日歌单 12 个、波点、抖音榜 59 首、网易云 8 首里 5 首能放；耗时 1–4 秒，是经本机代理测的）。排错记录：一开始一直 403，是上传的新函数还没生效；新版函数拒绝时会说 `key_configured`（只是布尔值）；环境变量 `RELAY_KEY` 比文件里的 `KEY_FALLBACK` 优先；不走代理直连预设域名会被平台 401（要 `eo_token`）。shelf-directory 全部测试仍是已知的 28 项，`test_music_relay` 9 项、函数 14 项全过。
+  - **还要用户做的**：① 部署 shelf-directory（线上现在跑的是合并中转之前的代码，所以没有酷狗和抖音榜）；② Vercel 设 `RELAY_URL`、`RELAY_KEY`（和 EdgeOne 里的一样）；③ 在 GitHub Actions 手动跑一次 “Music snapshot”；④ 贴在聊天里的那把旧密钥要换：把 EdgeOne 的 `RELAY_KEY` 改成 `E:\Ztree\relay-upload\relay.key` 里的新值（重新部署），Vercel 也设成它，换完重新探测，然后删掉 `E:\Ztree\relay-upload`。
 
 ### 3.3 分工
 
