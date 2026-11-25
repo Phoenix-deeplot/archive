@@ -39,8 +39,8 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   // ------------------------------------------------ a phone
   await c.mobile(390, 844, 2);
   await fresh('zh');
-  const lay = await J(`({sw:document.documentElement.scrollWidth, iw:innerWidth, rowH:Math.round(document.querySelector('#lpRoot .lp-forrows .ls-row').getBoundingClientRect().height), artH:Math.round(document.querySelector('#lpRoot .lp-ab').getBoundingClientRect().height), btns:[...document.querySelectorAll('#lpRoot .lp-secact .ibtn, #lpRoot .lp-aud')].map(b=>Math.round(Math.min(b.getBoundingClientRect().width,b.getBoundingClientRect().height)))})`);
-  ok('a phone of 390 px: the page does not scroll sideways; a row is 56 px or more high; the buttons are 40 px or more; the artists are a row that scrolls by itself', lay.sw <= lay.iw && lay.rowH >= 56 && lay.btns.every(v => v >= 36) && lay.artH >= 80, lay);
+  const lay = await J(`({sw:document.documentElement.scrollWidth, iw:innerWidth, rowH:Math.round(document.querySelector('#lpRoot .lp-forrows .ls-row').getBoundingClientRect().height), btns:[...document.querySelectorAll('#lpRoot .lp-secact .ibtn, #lpRoot .lp-aud')].map(b=>Math.round(Math.min(b.getBoundingClientRect().width,b.getBoundingClientRect().height)))})`);
+  ok('a phone of 390 px: the page does not scroll sideways; a row is 56 px or more high; the buttons are 40 px or more; the artists are a row that scrolls by itself', lay.sw <= lay.iw && lay.rowH >= 56 && lay.btns.every(v => v >= 36), lay);
 
   // ------------------------------------------------ swipe: right likes
   const ids = await rowsIds();

@@ -37,10 +37,10 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   ok('the home is asked for once and the five languages one after the other (the reader\'s own first); the older pool of the charts is not asked for', lg.filter(x => x === 'home').length === 1 && lg.filter(x => x.startsWith('shard:')).join() === 'shard:zh,shard:en,shard:yue,shard:ja,shard:ko' && !lg.some(x => x.startsWith('pool:')), lg);
   const r0 = await rows();
   ok('the songs for you: thirty rows, and they come from the catalogue (its songs are in them)', r0.length === 30 && r0.some(x => /^Snap /.test(x.t)), r0.slice(0, 4));
-  const langCards = await J(`[...document.querySelectorAll('#lpRoot .lp-picks [data-lp-my^="sel:"]')].map(b=>b.querySelector('.lp-gct').textContent).join('|')`);
-  ok('no row of language chips over the songs: the languages are cards among the picked lists (华语, 英语, 日语, 韩语, 粤语 as the catalogue has them)', langCards === '华语|英语|日语|韩语|粤语' && await J(`!document.querySelector('#lpRoot .lp-langs')`), langCards);
-  const arts = await J(`[...document.querySelectorAll('#lpRoot .lp-artists .lp-ab')].map(b=>b.querySelector('.lp-abn').textContent)`);
-  ok('the artists of the home are a row of round pictures with their names (a letter when there is no picture)', arts.length === 10 && arts[0] === 'Zh Artist 0' && await J(`!!document.querySelector('#lpRoot .lp-abv span')`), arts);
+  const langCards = await J(`[...document.querySelectorAll('#lpRoot .lp-int [data-lp-my^="sel:"]')].filter(b=>b.dataset.lpMy!=='sel:rec').map(b=>b.querySelector('.lp-gct').textContent).sort().join('|')`);
+  ok('no row of language chips over the songs: the languages are tiles of the row "感兴趣" (华语, 英语, 日语, 韩语, 粤语 as the catalogue has them)', langCards === ['华语', '英语', '日语', '韩语', '粤语'].sort().join('|') && await J(`!document.querySelector('#lpRoot .lp-langs')`), langCards);
+  const arts = await J(`[...document.querySelectorAll('#lpRoot #lpStyleTrack .lp-style-card')].filter(b=>b.querySelector('.lp-style-tag')).map(b=>b.getAttribute('aria-label'))`);
+  ok('the hot artists are cards of the row "热门精选" (tagged "歌手", mixed with the hot lists; ten of them)', arts.length === 10 && arts.includes('Zh Artist 0'), arts);
 
   // ------------------------------------------------ a language is a list of its songs
   await J(`document.querySelector('#lpRoot [data-lp-my="sel:en"]').click()`); await sleep(500);
@@ -78,17 +78,15 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   await J(`localStorage.setItem('archive.lpFollow', JSON.stringify({'Zh Artist 3':{at:1}}))`);
   await J(`state.lp.snapRev++; document.querySelector('#lpRoot [data-lp-tab="chart"]').click()`); await sleep(400);
   await J(`document.querySelector('#lpRoot [data-lp-tab="rec"]').click()`); await sleep(500);
-  const fol = await J(`[...document.querySelectorAll('#lpRoot .lp-follow .ls-row')].map(r=>({id:r.dataset.lsRow, a:r.querySelector('.ls-m').textContent}))`);
-  ok('the songs of an artist that is followed are a row of their own ("关注的歌手"), the newest first', fol.length >= 3 && fol.every(x => /Zh Artist 3/.test(x.a)) && /关注的歌手/.test(await J(`[...document.querySelectorAll('#lpRoot .lp-h')].map(h=>h.textContent).join('|')`)), fol);
-  await J(`document.querySelector('#lpRoot .lp-follow .ls-row .ls-main').click()`);
-  ok('a click on one of them plays it', await waitFor(`pl.q[pl.i]==='tmp:ls:${fol[0].id}' && plAudio.currentTime>0.05`, 8000), [await J(`pl.q[pl.i]`)]);
+  const firstArt = await J(`[...document.querySelectorAll('#lpRoot #lpStyleTrack .lp-style-card')].filter(b=>b.querySelector('.lp-style-tag')).map(b=>b.getAttribute('aria-label'))[0]`);
+  ok('an artist that is followed is the first of the artists of the row "热门精选"', firstArt === 'Zh Artist 3', firstArt);
+  await J(`window.scrollTo(0,0); document.querySelector('#lpRoot #lpStyleTrack [data-lp-my="art:Zh Artist 3"]').click()`); await sleep(600);
+  const fol = await J(`({title:document.querySelector('#lpRoot .lp-songs-h h3').textContent, pressed:document.querySelector('#lpRoot .lp-songs-h [data-lp-follow]').getAttribute('aria-pressed'), rows:[...document.querySelectorAll('#lpRoot .lp-dt-main .ls-row')].map(r=>({id:r.dataset.lsRow, a:r.querySelector('.ls-m').textContent}))})`);
+  ok('a click on an artist opens a list of the artist\'s songs (in the catalogue), with "已关注" for the one that is followed', fol.title === 'Zh Artist 3' && fol.pressed === 'true' && fol.rows.length >= 3 && fol.rows.every(x => /Zh Artist 3/.test(x.a)), fol);
+  await J(`document.querySelector('#lpRoot .lp-dt-main .ls-row .ls-main').click()`);
+  ok('a click on one of them plays it', await waitFor(`pl.q[pl.i]==='tmp:ls:${fol.rows[0].id}' && plAudio.currentTime>0.05`, 8000), [await J(`pl.q[pl.i]`)]);
   await J(`document.querySelector('#plToggle') && document.querySelector('#plToggle').click()`);
-
-  // ------------------------------------------------ a click on an artist of the home: the search page, with what is there
-  await J(`window.scrollTo(0,0)`);
-  await J(`document.querySelector('#lpRoot [data-lp-artist="Zh Artist 1"]').click()`); await sleep(800);
-  ok('a click on an artist of the home opens the search for the name (the songs of the catalogue are there at once)', await J(`!!document.querySelector('#lpRoot .lp-sp') && document.querySelector('#q').value==='Zh Artist 1' && document.querySelectorAll('#lpSrRes .ls-row').length>=3`));
-  await J(`document.querySelector('#lpRoot [data-lp-sback]').click()`); await sleep(300);
+  await J(`document.querySelector('#lpRoot [data-lp-back]').click()`); await sleep(400);
 
   // ------------------------------------------------ the preview waits 0.7 s for a whole song
   await fresh('v2=1&snap=1&rs=slow', 'zh');
