@@ -70,7 +70,12 @@
 
 ### claude
 
-（开工中）
+2026-11-25：3.1 的部分做完，在两个分支上，**没有合并、没有推送、没有部署**。
+
+- 服务 `claude/music-trim`（`E:\Ztree\wt\claude-music-trim-sd`）：榜单目录不再提供酷狗和 Deezer 的榜；从没读成功过的榜不上架（当日歌单和 Audius 歌单例外：它们的编号每天、每个实例都不一样，快照里可能没有）；网易云官方榜每个地区最多 3 个，当日歌单最多 4 个、Audius 歌单最多 2 个。测试：`test_music_catalog` 补了 4 条，三个音乐测试模块 113 项全过。
+- 页面 `claude/music-simplify`（`E:\Ztree\wt\claude-music-simplify`）：推荐页顺序改为 继续＋三个方块、精选歌单、热门歌手、关注的歌手、逛、为你推荐；去掉“今日为你”“因为你喜欢 / 你搜过”和风格轮播，连同它们的代码和样式；榜单页的榜折叠（手机 4 个、电脑 8 个，当前的一定可见，“更多 n ▾ / 收起 ▴”，不再横滑）。测试：`s_music_rec`（27）全过，`s_music_home`、`s_music_mobile`、`s_music_sync`、`s_music_player`、`s_music_core`、`s_music_data`、`s_music_reco`、`s_chartcols` 全过；`s_music_list`、`s_listen` 的失败行和合并前相同。假服务 `sync_dev.py` 补了新歌、飙升两个跨平台榜。
+- 预览（真实来源，用本机出口）：`http://127.0.0.1:8811/listen/`。
+- 还没做：文档（README、使用指南、更新说明）等用户说“合并”前补；3.2 的三件事等用户定。
 
 ### codex
 
