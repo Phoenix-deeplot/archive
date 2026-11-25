@@ -761,13 +761,6 @@ body.noting{overflow:hidden}
 .lp-mc b{font-size:13.5px;font-weight:500;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .lp-mc>span:last-child{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lp-mc.is-playing b{color:var(--accent)}
-.lp-radio{position:relative;flex:none;width:148px;height:148px;border:0;border-radius:16px;overflow:hidden;padding:0;background:hsl(var(--h) 36% 28%);color:#fff;text-align:left;cursor:pointer;scroll-snap-align:start}
-.lp-rmo{position:absolute;inset:0;display:grid;grid-template-columns:1fr 1fr;opacity:.6}
-.lp-rmo img,.lp-rmo span{width:100%;height:100%;object-fit:cover;display:block;min-height:0}
-.lp-radio::after{content:'';position:absolute;inset:0;background:linear-gradient(transparent 40%,rgba(0,0,0,.62))}
-.lp-radio b{position:absolute;z-index:1;left:10px;right:10px;bottom:10px;font-size:15px;font-weight:600;line-height:1.3}
-.lp-radio i{position:absolute;z-index:1;right:8px;top:8px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.92);color:#222;display:grid;place-items:center}
-.lp-radio i .icon{width:15px;height:15px}
 .lp-contv{position:relative}
 .lp-contv i{position:absolute;right:6px;bottom:6px;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.92);color:#222;display:grid;place-items:center}
 .lp-contv i .icon{width:15px;height:15px}
@@ -885,6 +878,8 @@ body.dir-listen #sort,body.dir-listen #viewBtn,body.dir-listen #langFilter,body.
 .lp-regs::-webkit-scrollbar{display:none}
 .lp-reg{min-height:36px;padding:0 14px;flex:none;white-space:nowrap;border:1px solid var(--rule);border-radius:999px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
 .lp-reg[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lp-cgs{flex-wrap:wrap;overflow:visible;-webkit-mask-image:none;mask-image:none;padding-right:0}
+.lp-more{border-style:dashed;color:var(--muted)}
 .lp-cg{font:inherit;font-size:14px;min-height:40px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 8px;margin:4px 0}
 .lp-h{margin:18px 0 8px;font-family:var(--sans);font-size:15px;font-weight:600}
 .lp-secbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:14px 0 4px}
@@ -11571,8 +11566,10 @@ const LP_CLOCK='<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r=
 /* ---- the first tab with the catalogue (a service that has none keeps the older page): "继续" (the song that was playing, my songs, my lists), "今日为你" (radio cards: a language and a kind of music that the taste likes most; a tap
    plays them), "因为你喜欢 / 你搜过" (songs like those of an artist the reader likes, the songs of one they searched for), "逛" (the language, the kind of music and the scene; this week's hot songs, new, rising, or the songs
    that fit the choice, worked out here), then the artists, the lists of the editors and "为你推荐". */
-Object.assign(I18N.zh,{lpAskD:'选几个，推荐会更准。只记在这台设备上（登录后随账号同步）。', lpFocusS:'专注', lpFocusT:'专注模式', lpContinue:'继续', lpContPlay:'继续播放', lpRadioH:'今日为你', lpRadioHot:l=>l+'热门', lpBecauseLike:n=>'因为你喜欢 '+n, lpBecauseSearch:n=>'你搜过 '+n, lpBrowseH:'逛', lpFilter:'筛选', lpFlLang:'语言', lpFlSty:'风格', lpFlScn:'场景', lpFlAll:'全部', lpHotWeek:'本周热歌', lpNewSongs:'新歌', lpRising:'飙升', lpFilterTitle:'筛选', lpBrowseNone:'没有符合的歌', lpSty_pop:'流行', lpSty_rap:'说唱', lpSty_folk:'民谣', lpSty_rock:'摇滚', lpSty_guofeng:'国风', lpSty_dj:'电音', lpSty_acg:'动漫', lpSty_ins:'纯音乐', lpScn_chill:'放松', lpScn_focus:'专注', lpScn_sleep:'助眠', lpScn_workout:'运动', lpScn_commute:'通勤', lpScn_study:'学习'});
-Object.assign(I18N.en,{lpAskD:'Pick a few and the picks get better. Kept on this device (and with your account once you sign in).', lpFocusS:'Focus', lpFocusT:'Focus mode', lpContinue:'Continue', lpContPlay:'Play on', lpRadioH:'For you today', lpRadioHot:l=>l+' hits', lpBecauseLike:n=>'Because you like '+n, lpBecauseSearch:n=>'You searched '+n, lpBrowseH:'Browse', lpFilter:'Filter', lpFlLang:'Language', lpFlSty:'Style', lpFlScn:'Mood', lpFlAll:'All', lpHotWeek:'Hot this week', lpNewSongs:'New', lpRising:'Rising', lpFilterTitle:'Filter', lpBrowseNone:'No songs fit', lpSty_pop:'Pop', lpSty_rap:'Rap', lpSty_folk:'Folk', lpSty_rock:'Rock', lpSty_guofeng:'Guofeng', lpSty_dj:'Electronic', lpSty_acg:'Anime', lpSty_ins:'Instrumental', lpScn_chill:'Chill', lpScn_focus:'Focus', lpScn_sleep:'Sleep', lpScn_workout:'Workout', lpScn_commute:'Commute', lpScn_study:'Study'});
+Object.assign(I18N.zh,{lpAskD:'选几个，推荐会更准。只记在这台设备上（登录后随账号同步）。', lpFocusS:'专注', lpFocusT:'专注模式', lpContinue:'继续', lpContPlay:'继续播放', lpBrowseH:'逛', lpFilter:'筛选', lpFlLang:'语言', lpFlSty:'风格', lpFlScn:'场景', lpFlAll:'全部', lpHotWeek:'本周热歌', lpNewSongs:'新歌', lpRising:'飙升', lpFilterTitle:'筛选', lpBrowseNone:'没有符合的歌', lpSty_pop:'流行', lpSty_rap:'说唱', lpSty_folk:'民谣', lpSty_rock:'摇滚', lpSty_guofeng:'国风', lpSty_dj:'电音', lpSty_acg:'动漫', lpSty_ins:'纯音乐', lpScn_chill:'放松', lpScn_focus:'专注', lpScn_sleep:'助眠', lpScn_workout:'运动', lpScn_commute:'通勤', lpScn_study:'学习'});
+Object.assign(I18N.en,{lpAskD:'Pick a few and the picks get better. Kept on this device (and with your account once you sign in).', lpFocusS:'Focus', lpFocusT:'Focus mode', lpContinue:'Continue', lpContPlay:'Play on', lpBrowseH:'Browse', lpFilter:'Filter', lpFlLang:'Language', lpFlSty:'Style', lpFlScn:'Mood', lpFlAll:'All', lpHotWeek:'Hot this week', lpNewSongs:'New', lpRising:'Rising', lpFilterTitle:'Filter', lpBrowseNone:'No songs fit', lpSty_pop:'Pop', lpSty_rap:'Rap', lpSty_folk:'Folk', lpSty_rock:'Rock', lpSty_guofeng:'Guofeng', lpSty_dj:'Electronic', lpSty_acg:'Anime', lpSty_ins:'Instrumental', lpScn_chill:'Chill', lpScn_focus:'Focus', lpScn_sleep:'Sleep', lpScn_workout:'Workout', lpScn_commute:'Commute', lpScn_study:'Study'});
+Object.assign(I18N.zh,{lpCgMore:n=>`更多 ${n} ▾`, lpCgLess:'收起 ▴'});
+Object.assign(I18N.en,{lpCgMore:n=>`More (${n}) ▾`, lpCgLess:'Fewer ▴'});
 const LP_STYLES=[['pop',['pop','zh-pop']],['rap',['hiphop','zh-rap']],['folk',['zh-folk','folk']],['rock',['rock','zh-rock']],['guofeng',['zh-guofeng']],['dj',['zh-dj','electronic','dance']],['acg',['acg']],['ins',['ins']]];
 const LP_SCN=['chill','focus','sleep','workout','commute','study'];
 const lpStyleOf=x=>{ const tg=x.tags||[]; for(const [id,ts] of LP_STYLES) if(tg.some(v=>ts.includes(v))) return id; return ''; };
@@ -11580,35 +11577,6 @@ const lpFl=()=>state.lp.fl||(state.lp.fl={style:'', scene:''});
 const lpReg=items=>{ const L=state.lp, k=String(L.reg.size); L.reg.set(k,items); return k; };
 function lpMiniCard(x){ lpSeen.set(x.id,x); return `<button class="lp-mc ls-main" type="button" data-ls-go="${esc(x.id)}" data-ls-row="${esc(x.id)}"><span class="lp-mcv ls-cv">${lpSongCover(x)}</span><b>${esc(x.title)}</b><span>${esc(x.artist||x.from||'')}</span></button>`; }
 function lpSpread(items, per, n){ const out=[], c=new Map(); for(const x of items){ const k=x.artist||x.id; if((c.get(k)||0)>=per) continue; c.set(k,(c.get(k)||0)+1); out.push(x); if(out.length>=n) break; } return out; }
-function lpRadios(){                                                                                    // up to five cards: a language, or a language and a kind of music, that the taste likes most (or, with no taste, the reader's own language first); each is the songs of it in a good order
-  const L=state.lp, pool=lpSnapPool(); if(pool.length<30) return [];
-  const T=lpTaste(), key=[L.snapRev, T.n, lpRegionPref(), state.lang, todayKey()].join('|'); if(L.radioKey===key) return L.radios;
-  const now=Date.now(), no=new Set(lpNo().ids), recent=new Set(lpRecent().slice(0,40).map(x=>x.id)), cl=v=>Math.max(-3,Math.min(5,v)), by=new Map();
-  const add=(k,x,lang,sty)=>{ let e=by.get(k); if(!e){ e={k, lang, sty, items:[]}; by.set(k,e); } e.items.push(x); };
-  pool.forEach(x=>{ if(no.has(x.id) || !x.lang) return; add(x.lang+'|', x, x.lang, ''); const sg=lpStyleOf(x); if(sg) add(x.lang+'|'+sg, x, x.lang, sg); });
-  const prior=state.lang==='zh' ? {zh:.7, yue:.3, en:.4, ja:.2, ko:.2} : {en:.7, zh:.1, ja:.3, ko:.3, yue:0};
-  const cands=[...by.values()].filter(e=>e.items.length>=(e.sty ? 12 : 30)).map(e=>{
-    const ts=e.sty ? (LP_STYLES.find(v=>v[0]===e.sty)||[0,[]])[1] : [], sw=ts.reduce((m,v)=>Math.max(m,cl(lpDecay(T.g[v],now))),0);
-    return {...e, s:cl(lpDecay(T.l[e.lang],now))+.8*sw+(prior[e.lang]||0)+(e.sty ? .1 : 0)};
-  }).sort((a,b)=>b.s-a.s);
-  const out=[], perLang={};
-  for(const e of cands){ if(out.length>=5) break; if((perLang[e.lang]||0)>=2) continue; perLang[e.lang]=(perLang[e.lang]||0)+1;
-    const items=lpSpread(e.items.map(x=>({x, s:lpScore(x,T,now,recent)+x.heat/100})).sort((a,b)=>b.s-a.s).map(v=>v.x), 2, 60);
-    const ln=t('lpLang_'+e.lang); out.push({id:e.k, name:e.sty ? ln+' · '+t('lpSty_'+e.sty) : t('lpRadioHot',ln), items}); }
-  L.radioKey=key; L.radios=out; return out;
-}
-function lpRadiosHTML(){
-  const rs=lpRadios(); if(!rs.length) return '';
-  return `<div class="lp-secbar"><h3 class="lp-h">${esc(t('lpRadioH'))}</h3></div><div class="lp-hrow lp-radios">${rs.map((r,i)=>`<button class="lp-radio" type="button" data-lp-rc="${i}" style="--h:${Math.abs(hashStr(r.id))%360}"><span class="lp-rmo">${r.items.slice(0,4).map(x=>x.cover ? `<img src="${esc(x.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<span></span>').join('')}</span><b>${esc(r.name)}</b><i aria-hidden="true">${ICON.play}</i></button>`).join('')}</div>`;
-}
-function lpBecause(){                                                                                   // [{title, items}]: songs like those of the artist the reader likes most, and the songs of the artist they searched for last
-  const pool=lpSnapPool(); if(!pool.length) return []; const T=lpTaste(), now=Date.now(), out=[], no=new Set(lpNo().ids);
-  const arts=Object.keys(T.a).map(k=>[k, lpDecay(T.a[k],now)]).filter(e=>e[1]>=1.5).sort((a,b)=>b[1]-a[1]);
-  for(const [name] of arts.slice(0,4)){ const seed=pool.find(x=>x.artist===name); if(!seed) continue; const items=lpSimilarRows(seed).filter(y=>y.artist!==name).slice(0,8); if(items.length>=4){ out.push({title:t('lpBecauseLike',cut(name,20)), items}); break; } }
-  for(const q of lpHist()){ const w=q.trim().toLowerCase(); if(w.length<2) continue; const items=pool.filter(x=>!no.has(x.id) && lpArtistNames(x.artist).includes(w)).sort((a,b)=>b.heat-a.heat).slice(0,8); if(items.length>=3){ out.push({title:t('lpBecauseSearch',cut(q,20)), items}); break; } }
-  return out;
-}
-function lpBecauseHTML(){ return lpBecause().map(b=>`<div class="lp-secbar"><h3 class="lp-h">${esc(b.title)}</h3></div><div class="lp-hrow" data-lp-reg="${lpReg(b.items)}">${b.items.map(lpMiniCard).join('')}</div>`).join(''); }
 function lpBrowse(){                                                                                    // {mode: 'rows', rows: [[title, items]]} (hot, new, rising of the language) or {mode: 'list', items} (a kind of music or a scene is chosen)
   const L=state.lp, fl=lpFl(), pool=lpSnapPool(), no=new Set(lpNo().ids), sty=LP_STYLES.find(v=>v[0]===fl.style);
   const ok=x=>!no.has(x.id) && (!L.lf || x.lang===L.lf) && (!sty || (x.tags||[]).some(v=>sty[1].includes(v))), byHeat=(a,b)=>b.heat-a.heat;
@@ -11663,7 +11631,7 @@ function lpRecHTML(all){                                                        
     const rc=lpRecent(), cont=rc.length ? `<button class="lp-gc lp-cont" type="button" data-lp-cont><span class="lp-gcv lp-contv">${lpSongCover(rc[0])}<i aria-hidden="true">${ICON.play}</i></span><span class="lp-gct">${esc(t('lpContPlay'))} · ${esc(cut(rc[0].title,12))}</span></button>` : '';
     const first=`<div class="lp-secbar"><h3 class="lp-h">${esc(t('lpContinue'))}</h3></div><div class="lp-shelf">${cont}${mine}</div>`;
     const feat=lists.length ? `<div class="lp-secbar"><h3 class="lp-h">${esc(t('lpShelf'))}</h3></div><div class="lp-shelf">${lists.map(lpGcCard).join('')}</div>` : '';
-    return first+lpAskHTML()+lpRadiosHTML()+lpBecauseHTML()+lpBrowseHTML()+lpArtistsHTML()+lpFollowHTML()+feat+lpStyleCarouselHTML(all)+songs;
+    return first+lpAskHTML()+feat+lpArtistsHTML()+lpFollowHTML()+lpBrowseHTML()+songs;
   }
   return shelf+lpFollowHTML()+lpArtistsHTML()+lpStyleCarouselHTML(all)+lpAskHTML()+songs;
 }
@@ -11682,7 +11650,10 @@ function lpAskDone(use){
 function lpChartHTML(all){
   const c=lpChartCur(), L=state.lp; if(!c.g) return `<p class="hot-state">${esc(L.err||t('lpLoading'))}</p>`;
   const regs=`<div class="lp-regs" role="tablist" aria-label="${esc(t('lpTab_chart'))}">${c.regs.map(r=>`<button class="lp-reg" type="button" role="tab" aria-selected="${r===c.r}" data-lp-cr="${r}">${esc(t('lpR_'+r))}</button>`).join('')}</div>`;
-  const pick=c.list.length>1 ? `<div class="lp-regs lp-cgs" role="tablist" aria-label="${esc(t('lpChartPick'))}">${c.list.map(g=>`<button class="lp-reg" type="button" role="tab" aria-selected="${g.id===c.g.id}" data-lp-cgb="${esc(g.id)}">${esc(lpName(g))}</button>`).join('')}</div>` : '';
+  const fold=matchMedia('(max-width:620px)').matches ? 4 : 8, open=!!L.cgOpen || c.list.length<=fold;
+  let vis=c.list; if(!open){ vis=c.list.slice(0,fold); if(!vis.includes(c.g)) vis=vis.slice(0,fold-1).concat(c.g); }
+  const more=c.list.length>fold ? `<button class="lp-reg lp-more" type="button" data-lp-cgmore aria-expanded="${open}">${esc(open ? t('lpCgLess') : t('lpCgMore',c.list.length-vis.length))}</button>` : '';
+  const pick=c.list.length>1 ? `<div class="lp-regs lp-cgs" role="tablist" aria-label="${esc(t('lpChartPick'))}">${vis.map(g=>`<button class="lp-reg" type="button" role="tab" aria-selected="${g.id===c.g.id}" data-lp-cgb="${esc(g.id)}">${esc(lpName(g))}</button>`).join('')}${more}</div>` : '';
   return regs+pick+lpSongsHTML(c.g.id, all);
 }
 const lpHist=()=>{ const a=LS.get('lpSearchHist',[]); return Array.isArray(a) ? a.filter(v=>typeof v==='string' && v).slice(0,10) : []; };
@@ -12175,9 +12146,9 @@ function listenClick(e){
   if((b=q('[data-lp-mode]'))){ lpSetMode(b.dataset.lpMode); return true; }
   if((b=q('[data-lp-tab]'))){ lpTab(b.dataset.lpTab); return true; }
   if((b=q('[data-lp-cgb]'))){ const L=state.lp; L.cg=b.dataset.lpCgb; L.shown=LP_PAGE; lpPaint(); lpEnsure(); return true; }
-  if((b=q('[data-lp-cr]'))){ const L=state.lp; L.cr=b.dataset.lpCr; L.cg=''; L.shown=LP_PAGE; LS.set('lpCR',L.cr); lpPaint(); lpEnsure(); return true; }
+  if(q('[data-lp-cgmore]')){ const L=state.lp; L.cgOpen=!L.cgOpen; lpPaint(); return true; }
+  if((b=q('[data-lp-cr]'))){ const L=state.lp; L.cr=b.dataset.lpCr; L.cg=''; L.cgOpen=false; L.shown=LP_PAGE; LS.set('lpCR',L.cr); lpPaint(); lpEnsure(); return true; }
   if(q('[data-lp-back]')){ const L=state.lp; L.open=false; L.shown=LP_PAGE; lpPaint(); lpToTop(); return true; }
-  if((b=q('[data-lp-rc]'))){ const r=state.lp.radios && state.lp.radios[+b.dataset.lpRc]; if(r && r.items.length) listenGo(r.items[0].id, r.items); return true; }
   if(q('[data-lp-cont]')){ const rc=lpRecent(); if(rc.length) listenGo(rc[0].id, rc); return true; }
   if(q('[data-lp-fopen]')){ lpFilterOpen(); return true; }
   if((b=q('[data-lp-fl]'))){ lpFlChoose(b.dataset.lpFl); return true; }

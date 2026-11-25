@@ -33,16 +33,14 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   // ------------------------------------------------ the order of the page
   await fresh();
   const h0 = await heads();
-  ok('the order: 继续, 今日为你, 逛, 热门歌手, 精选歌单, 为你推荐 (nothing "because you like" yet: there is no taste)', h0.join('|') === '继续|今日为你|逛|热门歌手|精选歌单|为你推荐', h0);
+  ok('the order: 继续, 精选歌单, 热门歌手, 逛, 为你推荐 (the radio cards and the "because you like" rows are gone: the songs for you say it)', h0.join('|') === '继续|精选歌单|热门歌手|逛|为你推荐', h0);
   const cont = await J(`[...document.querySelectorAll('#lpRoot .lp-shelf')][0].textContent.replace(/\\s+/g,'')`);
   ok('"继续" has my three squares (liked, recent, lists) and no card for a song that was playing (none was)', /我喜欢的/.test(cont) && /最近播放/.test(cont) && /我的歌单/.test(cont) && !/继续播放/.test(cont), cont);
 
-  // ------------------------------------------------ the radio cards
-  const rc = await J(`[...document.querySelectorAll('#lpRoot .lp-radio')].map(b=>b.querySelector('b').textContent)`);
-  ok('"今日为你": three to five radio cards, the reader\'s language first (华语)', rc.length >= 3 && rc.length <= 5 && /华语/.test(rc[0]), rc);
-  ok('a card has a mosaic of covers (or colours) and a play mark', await J(`(()=>{ const b=document.querySelector('#lpRoot .lp-radio'); return b.querySelectorAll('.lp-rmo > *').length===4 && !!b.querySelector('i svg'); })()`));
-  await J(`document.querySelector('#lpRoot .lp-radio').click()`);
-  ok('a tap on a card plays it: the songs of the card are the list of the bar (many songs, the first one plays)', await waitFor(`pl.q.length>=8 && pl.loaded && plAudio.currentTime>0.05`, 9000), [await J(`pl.q.length`), await J(`pl.i`)]);
+  // ------------------------------------------------ the songs for you
+  ok('no radio cards on the page', await J(`!document.querySelector('#lpRoot .lp-radio') && !document.querySelector('#lpRoot [data-lp-rc]')`));
+  await J(`document.querySelector('#lpRoot .lp-forrows .ls-row .ls-main').click()`);
+  ok('a tap on a song of "为你推荐" plays it: the songs of the list are the list of the bar (many songs, the first one plays)', await waitFor(`pl.q.length>=8 && pl.loaded && plAudio.currentTime>0.05`, 9000), [await J(`pl.q.length`), await J(`pl.i`)]);
   const first = await J(`pl.q[pl.i]`);
   await J(`plAudio.pause(); window.scrollTo(0,0); state.lp.snapRev++; document.querySelector('#lpRoot [data-lp-tab="chart"]').click()`); await sleep(300);
   await J(`document.querySelector('#lpRoot [data-lp-tab="rec"]').click()`); await sleep(500);
@@ -82,15 +80,16 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   ok('a chart of one platform keeps its places (1, 2, 3 ...) in the order of the chart', await J(`[...document.querySelectorAll('#lpRoot .lp-rows .ls-n em')].slice(0,3).map(e=>e.textContent).join()`) === '1,2,3');
   await J(`LS.set('lpSort','rank'); state.lp.sort='rank'; document.querySelector('#lpRoot [data-lp-tab="rec"]').click()`); await sleep(400);
 
-  // ------------------------------------------------ "because you like", "you searched"
+  // ------------------------------------------------ the charts of a part of the world are folded: a few, then "more"
+  await fresh();
+  await J(`document.querySelector('#lpRoot [data-lp-tab="chart"]').click()`); await sleep(500);
+  const wide = await J(`({chips:document.querySelectorAll('#lpRoot .lp-cgs [data-lp-cgb]').length, more:!!document.querySelector('#lpRoot [data-lp-cgmore]'), wrap:getComputedStyle(document.querySelector('#lpRoot .lp-cgs')).flexWrap, ox:getComputedStyle(document.querySelector('#lpRoot .lp-cgs')).overflowX})`);
+  ok('a wide screen: the five charts of China are all there (eight fit), no "more" button, the row wraps and does not slide', wide.chips === 5 && !wide.more && wide.wrap === 'wrap' && wide.ox === 'visible', wide);
+
+  // ------------------------------------------------ a taste and a search do not add rows
   await fresh('v2=1&snap=1', `localStorage.setItem('archive.lpTaste', JSON.stringify({v:1, a:{'Zh Artist 3':[4,Date.now()]}, g:{}, m:{}, l:{zh:[2,Date.now()]}, n:6})); localStorage.setItem('archive.lpSearchHist', JSON.stringify(['Zh Artist 4']));`);
   const h1 = await heads();
-  ok('with a taste: "因为你喜欢 Zh Artist 3" and "你搜过 Zh Artist 4" come after "今日为你"', h1.join('|') === '继续|今日为你|因为你喜欢 Zh Artist 3|你搜过 Zh Artist 4|逛|热门歌手|精选歌单|为你推荐', h1);
-  const bz = await J(`[...document.querySelectorAll('#lpRoot [data-lp-reg]')].slice(0,2).map(r=>({n:r.querySelectorAll('.lp-mc').length, same:[...r.querySelectorAll('.lp-mc')].filter(b=>/Zh Artist 3/.test(b.querySelector('span:last-child').textContent)).length}))`);
-  ok('each is a row of cards (the first is not the artist\'s own songs), and a card plays with the row as the list', bz[0].n >= 4 && bz[0].same === 0 && bz[1].n >= 3, bz);
-  await J(`document.querySelector('#lpRoot [data-lp-reg] .lp-mc').click()`);
-  ok('...a card of the row plays and the songs of the row are the list of the bar', await waitFor(`pl.q.length>=4 && pl.q.length<=8 && pl.loaded`, 8000), await J(`pl.q.length`));
-  await J(`plAudio.pause()`);
+  ok('with a taste and a search: the same rows, no "因为你喜欢" / "你搜过"', h1.join('|') === '继续|精选歌单|热门歌手|逛|为你推荐', h1);
 
   // ------------------------------------------------ a phone: the language stays on the page, the kind of music and the scene are in a sheet
   await c.mobile(390, 844, 2);
@@ -105,12 +104,24 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   await J(`document.querySelector('dialog.lpf [data-lpf-x]').click()`); await sleep(300);
   ok('the cross closes the sheet', await J(`!document.querySelector('dialog.lpf').open`));
   await J(`window.scrollTo(0,0)`); await c.shot(require('../paths').SHOTS + '/rec_phone_top.png');
+  await J(`document.querySelector('dialog.lpf') && document.querySelector('dialog.lpf').open && document.querySelector('dialog.lpf').close(); document.querySelector('#lpRoot [data-lp-tab="chart"]').click()`); await sleep(500);
+  const fold = await J(`({chips:[...document.querySelectorAll('#lpRoot .lp-cgs [data-lp-cgb]')].map(b=>b.dataset.lpCgb), more:(document.querySelector('#lpRoot [data-lp-cgmore]')||{}).textContent, x:document.documentElement.scrollWidth-document.documentElement.clientWidth})`);
+  ok('a phone: four charts and "更多 1 ▾" (the fifth is behind it), nothing slides sideways', fold.chips.length === 4 && fold.more === '更多 1 ▾' && fold.x <= 1, fold);
+  await J(`document.querySelector('#lpRoot [data-lp-cgmore]').click()`); await sleep(300);
+  const unfold = await J(`({chips:document.querySelectorAll('#lpRoot .lp-cgs [data-lp-cgb]').length, more:document.querySelector('#lpRoot [data-lp-cgmore]').textContent, exp:document.querySelector('#lpRoot [data-lp-cgmore]').getAttribute('aria-expanded')})`);
+  ok('"更多" opens all five and says "收起 ▴"', unfold.chips === 5 && unfold.more === '收起 ▴' && unfold.exp === 'true', unfold);
+  const hid = await J(`[...document.querySelectorAll('#lpRoot .lp-cgs [data-lp-cgb]')].map(b=>b.dataset.lpCgb).find(id=>!${JSON.stringify(fold.chips)}.includes(id))`);
+  await J(`document.querySelector('#lpRoot [data-lp-cgb="${hid}"]').click()`); await sleep(500);
+  ok('the chart that was behind it can be chosen and is the one shown', await J(`document.querySelector('#lpRoot [data-lp-cgb="${hid}"]').getAttribute('aria-selected')==='true'`), hid);
+  await J(`document.querySelector('#lpRoot [data-lp-cgmore]').click()`); await sleep(300);
+  ok('folded again, the chosen chart stays in the row (four charts, the last is the chosen one)', await J(`(()=>{ const b=[...document.querySelectorAll('#lpRoot .lp-cgs [data-lp-cgb]')]; return b.length===4 && b[3].dataset.lpCgb==='${hid}' && b[3].getAttribute('aria-selected')==='true'; })()`));
+  await J(`document.querySelector('#lpRoot [data-lp-tab="rec"]').click()`); await sleep(300);
 
   // ------------------------------------------------ a service with no catalogue: the page of before
   await c.desktop(1280, 900, 1);
   await fresh('v2=1&snap=0');
   const h2 = await heads();
-  ok('no catalogue: the page of before ("精选歌单", "为你推荐": no "继续", no radio cards, no choices)', h2.join('|') === '精选歌单|为你推荐' && await J(`!document.querySelector('#lpRoot .lp-radio') && !document.querySelector('#lpRoot [data-lp-fl]')`), h2);
+  ok('no catalogue: the page of before ("精选歌单", "为你推荐": no "继续", no choices)', h2.join('|') === '精选歌单|为你推荐' && await J(`!document.querySelector('#lpRoot .lp-radio') && !document.querySelector('#lpRoot [data-lp-fl]')`), h2);
 
   ok('no errors in the page', errs.length === 0, errs);
   console.log(`${pass} passed, ${fail} failed`);
