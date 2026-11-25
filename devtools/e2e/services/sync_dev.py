@@ -583,6 +583,10 @@ class H(BaseHTTPRequestHandler):
                     if UA:
                         LISTEN['log2'].append('psearch:' + word)
                     shows = [{'id': '1234567', 'name': 'Test Podcast Show', 'artist': 'Tester', 'cover': 'https://img.example/pod.jpg', 'feed': POD + '/feed.xml', 'n': 12}, {'id': '1234568', 'name': 'Another Podcast', 'artist': 'Other', 'cover': '', 'feed': POD + '/feed.xml?b=1', 'n': 3}] if 'pod' in word.lower() else []
+                    if word.lower().startswith('long'):                      # a show with 25 episodes (its page lists ten, then ten more)
+                        shows = [{'id': '1234569', 'name': 'Long Podcast', 'artist': 'Many', 'cover': 'https://img.example/long.jpg', 'feed': POD + '/long.xml', 'n': 25}]
+                    elif word.lower().startswith('story show'):              # the show of an episode of a story list, looked up by its name: found when the name ends in an odd digit, else not found
+                        shows = [{'id': '1234570', 'name': word, 'artist': '', 'cover': '', 'feed': POD + '/long.xml', 'n': 25}] if word[-1:] in ('1', '3') else []
                     return self.reply(200, {'ok': True, 'q': word, 'shows': shows})
                 if (q.get('resolve') or [''])[0]:
                     title = (q.get('t') or [''])[0]

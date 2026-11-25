@@ -31,12 +31,17 @@ EPISODES = [(3, 'Ep 3 Phrasal verbs for a day at work', 'Wed, 21 Oct 2026 08:00:
 NOTES = ('Show notes. ' + 'In this episode we practise the phrases people really use at work, one situation after another, slowly and then at normal speed. ' * 8)
 
 
-def rss():
+import datetime
+LONG = [(n + 100, 'Long ep %d' % n, (datetime.date(2026, 11, 25) - datetime.timedelta(days=25 - n)).strftime('%a, %d %b %Y 08:00:00 GMT'), ['/ep1.wav', '/ep2.wav', '/ep3.wav'][n % 3], 5 + n % 3) for n in range(25, 0, -1)]          # (25 episodes, the newest first: a show that has more than a page)
+
+
+def rss(eps=None, title='English Learning Show'):
+    eps = EPISODES if eps is None else eps
     items = ''.join('<item><title>%s</title><link>%s/notes/ep%d</link><guid isPermaLink="false">ep-%d</guid><pubDate>%s</pubDate><description>%s</description>'
                     '<enclosure url="%s%s" length="%d" type="audio/%s"/><itunes:duration>%d</itunes:duration></item>' % (t, BASE, n, n, d, 'Episode %d: ' % n + NOTES[:120], BASE, p, len(SOUND.get(p, b'')), 'wav' if p.endswith('wav') else 'mpeg', s)
-                    for n, t, d, p, s in EPISODES)
-    return ('<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel><title>English Learning Show</title><link>%s/</link>'
-            '<description>A made-up podcast for trying the player.</description><language>en</language>%s</channel></rss>' % (BASE, items))
+                    for n, t, d, p, s in eps)
+    return ('<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd"><channel><title>%s</title><link>%s/</link>'
+            '<description>A made-up podcast for trying the player.</description><language>en</language>%s</channel></rss>' % (title, BASE, items))
 
 
 class H(BaseHTTPRequestHandler):
@@ -59,6 +64,8 @@ class H(BaseHTTPRequestHandler):
             return self.send(200, '{}', 'application/json')
         if p == '/feed.xml':
             return self.send(200, rss(), 'application/rss+xml; charset=utf-8')
+        if p == '/long.xml':
+            return self.send(200, rss(LONG, 'Long Podcast'), 'application/rss+xml; charset=utf-8')
         if p in SOUND:
             data, rng = SOUND[p], self.headers.get('Range')
             LOG.append({'path': p, 'range': rng, 'ua': (self.headers.get('User-Agent') or '')[:40], 'referer': self.headers.get('Referer') or ''})

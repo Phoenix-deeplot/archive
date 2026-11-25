@@ -62,17 +62,18 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
 
   // ================================================ a phone: 今日听什么
   await fresh('listen/', true);
-  const modes = await J(`(()=>{ const m=document.querySelector('.lp-modes'); if(!m) return null; const b=m.querySelector('button'), cs=getComputedStyle(m); const tabs=document.querySelector('.lp-tabs'); return { radius:parseFloat(cs.borderTopLeftRadius), h:Math.round(b.getBoundingClientRect().height), fs:getComputedStyle(b).fontSize, tabsBelow: tabs ? Math.round(tabs.getBoundingClientRect().top - m.getBoundingClientRect().bottom) : null, n:m.querySelectorAll('button').length }; })()`);
-  ok('phone: 音乐 | 播客 is a pill (rounded all the way), 40 px high like the segment of 视频 | 图集, and 推荐 | 榜单 are the chips under it', modes && modes.n === 2 && modes.radius >= 18 && modes.h >= 38 && modes.tabsBelow !== null && modes.tabsBelow >= 0, modes);
-  // a swipe across the page changes the segment
-  const sel0 = await J(`document.querySelector('.lp-modes [aria-selected="true"]').textContent.trim()`);
+  const modes = await J(`(()=>{ const m=document.querySelector('.lp-tabs'); if(!m) return null; const hs=[...m.querySelectorAll('.lp-tab')].map(b=>Math.round(b.getBoundingClientRect().height)), tops=new Set([...m.querySelectorAll('.lp-tab')].map(b=>Math.round(b.getBoundingClientRect().top))); return { n:m.querySelectorAll('.lp-tab').length, h:Math.min(...hs), oneRow:tops.size===1, seg:!!document.querySelector('.lp-modes') }; })()`);
+  ok('phone: 推荐 | 榜单 | 播客 are ONE row of three tabs, each at least 36 px high; there is no 音乐 | 播客 switch above them', modes && modes.n === 3 && modes.oneRow && modes.h >= 36 && !modes.seg, modes);
+  // a swipe across the page changes the tab
+  const selTab = () => J(`document.querySelector('.lp-tabs [aria-selected="true"]').textContent.trim()`);
+  const sel0 = await selTab();
   await touch('touchStart', 330, 640); await touch('touchMove', 200, 645); await touch('touchMove', 60, 650); await touch('touchEnd'); await sleep(900);
-  const sel1 = await J(`document.querySelector('.lp-modes [aria-selected="true"]').textContent.trim()`);
-  ok('phone: a swipe to the left over the page goes to the next segment (音乐 → 播客)', sel0 === '音乐' && sel1 === '播客', [sel0, sel1]);
+  const sel1 = await selTab();
+  ok('phone: a swipe to the left over the page goes to the next tab (推荐 → 榜单)', sel0 === '推荐' && sel1 === '榜单', [sel0, sel1]);
+  await touch('touchStart', 330, 640); await touch('touchMove', 200, 645); await touch('touchMove', 60, 650); await touch('touchEnd'); await sleep(900);
+  ok('…and once more to 播客 (the podcast side is the third tab)', (await selTab()) === '播客', await selTab());
   await touch('touchStart', 60, 640); await touch('touchMove', 200, 645); await touch('touchMove', 330, 650); await touch('touchEnd'); await sleep(900);
-  ok('…and to the right goes back', (await J(`document.querySelector('.lp-modes [aria-selected="true"]').textContent.trim()`)) === '音乐');
-  const sel2 = sel1; await touch('touchStart', 60, 120); await touch('touchMove', 200, 122); await touch('touchMove', 330, 124); await touch('touchEnd'); await sleep(600);
-  ok('…but a swipe that starts on the strip (it slides itself) changes nothing', (await J(`document.querySelector('.lp-modes [aria-selected="true"]').textContent.trim()`)) === '音乐', sel2);
+  ok('…and to the right goes back (播客 → 榜单)', (await selTab()) === '榜单', await selTab());
 
   // ================================================ a phone: the name of a button
   await fresh('picks/articles/', true);

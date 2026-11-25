@@ -280,6 +280,16 @@ body.dir-discover .dir-label,body.dir-discover #dir,body.dir-discover #tagbox,bo
 .ps-tx b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ps-m{display:block;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ps-acts{flex:none;display:flex;gap:6px}
+.ps-open{cursor:pointer}
+.ps-tx.ps-open:hover b{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.ls-ws[data-pod-show]{cursor:pointer}
+.ls-ws[data-pod-show]:hover{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.lp-show-h{flex-wrap:nowrap;gap:12px;margin:0 0 12px}
+.lp-show-h .ps-cv{width:64px;height:64px;display:flex;align-items:center;justify-content:center;font:700 24px var(--serif);color:var(--muted)}
+.lp-show-h .ps-tx b{font:600 17px/1.35 var(--sans);white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lp-show-acts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.lp-show-acts .btn{max-width:100%}
+.lp-show-acts .btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .search kbd{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:12px;color:var(--muted);border:1px solid var(--rule);border-radius:4px;padding:0 6px;background:var(--bg)}
 .toolbar{display:flex;align-items:center;gap:8px;margin-left:auto}
 .toolbar select,.ctl-box select,.fl-slot select{font:inherit;font-size:14px;color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:6px 8px}
@@ -894,7 +904,7 @@ body.dir-listen #sort,body.dir-listen #viewBtn,body.dir-listen #langFilter,body.
 .lp-strip .x{display:none}
 .lp-strip.open .x{display:inline-flex}
 .lp-shows{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0}
-.lp-end{display:flex;justify-content:center;padding:18px 0 6px}
+.lp-end,.lp-show-more{display:flex;justify-content:center;padding:18px 0 6px}
 .lp-songs{margin:12px 0 8px}
 .lp-songs-h{display:flex;flex-wrap:wrap;align-items:center;gap:0 12px;margin:0 0 8px}
 .lp-songs-h h3{flex:1 1 6em;min-width:0;margin:0;font-family:var(--serif);font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2244,7 +2254,7 @@ body.sh-phone #dirBar #dTabsMode button,body.sh-phone .lp-modes button,body.sh-p
 body.sh-phone .dir-line{flex-wrap:nowrap;gap:3px}body.sh-phone .dir-line .ctl-box{flex-wrap:nowrap;gap:3px;margin-left:auto}
 body.sh-phone .dir-line #lfBtn{padding:0 6px;min-height:40px}          /* (a finger: every button of the row is still 40 px high; the row is one line) */
 body.sh-phone .dspans .tbtn{padding:3px 6px;gap:3px;min-height:40px}body.sh-phone .dspans .tbtn .icon{width:15px;height:15px}
-body.sh-phone .lp-bar{flex-wrap:wrap}body.sh-phone .lp-bar .lp-tabs{flex:1 1 100%}          /* (a phone: the music | podcast segment, and under it the chips) */
+body.sh-phone .lp-bar{flex-wrap:nowrap}body.sh-phone .lp-bar .lp-tabs{flex:1 1 auto}          /* (a phone: 推荐 | 榜单 | 播客 in one row; on the podcast tab the sort and the view buttons are at its right) */
 @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
 
 /* ---------- v2 additions ---------- */
@@ -4154,8 +4164,8 @@ Object.assign(I18N.en,{sortBy:v=>`Sort: ${v}`, sortBooks:'Picks'});
       spanWiden:(n,w)=>`Only ${n} ${w.toLowerCase()}; older items have been added`, spanWidenShort:'Expanded', lastUpd:(d,n)=>`Last updated ${d} (${n} days ago)`, lastUpdShort:d=>`Updated ${d}`});
     Object.assign(I18N.zh,{spanWord:'时间', spanTip:(a,b)=>`时间：${a}，点一下切换到${b}`, spanToast:a=>`时间：${a}`, spanWideTip:(a,w)=>`${a}的内容太少，显示${w}`, viewNow:a=>`显示方式：${a}`, viewCards:'卡片', viewRows:'列表', bkSegBooks:'图书', bkSegAudio:'有声书'});
     Object.assign(I18N.en,{spanWord:'Time', spanTip:(a,b)=>`Time: ${a}; tap for ${b}`, spanToast:a=>`Time: ${a}`, spanWideTip:(a,w)=>`${a} has too little; showing ${w}`, viewNow:a=>`View: ${a}`, viewCards:'cards', viewRows:'list', bkSegBooks:'Books', bkSegAudio:'Audiobooks'});
-Object.assign(I18N.zh,{bkTabAll:'全部', bkTabBooks:'书籍', bkTabAudio:'有声书', bkTabLists:'书单', bkBackLists:'‹ 书单', bkBackReading:'‹ 精选读物', bkListsAll:n=>`全部 ${n} 张书单 ›`, bkAllMore:'全部 ›'});
-Object.assign(I18N.en,{bkTabAll:'All', bkTabBooks:'Books', bkTabAudio:'Audiobooks', bkTabLists:'Book lists', bkBackLists:'‹ Book lists', bkBackReading:'‹ Reading picks', bkListsAll:n=>`All ${n} book lists ›`, bkAllMore:'All ›'});
+Object.assign(I18N.zh,{bkTabAll:'全部', bkTabBooks:'书籍', bkTabAudio:'有声书', bkTabLists:'书单', bkBackLists:'‹ 书单', bkBackReading:'‹ 精选读物', bkListsAll:n=>`全部 ${n} 张书单 ›`, bkAllMore:'全部 ›', lpTab_pod:'播客', psOpenShow:'这档节目的全部单集', psShowNone:n=>`没有找到“${n}”这档节目`, psContinue:n=>`继续：${n}`, psLatest:'播放最新一期', psMoreEps:'更多单集'});
+Object.assign(I18N.en,{bkTabAll:'All', bkTabBooks:'Books', bkTabAudio:'Audiobooks', bkTabLists:'Book lists', bkBackLists:'‹ Book lists', bkBackReading:'‹ Reading picks', bkListsAll:n=>`All ${n} book lists ›`, bkAllMore:'All ›', lpTab_pod:'Podcasts', psOpenShow:'All episodes of this show', psShowNone:n=>`Could not find the show “${n}”`, psContinue:n=>`Carry on: ${n}`, psLatest:'Play the newest episode', psMoreEps:'More episodes'});
 const t = (k,...a) => { const v=(I18N[state.lang]||I18N.zh)[k]; return typeof v==='function'?v(...a):(v==null?k:v); };
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const catName = c => (['all','featured','books','tools','notes','hidden'].includes(c)? t(c) : c);
@@ -11364,14 +11374,14 @@ function lpSorted(items, id){
   if(k==='artist') return items.slice().sort((a,b)=>a.artist.localeCompare(b.artist,loc) || a.title.localeCompare(b.title,loc));
   return items;                                                                                      // (the service's order, or the newest episode first)
 }
-const lpShownItems=()=>{ const L=state.lp; if(L.search){ if(L.spl && L.spl.state==='ok') return L.spl.items; if(L.sres){ const S=L.sres.artist && L.sart && L.sart.name===L.sres.artist.name && L.sart.state==='ok' ? L.sart : null; return S ? S.songs : L.sres.items; } } const cur=lpCur(); if(!cur) return state.lp.tab==='rec' ? lpRecItems() : []; const gi=lpGroupItems(cur, cur==='pod' ? state.lp.show : '').items; return cur==='pod' || lpTypeOf(cur)==='podcast' ? lpSorted(gi, cur) : gi; };          // (the sort button is the podcast side's: a song list keeps the order of the service)
+const lpShownItems=()=>{ const L=state.lp; if(L.ps) return L.ps.items.slice(0,L.ps.shown); if(L.search){ if(L.spl && L.spl.state==='ok') return L.spl.items; if(L.sres){ const S=L.sres.artist && L.sart && L.sart.name===L.sres.artist.name && L.sart.state==='ok' ? L.sart : null; return S ? S.songs : L.sres.items; } } const cur=lpCur(); if(!cur) return state.lp.tab==='rec' ? lpRecItems() : []; const gi=lpGroupItems(cur, cur==='pod' ? state.lp.show : '').items; return cur==='pod' || lpTypeOf(cur)==='podcast' ? lpSorted(gi, cur) : gi; };          // (the sort button is the podcast side's: a song list keeps the order of the service)
 function lpEnsure(){                                                                                 // the lists that the page on the screen needs are asked for (the daily picks for the radio, the chart that is shown, the list that was opened)
   if(!listenApi()) return; lpIndex(); const L=state.lp; if(L.tab==='rec' && !lpPodMode()) lpHomeEnsure(); if(L.v2 && L.tab==='rec' && !lpPodMode() && L.snapNo) lpPoolEnsure();
   if(!lpPodMode() && L.tab==='rec'){ const gs=lpGroups(), d=gs.find(g=>g.type==='music' && g.kind==='daily'), m=lpMixGroup(gs); if(d) lpLoad(d.id); if(m) lpLoad(m.id); }
   const cur=lpCur(); if(cur && cur!=='pod' && !/^(my|sel|art):/.test(cur)) lpLoad(cur);
 }
 function lpDate(){ const ymd=String((state.lp.idx && state.lp.idx.date) || today()).split('-').map(Number), dd=new Date(ymd[0],ymd[1]-1,ymd[2]); return isNaN(dd) ? '' : dd.toLocaleDateString(state.lang==='zh' ? 'zh-CN' : 'en', {month:'long', day:'numeric'}); }
-function lpMeta(x){ return [x.artist || x.from, x.hot ? '🔥 '+t('lpRank',x.hot) : '', x.preview ? t('lsPreviewS') : '', x.net==='global' ? t('lsGlobal') : ''].filter(Boolean); }          // (who it is by, how hot it is (the place in a chart), "preview" when it is one, "overseas": nothing else)
+function lpMeta(x){ return [x.artist || x.from, x.pod && x.date ? String(x.date).slice(5) : '', x.hot ? '🔥 '+t('lpRank',x.hot) : '', x.preview ? t('lsPreviewS') : '', x.net==='global' ? t('lsGlobal') : ''].filter(Boolean); }          // (an episode says its day (month-day) after the show: what is current)          // (who it is by, how hot it is (the place in a chart), "preview" when it is one, "overseas": nothing else)
 const lpNoRank=id=>/^wk-/.test(id||'');          // (the lists made of all the platforms have no place in front of a song: the place on one platform's chart means nothing there)
 const lpIsRows=()=> LS.get('lpView','rows')!=='cards';                                              // (rows by default: a chart is read down a list; the cards are one tap away; the shelf's own view choice is not touched)
 const LP_BARS='<i class="ls-bars" aria-hidden="true"><b></b><b></b><b></b></i>';                       // (the little bars that dance on the row that plays)
@@ -11382,7 +11392,7 @@ function listenRowHTML(x, playing, plain){                                      
   const cv=lpSongCover(x);
   if(x.pod || !stream){
     const src=stream && x.url ? `<a class="ls-src" href="${esc(x.url)}" target="_blank" rel="nofollow ugc noopener noreferrer" title="${esc(t('lsSrc',x.from||hostOf(x.url)))}" aria-label="${esc(t('lsSrc',x.from||hostOf(x.url)))}">↗</a>` : '';
-    return `<li class="ls-row nonum${playing?' is-playing':''}" data-ls-row="${esc(x.id)}"><button class="ls-main" type="button" data-ls-go="${esc(x.id)}" aria-label="${esc(t('lsPlayX',x.title))}"><span class="ls-cv">${cv}${LP_BARS}</span><span class="ls-tx"><b class="ls-t">${esc(x.title)}</b><span class="ls-m"><span class="ls-w">${esc(lpMeta(x)[0]||'')}</span>${lpMeta(x).length>1 ? `<span class="ls-x"> · ${esc(lpMeta(x).slice(1).join(' · '))}</span>` : ''}</span></span><span class="ls-ic" aria-hidden="true">${ICON.play}</span></button>${src}</li>`;
+    return `<li class="ls-row nonum${playing?' is-playing':''}" data-ls-row="${esc(x.id)}"><button class="ls-main" type="button" data-ls-go="${esc(x.id)}" aria-label="${esc(t('lsPlayX',x.title))}"><span class="ls-cv">${cv}${LP_BARS}</span><span class="ls-tx"><b class="ls-t">${esc(x.title)}</b><span class="ls-m">${plain==='show' ? (lpMeta(x).length>1 ? `<span class="ls-x">${esc(lpMeta(x).slice(1).join(' · '))}</span>` : '') : `<span class="ls-w${x.pod && !String(x.show).startsWith('ps:') && feedApi() ? ' ls-ws' : ''}"${x.pod && !String(x.show).startsWith('ps:') && feedApi() ? ` role="link" data-pod-show="${esc(x.id)}" title="${esc(t('psOpenShow'))}"` : ''}>${esc(lpMeta(x)[0]||'')}</span>${lpMeta(x).length>1 ? `<span class="ls-x"> · ${esc(lpMeta(x).slice(1).join(' · '))}</span>` : ''}`}</span></span><span class="ls-ic" aria-hidden="true">${ICON.play}</span></button>${src}</li>`;
   }
   const liked=lpIsLiked(x.id), num=x.hot>0 && !plain;          // (plain: a list that is not a chart, such as the songs for you, which mixes a chart in: no place in front of a song)
   return `<li class="ls-row${num?'':' nonum'}${playing?' is-playing':''}" data-ls-row="${esc(x.id)}"><button class="ls-main" type="button" data-ls-go="${esc(x.id)}" aria-label="${esc(t('lsPlayX',x.title))}">${num ? `<span class="ls-n${x.hot<=3?' top':''}"><em>${x.hot}</em>${LP_BARS}</span>` : ''}<span class="ls-cv">${cv}${num?'':LP_BARS}</span><span class="ls-tx"><b class="ls-t">${esc(x.title)}${x.preview && !lpPromise(x) && !lpUpgrade(x) ? `<em class="ls-pv">${esc(t('lsPreviewS'))}</em>` : x.sr && (!x.preview || lpPromise(x)) ? `<em class="ls-pv ls-wh">${esc(t('lsWholeS'))}</em>` : ''}</b><span class="ls-m">${esc(x.artist||x.from)}${lpFromLine(x)}</span></span></button>`
@@ -11825,11 +11835,11 @@ function lpPodSearchResHTML(){                                                  
   if(r.state==='err') return `<p class="hot-state">${esc(t('psErr'))}<br><button class="btn" type="button" data-lp-sretry>${esc(t('dirRetry'))}</button></p>${lpWideHTML(q)}`;
   if(!r.shows.length) return `<p class="hot-state">${esc(t('psNone',cut(q,30)))}</p>${lpWideHTML(q)}`;
   const can=!!feedApi();
-  return `<ul class="ps-rows">${r.shows.map((x,i)=>`<li class="ps-row"><span class="ps-cv">${x.cover ? `<img src="${esc(x.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</span><span class="ps-tx"><b title="${esc(x.name)}">${esc(x.name)}</b><span class="ps-m">${esc([x.artist, x.n ? t('psN',x.n) : ''].filter(Boolean).join(' · '))}</span></span>${can ? `<span class="ps-acts"><button class="btn rc-play" type="button" data-ps-play="${i}">${ICON.play}<span>${esc(t('psListen'))}</span></button><button class="btn" type="button" data-ps-sub="${i}">${esc(t('psSub'))}</button></span>` : ''}</li>`).join('')}</ul>${lpWideHTML(q)}`;
+  return `<ul class="ps-rows">${r.shows.map((x,i)=>`<li class="ps-row"><span class="ps-cv${can ? ' ps-open' : ''}"${can ? ` data-ps-eps="${i}"` : ''}>${x.cover ? `<img src="${esc(x.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</span><span class="ps-tx${can ? ' ps-open' : ''}"${can ? ` data-ps-eps="${i}" role="link" title="${esc(t('psOpenShow'))}"` : ''}><b title="${esc(x.name)}">${esc(x.name)}</b><span class="ps-m">${esc([x.artist, x.n ? t('psN',x.n) : ''].filter(Boolean).join(' · '))}</span></span>${can ? `<span class="ps-acts"><button class="btn rc-play" type="button" data-ps-play="${i}">${ICON.play}<span>${esc(t('psListen'))}</span></button><button class="btn" type="button" data-ps-sub="${i}">${esc(t('psSub'))}</button></span>` : ''}</li>`).join('')}</ul>${lpWideHTML(q)}`;
 }
 let lpSrT=0, lpSrAbort=null, lpPsAbort=null;
 function lpSearchPaintRes(){ const el=$('#lpSrRes'); if(el){ el.innerHTML=lpSearchResHTML(); const h=document.querySelector('.lp-sq'); if(h) h.textContent=lpSqText(); listenMark(); } }
-function lpSearchLeave(){ const L=state.lp; clearTimeout(lpSrT); if(lpSrAbort) lpSrAbort.abort(); if(lpPsAbort) lpPsAbort.abort(); L.search=false; L.sres=null; L.psres=null; L.sart=null; L.spl=null; L.sq=''; }
+function lpSearchLeave(){ const L=state.lp; L.ps=null; clearTimeout(lpSrT); if(lpSrAbort) lpSrAbort.abort(); if(lpPsAbort) lpPsAbort.abort(); L.search=false; L.sres=null; L.psres=null; L.sart=null; L.spl=null; L.sq=''; }
 function lpSearchClose(){ lpSearchLeave(); const i=$('#q'); if(i) i.value=''; lpPaint(); }
 function lpTopSearch(v){                                                                                  // the box at the top, when the page is the music or the podcast side: what is typed is searched there, on the page (not in the whole site)
   const L=state.lp, w=String(v||'').trim();
@@ -11837,7 +11847,7 @@ function lpTopSearch(v){                                                        
   lpSearchGo(v);
 }
 function lpSearchGo(q, now){                                                                           // two letters at least for songs (one for a show), and a third of a second after the last key
-  const L=state.lp; L.sq=q; clearTimeout(lpSrT); const w=q.trim(), pod=lpPodMode();
+  const L=state.lp; L.sq=q; clearTimeout(lpSrT); const w=q.trim(), pod=lpPodMode(); if(L.ps){ L.ps=null; lpPaint(); }          // (a new search closes the page of a show)
   if(w.length<(pod ? 1 : 2)){ if(lpSrAbort) lpSrAbort.abort(); if(lpPsAbort) lpPsAbort.abort(); L.sres=null; L.psres=null; L.sart=null; L.spl=null; lpSearchPaintRes(); return; }
   L.spl=null;
   lpSrT=setTimeout(()=>pod ? lpPodSearchRun(w) : lpSearchRun(w), now ? 0 : 300);
@@ -11915,28 +11925,99 @@ async function psPlay(i){                                                       
   }catch(err){ toast(t('recoListenFail',err.message||String(err))); }
   finally{ if(b){ b.disabled=false; b.classList.remove('busy'); } }
 }
+/* ---- a show: the page of one podcast, in the page of 听什么 (the third tab, one step in, with a way back). Its episodes, the newest first: ten, then ten more on a tap; "继续收听" is the episode that was
+   begun last on this show (the next newer one when that one was heard to the end). The episodes come from the show's own feed through the update service (limit / before: nothing new is asked of the service);
+   a show that a list says only by name is looked up by name first (the same search as the box at the top). Nothing is kept except the episode that was begun last, on this device. */
+const PS_PAGE=10, PS_ASK=30;
+const psKey=feed=>hashStr(urlKey(feed)).toString(36);
+function psEp(i, s){                                                                                  // an episode of a feed as the player takes it (the same shape as an episode of a list)
+  const a=feedAudio(i), u=httpUrl(i && i.url); if(!a || !u) return null;
+  return {id:'pod:ps:'+psKey(s.feed)+':'+hashStr(urlKey(u)).toString(36), title:cut(i.title,140), artist:s.name, cover:String(i.image||'').startsWith('https://') ? i.image : (s.cover||''), dur:a.dur, mode:'stream', audio:a.url, url:u, lic:'', from:s.name, net:'cn', preview:false, pod:true,
+    date:/^\d{4}-\d{2}-\d{2}/.test(i.date||'') ? String(i.date).slice(0,10) : '', show:'ps:'+psKey(s.feed), cands:[], tags:[], market:'', src:[], need:false};
+}
+const psLastMap=()=>{ const o=LS.get('psLast',{}); return o && typeof o==='object' && !Array.isArray(o) ? o : {}; };
+function psLastSet(id){                                                                               // the episode begun last on a show (a copy of it: it may be further down than what was read)
+  const P=state.lp.ps, x=P && P.items.find(y=>y.id===id); if(!x) return;
+  const o=psLastMap(), k=psKey(P.s.feed); o[k]={id:x.id, title:x.title, artist:x.artist, cover:x.cover, dur:x.dur, audio:x.audio, url:x.url, date:x.date, from:x.from, at:Date.now()};
+  const ks=Object.keys(o); if(ks.length>60) ks.sort((a,b)=>o[a].at-o[b].at).slice(0,ks.length-60).forEach(q=>delete o[q]);
+  LS.set('psLast',o);
+}
+function psResume(P){                                                                                 // -> the episode to carry on with, or null
+  const r=psLastMap()[psKey(P.s.feed)]; if(!r || !httpUrl(r.audio)) return null;
+  const x={...r, mode:'stream', lic:'', net:'cn', preview:false, pod:true, show:'ps:'+psKey(P.s.feed), cands:[], tags:[], market:'', src:[], need:false}, pr=plProgMap()['tmp:ls:'+x.id];
+  if(pr && pr[2]){ const k=P.items.findIndex(y=>y.id===x.id); return k>0 ? P.items[k-1] : null; }          // (heard to the end: the next one, the newer one, when it is there)
+  return x;
+}
+async function psFindFeed(x){                                                                          // the feed of the show of an episode: the directory knows its own shows; for the rest the search by name (the show must have the same name)
+  const sh=x.id.startsWith('pod:') && x.show ? state.shelfMap.get(x.show) : null;
+  if(sh && httpUrl(sh.feed)) return {name:sh.name||x.artist||x.from, feed:httpUrl(sh.feed), cover:x.cover||'', artist:'', n:0};
+  const api=listenApi(), name=String(x.artist||x.from||'').trim(); if(!api || !name) return null;          // (in a chart the artist of an episode is its show; "from" is the platform of the chart)
+  const r=await fetch(api+'?psearch='+encodeURIComponent(name)+'&lang='+state.lang,{credentials:'omit'}), d=await r.json().catch(()=>null);
+  if(!d || d.ok!==true || !Array.isArray(d.shows)) return null;
+  const norm=v=>String(v).toLowerCase().replace(/[\s\-_·:：，,.。!！?？|｜]+/g,''), want=norm(name);
+  const m=d.shows.map(s=>({name:cut(String(s && s.name || ''),80), artist:cut(String(s && s.artist || ''),60), cover:lpHttps(s && s.cover), feed:httpUrl(s && s.feed), n:+(s && s.n)>0 ? Math.floor(+s.n) : 0})).filter(s=>s.name && s.feed).find(s=>norm(s.name)===want);
+  return m ? {...m, cover:m.cover||x.cover||''} : null;
+}
+async function psOpenFrom(id){                                                                         // a row's show name was tapped
+  const x=lpSeen.get(id); if(!x || !feedApi()) return;
+  const L=state.lp, P={s:{name:cut(String(x.artist||x.from||''),80), feed:'', cover:x.cover||'', artist:'', n:0}, state:'find', items:[], more:false, shown:PS_PAGE, msg:'', busy:false, last:''};
+  P.fromId=id; L.ps=P; lpPaint(); lpToTop();
+  let s=null; try{ s=await psFindFeed(x); }catch(e){ s=null; }
+  if(L.ps!==P) return;
+  if(!s){ L.ps=null; lpPaint(); toast(t('psShowNone',cut(P.s.name,24))); return; }
+  P.s=s; psLoad(false);
+}
+function psOpenShow(s){ const L=state.lp; const P={s, state:'load', items:[], more:false, shown:PS_PAGE, msg:'', busy:false, last:''}; L.ps=P; lpPaint(); lpToTop(); psLoad(false); }
+async function psLoad(older){
+  const L=state.lp, P=L.ps; if(!P || P.busy || !P.s.feed) return;
+  P.busy=true; if(!older){ P.state='load'; lpPaint(); }
+  try{
+    const d=await callFeed({action:'update', feeds:[older && P.last ? {url:P.s.feed, before:P.last} : {url:P.s.feed, etag:'', modified:'', limit:PS_ASK}]}), r=d && d.ok ? (d.results||[])[0] : null;
+    if(!r || r.status!=='ok') throw new Error((r && (state.lang==='zh' ? r.message : r.message_en)) || (d && (state.lang==='zh' ? d.message : d.message_en)) || t('psErr'));
+    const raw=Array.isArray(r.items) ? r.items : [], eps=raw.map(i=>psEp(i,P.s)).filter(Boolean), have=new Set(P.items.map(x=>x.id));
+    if(L.ps!==P) return;
+    P.items=P.items.concat(eps.filter(x=>!have.has(x.id))); P.last=(raw[raw.length-1]||{}).url||''; P.more=r.more===true && !!P.last; P.state='ok';
+  }catch(e){ if(L.ps!==P) return; P.msg=e.message||t('psErr'); if(P.items.length){ P.state='ok'; toast(P.msg); } else P.state='err'; }
+  finally{ P.busy=false; }
+  if(L.ps===P) lpPaint();
+}
+function lpShowHTML(){
+  const L=state.lp, P=L.ps, s=P.s, items=P.items.slice(0,P.shown), now=plPlaying() && pl.i>=0 ? pl.q[pl.i] : '', res=P.state==='ok' ? psResume(P) : null;
+  const cv=s.cover ? `<img src="${esc(s.cover)}" alt="" referrerpolicy="no-referrer">` : esc(Array.from(s.name)[0]||'♪');
+  const head=`<header class="lp-songs-h lp-show-h"><button class="plp-ic lp-back" type="button" data-ps-back aria-label="${esc(t('lpBack'))}">${LP_BACK}</button><span class="ps-cv">${cv}</span><span class="ps-tx"><b title="${esc(s.name)}">${esc(s.name)}</b><span class="ps-m">${esc([s.artist, s.n ? t('psN',s.n) : ''].filter(Boolean).join(' · '))}</span></span></header>`;
+  if(P.state==='find' || (P.state==='load' && !P.items.length)) return `<section class="lp-songs lp-show" aria-busy="true">${head}${lpSkelHTML()}</section>`;
+  if(P.state==='err') return `<section class="lp-songs lp-show">${head}<p class="hot-state">${esc(P.msg||t('psErr'))}<br><button class="btn" type="button" data-ps-retry>${esc(t('dirRetry'))}</button></p></section>`;
+  const acts=`<div class="lp-show-acts">${res ? `<button class="btn dr-act primary" type="button" data-ps-cont>${ICON.play}<span>${esc(t('psContinue',cut(res.title,18)))}</span></button>` : items.length ? `<button class="btn dr-act primary" type="button" data-ps-latest>${ICON.play}<span>${esc(t('psLatest'))}</span></button>` : ''}<button class="btn dr-act" type="button" data-ps-sub2>${esc(t('psSub'))}</button></div>`;
+  const rows=items.length ? `<ol class="ls-rows lp-rows">${items.map(x=>listenRowHTML(x, !!now && now==='tmp:ls:'+x.id, 'show')).join('')}</ol>` : `<p class="hot-state">${esc(t('hotEmpty'))}</p>`;          // ('show': the rows do not say the name of the show again, only the day)
+  const more=P.items.length>P.shown || P.more ? `<div class="lp-show-more"><button class="btn" type="button" data-ps-more${P.busy ? ' disabled' : ''}>${esc(t('psMoreEps'))}</button></div>` : '';
+  return `<section class="lp-songs lp-show">${head}${acts}${rows}${more}</section>`;          // (not the class "lp-end": that is the end of a list that loads the next thirty by itself)
+}
 function lpListsHTML(){                                                                              // "my play lists": a row each, and a button for a new one
   const ls=lpLists();
   return `<section class="lp-songs"><header class="lp-songs-h"><button class="plp-ic lp-back" type="button" data-lp-back aria-label="${esc(t('lpBack'))}">${LP_BACK}</button><h3>${esc(t('lpMyLists'))}</h3><span class="lp-acts"><button class="btn dr-act" type="button" data-lp-newlist>${esc(t('lpListNewBtn'))}</button></span></header>`
     + (ls.length ? `<ol class="ls-rows lp-rows">${ls.map(l=>`<li class="ls-row nonum"><button class="ls-main" type="button" data-lp-my="my:l:${esc(l.id)}"><span class="ls-cv"><span>${esc(Array.from(l.name)[0]||'♪')}</span></span><span class="ls-tx"><b class="ls-t">${esc(l.name)}</b><span class="ls-m">${esc(t('lsmListN',l.songs.length))}</span></span></button></li>`).join('')}</ol>` : `<p class="hot-state">${esc(t('lpNoLists'))}</p>`) + `</section>`;
 }
+function lpTabsHTML(all, pod){                                                                       // the second level of 听什么: 推荐 | 榜单 | 播客 (ONE row; a tab only when it has something); the podcast tab is the podcast side
+  const L=state.lp, hasPod=all.some(g=>g.type==='podcast'), hasMusic=all.some(g=>g.type!=='podcast'), ks=(hasMusic ? LP_TABS : []).concat(hasPod ? ['pod'] : []);
+  if(ks.length<2) return '';
+  return `<nav class="lp-tabs" role="tablist" aria-label="${esc(t('lsTitle'))}">${ks.map(k=>`<button class="lp-tab" type="button" role="tab" aria-selected="${k==='pod' ? pod : !pod && k===L.tab}" ${k==='pod' ? 'data-lp-tab="pod" data-lp-mode="podcast"' : `data-lp-tab="${k}"`}>${esc(t('lpTab_'+k))}</button>`).join('')}</nav>`;
+}
 function lpMusicHTML(all){
-  const L=state.lp, hasPod=all.some(g=>g.type==='podcast');
-  const modes=hasPod ? `<div class="lp-modes seg" role="tablist" aria-label="${esc(t('lsTitle'))}">${['music','podcast'].map(m=>`<button type="button" role="tab" aria-selected="${m==='music'}" data-lp-mode="${m}">${esc(t('lpMode_'+m))}</button>`).join('')}</div>` : '';
-  const tabs=LP_TABS.map(k=>`<button class="lp-tab" type="button" role="tab" aria-selected="${k===L.tab}" data-lp-tab="${k}">${esc(t('lpTab_'+k))}</button>`).join('') ;
+  const L=state.lp, tabs=lpTabsHTML(all,false);
   if(L.v2 && L.search) return `<div class="lp lp-sp">${lpSearchHTML()}</div>`;
   const detail=L.open && L.tab!=='chart' ? (L.g==='my:lists' ? lpListsHTML() : lpSongsHTML(L.g, all)) : '';
   const body=L.tab==='chart' ? lpChartHTML(all) : L.open ? (L.home && lpSnapPool().length>0 ? lpDetailHTML(all, detail) : detail) : lpRecHTML(all);
   const audB=`<button class="ibtn lp-aud" type="button" data-lp-focus-open title="${esc(t('lpFocusT'))}" aria-label="${esc(t('lpFocusT'))}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.3A8 8 0 0 1 9.7 4a8 8 0 1 0 10.3 10.3z"/><path d="M17.2 3.2v3.2M15.6 4.8h3.2"/></svg><span>${esc(t('lpFocusS'))}</span></button>`;          // (the focus mode: the quiet page with the sound under it)
-  return `<div class="lp"><div class="lp-bar">${modes}<nav class="lp-tabs" role="tablist" aria-label="${esc(t('lsTitle'))}">${tabs}</nav>${audB}</div>${body}</div>`;
+  return `<div class="lp"><div class="lp-bar">${tabs}${audB}</div>${body}</div>`;
 }
 function lpHTML(){
   const L=state.lp, P=lpPods(), all=lpGroups();
   if(!all.length && !L.home) return `<p class="hot-state">${esc(L.err || t('lpLoading'))}${L.err ? `<br><button class="btn" type="button" data-lp-retry>${esc(t('dirRetry'))}</button>` : ''}</p>`;
-  if(L.v2 && L.search) return `<div class="lp lp-sp">${lpSearchHTML()}</div>`;          // (the search page, on the music side and on the podcast side)
+  if(L.v2 && L.search && !L.ps) return `<div class="lp lp-sp">${lpSearchHTML()}</div>`;          // (the search page, on the music side and on the podcast side; the page of a show that was opened from it is in front of it)
   if(!lpPodMode()) return lpMusicHTML(all);
   const cur=lpSel(), mode=lpTypeOf(cur), order=lpOrder(mode), ci=order.findIndex(g=>g.id===cur), rows=lpIsRows();
-  const hasPod=all.some(g=>g.type==='podcast'), hasMusic=all.some(g=>g.type!=='podcast'), modes=hasPod && hasMusic ? `<div class="lp-modes seg" role="tablist" aria-label="${esc(t('lsTitle'))}">${['music','podcast'].map(m=>`<button type="button" role="tab" aria-selected="${m===mode}" data-lp-mode="${m}">${esc(t('lpMode_'+m))}</button>`).join('')}</div>` : '';
+  const modes=lpTabsHTML(all,true);
+  if(L.ps) return `<div class="lp"><div class="lp-bar">${modes}</div>${lpShowHTML()}</div>`;          // (a show: its episodes, in place of the lists)
   const vl=t(rows ? 'lpViewRows' : 'lpViewCards'), ctl=`<span class="lp-ctl">${lpSortSel(cur)}<button class="ibtn lp-view" type="button" data-lp-view title="${esc(vl)}" aria-label="${esc(vl)}">${rows ? ICON.list : ICON.grid}</button></span>`;
   const chips=order.map((g,i)=>`<button class="dr-chip lp-ch${i>=LP_STRIP && i!==ci ? ' x' : ''}" type="button" data-lp-g="${esc(g.id)}" aria-pressed="${g.id===cur}">${esc(lpName(g))}${g.net==='global' ? `<span class="n">${esc(t('lsGlobalShort'))}</span>` : ''}</button>`).join('');
   const moreb=order.length>LP_STRIP ? `<button class="dr-chip lp-moreb" type="button" data-lp-more aria-expanded="${L.more}">${esc(L.more ? t('lpLess') : t('lpMoreN',order.length-LP_STRIP))}</button>` : '';
@@ -11968,7 +12049,7 @@ function lpPaint(){
   const a=document.activeElement, d=a && a.dataset ? a.dataset : {}, att=d.lpG!==undefined ? ['data-lp-g',d.lpG] : d.lpShow!==undefined ? ['data-lp-show',d.lpShow] : d.lsScene ? ['data-ls-scene',d.lsScene] : d.lpMore!==undefined ? ['data-lp-more',''] : d.lpMode ? ['data-lp-mode',d.lpMode] : null;
   const b=$('#lsBlock'), p=$('#lpRoot');
   if(b) b.innerHTML=listenHTML();
-  if(p && state.lp.search && p.querySelector('#lpSrRes')){ lpSearchPaintRes(); return; }          // (the search page is not drawn again while somebody types)
+  if(p && state.lp.search && !state.lp.ps && p.querySelector('#lpSrRes')){ lpSearchPaintRes(); return; }          // (the search page is not drawn again while somebody types)
   if(p){
     const old=p.querySelector('.lp-strip'), was=old ? old.scrollLeft : null, oldStyle=p.querySelector('#lpStyleTrack'), wasStyle=oldStyle ? oldStyle.scrollLeft : null, wasCur=p.dataset.cur, oldSide=p.querySelector('.lp-side'), wasSide=oldSide ? [oldSide.scrollLeft, oldSide.scrollTop] : null, wasDt=p.dataset.dt, oldCg=p.querySelector('.lp-cgrow'), wasCg=oldCg ? [oldCg.scrollLeft, (oldCg.querySelector('[aria-selected="true"]')||{dataset:{}}).dataset.lpCgb] : null;
     p.innerHTML=lpHTML(); $('#viewSub').textContent=''; p.dataset.cur=lpSel();
@@ -12009,7 +12090,7 @@ function renderListenPage(){
   $('#dirReco').hidden=false; $('#dirReco').innerHTML='<div id="lpRoot"></div>'; lpPaint(); lpEnsure();
 }
 function lpPick(id){
-  const L=state.lp; if(!L.open && L.tab==='rec') L.homeY=window.scrollY; L.g=id; L.show=''; L.shown=LP_PAGE; L.mode=id.startsWith('my:') ? 'music' : lpTypeOf(id); L['g_'+L.mode]=id; LS.set('lpG',id); LS.set('lpG_'+L.mode,id);
+  const L=state.lp; L.ps=null; if(!L.open && L.tab==='rec') L.homeY=window.scrollY; L.g=id; L.show=''; L.shown=LP_PAGE; L.mode=id.startsWith('my:') ? 'music' : lpTypeOf(id); L['g_'+L.mode]=id; LS.set('lpG',id); LS.set('lpG_'+L.mode,id);
   if(L.mode==='music'){                                                                              // (on the music side a list is shown under the tab it belongs to: a chart under the charts, any other one opened from the first or the third)
     const g=lpGroups().find(x=>x.id===id);
     if(g && lpIsChart(g)){ L.tab='chart'; L.cr=lpRegionOf(g); L.cg=id; L.open=false; LS.set('lpTab','chart'); LS.set('lpCR',L.cr); }
@@ -12020,17 +12101,18 @@ function lpOpen(id){ lpPick(id); dirGoHome(); state.dListen=true; state.dLimit=D
 function lpToTop(){ const bar=$('#lpRoot .lp-bar'); if(!bar) return; const y=bar.getBoundingClientRect().top+window.scrollY-72; if(window.scrollY>y+8) window.scrollTo({top:Math.max(0,y)}); }          // (a list chosen from far down the page starts at its top, under the bar)
 function lpSelect(id){ lpPick(id); lpPaint(); lpEnsure(); lpToTop(); }
 const LP_TABS=['rec','chart'];
-function lpTab(k){ const L=state.lp; if(!LP_TABS.includes(k)) return; if(k==='rec') lpRecReset(); L.tab=k; L.open=false; L.mode='music'; L.shown=LP_PAGE; LS.set('lpTab',k); lpPaint(); lpEnsure(); lpToTop(); }
+function lpTab(k){ const L=state.lp; if(!LP_TABS.includes(k)) return; if(k==='rec') lpRecReset(); L.ps=null; L.tab=k; L.open=false; L.mode='music'; L.shown=LP_PAGE; LS.set('lpTab',k); lpPaint(); lpEnsure(); lpToTop(); }
 function lpStep(d){                                                                                  // a swipe on a phone: on the music side the next / the previous tab, on the podcast side the next / the previous list of the strip
   const L=state.lp;
-  if(!lpPodMode()){ const i=LP_TABS.indexOf(L.tab), k=LP_TABS[i+d]; if(k) lpTab(k); return; }
-  const ord=lpOrder(lpTypeOf(lpSel())), i=ord.findIndex(g=>g.id===lpSel()), n=ord[i+d]; if(n) lpSelect(n.id);
+  const hasPod=lpGroups().some(g=>g.type==='podcast'), hasMusic=lpGroups().some(g=>g.type!=='podcast');
+  if(!lpPodMode()){ const i=LP_TABS.indexOf(L.tab), k=LP_TABS[i+d]; if(k) lpTab(k); else if(d>0 && hasPod) lpSetMode('podcast'); return; }          // (推荐 → 榜单 → 播客: the last of the music tabs swipes on to the podcast tab, and the first list of the podcast tab swipes back to 榜单)
+  const ord=lpOrder(lpTypeOf(lpSel())), i=ord.findIndex(g=>g.id===lpSel()), n=ord[i+d]; if(n) lpSelect(n.id); else if(d<0 && i<=0 && hasMusic) lpTab(LP_TABS[LP_TABS.length-1]);
 }
 function lpSetMode(mode){
   if(state.lp.search) lpSearchLeave();
   { const q=$('#q'); if(q && (qKind()==='music' || qKind()==='podcast')) q.value=''; }
   setTimeout(qScopeSync,0);                                                                            // the switch between music and podcasts: back to the list chosen last in that kind
-  const L=state.lp;
+  const L=state.lp; L.ps=null;
   if(mode==='music'){ L.mode='music'; L.open=false; L.shown=LP_PAGE; lpPaint(); lpEnsure(); lpToTop(); return; }
   const gs=lpGroups(), want=L['g_'+mode], ok=gs.find(g=>g.id===want && g.type===mode) || gs.find(g=>g.type===mode); if(ok) lpSelect(ok.id);
 }
@@ -12252,6 +12334,15 @@ document.addEventListener('click',e=>{
 });
 function listenClick(e){
   const q=s=>e.target.closest(s); let b;
+  if((b=q('[data-pod-show]'))){ e.preventDefault(); psOpenFrom(b.dataset.podShow); return true; }          // (the name of a show on a row of an episode: it is inside the row's button, and it wins over it)
+  if((b=q('[data-ps-eps]'))){ const x=state.lp.psres && state.lp.psres.shows[+b.dataset.psEps]; if(x) psOpenShow({name:x.name, feed:x.feed, cover:x.cover, artist:x.artist, n:x.n}); return true; }
+  if(q('[data-ps-back]')){ state.lp.ps=null; lpPaint(); return true; }
+  if(q('[data-ps-retry]')){ const P=state.lp.ps; if(P){ P.busy=false; if(P.s.feed) psLoad(false); else if(P.fromId) psOpenFrom(P.fromId); } return true; }
+  if(q('[data-ps-more]')){ const P=state.lp.ps; if(P){ P.shown+=PS_PAGE; if(P.more && P.items.length<P.shown+PS_PAGE) psLoad(true); lpPaint(); } return true; }
+  if(q('[data-ps-cont]')){ const P=state.lp.ps, x=P && psResume(P); if(x){ const k=P.items.findIndex(y=>y.id===x.id); psLastSet(x.id); listenGo(x.id, k>=0 ? P.items.slice(k) : [x]); } return true; }
+  if(q('[data-ps-latest]')){ const P=state.lp.ps; if(P && P.items.length){ psLastSet(P.items[0].id); listenGo(P.items[0].id, P.items); } return true; }
+  if(q('[data-ps-sub2]')){ const P=state.lp.ps; if(P && P.s.feed){ const id=subscribeNow(P.s.name, P.s.feed, ''); if(id) toast(t('psSubbed',cut(P.s.name,24))); } return true; }
+  if((b=q('[data-ls-go]')) && b.closest('.lp-show')) psLastSet(b.dataset.lsGo);          // (what is begun on a show page is what "carry on" is)
   if(q('[data-lp-sback]')){ lpSearchClose(); return true; }
   if(q('[data-lp-sclear]')){ LS.set('lpSearchHist',[]); lpSearchPaintRes(); return true; }
   if((b=q('[data-lp-shist]'))){ const i=$('#q'); if(i) i.value=b.dataset.lpShist; lpSearchGo(b.dataset.lpShist,true); return true; }
