@@ -41,6 +41,12 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   const feat = await J(`({n:document.querySelectorAll('#lpRoot #lpStyleTrack .lp-style-card').length, arts:document.querySelectorAll('#lpRoot #lpStyleTrack .lp-style-tag').length, lists:[...document.querySelectorAll('#lpRoot #lpStyleTrack .lp-style-card')].filter(b=>b.dataset.lpG).length})`);
   ok('"热门精选" is one row of the hot lists and the hot artists, mixed', feat.n >= 6 && feat.arts >= 2 && feat.lists >= 1, feat);
   ok('...and it slides by itself (the timer of the carousel runs), until a hand touches it', await J(`(()=>{ const t=document.querySelector('#lpRoot #lpStyleTrack'); return !!t && t.scrollWidth>t.clientWidth+8; })()`));
+  const arw = await J(`(()=>{ const w=document.querySelector('#lpRoot .lp-int').closest('.lp-rowwrap'), f=document.querySelector('#lpRoot #lpStyleTrack').closest('.lp-rowwrap'); return {over:w.querySelector('.lp-int').scrollWidth>w.querySelector('.lp-int').clientWidth, l:getComputedStyle(w.querySelector('.lp-arw.l')).display, r:getComputedStyle(w.querySelector('.lp-arw.r')).display, fr:getComputedStyle(f.querySelector('.lp-arw.r')).display}; })()`);
+  ok('a wide screen with a mouse: the rows have an arrow at the end they can go to (not at the start, where they are), so that it is known that they can be moved', arw.over && arw.l === 'none' && arw.r !== 'none' && arw.fr !== 'none', arw);
+  await J(`document.querySelector('#lpRoot .lp-int').closest('.lp-rowwrap').querySelector('.lp-arw.r').click()`); await sleep(900);
+  ok('the arrow moves the row by nearly a screen, and the arrow at the left shows from then on', await J(`(()=>{ const w=document.querySelector('#lpRoot .lp-int').closest('.lp-rowwrap'); return w.querySelector('.lp-int').scrollLeft>150 && getComputedStyle(w.querySelector('.lp-arw.l')).display!=='none'; })()`));
+  await J(`document.querySelector('#lpRoot .lp-int').closest('.lp-rowwrap').querySelector('.lp-arw.l').click()`); await sleep(900);
+  ok('the second arrow goes back', await J(`document.querySelector('#lpRoot .lp-int').scrollLeft<5`));
   ok('the songs for you are rows below the two rows (the page is for songs)', await J(`document.querySelectorAll('#lpRoot .lp-forrows .ls-row').length>=30`));
 
   // ------------------------------------------------ the songs for you
@@ -83,6 +89,11 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   ok('an artist opens a list of the artist\'s songs with a "关注" button', art.startsWith('art:') && ar.follow && ar.n >= 1 && ar.same, [art, ar]);
   await J(`document.querySelector('#lpRoot [data-lp-back]').click()`); await sleep(500);
   ok('the back arrow is the home again (the two rows and the songs; no column)', await J(`!!document.querySelector('#lpRoot .lp-int') && !!document.querySelector('#lpRoot #lpStyleTrack') && !document.querySelector('#lpRoot .lp-side')`));
+  const lt = await J(`(()=>{ const b=document.querySelector('#lpRoot .lp-int > .lp-gc:nth-child(2)'); return {id:b.dataset.lpMy||b.dataset.lpG, text:b.querySelector('.lp-gct').textContent, mark:!!b.querySelector('.lp-lastmark'), first:(document.querySelector('#lpRoot .lp-int > .lp-gc:nth-child(1)').dataset.lpMy), last:LS.get('lpLast',{})}; })()`);
+  ok('the list that a song was played from last ("日语") is the second tile of "感兴趣": "继续 · 日语", with a play mark; the daily songs stay the first', lt.id === 'sel:ja' && lt.text === '继续 · 日语' && lt.mark && lt.first === 'sel:rec' && lt.last.id === 'sel:ja', lt);
+  await J(`document.querySelector('#lpRoot .lp-int > .lp-gc:nth-child(2)').click()`); await sleep(500);
+  ok('a tap on it opens that list again', await J(`document.querySelector('#lpRoot .lp-songs-h h3').textContent==='日语' && !!document.querySelector('#lpRoot .lp-side')`));
+  await J(`document.querySelector('#lpRoot [data-lp-back]').click()`); await sleep(400);
 
   // ------------------------------------------------ the list of all the platforms has no places; the sort of the podcast side does not touch the songs
   await J(`LS.set('lpSort','dur'); state.lp.sort='dur'; window.scrollTo(0,0); document.querySelector('#lpRoot [data-lp-tab="chart"]').click()`); await sleep(500);

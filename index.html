@@ -767,6 +767,14 @@ body.noting{overflow:hidden}
 ::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--ink) 22%,transparent);border-radius:999px;border:2px solid transparent;background-clip:padding-box}
 ::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--ink) 40%,transparent);background-clip:padding-box}
 ::-webkit-scrollbar-corner{background:transparent}
+.lp-rowwrap{position:relative}
+.lp-arw{display:none;position:absolute;top:34%;z-index:3;width:32px;height:32px;place-items:center;padding:0;border:1px solid var(--rule);border-radius:50%;background:var(--bg);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.16);cursor:pointer}
+.lp-arw .icon{width:18px;height:18px}
+.lp-arw.l{left:-10px}
+.lp-arw.r{right:-10px}
+@media(hover:hover) and (pointer:fine) and (min-width:700px){.lp-rowwrap[data-l] .lp-arw.l,.lp-rowwrap[data-r] .lp-arw.r{display:grid}}
+.lp-lastmark{position:absolute;right:6px;bottom:6px;z-index:2;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.92);color:#222;display:grid;place-items:center}
+.lp-lastmark .icon{width:13px;height:13px}
 .lp-int .lp-gc{flex:0 0 clamp(88px,22vw,104px)}
 .lp-style-tag{position:absolute;z-index:2;left:10px;top:10px;font-style:normal;font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.45);color:#fff}
 .lp-fa{position:relative;font-size:44px;font-weight:600;color:#fff6e6}
@@ -11616,8 +11624,8 @@ const LP_CLOCK='<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r=
    that fit the choice, worked out here), then the artists, the lists of the editors and "为你推荐". */
 Object.assign(I18N.zh,{lpAskD:'选几个，推荐会更准。只记在这台设备上（登录后随账号同步）。', lpFocusS:'专注', lpFocusT:'专注模式', lpFlAll:'全部'});
 Object.assign(I18N.en,{lpAskD:'Pick a few and the picks get better. Kept on this device (and with your account once you sign in).', lpFocusS:'Focus', lpFocusT:'Focus mode', lpFlAll:'All'});
-Object.assign(I18N.zh,{lpCgMore:n=>`更多 ${n} ▾`, lpCgLess:'收起 ▴', lpPK_lang:'语言', lpPK_rec:'每日推荐', lpPK_art:'歌手', lpInterest:'感兴趣', lpFeatH:'热门精选', lpAllT:'全部歌单', lpAllS:'全部', lpPK_chart:'榜单', lpG_mine:'为你', lpG_hot:'热门歌单', lpG_lang:'语言', lpG_style:'风格', lpG_scene:'场景', lpG_art:'歌手'});
-Object.assign(I18N.en,{lpCgMore:n=>`More (${n}) ▾`, lpCgLess:'Fewer ▴', lpPK_lang:'LANGUAGE', lpPK_rec:'DAILY', lpPK_art:'Artist', lpInterest:'For you', lpFeatH:'Hot picks', lpAllT:'All lists', lpAllS:'All', lpPK_chart:'CHART', lpG_mine:'For you', lpG_hot:'Hot lists', lpG_lang:'Languages', lpG_style:'Styles', lpG_scene:'Moods', lpG_art:'Artists'});
+Object.assign(I18N.zh,{lpCgMore:n=>`更多 ${n} ▾`, lpCgLess:'收起 ▴', lpPK_lang:'语言', lpPK_rec:'每日推荐', lpPK_art:'歌手', lpInterest:'感兴趣', lpFeatH:'热门精选', lpAllT:'全部歌单', lpPrev:'向前滑', lpNext:'向后滑', lpLastT:n=>'继续 · '+n, lpAllS:'全部', lpPK_chart:'榜单', lpG_mine:'为你', lpG_hot:'热门歌单', lpG_lang:'语言', lpG_style:'风格', lpG_scene:'场景', lpG_art:'歌手'});
+Object.assign(I18N.en,{lpCgMore:n=>`More (${n}) ▾`, lpCgLess:'Fewer ▴', lpPK_lang:'LANGUAGE', lpPK_rec:'DAILY', lpPK_art:'Artist', lpInterest:'For you', lpFeatH:'Hot picks', lpAllT:'All lists', lpPrev:'Back', lpNext:'Next', lpLastT:n=>'Continue · '+n, lpAllS:'All', lpPK_chart:'CHART', lpG_mine:'For you', lpG_hot:'Hot lists', lpG_lang:'Languages', lpG_style:'Styles', lpG_scene:'Moods', lpG_art:'Artists'});
 function lpSpread(items, per, n){ const out=[], c=new Map(); for(const x of items){ const k=x.artist||x.id; if((c.get(k)||0)>=per) continue; c.set(k,(c.get(k)||0)+1); out.push(x); if(out.length>=n) break; } return out; }
 const LP_SEL_LANGS=['zh','en','ja','ko','yue'], LP_SEL_SCENES=['chill','focus','sleep','workout','commute','study'], LP_SEL_STYLES={zh:['zh-pop','zh-rap','zh-folk','zh-rock','zh-guofeng','zh-dj','acg','ins'], en:['pop','hiphop','rock','electronic','acg','jazz','classical']};
 function lpSelItems(lang){                                                                            // the songs of one language of the catalogue: what the taste likes first, an artist at most twice, a hundred of them
@@ -11637,11 +11645,14 @@ function lpEntries(all){                                                        
   mix.sort((a,b)=>b.s-a.s);
   const hot=all.filter(g=>g.type==='music' && g.kind==='list' && !lpIsChart(g)).map(g=>({id:g.id, kind:'group', g, name:lpName(g), cover:g.cover||'', s:jit(g.id)})).sort((a,b)=>b.s-a.s);
   const fol=lpFollows(), arts=((H && H.artists) || []).map(a=>({id:'art:'+a.a, kind:'art', name:a.a, cover:a.c||'', s:(fol[a.a] ? 5 : 0)+jit(a.a)})).sort((a,b)=>b.s-a.s);
+  const lastO=LS.get('lpLast',null), lastId=lastO && typeof lastO.id==='string' ? lastO.id : '', lg=lastId ? music.get(lastId) : null;
+  const last=lastId && !['sel:rec','my:likes','my:recent','my:lists','my:sim'].includes(lastId) && (lg || /^(sel|art|my:l):/.test(lastId) || lastId.startsWith('my:l:')) ? {id:lastId, kind:'last', g:lg||null, grp:'last', name:lg ? lpName(lg) : String(lastO.name||lpMyTitle(lastId)), cover:lg ? (lg.cover||'') : ''} : null;
   const mine=[{id:'sel:rec', kind:'rec', name:t('lpInterest')}, {id:'my:likes', kind:'mine', name:lpMyTitle('my:likes'), n:lpLikes().length}, {id:'my:recent', kind:'mine', name:lpMyTitle('my:recent'), n:lpRecent().length}, {id:'my:lists', kind:'mine', name:lpMyTitle('my:lists'), n:lpLists().length}];
-  return {mine, mix, hot, arts};
+  return {mine, mix, hot, arts, last};
 }
-const lpEAttr=e=>e.kind==='group' ? 'data-lp-g' : 'data-lp-my';
+const lpEAttr=e=>e.kind==='group' || (e.kind==='last' && e.g) ? 'data-lp-g' : 'data-lp-my';
 function lpEntryPoster(e){
+  if(e.kind==='last') return (e.cover ? `<img src="${esc(e.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : lpPoster(e.g || {id:e.id, name:e.name, name_en:e.name, kind:e.id.startsWith('art:') ? 'art' : 'lang'}))+`<i class="lp-lastmark" aria-hidden="true">${ICON.play}</i>`;
   if(e.kind==='mine') return lpMyPoster(e.id, e.n);
   if(e.cover) return `<img src="${esc(e.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">`;
   return lpPoster(e.g || {id:e.id, name:e.name, name_en:e.name, kind:e.kind});
@@ -11649,7 +11660,7 @@ function lpEntryPoster(e){
 function lpInterestHTML(all){                                                                         // the first row: my things and the languages / kinds of music / scenes, one after the other, swiped by hand
   const E=lpEntries(all);
   const allT=`<button class="lp-gc lp-allt" type="button" data-lp-allopen><span class="lp-gcv"><span class="lp-allv">${ICON.grid}</span></span><span class="lp-gct">${esc(t('lpAllS'))}</span></button>`;
-  return `<div class="lp-secbar"><h3 class="lp-h">${esc(t('lpInterest'))}</h3></div><div class="lp-shelf lp-int">${E.mine.concat(E.mix).map(e=>`<button class="lp-gc" type="button" ${lpEAttr(e)}="${esc(e.id)}"><span class="lp-gcv">${lpEntryPoster(e)}</span><span class="lp-gct">${esc(e.name)}</span></button>`).join('')}${allT}</div>`;
+  return `<div class="lp-secbar"><h3 class="lp-h">${esc(t('lpInterest'))}</h3></div><div class="lp-rowwrap">${lpArrow(-1)}<div class="lp-shelf lp-int">${[E.mine[0]].concat(E.last ? [E.last] : [], E.mine.slice(1), E.mix).map(e=>`<button class="lp-gc" type="button" ${lpEAttr(e)}="${esc(e.id)}"><span class="lp-gcv">${lpEntryPoster(e)}</span><span class="lp-gct">${esc(e.kind==='last' ? t('lpLastT',e.name) : e.name)}</span></button>`).join('')}${allT}</div>${lpArrow(1)}</div>`;
 }
 function lpFeaturedHTML(all){                                                                         // the second row: the hot lists with their pictures and the hot artists, mixed, and it slides by itself
   const E=lpEntries(all), out=[]; let h=0, a=0;
@@ -11660,7 +11671,7 @@ function lpFeaturedHTML(all){                                                   
     const art=e.cover ? `<img src="${esc(e.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="lp-style-poster" style="--c1:${th.c[0]};--c2:${th.c[1]}"><svg class="deco" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${LP_DECO[th.deco]}</svg>${e.kind==='art' ? `<b class="lp-fa">${esc(Array.from(e.name)[0]||'♪')}</b>` : lpIcon(th.icon)}</span>`;
     return `<button class="lp-style-card" type="button" ${lpEAttr(e)}="${esc(e.id)}" aria-label="${esc(e.name)}"><span class="lp-style-art">${art}</span><span class="lp-style-shade" aria-hidden="true"></span>${e.kind==='art' ? `<i class="lp-style-tag">${esc(t('lpPK_art'))}</i>` : ''}<span class="lp-style-name">${esc(e.name)}</span></button>`;
   }).join('');
-  return `<div class="lp-secbar"><h3 class="lp-h">${esc(t('lpFeatH'))}</h3></div><section class="lp-style-row"><div class="lp-style-track" id="lpStyleTrack" tabindex="0">${cards}</div></section>`;
+  return `<div class="lp-secbar"><h3 class="lp-h">${esc(t('lpFeatH'))}</h3></div><section class="lp-style-row"><div class="lp-rowwrap">${lpArrow(-1)}<div class="lp-style-track" id="lpStyleTrack" tabindex="0">${cards}</div>${lpArrow(1)}</div></section>`;
 }
 function lpSideV(e){
   if(e.cover) return `<img src="${esc(e.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">`;
@@ -11692,9 +11703,22 @@ function lpAllOpen(){                                                           
   lpAllDlg.querySelector('.lpa-body').innerHTML=lpEntriesGrouped(lpGroups()).map(([k,list])=>`<section class="lpa-g"><h3>${esc(t('lpG_'+k))}</h3><div class="lpa-grid">${list.map(e=>`<button class="lp-gc" type="button" ${lpEAttr(e)}="${esc(e.id)}"><span class="lp-gcv">${lpEntryPoster(e)}</span><span class="lp-gct">${esc(e.name)}</span></button>`).join('')}</div></section>`).join('');
   if(!lpAllDlg.open) lpAllDlg.showModal();
 }
+const lpArrow=d=>`<button class="lp-arw ${d<0 ? 'l' : 'r'}" type="button" data-lp-arw="${d}" aria-label="${esc(t(d<0 ? 'lpPrev' : 'lpNext'))}" tabindex="-1"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${d<0 ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6'}"/></svg></button>`;
+function lpArrowSync(){                                                                               // an arrow shows when its row can go that way (a wide screen with a mouse: the rows can be dragged, the arrows say so)
+  document.querySelectorAll('#lpRoot .lp-rowwrap').forEach(w=>{
+    const r=w.querySelector('.lp-shelf, .lp-style-track'); if(!r) return;
+    const sync=()=>{ if(r.scrollLeft>2) w.dataset.l='1'; else delete w.dataset.l; if(r.scrollLeft+r.clientWidth<r.scrollWidth-2) w.dataset.r='1'; else delete w.dataset.r; };
+    if(!r._arw){ r._arw=1; r.addEventListener('scroll',sync,{passive:true}); }
+    sync();
+  });
+}
 const lpDetailHTML=(all, body)=>`<div class="lp-dt">${lpSideHTML(all, state.lp.g)}<div class="lp-dt-main">${body}</div></div>`;
 const lpSkelHTML=()=>`<div class="lp-sk" aria-hidden="true">${'<i></i>'.repeat(8)}</div>`;
 function lpArtistSongs(name){ const w=String(name||'').trim().toLowerCase(), no=new Set(lpNo().ids); return lpSnapPool().filter(x=>!no.has(x.id) && lpArtistNames(x.artist).includes(w)).sort((a,b)=>b.heat-a.heat).slice(0,100); }
+function lpLastSet(id){                                                                               // the list a song was played from (the page "感兴趣" shows it as the first thing to go on with)
+  if(!id || id==='my:sim' || id==='sel:rec' || lpPodMode()) return;
+  const g=lpGroups().find(x=>x.id===id), name=g ? lpName(g) : lpMyTitle(id); if(name) LS.set('lpLast',{id, name:String(name).slice(0,60)});
+}
 function lpPrefetchSide(){                                                                            // the lists of the column are asked for one after another, so that a switch shows songs at once
   const L=state.lp, key=[L.snapRev, todayKey(), lpGroups().length].join('|'); if(L.pfKey===key) return; L.pfKey=key;
   const E=lpEntries(lpGroups()), ids=E.hot.concat(E.mix).filter(e=>e.kind==='group').map(e=>e.id).slice(0,10);
@@ -11958,7 +11982,7 @@ function lpPaint(){
       lpPrefetchSide();
     }
   }
-  lpStyleCarouselStart();
+  lpStyleCarouselStart(); requestAnimationFrame(lpArrowSync);
   if(att){ const root=p || b, el=root && (att[1]==='' ? root.querySelector(`[${att[0]}]`) : root.querySelector(`[${att[0]}="${CSS.escape(att[1])}"]`)); if(el) el.focus({preventScroll:true}); }          // (a chip keeps the keyboard focus it had)
   listenMark(); lpWatch();
 }
@@ -12244,11 +12268,12 @@ function listenClick(e){
   if(q('[data-lp-focus]')){ focusOpen(lpShownItems(), lpTypeOf(lpSel())); return true; }
   if(q('[data-lp-sortgo]')){ const L=state.lp, cur=lpSel(), keys=lpSortKeys(cur), k=keys[(Math.max(0,keys.indexOf(keys.includes(L.sort) ? L.sort : 'rank'))+1)%keys.length]; L.sort=k; L.shown=LP_PAGE; LS.set('lpSort',k); lpPaint(); toast(t('sortBy',lpSortLabel(cur,k))); return true; }
   if(q('[data-lp-view]')){ LS.set('lpView', lpIsRows() ? 'cards' : 'rows'); state.lp.shown=LP_PAGE; lpPaint(); return true; }
-  if((b=q('[data-lp-all]'))){ lpPlayGroup(b.dataset.lpAll); return true; }
+  if((b=q('[data-lp-all]'))){ lpLastSet(b.dataset.lpAll); lpPlayGroup(b.dataset.lpAll); return true; }
   if((b=q('[data-lp-mode]'))){ lpSetMode(b.dataset.lpMode); return true; }
   if((b=q('[data-lp-tab]'))){ lpTab(b.dataset.lpTab); return true; }
   if((b=q('[data-lp-cgb]'))){ const L=state.lp; L.cg=b.dataset.lpCgb; L.shown=LP_PAGE; lpPaint(); lpEnsure(); return true; }
   if(q('[data-lp-allopen]')){ lpAllOpen(); return true; }
+  if((b=q('[data-lp-arw]'))){ const r=b.closest('.lp-rowwrap').querySelector('.lp-shelf, .lp-style-track'); lpStyleCarouselStop(); r.scrollBy({left:(+b.dataset.lpArw)*Math.max(200,r.clientWidth*.8), behavior:'smooth'}); return true; }
   if(q('[data-lp-cgmore]')){ const L=state.lp; L.cgOpen=!L.cgOpen; lpPaint(); return true; }
   if((b=q('[data-lp-cr]'))){ const L=state.lp; L.cr=b.dataset.lpCr; L.cg=''; L.cgOpen=false; L.shown=LP_PAGE; LS.set('lpCR',L.cr); lpPaint(); lpEnsure(); return true; }
   if(q('[data-lp-back]')){ const L=state.lp; L.open=false; L.shown=LP_PAGE; lpPaint(); if(L.homeY!=null){ window.scrollTo(0,L.homeY); L.homeY=null; } else lpToTop(); return true; }
@@ -12270,7 +12295,7 @@ function listenClick(e){
   if(q('[data-lp-more]')){ state.lp.more=!state.lp.more; lpPaint(); return true; }
   if(q('[data-lp-next]')){ lpNext(); return true; }
   if(q('[data-lp-retry]')){ state.lp.err=''; state.lp.idxAt=0; const cur=lpSel(); if(cur && cur!=='pod') lpLoad(cur,true); lpIndex(); return true; }
-  if((b=q('[data-ls-go]'))){ if(state.lp.search && b.closest('.lp-srrows')) lpHistAdd(state.lp.sq.trim()); listenGo(b.dataset.lsGo, b.closest('#lsBlock') ? lsItems() : b.closest('[data-lp-reg]') ? (state.lp.reg.get(b.closest('[data-lp-reg]').dataset.lpReg) || []) : b.closest('.lp-follow') ? lpFollowItems() : lpShownItems()); return true; }
+  if((b=q('[data-ls-go]'))){ if(state.lp.search && b.closest('.lp-srrows')) lpHistAdd(state.lp.sq.trim()); else if(!state.lp.search && !b.closest('#lsBlock') && !b.closest('[data-lp-reg]') && !b.closest('.lp-follow')) lpLastSet(lpCur()); listenGo(b.dataset.lsGo, b.closest('#lsBlock') ? lsItems() : b.closest('[data-lp-reg]') ? (state.lp.reg.get(b.closest('[data-lp-reg]').dataset.lpReg) || []) : b.closest('.lp-follow') ? lpFollowItems() : lpShownItems()); return true; }
   return false;
 }
 /* ---- what is behind a row (of a hot list, or a card of the directory that came from one) is shown here, not on another site: a video or a song plays in a window (the platform's own player,
