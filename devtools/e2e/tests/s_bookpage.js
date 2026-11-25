@@ -10,7 +10,7 @@ let pass = 0, fail = 0;
 const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name); } else { fail++; console.log('FAIL', name, extra === undefined ? '' : JSON.stringify(extra).slice(0, 800)); } };
 
 const CH = { s: '127.0.0.1:8850', p: 'Tale/', n: ['Chapter 1', 'Chapter 2', 'Chapter 3'] };
-const book = (id, title, extra) => ({ id, title, summary: 'About ' + title + ': a short summary, long enough to be a summary of a book and not only a title.', url: SITE + '/a/' + id, image: '', date: '', type: 'book', lang: 'en', tags: ['小说', '在线书籍'], shelf: 'books', author: 'A. Writer', license: 'public-domain', ...extra });
+const book = (id, title, extra) => ({ id, title, summary: 'About ' + title + ': a short summary, long enough to be a summary of a book and not only a title.', url: SITE + '/a/' + id, image: '', date: '', type: 'book', lang: 'en', tags: ['小说', '在线书籍'], shelf: 'books', author: 'A. Writer', license: 'public-domain', readable: true, ...extra });          // (readable: the picked books page shows only what can be read here)
 const BOOKS = [
   book('tale0001', 'The Tale', { url: SITE + '/wiki/Tale', bid: 'tale', ch: CH }),
   book('short001', 'Short Story', { bid: 'short' }),
@@ -51,6 +51,8 @@ const addBooks = () => {
   const titles = () => J(`[...document.querySelectorAll('#grid .card .card-title a')].map(a=>a.textContent)`);
   const lists = () => J(`[...document.querySelectorAll('.bkp-list .bkp-name')].map(b=>b.textContent)`);
   const tabs = () => J(`[...document.querySelectorAll('#dirBar #dTabs [data-bgenre]')].map(b=>b.textContent+(b.getAttribute('aria-selected')==='true'?'*':'')).join('|')`);
+  const bktabs = () => J(`[...document.querySelectorAll('#dirBar #dTabsMode [data-bktab]')].map(b=>b.textContent+(b.getAttribute('aria-pressed')==='true'?'*':'')).join('|')`);          // (the second level: 全部 | 书籍 | [有声书 |] 书单)
+  const goTab = async v => { await J(`document.querySelector('#dTabsMode [data-bktab="${v}"]').click()`); await sleep(500); };
   const lf = async k => { for (let i = 0; i < 3 && (await J(`state.lf`)) !== k; i++) { await J(`document.querySelector('#lfBtn').click()`); await sleep(350); } };          // (the language of the content is ONE button: each tap the next, all -> 中 -> EN -> all)
   const head = () => J(`({title:document.querySelector('#viewTitle').textContent, sub:document.querySelector('#viewSub').textContent.trim()})`);
 
@@ -64,8 +66,8 @@ const addBooks = () => {
   const h0 = await head();
   ok('the page is "精选读物" and nothing under it (no explaining line, no line "updated ...")', h0.title === '精选读物' && h0.sub === '', h0);
   ok('there is no "已更新" line and no button for it, on this page and on the others', await J(`!document.querySelector('#updNote') && !document.querySelector('[data-dirrefresh]') && !/已更新/.test(document.querySelector('.view-head').textContent)`));
-  ok('the row under the strip is the genres only: no 栏目 / 平台 switch, no dropdown of programs, and the row slides sideways (it does not wrap)', await J(`(()=>{ const t=document.querySelector('#dTabs'); return document.querySelector('#dirBar').offsetParent!==null && document.querySelector('#dTabsMode').offsetParent===null && !document.querySelector('#dPickBtn') && getComputedStyle(t).flexWrap==='nowrap' && getComputedStyle(t).overflowX==='auto'; })()`));
-  ok('no list of tags in the side (the shelf list is still there)', await J(`getComputedStyle(document.querySelector('#tagbox')).display==='none' && !/标签/.test(document.querySelector('.side-scroll').innerText) && !!document.querySelector('#dir .shelf-row')`));
+  ok('the row under the heading is the second level, 全部 | 书籍 | [有声书 |] 书单, 全部 on: no 栏目 / 平台 switch, no dropdown of programs; no card / list button (the books are covers)', /^全部\*\|书籍\|(有声书\|)?书单$/.test(await bktabs()) && await J(`(()=>{ return document.querySelector('#dirBar').offsetParent!==null && document.querySelector('#dTabsMode').offsetParent!==null && !document.querySelector('#dTabsMode [data-dtabs]') && !document.querySelector('#dPickBtn') && getComputedStyle(document.querySelector('#viewBtn')).display==='none' && !document.querySelector('#dTabs [data-bgenre]'); })()`), await bktabs());
+  ok('no list of tags in the side (the shelf list is still there)', await J(`!/标签/.test(document.querySelector('.side-scroll').innerText) && !!document.querySelector('#dir .shelf-row')`));
   ok('a choice of programs or domains made on the other pages does not hide the books here', (await titles()).length === 6, await titles());
   const tale = await J(`(()=>{ const c=${card('The Tale')}; return {badges:!!c.querySelector('.why, .ftype, .lic, .chips, .tag, .shelf-link, .mono-sm'), all:c.textContent.replace(/\\s+/g,' '), meta:c.querySelector('.xmeta').textContent, by:(c.querySelector('.bk-by')||{}).textContent, sum:!!c.querySelector('.sum'), go:(c.querySelector('.bk-go')||{}).textContent, heart:!!c.querySelector('.heart'), bm:!!c.querySelector('[data-d="save"]'), prog:!!c.querySelector('.bk-prog')}; })()`);
   ok('the card of a book: no "站长推荐", no "书籍", no licence, no tags, no shelf name, no mark of the shelf', !tale.badges && !/站长推荐|书籍|公有领域|精选图书|#/.test(tale.all), tale);
@@ -75,29 +77,35 @@ const addBooks = () => {
   await c.shot(P.SHOTS + '/bookpage_home.png');
 
   // ------------------------------------------------ the book lists
-  ok('the lists come first: four, in the order of their maker', (await lists()).join('|') === '入门|程序员|古典|小说', await lists());
-  ok('...and a button for the rest', await J(`(()=>{ const b=document.querySelector('.bkp-lists .dt-more'); return !!b && /5/.test(b.textContent) && b.getAttribute('aria-expanded')==='false'; })()`));
-  await J(`document.querySelector('.bkp-lists .dt-more').click()`); await sleep(400);
-  ok('it opens all five', (await lists()).length === 5 && await J(`document.querySelector('.bkp-lists .dt-more').getAttribute('aria-expanded')`) === 'true', await lists());
-  await J(`document.querySelector('.bkp-lists .dt-more').click()`); await sleep(300);
-  ok('...and folds them again', (await lists()).length === 4);
+  ok('全部: the lists come first, four (a phone: two), in the order of their maker', (await lists()).join('|') === '入门|程序员|古典|小说', await lists());
+  ok('...and a button for the rest: "全部 5 张书单 ›"', await J(`(()=>{ const b=document.querySelector('.bkp-lists .dt-more'); return !!b && /5/.test(b.textContent) && b.dataset.bktab==='lists'; })()`));
+  await J(`document.querySelector('.bkp-lists .dt-more').click()`); await sleep(500);
+  ok('it is the tab 书单: all five lists (with their lines), no books under them, no sort / language buttons', (await lists()).length === 5 && /书单\*$/.test(await bktabs()) && await J(`document.querySelectorAll('.bkp-full .bkp-b').length===5 && document.querySelector('#grid').children.length===0 && getComputedStyle(document.querySelector('#ctlBox')).display==='none'`), [await lists(), await bktabs()]);
+  await c.shot(P.SHOTS + '/bookpage_lists.png');
   await J(`document.querySelector('.bkp-list').click()`); await sleep(700);
   const lh = await head();
   ok('a list: its name and its line are the heading, its books come in the order of the list, with the maker\'s line on each', lh.title === '入门' && lh.sub === '入门：先读这些' && (await titles()).join('|') === 'Short Story|论语|The Tale'
     && await J(`${card('Short Story')}.querySelector('.bk-why').textContent`) === '最短的一本' && await J(`!${card('The Tale')}.querySelector('.bk-why')`), [lh, await titles()]);
   ok('in a list: a way back, no lists, no genres', await J(`!!document.querySelector('.bkp-back') && !document.querySelector('.bkp-list') && !document.querySelector('#dTabs [data-bgenre]')`));
-  ok('the numbers beside the sidebar\'s types do not change inside a list', await J(`(()=>{ const n=[...document.querySelectorAll('#cats .cat-btn')].find(b=>b.dataset.dtype==='all'); return !!n && +n.querySelector('.n').textContent>=6; })()`));
+  ok('inside a list the sidebar still says where we are: 精选读物 is the current row', await J(`document.querySelector('#cats [data-dlanding="books"]').getAttribute('aria-current')==='true'`));
   await c.shot(P.SHOTS + '/bookpage_list.png');
+  ok('opened from 书单 the way back says 书单', (await J(`document.querySelector('.bkp-back').textContent`)) === '‹ 书单');
   await J(`document.querySelector('.bkp-back').click()`); await sleep(500);
-  ok('the way back leads to all the books', (await titles()).length === 6 && (await head()).title === '精选读物');
+  ok('the way back leads to 书单, not to the books', (await lists()).length === 5 && /书单\*$/.test(await bktabs()) && (await titles()).length === 0);
+  await goTab('');
+  await J(`document.querySelector('.bkp-list').click()`); await sleep(600);
+  ok('a list opened from 全部: the way back says 精选读物 and leads to 全部 (the lists strip and all the books)', (await J(`document.querySelector('.bkp-back').textContent`)) === '‹ 精选读物');
+  await J(`document.querySelector('.bkp-back').click()`); await sleep(500);
+  ok('the way back leads to 全部: all the books, the heading of the page', (await titles()).length === 6 && (await head()).title === '精选读物' && /^全部\*/.test(await bktabs()) && (await lists()).length === 4);
 
-  // ------------------------------------------------ the genres
-  ok('a row of genres, only those that have a book, "全部" first and chosen', (await tabs()) === '全部*|小说|哲学|技术|杂志', await tabs());
+  // ------------------------------------------------ the genres (the tab 书籍)
+  await goTab('books');
+  ok('书籍: no lists above the books; a row of genres, only those that have a book, "全部" first and chosen', (await tabs()) === '全部*|小说|哲学|技术|杂志' && (await lists()).length === 0 && !(await J(`document.querySelector('.bkp-aud')`)), [await tabs(), await lists()]);
   await J(`document.querySelector('[data-bgenre="philosophy"]').click()`); await sleep(500);
   ok('a genre: its books only (a magazine about science is a magazine, a novel is a novel)', (await titles()).sort().join('|') === '孙子兵法|论语' && (await tabs()) === '全部|小说|哲学*|技术|杂志', [await titles(), await tabs()]);
-  ok('...no lists while a genre is chosen', await J(`!document.querySelector('.bkp-list')`));
+  ok('...the tab is still 书籍', /^全部\|书籍\*/.test(await bktabs()));
   await J(`document.querySelector('[data-bgenre="philosophy"]').click()`); await sleep(400);
-  ok('the same genre again: back to all', (await titles()).length === 6 && (await lists()).length === 4);
+  ok('the same genre again: back to all', (await titles()).length === 6);
   await J(`document.querySelector('[data-bgenre="novel"]').click()`); await sleep(400);
   ok('novels: The Tale and Short Story', (await titles()).sort().join('|') === 'Short Story|The Tale');
 
@@ -139,8 +147,14 @@ const addBooks = () => {
   // ------------------------------------------------ a phone
   await c.mobile(390, 780, 3); await sleep(500);
   await fresh(); await toPage();
-  const ph = await J(`(()=>{ const rs=[...document.querySelectorAll('.bkp-list')].map(b=>b.getBoundingClientRect()), tb=[...document.querySelectorAll('#dTabs [data-bgenre]')].map(b=>Math.round(b.getBoundingClientRect().height)); return {cols:new Set(rs.map(r=>Math.round(r.left))).size, right:Math.max(...rs.map(r=>r.right)), vw:innerWidth, tabH:Math.min(...tb), over:document.documentElement.scrollWidth>innerWidth, slide:getComputedStyle(document.querySelector('#dTabs')).overflowX, wrap:getComputedStyle(document.querySelector('#dTabs')).flexWrap, scroller:[...document.querySelectorAll('#dirReco *')].some(e=>{ const o=getComputedStyle(e).overflowX; return (o==='auto'||o==='scroll') && e.scrollWidth>e.clientWidth; })}; })()`);
-  ok('on a phone: two lists side by side, nothing sideways on the page, the genres are finger-sized (40 px) in one row that slides', ph.cols === 2 && ph.right <= ph.vw && ph.tabH >= 40 && !ph.over && !ph.scroller && ph.slide === 'auto' && ph.wrap === 'nowrap', ph);
+  const ph0 = await J(`(()=>{ const rs=[...document.querySelectorAll('.bkp-list')].filter(b=>b.offsetParent!==null).map(b=>b.getBoundingClientRect()), tb=[...document.querySelectorAll('#dTabsMode [data-bktab]')].map(b=>Math.round(b.getBoundingClientRect().height)), au=[...document.querySelectorAll('.bkp-ab')].filter(b=>b.offsetParent!==null), more=document.querySelector('.bkp-lists .dt-more'); return {lists:rs.length, cols:new Set(rs.map(r=>Math.round(r.left))).size, right:Math.max(...rs.map(r=>r.right)), vw:innerWidth, tabH:Math.min(...tb), tabs:document.querySelectorAll('#dTabsMode [data-bktab]').length, over:document.documentElement.scrollWidth>innerWidth, aud:au.length, more:!!more && more.offsetParent!==null, scroller:[...document.querySelectorAll('#dirReco *')].some(e=>{ const o=getComputedStyle(e).overflowX; return (o==='auto'||o==='scroll') && e.scrollWidth>e.clientWidth; })}; })()`);
+  ok('on a phone, 全部: the second level is finger-sized (40 px) tabs in one row, two lists side by side (the button says there are more), one row of audiobook covers, nothing sideways on the page', ph0.tabH >= 40 && ph0.lists === 2 && ph0.cols === 2 && ph0.right <= ph0.vw && ph0.more && !ph0.over && !ph0.scroller && ph0.aud <= 4, ph0);
+  await goTab('books');
+  const ph = await J(`(()=>{ const tb=[...document.querySelectorAll('#dTabs [data-bgenre]')].map(b=>Math.round(b.getBoundingClientRect().height)); return {tabH:Math.min(...tb), over:document.documentElement.scrollWidth>innerWidth, slide:getComputedStyle(document.querySelector('#dTabs')).overflowX, wrap:getComputedStyle(document.querySelector('#dTabs')).flexWrap}; })()`);
+  ok('on a phone, 书籍: the genres are finger-sized (40 px) in one row that slides', ph.tabH >= 40 && !ph.over && ph.slide === 'auto' && ph.wrap === 'nowrap', ph);
+  await goTab('lists');
+  ok('on a phone, 书单: one list to a row, each with its line, nothing sideways', await J(`(()=>{ const rs=[...document.querySelectorAll('.bkp-list')].map(b=>b.getBoundingClientRect()); return rs.length===5 && new Set(rs.map(r=>Math.round(r.left))).size===1 && Math.max(...rs.map(r=>r.right))<=innerWidth && document.documentElement.scrollWidth<=innerWidth; })()`));
+  await goTab('books');
   const hp = await J(`(()=>{ const h=${card('The Tale')}.querySelector('.cstat.heart').getBoundingClientRect(); return {w:Math.round(h.width), h:Math.round(h.height)}; })()`);
   ok('on a phone the heart is at least 44 px', hp.w >= 44 && hp.h >= 44, hp);
   await c.shot(P.SHOTS + '/bookpage_phone.png');
@@ -149,11 +163,15 @@ const addBooks = () => {
   // ------------------------------------------------ English
   await fresh('en'); await toPage();
   const he = await head();
-  ok('English: the heading (nothing under it), the lists, the genres', he.title === 'Book picks' && he.sub === '' && (await lists()).join('|') === 'Start|Developers|Old books|Fiction' && (await tabs()) === 'All*|Fiction|Philosophy|Tech|Magazines', [he, await lists(), await tabs()]);
+  const tabsAll = await bktabs();
+  await goTab('books');
+  ok('English: the heading (nothing under it), the second level, the lists (全部), the genres (书籍)', he.title === 'Reading picks' && he.sub === '' && /^All\*\|Books\|(Audiobooks\|)?Book lists$/.test(tabsAll) && (await tabs()) === 'All*|Fiction|Philosophy|Tech|Magazines', [he, tabsAll, await tabs()]);
+  await goTab('');
+  ok('English: the lists of 全部', (await lists()).join('|') === 'Start|Developers|Old books|Fiction', await lists());
   const te = await J(`(()=>{ const c=${card('The Tale')}; return {meta:c.querySelector('.xmeta').textContent, all:c.textContent, badges:!!c.querySelector('.why, .ftype, .lic, .chips, .tag, .shelf-link, .mono-sm')}; })()`);
   ok('English: the card says "English" and "3 chapters", and has no badge and no licence', /English/.test(te.meta) && /3 chapters/.test(te.meta) && !te.badges && !/Public domain|Editor/i.test(te.all), te);
   await J(`document.querySelector('.bkp-list').click()`); await sleep(500);
-  ok('English: a list has its name, its line and the way back "‹ Book picks"', (await head()).title === 'Start' && /read these first/.test((await head()).sub) && /Book picks/.test(await J(`document.querySelector('.bkp-back').textContent`)));
+  ok('English: a list has its name, its line and the way back "‹ Reading picks"', (await head()).title === 'Start' && /read these first/.test((await head()).sub) && /Reading picks/.test(await J(`document.querySelector('.bkp-back').textContent`)));
 
   console.log(`\n${pass} passed, ${fail} failed`);
   process.exit(fail ? 1 : 0);

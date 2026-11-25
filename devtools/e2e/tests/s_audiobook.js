@@ -36,8 +36,8 @@ const addBooks = () => {
     await J(`document.querySelector('[data-space="dir"]').click()`); await sleep(1800);
     await J(`document.querySelector('#cats [data-dlanding="books"]').click()`); await sleep(1200);
   };
-  const tabs = () => J(`[...document.querySelectorAll('#dirBar #dTabsMode [data-bgenre]')].map(b=>b.textContent+(b.getAttribute('aria-pressed')==='true'?'*':'')).join('|')`);          // ("图书 | 有声书": the segment of the page, in the row of the controls)
-  const audio = async () => { await waitFor(`!!document.querySelector('#dTabsMode [data-bgenre="audio"]')`, 6000); await J(`document.querySelector('#dTabsMode [data-bgenre="audio"]').click()`); await waitFor(`document.querySelector('#abRoot .ab-grid')`, 6000); await sleep(200); };
+  const tabs = () => J(`[...document.querySelectorAll('#dirBar #dTabsMode [data-bktab]')].map(b=>b.textContent+(b.getAttribute('aria-pressed')==='true'?'*':'')).join('|')`);          // ("全部 | 书籍 | 有声书 [| 书单]": the second level of the page, in the row of the controls)
+  const audio = async () => { await waitFor(`!!document.querySelector('#dTabsMode [data-bktab="audio"]')`, 6000); await J(`document.querySelector('#dTabsMode [data-bktab="audio"]').click()`); await waitFor(`document.querySelector('#abRoot .ab-grid')`, 6000); await sleep(200); };
   const cards = () => J(`[...document.querySelectorAll('#abRoot .ab-card')].map(b=>b.querySelector('b').textContent)`);
   const open = async title => { await J(`[...document.querySelectorAll('#abRoot .ab-card')].find(b=>b.querySelector('b').textContent===${JSON.stringify(title)}).click()`); await waitFor(`document.querySelectorAll('#abRoot .ab-ch').length>0`, 6000); await sleep(150); };
   addBooks();
@@ -49,18 +49,24 @@ const addBooks = () => {
 
   // ------------------------------------------------ the tab and the books
   await fresh();
-  await waitFor(`!!document.querySelector('#dTabsMode [data-bgenre="audio"]')`, 6000);
+  await waitFor(`!!document.querySelector('#dTabsMode [data-bktab="audio"]')`, 6000);
   const t0 = await tabs();
-  ok('a service that has audiobooks: the segment "图书 | 有声书" is in the row of the controls, books on', /^图书\*\|有声书$/.test(t0), t0);
+  ok('a service that has audiobooks: the row "全部 | 书籍 | 有声书" is in the row of the controls, 全部 on (no book lists in this fixture: no 书单)', /^全部\*\|书籍\|有声书$/.test(t0), t0);
+  ok('全部 shows the audiobooks as one row of covers (the hottest first) with a way to all of them, then the books; no lists strip when there are no lists', await J(`document.querySelectorAll('#dirReco .bkp-aud .bkp-ab').length`) === 4 && await J(`!!document.querySelector('#dirReco .bkp-aud [data-bktab="audio"]') && !document.querySelector('#dirReco .bkp-lists') && document.querySelector('#grid').children.length>0`), await J(`document.querySelector('#dirReco').innerText`));
   await audio();
   const segSeen = () => J(`(()=>{ const s=document.querySelector('#dirBar #dTabsMode'), r=s.getBoundingClientRect(); return !s.hidden && s.offsetParent!==null && r.width>40 && r.height>20; })()`);          // (really on the screen: a segment that is in the DOM but in a row that is not shown does not count)
   ok('the segment is on 有声书: ONE page (the heading is still 精选读物, not “有声书”), the books of the directory are gone, there is no line that explains what is here, and the switch is still ON THE SCREEN', await J(`document.querySelector('#viewTitle').textContent`) === '精选读物' && await J(`document.querySelector('#grid').children.length`) === 0 && (await J(`document.querySelector('#abRoot .ab-intro')`)) === null && /有声书\*/.test(await tabs()) && await segSeen(), [await J(`document.querySelector('#viewTitle').textContent`), await tabs(), await segSeen()]);
-  await J(`document.querySelector('#dTabsMode [data-bgenre="audio"]').click()`); await sleep(300);
-  ok('a tap on the side that is on changes nothing (a switch, not a toggle): still the audiobooks, the switch still there', /有声书\*/.test(await tabs()) && await J(`!!document.querySelector('#abRoot .ab-grid')`) && await segSeen(), [await tabs(), await segSeen()]);
-  await J(`document.querySelector('#dTabsMode [data-bgenre=""]').click()`); await waitFor(`document.querySelector('#grid').children.length>0 && !document.querySelector('#abRoot')`, 6000); await sleep(150);
-  ok('a tap on 图书 brings the books back under the same heading, the segment on 图书 and still on the screen', await J(`document.querySelector('#viewTitle').textContent`) === '精选读物' && /^图书\*\|有声书$/.test(await tabs()) && await segSeen() && await J(`document.querySelector('#grid').children.length`) > 0, [await J(`document.querySelector('#viewTitle').textContent`), await tabs(), await J(`document.querySelector('#grid').children.length`)]);
-  await J(`document.querySelector('#dTabsMode [data-bgenre=""]').click()`); await sleep(300);
-  ok('... and a tap on 图书 while the books are shown changes nothing', /^图书\*\|有声书$/.test(await tabs()) && await J(`document.querySelector('#grid').children.length`) > 0, await tabs());
+  await J(`document.querySelector('#dTabsMode [data-bktab="audio"]').click()`); await sleep(300);
+  ok('a tap on the tab that is on changes nothing: still the audiobooks, the row still there', /有声书\*/.test(await tabs()) && await J(`!!document.querySelector('#abRoot .ab-grid')`) && await segSeen(), [await tabs(), await segSeen()]);
+  await J(`document.querySelector('#dTabsMode [data-bktab="books"]').click()`); await waitFor(`document.querySelector('#grid').children.length>0 && !document.querySelector('#abRoot')`, 6000); await sleep(150);
+  ok('a tap on 书籍 brings the books back under the same heading, with their genres, the row on 书籍 and still on the screen; no strips of the other tabs, no card / list button', await J(`document.querySelector('#viewTitle').textContent`) === '精选读物' && /^全部\|书籍\*\|有声书$/.test(await tabs()) && await segSeen() && await J(`document.querySelector('#grid').children.length`) > 0 && await J(`!document.querySelector('.bkp-aud') && getComputedStyle(document.querySelector('#viewBtn')).display==='none'`), [await J(`document.querySelector('#viewTitle').textContent`), await tabs(), await J(`document.querySelector('#grid').children.length`)]);
+  await J(`document.querySelector('#dTabsMode [data-bktab="books"]').click()`); await sleep(300);
+  ok('... and a tap on 书籍 while the books are shown changes nothing', /^全部\|书籍\*\|有声书$/.test(await tabs()) && await J(`document.querySelector('#grid').children.length`) > 0, await tabs());
+  await J(`document.querySelector('#dTabsMode [data-bktab=""]').click()`); await sleep(300);
+  await J(`document.querySelector('#dirReco .bkp-aud .bkp-ab').click()`); await waitFor(`document.querySelectorAll('#abRoot .ab-ch').length>0`, 6000); await sleep(150);
+  ok('a cover in the row of audiobooks of 全部 opens that audiobook (the tab 有声书, the book open)', /有声书\*/.test(await tabs()) && await J(`!!document.querySelector('#abRoot .ab-book')`) && await J(`document.querySelector('#abRoot .ab-hero h3').textContent`) === '红楼梦', [await tabs(), await J(`(document.querySelector('#abRoot .ab-hero h3')||{}).textContent`)]);
+  await J(`document.querySelector('#dTabsMode [data-bktab="audio"]').click()`); await sleep(300);
+  ok('a tap on 有声书 from inside a book goes to the list of the audiobooks', await J(`!!document.querySelector('#abRoot .ab-grid') && !document.querySelector('#abRoot .ab-book')`));
   await audio();
   ok('four books, the hottest first; the first three say “热门”', (await cards()).join('|') === '红楼梦|爱丽丝梦游仙境|福尔摩斯探案集：冒险史|聊斋志异' && await J(`document.querySelectorAll('#abRoot .ab-hot').length`) === 3, await cards());
   const styles = await J(`[...document.querySelectorAll('#abRoot .ab-styles .dr-chip')].map(b=>b.textContent+(b.getAttribute('aria-pressed')==='true'?'*':'')).join('|')`);

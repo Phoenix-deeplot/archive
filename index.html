@@ -2001,6 +2001,24 @@ button.au:hover,button.au:focus-visible{text-decoration:underline;text-underline
 .bkp-name{font:700 15px/1.35 var(--serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bkp-n{font-size:12.5px;color:var(--muted)}
 .bkp-lists .dt-more{margin-top:4px}
+.bkp-head>*+*{margin-top:16px}
+.bkp-b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;font-size:12px;line-height:1.45;color:var(--muted)}
+.bkp-full .bkp-list{align-items:flex-start;padding:14px}
+.bkp-full .bkp-row{grid-template-columns:repeat(3,minmax(0,1fr))}
+.bkp-full .bkp-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal}
+@media (max-width:900px){.bkp-full .bkp-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.bkp-full .bkp-row{grid-template-columns:1fr}}
+.bkp-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 8px;font:700 16px/1.3 var(--serif)}
+.bkp-h .link-btn{font:600 13px var(--sans);color:var(--accent);background:none;border:0;padding:6px 0;min-height:36px;cursor:pointer}
+.bkp-ar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 14px}
+@media(max-width:620px){.bkp-ar{grid-template-columns:repeat(4,minmax(0,1fr));gap:0 10px}.bkp-ar>:nth-child(n+5){display:none}}
+.bkp-lists .dt-more.m-only{display:none}
+@media(max-width:900px){.bkp-lists:not(.bkp-full) .bkp-row>:nth-child(n+3){display:none}.bkp-lists .dt-more.m-only{display:inline-block}}
+.bkp-ab{display:flex;flex-direction:column;gap:6px;min-width:0;padding:0 0 4px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.bkp-ab .ab-cv{width:100%;height:auto;aspect-ratio:3/4}
+.bkp-abt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.4}
+.bkp-ab:hover .bkp-abt,.bkp-ab:focus-visible .bkp-abt{color:var(--accent)}
+body.dir-books #viewBtn,body.dir-bknone .ctl-box{display:none}
 .bkp-sources{margin:12px 0 0;padding:12px;border:1px solid var(--rule);border-radius:14px;background:var(--surface)}
 .bkp-sources-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:9px}
 .bkp-sources-head strong{font:700 14px/1.4 var(--serif)}
@@ -4125,6 +4143,8 @@ Object.assign(I18N.en,{sortBy:v=>`Sort: ${v}`, sortBooks:'Picks'});
       spanWiden:(n,w)=>`Only ${n} ${w.toLowerCase()}; older items have been added`, spanWidenShort:'Expanded', lastUpd:(d,n)=>`Last updated ${d} (${n} days ago)`, lastUpdShort:d=>`Updated ${d}`});
     Object.assign(I18N.zh,{spanWord:'时间', spanTip:(a,b)=>`时间：${a}，点一下切换到${b}`, spanToast:a=>`时间：${a}`, spanWideTip:(a,w)=>`${a}的内容太少，显示${w}`, viewNow:a=>`显示方式：${a}`, viewCards:'卡片', viewRows:'列表', bkSegBooks:'图书', bkSegAudio:'有声书'});
     Object.assign(I18N.en,{spanWord:'Time', spanTip:(a,b)=>`Time: ${a}; tap for ${b}`, spanToast:a=>`Time: ${a}`, spanWideTip:(a,w)=>`${a} has too little; showing ${w}`, viewNow:a=>`View: ${a}`, viewCards:'cards', viewRows:'list', bkSegBooks:'Books', bkSegAudio:'Audiobooks'});
+Object.assign(I18N.zh,{bkTabAll:'全部', bkTabBooks:'书籍', bkTabAudio:'有声书', bkTabLists:'书单', bkBackLists:'‹ 书单', bkBackReading:'‹ 精选读物', bkListsAll:n=>`全部 ${n} 张书单 ›`, bkAllMore:'全部 ›'});
+Object.assign(I18N.en,{bkTabAll:'All', bkTabBooks:'Books', bkTabAudio:'Audiobooks', bkTabLists:'Book lists', bkBackLists:'‹ Book lists', bkBackReading:'‹ Reading picks', bkListsAll:n=>`All ${n} book lists ›`, bkAllMore:'All ›'});
 const t = (k,...a) => { const v=(I18N[state.lang]||I18N.zh)[k]; return typeof v==='function'?v(...a):(v==null?k:v); };
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const catName = c => (['all','featured','books','tools','notes','hidden'].includes(c)? t(c) : c);
@@ -6407,30 +6427,47 @@ function bookGenre(it){
 const bkText = o => o ? (o[state.lang==='zh'?'zh':'en'] || o.zh || o.en || '') : '';
 const bookLists = () => (state.dirData && state.dirData.booklists) || [];
 const bookListIds = id => { const l=bookLists().find(x=>x.id===id); return l ? new Set(l.books.map(b=>b.id)) : null; };
-function dirBooksHeadHTML(){                                                                       // above the books: the book lists (or the way back out of one), and the row of genres
-  const lists=bookLists(), cur=state.dList ? lists.find(l=>l.id===state.dList) : null, bm=new Map(state.dirData.items.map(i=>[i.id,i]));
-  if(cur) return `<div class="bkp-head"><button class="link-btn bkp-back" type="button" data-blist="">${esc(t('bkBackAll'))}</button></div>`;
+/* The page of the picked reading has TWO levels: the row 全部 | 书籍 | 有声书 | 书单 (a tab is only there when it has something: no book lists, no audiobooks -> no row, just the books), and what is
+   inside the tab. state.dBk: '' (all), 'books', 'lists' ('audio' is state.dGenre==='audio', as it always was). 全部 is the three kinds in one page: a few book lists, a few audiobooks, then the books;
+   书籍 is the books with their genres; 有声书 the audiobooks; 书单 all the lists, each opens in place with a way back to where it was opened. Cards are covers on every tab (the type decides, not a button). */
+const bkKinds = () => { const k=['books']; if(bookLists().length) k.push('lists'); if(state.ab.idx && state.ab.idx.books.length) k.push('audio'); return k; };
+function bkTab(){
+  if(state.dGenre==='audio') return 'audio';
+  const k=bkKinds(); if(k.length<2) return 'books';
+  return state.dBk==='books' || (state.dBk==='lists' && k.includes('lists')) ? state.dBk : '';
+}
+const bkListCard=(l,bm,full)=>{
+  const bs=l.books.map(b=>bm.get(b.id)).filter(Boolean).slice(0,3), blurb=full ? bkText(l.blurb) : '';
+  return `<button class="bkp-list" type="button" data-blist="${esc(l.id)}"><span class="bkp-stack" aria-hidden="true">${bs.map(b=>`<i style="background:${coverLook(b).pal[2]}"></i>`).join('')}</span><span class="bkp-txt"><span class="bkp-name">${esc(bkText(l.name))}</span><span class="bkp-n">${esc(t('bkListN',l.books.length))}</span>${blurb ? `<span class="bkp-b">${esc(blurb)}</span>` : ''}</span></button>`;
+};
+function bkAudioStrip(){                                                                           // the audiobooks of 全部: one row of covers (the hottest first, in the language that is chosen), the rest is a tap away
+  const A=state.ab, lf=dirLf(); if(!A.idx) return '';
+  const books=A.idx.books.filter(b=>lf==='all' || b.lang===lf).slice().sort((a,b)=>(a.hot||1e6)-(b.hot||1e6)).slice(0,6); if(!books.length) return '';
+  return `<section class="bkp-aud" aria-label="${esc(t('abTab'))}"><h2 class="bkp-h"><span>${esc(t('abTab'))}</span><button class="link-btn" type="button" data-bktab="audio">${esc(t('bkAllMore'))}</button></h2><div class="bkp-ar">${books.map(b=>`<button class="bkp-ab" type="button" data-bk-ab="${esc(b.id)}"><span class="ab-cv">${b.cover ? `<img src="${esc(b.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : lpNoteCover(b.id)}</span><span class="bkp-abt">${esc(abTitle(b))}</span></button>`).join('')}</div></section>`;
+}
+function dirBooksHeadHTML(){                                                                       // above the books: the way back out of a list, the book lists and the audiobooks of 全部 (all the lists in 书单), an author
+  const lists=bookLists(), cur=state.dList ? lists.find(l=>l.id===state.dList) : null, bm=new Map(state.dirData.items.map(i=>[i.id,i])), tab=bkTab();
+  if(cur) return `<div class="bkp-head"><button class="link-btn bkp-back" type="button" data-blist="">${esc(t(tab==='lists' ? 'bkBackLists' : 'bkBackReading'))}</button></div>`;
   const filtered=!!(state.dGenre || state.dAuthor || tokens().length);
   let html='';
-  if(lists.length && !filtered){
-    const open=state.dListsOpen, shown=open ? lists : lists.slice(0,4);
-    html+=`<section class="bkp-lists" aria-label="${esc(t('bkLists'))}"><div class="bkp-row">${shown.map(l=>{
-      const bs=l.books.map(b=>bm.get(b.id)).filter(Boolean).slice(0,3);
-      return `<button class="bkp-list" type="button" data-blist="${esc(l.id)}"><span class="bkp-stack" aria-hidden="true">${bs.map(b=>`<i style="background:${coverLook(b).pal[2]}"></i>`).join('')}</span><span class="bkp-txt"><span class="bkp-name">${esc(bkText(l.name))}</span><span class="bkp-n">${esc(t('bkListN',l.books.length))}</span></span></button>`;
-    }).join('')}</div>${lists.length>4 ? `<button class="dt-more" type="button" data-blmore="1" aria-expanded="${open}">${esc(open ? t('bkListsLess') : t('bkListsMore',lists.length))}</button>` : ''}</section>`;
+  if(lists.length && !filtered && tab==='lists') html+=`<section class="bkp-lists bkp-full" aria-label="${esc(t('bkLists'))}"><div class="bkp-row">${lists.map(l=>bkListCard(l,bm,true)).join('')}</div></section>`;
+  else if(!filtered && tab==='') {
+    if(lists.length) html+=`<section class="bkp-lists" aria-label="${esc(t('bkLists'))}"><div class="bkp-row">${lists.slice(0,4).map(l=>bkListCard(l,bm,false)).join('')}</div>${lists.length>2 ? `<button class="dt-more${lists.length>4 ? '' : ' m-only'}" type="button" data-bktab="lists">${esc(t('bkListsAll',lists.length))}</button>` : ''}</section>`;          // (a phone shows two lists, a wide page four: the button is there when some are not shown)
+    html+=bkAudioStrip();
   }
   if(state.dAuthor) html+=`<p class="bkp-au"><button class="chip" type="button" data-bauthor="" title="${esc(t('clearTag'))}"><b>${esc(t('bkAuthorChip')+state.dAuthor)}</b><em>✕</em></button></p>`;
   return html ? `<div class="bkp-head">${html}</div>` : '';
 }
-document.addEventListener('click',e=>{                                                              // a list, a genre, an author (the name of an author on a card of any page opens this page on him)
-  const b=e.target.closest && e.target.closest('[data-bgenre],[data-blist],[data-bauthor],[data-blmore]'); if(!b) return;
+document.addEventListener('click',e=>{                                                              // a tab, a list, a genre, an author, an audiobook of 全部 (the name of an author on a card of any page opens this page on him)
+  const b=e.target.closest && e.target.closest('[data-bktab],[data-bk-ab],[data-bgenre],[data-blist],[data-bauthor]'); if(!b) return;
   e.preventDefault(); e.stopPropagation();
-  const d=b.dataset;
-  if('blmore' in d){ state.dListsOpen=!state.dListsOpen; render(); return; }
-  if(!booksPage()){ history.pushState({publicRoute:'books'},'',PUBLIC_ROUTES.books); publicRouteApply('books'); }
-  if('bgenre' in d) state.dGenre = b.closest('#dTabsMode') ? (d.bgenre==='audio' ? 'audio' : state.dGenre==='audio' ? '' : state.dGenre) : (state.dGenre===d.bgenre ? '' : d.bgenre);          // (the segment "图书 | 有声书" is a switch: one side is always on, a tap on it again changes nothing; a genre chip lets go when tapped again)
-  else if('blist' in d){ state.dList=d.blist; state.dGenre=''; state.dAuthor=''; }
-  else { state.dAuthor=d.bauthor; state.dList=''; state.dGenre=''; }
+  const d=b.dataset, off=!booksPage();
+  if(off){ history.pushState({publicRoute:'books'},'',PUBLIC_ROUTES.books); publicRouteApply('books'); }
+  if('bktab' in d){ state.dBk=d.bktab; state.dGenre=d.bktab==='audio' ? 'audio' : ''; state.dList=''; state.dAuthor=''; if(d.bktab==='audio') state.ab.open=''; }          // (a tab is where the page is: one tap on 有声书 is the list of the audiobooks, also from inside a book)
+  else if('bkAb' in d){ state.dBk=''; state.dGenre='audio'; state.dList=''; state.dAuthor=''; state.ab.open=d.bkAb; }
+  else if('bgenre' in d){ state.dGenre = state.dGenre===d.bgenre ? '' : d.bgenre; state.dBk='books'; state.dList=''; }          // (a genre chip lets go when tapped again)
+  else if('blist' in d){ state.dList=d.blist; state.dGenre=''; state.dAuthor=''; if(off) state.dBk='lists'; }
+  else { state.dAuthor=d.bauthor; state.dList=''; state.dGenre=''; state.dBk='books'; }
   state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); document.body.classList.remove('drawer');
 },true);
 function openBook(did, quiet){
@@ -10368,7 +10405,7 @@ state.dHot=false; state.hot={idx:null, err:'', busy:false, data:new Map(), view:
 const PUBLIC_ROUTES={discover:'/discover/',hot:'/hot/',listen:'/listen/',books:'/picks/books/',articles:'/picks/articles/',watch:'/watch/',gallery:'/watch/gallery/'};
 const publicRouteFromPath=()=>Object.keys(PUBLIC_ROUTES).find(k=>PUBLIC_ROUTES[k]===location.pathname)||'';
 const publicLabel=k=>({discover:['为你推荐','For you'],hot:['热榜','Trending'],listen:['听什么','Listen'],books:['精选读物','Reading picks'],articles:['精选文章','Article picks'],watch:['看什么','What to watch'],gallery:['图集','Galleries']}[k]||[])[state.lang==='zh'?0:1]||'';
-state.dLanding=''; state.dGenre=''; state.dList=''; state.dAuthor=''; state.dListsOpen=false;          // the picked-books page: a genre, a book list, an author (see booksPage)
+state.dLanding=''; state.dGenre=''; state.dBk=''; state.dList=''; state.dAuthor='';          // the picked-reading page: a tab (全部 / 书籍 / 有声书 / 书单), a genre, a book list, an author (see booksPage, bkTab)
 function publicRouteApply(k){
   if(!k) return;
   dirGoHome(); state.dPick.clear(); state.space='dir'; LS.set('space','dir'); state.dLimit=DIR_PAGE;
@@ -10582,16 +10619,16 @@ function renderDirBar(){                                                        
   $('#dirBar').hidden=false;
   const bkp=booksPage(), seg=$('#dTabsMode');
   if(bkp) abEnsure();                                                                              // (the service is asked once whether it has audiobooks: the switch "图书 | 有声书" comes with the answer)
-  if(bkp && state.ab.idx){                                                                         // the picked books: ONE segment in the row of the controls, books or audiobooks, each with its own chips below
-    const au=state.dGenre==='audio';
-    seg.innerHTML=`<button type="button" data-bgenre="" aria-pressed="${!au}">${esc(t('bkSegBooks'))}</button><button type="button" data-bgenre="audio" aria-pressed="${au}">${esc(t('bkSegAudio'))}</button>`; seg.dataset.books='1'; seg.hidden=false;
+  if(bkp && bkKinds().length>=2){                                                                  // the picked reading: ONE segment in the row, 全部 | 书籍 | 有声书 | 书单 (a tab only when it has something)
+    const tab=bkTab(), ks=bkKinds();
+    seg.innerHTML=[['','bkTabAll'],['books','bkTabBooks'],ks.includes('audio')?['audio','bkTabAudio']:null,ks.includes('lists')?['lists','bkTabLists']:null].filter(Boolean).map(([v,k])=>`<button type="button" data-bktab="${v}" aria-pressed="${tab===v}">${esc(t(k))}</button>`).join(''); seg.dataset.books='1'; seg.hidden=false;
   } else {
     if(seg.dataset.books){ seg.innerHTML=DTABS_MODE_HTML; delete seg.dataset.books; }
     seg.hidden=bkp || state.dLanding==='watch';                                                    // ("what to watch": the videos show their platforms, there is no switch between columns and platforms)
   }
   if(bkp){                                                                                         // the picked books: the genres are the chips (the audiobooks have their own chips in the page)
     const have=new Set(dirList('genre').map(bookGenre));
-    $('#dTabs').innerHTML = !state.dList && state.dGenre!=='audio' && (have.size>=2 || state.dGenre) ? `<button type="button" role="tab" data-bgenre="" aria-selected="${!state.dGenre}">${esc(t('all'))}</button>`+BOOK_GENRES.filter(g=>have.has(g) || g===state.dGenre).map(g=>`<button type="button" role="tab" data-bgenre="${g}" aria-selected="${state.dGenre===g}">${esc(t('bgn_'+g))}</button>`).join('') : '';
+    $('#dTabs').innerHTML = !state.dList && bkTab()==='books' && (have.size>=2 || state.dGenre) ?`<button type="button" role="tab" data-bgenre="" aria-selected="${!state.dGenre}">${esc(t('all'))}</button>`+BOOK_GENRES.filter(g=>have.has(g) || g===state.dGenre).map(g=>`<button type="button" role="tab" data-bgenre="${g}" aria-selected="${state.dGenre===g}">${esc(t('bgn_'+g))}</button>`).join('') : '';
     $('#dSubs').hidden=true; $('#dSubs').innerHTML='';
     return;
   }
@@ -12122,7 +12159,7 @@ async function abIndex(){                                                       
   })();
   return A.p;
 }
-function abEnsure(){ const A=state.ab; if(A.idx===null && !A.busy && listenApi()) abIndex().then(ok=>{ if(ok && booksPage()){ if(state.dGenre==='audio') render(); else renderDirBar(); } }); }
+function abEnsure(){ const A=state.ab; if(A.idx===null && !A.busy && listenApi()) abIndex().then(ok=>{ if(ok && booksPage()) render(); }); }          // (the answer adds the tab 有声书 and the strip of 全部: the whole page is drawn again)
 async function abLoadBook(id, force){                                                               // the chapters of one book (a copy of the last visit is shown at once, the service is asked meanwhile)
   const A=state.ab, api=listenApi(), old=A.books.get(id), meta=A.idx && A.idx.books.find(b=>b.id===id); if(!api) return;
   if(old && (old.state==='load' || (old.state==='ok' && !force && Date.now()-old.t<600000))) return;
@@ -12886,7 +12923,7 @@ function interleaveDays(list){                                                  
   return out;
 }
 const dirIsHome=()=>!tokens().length && !state.dShelf && state.dType==='all' && state.dView==='all' && !state.dTab && dirLf()==='all' && !pickOn();          // no filter, no search
-function dirGoHome(){ state.dHot=false; state.dListen=false; state.dLanding=''; state.dGenre=''; state.dList=''; state.dAuthor=''; state.dTab=''; state.dSub=''; state.dType='all'; state.dView='all'; state.lf='all'; state.q=''; $('#q').value=''; state.dShelf=''; state.dBrowse=false; }
+function dirGoHome(){ state.dHot=false; state.dListen=false; state.dLanding=''; state.dGenre=''; state.dBk=''; state.dList=''; state.dAuthor=''; state.dTab=''; state.dSub=''; state.dType='all'; state.dView='all'; state.lf='all'; state.q=''; $('#q').value=''; state.dShelf=''; state.dBrowse=false; }
 function dirLandingHTML(items){
   if(state.dLanding==='watch') glIndex();
   if(!items.length || !['articles','watch'].includes(state.dLanding)) return '';
@@ -12932,6 +12969,7 @@ function renderDir(){
   const home=dirIsHome(), hot=home && state.dHot && !!hotBase(), listenOn=lpAvailable(), listen=home && state.dListen && listenOn && !hot, discover=home && !state.dBrowse && !hot && !listen;          // the first level of the public space is a discovery page; everything else (all sources, platforms, tags, a filter) is the second
   document.body.classList.toggle('dir-discover',discover); document.body.classList.toggle('dir-hot',hot); document.body.classList.toggle('dir-listen',listen); document.body.classList.toggle('dir-gallery',state.dLanding==='gallery'); document.body.classList.toggle('gl-mature',state.dLanding==='gallery' && state.gl.mature);
   document.body.classList.toggle('dir-audio',!hot && !listen && booksPage() && state.dGenre==='audio');          // (the audiobooks have no language filter, sort or card view: the controls of the page are not shown)
+  document.body.classList.toggle('dir-bknone',!hot && !listen && booksPage() && state.dGenre!=='audio' && (!!state.dList || bkTab()==='lists'));          // (the book lists and one list open: the lists have their own order, nothing to sort or to filter)
   const navRow=(k,label,on)=>`<a class="cat-btn" href="${k?'/':'/discover/'}" data-dbrowse="${k}" aria-current="${on}"><span class="dot" style="background:var(--accent)"></span><span>${esc(label)}</span></a>`;
   const row=(k,n)=>{
     const route=k==='article'?'articles':k==='video'?'watch':'';
@@ -13007,10 +13045,13 @@ function renderDir(){
   const moreTitle=state.dLanding==='articles' ? (state.lang==='zh'?'更多文章':'More articles') : (state.lang==='zh'?'更多视频':'More videos');
   const reco=discover ? dirHomeHTML() : bkp ? dirBooksHeadHTML() : landingHome ? dirLandingHTML(picks)+(picks.length && list.length>picks.length ? `<h2 class="dr-all">${esc(moreTitle)}</h2>` : '') : '';                       // one recommendation section above the unchanged article/video cards
   $('#dirReco').innerHTML=reco; $('#dirReco').hidden=!reco; $('#dirBar').hidden=discover;
-  grid.className='grid '+(state.view==='list'?'dir-rows':'dcards');                                   // the button: cards in a tidy grid of three columns at most (the default) or light rows, on the home page too
+  const rowsView=state.view==='list' && !bkp;                                                         // (the books are covers, whatever the button says: the type of the content decides, the button is not on this page)
+  grid.className='grid '+(rowsView?'dir-rows':'dcards');                                              // the button: cards in a tidy grid of three columns at most (the default) or light rows, on the home page too
   if(discover) list=list.filter(it=>!state.dirAbove.has(it.id));                                          // (what the page shows above is not shown again below)
   if(picks.length) list=list.filter(it=>!picks.some(p=>p.id===it.id));
-  const latestVisible=!discover || moduleOn('latest'), shown=latestVisible ? list.slice(0, discover && state.dLimit===DIR_PAGE ? moduleLimit('latest',HOME_PAGE) : state.dLimit) : [], rows=state.view==='list';
+  const onlyLists=bkp && !curList && bkTab()==='lists';                                               // (the tab 书单: the lists are the page, no books under them)
+  if(onlyLists) list=[];
+  const latestVisible=!discover || moduleOn('latest'), shown=latestVisible ? list.slice(0, discover && state.dLimit===DIR_PAGE ? moduleLimit('latest',HOME_PAGE) : state.dLimit) : [], rows=rowsView;
   const infeed=!adRailWide() && adOn('public-infeed-mobile'), infeedAfter=(adSetting('public-infeed-mobile')||{}).after||8;
   const flat=shown.flatMap((it,i)=>{
     const note=bkNotes ? bkNotes.get(it.id) : '', card=rows ? dirRowHTML(it,tk,saved,false,note) : dirCardHTML(it,tk,saved,false,note);
@@ -13022,7 +13063,7 @@ function renderDir(){
   if($('#reader').hidden) state.visible=dirReaderOrder();                                           // freeze the reading order while the reader is open, even if its cards redraw
   if(infeed) initInfeedAds(grid);
   more.hidden = !latestVisible || list.length<=shown.length; $('#moreBtn').textContent = t('showMore')+` (${shown.length} / ${list.length})`;
-  if(list.length || picks.length) empty.hidden=true;
+  if(list.length || picks.length || onlyLists) empty.hidden=true;
   else { empty.hidden=false; empty.innerHTML = state.dLanding==='books' ? (state.lang==='zh'?'公共目录还没有可推荐的图书，待审核书目上线后会在这里展示。':'There are no reviewed books in the public directory yet.') : d.items.length ? t('emptySearch',esc(state.q.trim()||'…')) : t('dirEmpty'); }
   $('#source').innerHTML = t('srcDir',esc(hostOf(state.dirCfg)||state.dirCfg),esc(dirNewestDate(d.items)||d.generated||''));          // ("updated on": the newest thing in it; the day it was built says nothing about its content)
 }
