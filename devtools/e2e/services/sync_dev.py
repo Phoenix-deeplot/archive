@@ -66,7 +66,7 @@ if bookapi and not os.environ.get('E2E_REAL_BOOKS'):                    # (E2E_R
     bookapi.catalog = lambda: BOOKS
     bookapi.chapter_url = lambda ch, name: 'http://%s/wiki/%s' % (ch['s'], __import__('urllib.parse').parse.quote((ch['p'] + name).replace(' ', '_'), safe="/:()',;!*~"))
 STAT_STORE = syncapi.MemoryStore()                                      # the anonymous counters (a store of their own: /__peek only knows the sync keys)
-LISTEN = {'mode': 'ok', 'asked': 0, 'log': [], 'delay': 0, 'fail': set(), 'extra': False, 'v2': False, 'rs': 'ok', 'search': 'ok', 'pool': 'ok', 'ab': 'ok', 'log2': [], 'qs': [], 'snap': False}      # extra: one more list, "fo-test", whose songs have several sounds each (/__listen?extra=1)
+LISTEN = {'mode': 'ok', 'asked': 0, 'log': [], 'delay': 0, 'fail': set(), 'extra': False, 'v2': False, 'rs': 'ok', 'search': 'ok', 'pool': 'ok', 'ab': 'ok', 'log2': [], 'qs': [], 'nc': [], 'sbod': False, 'snap': False}      # extra: one more list, "fo-test", whose songs have several sounds each (/__listen?extra=1)
 
 # ---- Podcast Index (podcastindex.py of shelf-directory): the real handler on a made-up index; /__pidx?on=1 gives the service a key, /__pidx?on=0 takes it away (default: no key, the page has no "播客索引")
 PIDX = {'env': {}, 'calls': []}
@@ -128,7 +128,8 @@ SEARCH_SONGS = [   # title, artist, dur, how it sounds: 'whole' (a whole sound),
     ('Search Epsilon', 'Singer G', 195, 'both'), ('Search Nothing', 'Singer D', 180, 'stub'), ('Moon River', 'Singer E', 170, 'whole'), ('Moonlight', 'Singer F', 160, 'preview'),
     ('Artist Song One', '测试歌手', 200, 'both'), ('Artist Song Two', '测试歌手', 210, 'preview'), ('Artist Song Three', '测试歌手', 190, 'whole'), ('Artist Song Four', '測試歌手', 205, 'preview'),
     ('Broken Whole', 'Singer H', 200, 'brokenwhole'),
-                ('Whole Song One', 'Singer W', 30, 'both'), ('Whole Song Two', 'Singer W', 30, 'preview'), ('Whole Song Three', 'Singer W', 12, 'whole'), ('Whole Song Four', 'Singer W', 30, 'preview')]          # (the last four: a preview song says 30 seconds, as Apple Music does; the made-up whole sound is 12 seconds long)
+                ('Whole Song One', 'Singer W', 30, 'both'), ('Whole Song Two', 'Singer W', 30, 'preview'), ('Whole Song Three', 'Singer W', 12, 'whole'), ('Whole Song Four', 'Singer W', 30, 'preview'),          # (four songs: a preview song says 30 seconds, as Apple Music does; the made-up whole sound is 12 seconds long)
+                ('Pick Song', 'Piper', 30, 'deadwhole'), ('Pick Song Two', 'Piper', 30, 'whole'), ('Pick Broken', 'Piper', 30, 'brokenpick')]          # (the last three, for the choice of a source: a whole sound that is gone (404) and a preview, and from the second search on (sbod=1) a Bodian one; a whole song; a Bodian sound that is gone and a preview)
 ARTIST = {'name': '测试歌手', 'cover': 'https://img.example/art.jpg', 'names': ['测试歌手', 'Test Singer', '測試歌手'], 'words': ('测试歌手', 'test singer', '測試歌手')}
 SRC_NAMES = {'bodian': '波点音乐', 'deezer': 'Deezer', 'audius': 'Audius', 'apple': 'Apple Music', 'netease': '网易云音乐'}
 
@@ -177,6 +178,12 @@ def song_item(i, title, artist, dur, how):
             cs = [c('deezer', 'preview', '/ep3.wav', lic='Deezer 30 秒试听')]
         elif how == 'brokenwhole':                                                # a whole sound at hand that is gone (404), a source of China that has promised another whole song (no address yet), and a preview
             cs = [c('audius', 'full', '/missing.mp3', lic='Audius'), c('bodian', 'full', big=True, lyr=True, resolve=True, net='cn', lic='波点音乐'), c('deezer', 'preview', '/ep3.wav', lic='Deezer 30 秒试听')]
+        elif how == 'deadwhole':                                                  # a whole sound that is gone, and a preview (sbod: Bodian has an address too)
+            cs = [c('audius', 'full', '/missing.mp3', lic='Audius'), c('deezer', 'preview', '/ep3.wav', lic='Deezer 30 秒试听')]
+            if LISTEN.get('sbod'):
+                cs.insert(1, c('bodian', 'full', '/ep1.wav', net='cn', lic='波点音乐'))
+        elif how == 'brokenpick':                                                 # a Bodian sound that is gone, and a preview
+            cs = [c('bodian', 'full', '/missing.mp3', net='cn', lic='波点音乐'), c('deezer', 'preview', '/ep3.wav', lic='Deezer 30 秒试听')]
         elif how == 'both':                                                       # a preview at hand, and a source of China that says it has the whole song (no address yet)
             cs = [c('bodian', 'full', big=True, lyr=True, resolve=True, net='cn', lic='波点音乐'), c('deezer', 'preview', '/ep3.wav', lic='Deezer 30 秒试听')]
         else:
@@ -590,6 +597,11 @@ class H(BaseHTTPRequestHandler):
                     LISTEN['qs'].append('%s|%s' % (title, (q.get('q') or [''])[0]))
                     if UA:
                         LISTEN['log2'].append('resolve:' + title + (':fresh' if fresh else ''))
+                    nc = bool((q.get('nc') or [''])[0])
+                    if UA:
+                        LISTEN['nc'].append('%s|%s|%s' % (title, 'fresh' if fresh else '-', 'nc' if nc else '-'))
+                    if LISTEN['rs'] == 'cdn' and not nc:                   # a CDN in between: the same address gets the answer that it kept (a preview only); only an address made new (nc=) reaches the service
+                        return self.reply(200, {'ok': True, 'id': (q.get('id') or [''])[0], 'ttl': 60, 'cands': [{'p': 'deezer', 'k': 'preview', 'audio': POD + '/ep3.wav', 'net': 'any', 'lic': 'Deezer 30 秒试听'}]})
                     if LISTEN['rs'] == 'miss1' and not fresh:              # the first question comes back with a preview only (the source of whole songs was slow for a moment); the second (fresh=1) has the whole song
                         return self.reply(200, {'ok': True, 'id': (q.get('id') or [''])[0], 'ttl': 60, 'cands': [{'p': 'deezer', 'k': 'preview', 'audio': POD + '/ep3.wav', 'net': 'any', 'lic': 'Deezer 30 秒试听'}]})
                     if LISTEN['rs'] == 'down':
@@ -690,7 +702,8 @@ class H(BaseHTTPRequestHandler):
             LISTEN['delay'] = int(q.get('delay', ['0'])[0] or 0)
             LISTEN['fail'] = {x for x in q.get('fail', [''])[0].split(',') if x}
             LISTEN['v2'] = q.get('v2', [''])[0] == '1'                      # the newer questions (caps=resolve, search, resolve, pool)
-            LISTEN['rs'] = q.get('rs', ['ok'])[0]                           # resolve: ok | none | down | big | slow | nolyr | short (an address that is good for 2 seconds)
+            LISTEN['rs'] = q.get('rs', ['ok'])[0]                           # resolve: ok | none | down | big | slow | nolyr | short (an address that is good for 2 seconds) | cdn (the answer without nc= is a preview only)
+            LISTEN['sbod'] = q.get('sbod', [''])[0] == '1'                  # the songs of the search that are made for the choice of a source: with a Bodian sound too
             LISTEN['search'] = q.get('search', ['ok'])[0]                    # search: ok | partial | down | empty | slow
             LISTEN['artist'] = q.get('artist', ['ok'])[0]                   # artist: ok | down
             LISTEN['pool'] = q.get('pool', ['ok'])[0]                       # pool: ok | stale | down
@@ -699,10 +712,12 @@ class H(BaseHTTPRequestHandler):
             if q.get('reset'):
                 LISTEN['asked'] = 0
                 LISTEN['log'].clear()
-                LISTEN['log2'].clear(); LISTEN['qs'].clear()
+                LISTEN['log2'].clear(); LISTEN['qs'].clear(); LISTEN['nc'].clear()
             return self.json({'ok': True})
         if p.path == '/__listen_log2':
             return self.json(LISTEN['log2'])
+        if p.path == '/__listen_nc':                                       # every resolve question of the page: title|fresh|nc
+            return self.json(LISTEN['nc'])
         if p.path == '/__listen_qs':                                       # the quality (q=) of every resolve question the page asked
             return self.json(LISTEN['qs'])
         if p.path == '/__listen_asked':
