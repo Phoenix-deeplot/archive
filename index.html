@@ -391,7 +391,7 @@ body:not(.in-dir) #grid:not(.list) .card[data-kind="video"] .cover{aspect-ratio:
 .fs-auth p{margin:4px 0 8px;font-size:13px;line-height:1.5;color:var(--muted)}
 .fs-auth-actions{display:flex;flex-wrap:wrap;gap:7px}
 .fs-auth-actions .btn{min-height:36px}
-.reco-banner{max-width:1280px;margin:0 0 18px;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px 10px 16px;background:color-mix(in srgb,var(--accent) 8%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 30%,var(--rule));border-radius:10px;font-size:14.5px}
+.reco-banner{max-width:1280px;margin:18px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 12px 10px 16px;background:color-mix(in srgb,var(--accent) 8%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 30%,var(--rule));border-radius:10px;font-size:14.5px}
 .reco-banner span{flex:1;min-width:200px}
 .reco-banner .ibtn{width:34px;height:34px}
 .reco{max-width:1180px}
@@ -1603,12 +1603,10 @@ body:not(.in-dir) #grid .shelf-more .ibtn:hover{color:var(--accent)}
 body:not(.in-dir) #grid .shelf-more .hide-menu{display:none}
 body:not(.in-dir) #grid .shelf-acts>.ibtn.hide-primary{display:inline-flex}
 .shelf-type-filters{max-width:1280px;margin:-2px 0 18px}
-.shelf-type-heading{margin:0 0 7px;font-size:12.5px;color:var(--muted)}
 .shelf-type-chips{display:flex;flex-wrap:wrap;gap:7px}
 .shelf-type-chip{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:6px 11px;border:1px solid var(--rule);border-radius:999px;background:var(--surface);color:var(--muted);font:inherit;font-size:13px;white-space:nowrap;cursor:pointer}
 .shelf-type-chip span{font-size:11px;font-variant-numeric:tabular-nums;opacity:.78}
 .shelf-type-chip[aria-pressed="true"]{color:var(--accent);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 9%,var(--surface));font-weight:650}
-.shelf-type-chip:disabled{opacity:.42;cursor:default}
 .media-kind{color:var(--accent);font-weight:650}
 /* My shelf: each medium gets its own cover ratio; the card body stays text-led and the type label lives in metadata, never over the image. */
 body:not(.in-dir) #grid:not(.list) .card[data-kind="book"] .cover,
@@ -1670,8 +1668,8 @@ body.dir-books #grid.dir-rows .drow[data-card-kind="book"] .row-thumb{width:108p
 .gallery-nav{z-index:1;width:44px;height:52px;border:1px solid rgba(255,255,255,.25);border-radius:12px;background:rgba(20,28,32,.72);color:#fff;font-size:34px;line-height:1;cursor:pointer}
 .gallery-nav:disabled{opacity:.38;cursor:default}
 @media (max-width:620px){
-  .shelf-type-filters{margin:-2px 0 14px}
-  .shelf-type-chips{gap:6px}
+  .shelf-type-filters{margin:8px 0 14px}
+  .shelf-type-chips{gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:0 2px}.shelf-type-chips::-webkit-scrollbar{display:none}.shelf-type-chip{flex:none}          /* (a phone: ONE row that slides, not two rows of chips) */
   .shelf-type-chip{min-height:40px;padding:6px 10px;font-size:12.5px}
   body:not(.in-dir) #grid:not(.list){grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   body:not(.in-dir) #grid.list .card{grid-template-columns:112px minmax(0,1fr);min-height:148px}
@@ -2474,7 +2472,7 @@ body.dir-listen .ctl-box,body.dir-hot .ctl-box,body.dir-audio .ctl-box{display:n
   .fl-row.fl-col:has(#flTag:empty),#flTagRow[hidden]{display:none}
   .fl-dir:empty{display:none}
   body.sh-phone .view-head{padding:8px 0 4px}
-  body.sh-phone.in-dir:not(.vh-text) .view-head{display:none}          /* (the public space has no heading on a phone and, most of the time, no line under the strip either: no empty room) */
+  body.sh-phone:not(.vh-text) .view-head{display:none}          /* (a phone has no heading, and most of the time no line under the strip either: no empty room; my shelf too: the strip names the section) */
   body.sh-phone .view-head h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}          /* (the strip names the page: the heading is only for a reader of the screen) */
   body.sh-phone .view-head p{font-size:13px;min-height:26px;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
   body.sh-phone #viewSub br{display:none}
@@ -3007,7 +3005,6 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
       <div class="dir-tabs" id="dTabs" role="tablist"></div>
       <div class="dir-tabs dir-subs" id="dSubs" role="tablist" hidden></div>
     </div>
-    <div class="reco-banner" id="recoBanner" hidden></div>
     <div class="continue" id="continue" hidden></div>
     <section class="dir-reco" id="dirReco" hidden></section>
     <section class="reco" id="recoPane" hidden></section>
@@ -3017,6 +3014,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
     <button class="fab" type="button" id="noteFab" data-i-aria="noteNew"><svg class="icon" viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19zM14.5 6.5l3 3"/></svg><span class="fab-lbl" data-i="plusNote">写笔记</span></button>
     <div class="empty" id="empty" hidden></div>
     <div class="more-row" id="moreRow" hidden><button class="btn" type="button" id="moreBtn"></button></div>
+    <div class="reco-banner" id="recoBanner" hidden></div>
   </div>
 </div>
 
@@ -5578,8 +5576,10 @@ function renderShelfTypeFilters(){
   const countItems=scoped().filter(it=>inCat(it,state.cat)), counts=new Map(SHELF_MEDIA_TYPES.map(([id])=>[id,id==='all'?countItems.length:0]));
   countItems.forEach(it=>{ const id=shelfMediaFilterKey(it); counts.set(id,(counts.get(id)||0)+1); });
   counts.set('subscribed',countItems.filter(isSubscribedShelfItem).length);
-  box.innerHTML=`<p class="shelf-type-heading">${esc(t('shelfMediaHeading'))}</p><div class="shelf-type-chips" role="group" aria-label="${esc(t('shelfMediaHeading'))}">`+
-    SHELF_MEDIA_TYPES.map(([id,label])=>`<button class="shelf-type-chip" type="button" data-shelf-type="${id}" aria-pressed="${state.mediaFilter===id}"${!counts.get(id)&&state.mediaFilter!==id?' disabled':''}>${esc(t(label))}<span>${counts.get(id)||0}</span></button>`).join('')+
+  const types=SHELF_MEDIA_TYPES.filter(([id])=>id==='all' || counts.get(id) || state.mediaFilter===id);                 // (what has nothing in it is not offered; the one that is chosen stays, to be let go)
+  if(state.mediaFilter==='all' && types.length<3){ box.hidden=true; box.innerHTML=''; return; }                          // (all and one kind: there is nothing to choose)
+  box.innerHTML=`<div class="shelf-type-chips" role="group" aria-label="${esc(t('shelfMediaHeading'))}">`+
+    types.map(([id,label])=>`<button class="shelf-type-chip" type="button" data-shelf-type="${id}" aria-pressed="${state.mediaFilter===id}">${esc(t(label))}<span>${counts.get(id)||0}</span></button>`).join('')+
     `</div>`;
 }
 function shelfCardSummary(it){
@@ -5998,7 +5998,7 @@ function render(){
   const hv = state.cat==='hidden';
   $('#viewTitle').textContent=reco?t('recoTitle'):catName(state.cat);
   const dkey = ['all','featured','books','tools','notes','hidden'].includes(cat)?cat:'other';
-  const subTxt = tk.length ? t('matchCount',list.length,state.q.trim()) : t('desc_'+dkey)+(state.lang==='zh'?'，':', ')+t('count',list.length);
+  const subTxt = tk.length ? t('matchCount',list.length,state.q.trim()) : '';                                     // (no line that says what the section is and how many: the strip and the cards say it)
   $('#viewSub').innerHTML = esc(reco?t('recoSub',recoCount()):subTxt);                       // (no tag for the type of media that is chosen: the row of types above shows it)
 
   const groups = cat==='all' ? CAT_ORDER.concat(['featured'], cats.filter(c=>!['all','featured',...CAT_ORDER].includes(c))) : [cat];
@@ -10644,6 +10644,7 @@ const short7 = s => { const a=[...String(s)]; return a.length>7 ? a.slice(0,6).j
 const LF_NEXT = {all:'zh', zh:'en', en:'all'};                                              // (the language button: all (mixed) -> 中 -> EN -> all)
 const langOnPage = () => booksPage() || state.dLanding==='articles' || (!state.dLanding && state.dBrowse && state.dType==='all');
 const dirLf = () => langOnPage() ? state.lf : 'all';
+function shelfBiLang(){ if(state.lf!=='all') return true; const seen=new Set(); for(const it of scoped()){ if(it.lang==='zh' || it.lang==='en') seen.add(it.lang); if(seen.size>1) return true; } return false; }          // (my shelf: the language button is there when the shelf holds both, or when one is chosen, to let it go)
 const DTABS_MODE_HTML=$('#dTabsMode').innerHTML;                                                  // (栏目 | 平台: the segment of the pages of articles and the whole list; the picked books make it "图书 | 有声书" and give it back)
 function renderDirBar(){                                                                          // desktop platform tabs fold after two rows; mobile keeps the horizontal strip
   if(state.dLanding==='watch'){                                                                    // the videos: their platforms are tabs of the row under the heading (glSegHTML), there is no row of chips of its own
@@ -14376,14 +14377,15 @@ function shLayout(){
     const hd=$('header.top'), tt=$('#themeTop'), at=folded ? $('header.top > .toolbar') : $('#setBtn');          // (and its theme switch: the icon of the phone, after the language; its tip says the theme that is on and the tap goes round the three)
     if(tt.nextElementSibling!==at) hd.insertBefore(tt,at); }
   b.classList.toggle('in-dir',dirOn());
-  shMove($('#dirBar'), $('.main'), $('#recoBanner'));
+  shMove($('#dirBar'), $('.main'), $('#continue'));
   const lf=$('#langFilter'), so=$('#sort'), srt=$('#sortBtn'), vb=$('#viewBtn'), bar=$('#dirBar'), tb=$('.toolbar'), box0=$('#ctlBox');
-  if(phone && !dirOn()){ shMove(so,$('#flSort')); shMove(lf,$('#flLang')); shMove(vb,$('#flView')); }          // (my shelf on a phone: the filter panel; the public space has no panel: its one row has them)
+  if(phone && !dirOn()){ shMove(srt,$('#flSort')); shMove(lf,$('#flLang')); shMove(vb,$('#flView')); shMove(so,box0); }          // (my shelf on a phone: the filter panel; the public space has no panel: its one row has them)
   else if(on){
     const to=bar && !bar.hidden ? bar.querySelector('.dir-line') : $('#vhCtl'); shMove(box0,to); [lf,so,srt,vb].forEach(e=>shMove(e,box0)); b.classList.remove('watch-row');
   }
   else { [lf,so,vb].forEach(e=>shMove(e,tb,$('#noteBtn'))); }
-  if(on){ box0.hidden=dirOn() && (!bar || bar.hidden); lf.hidden=dirOn() && !langOnPage(); so.hidden=dirOn(); srt.hidden=!dirOn(); }
+  if(on){ box0.hidden=dirOn() && (!bar || bar.hidden); lf.hidden=dirOn() ? !langOnPage() : !shelfBiLang(); so.hidden=true; srt.hidden=false; }          // (every page sorts with the one button that goes round the ways, as the public space does: beside the list, or in the panel of a phone; the drop-down only holds the ways)
+    { const r=$('#flLang') && $('#flLang').parentElement; if(r) r.style.display=lf.hidden ? 'none' : ''; }
   if(!on) return;
   shTheme();
   { const sl=so.selectedOptions && so.selectedOptions[0]; $('#flSum').textContent=(sl ? sl.textContent : '')+' · '+t(state.view==='grid' ? 'viewIsCards' : 'viewIsList'); }
