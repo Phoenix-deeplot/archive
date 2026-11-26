@@ -42,7 +42,7 @@ const writeGal = (host) => {
   const setSpan = async k => { for (let n = 0; n < 5; n++) { const cur = await J(`(document.querySelector('#watchSeg .tbtn')||{dataset:{}}).dataset.dspanNow`); if (cur === k) break; await J(`document.querySelector('#watchSeg .tbtn').click()`); await settle(500); } await settle(300); };          // (the time is ONE button: a tap goes to the next span; go round until it says the one that is wanted)
   const row = () => J(`(()=>{ const R=e=>{ const r=e.getBoundingClientRect(); return {l:Math.round(r.left), r:Math.round(r.right), t:Math.round(r.top), b:Math.round(r.bottom)}; };
     const w=document.querySelector('#watchSeg'), seg=w.querySelector('.gl-seg'), sp=w.querySelector('.dspans'), h=document.querySelector('#viewTitle');
-    return { hidden:w.hidden, seg:seg&&R(seg), spans:sp&&R(sp), title:R(h), titleText:h.textContent, tabs:[...w.querySelectorAll('.gl-seg a')].map(a=>a.textContent+':'+a.getAttribute('aria-selected')).join(), chips:(()=>{ const b=w.querySelector('.tbtn'); return b ? b.querySelector('b').textContent+(b.querySelector('.tb-dot')?'^':'') : ''; })(), nb:w.querySelectorAll('[data-dspan]').length,
+    return { hidden:w.hidden, seg:seg&&R(seg), spans:sp&&R(sp), title:R(h), titleText:h.textContent, tabs:[...w.querySelectorAll('.gl-seg a')].map(a=>a.childNodes[0].textContent+':'+a.getAttribute('aria-selected')).join(), chips:(()=>{ const b=w.querySelector('.tbtn'); return b ? b.querySelector('b').textContent+(b.querySelector('.tb-dot')?'^':'') : ''; })(), nb:w.querySelectorAll('[data-dspan]').length,
       sub:document.querySelector('#viewSub').querySelectorAll('.dspans').length, over:document.documentElement.scrollWidth-document.documentElement.clientWidth }; })()`);
   const wall = () => J(`({ list: state.gl.list.length, shown: document.querySelectorAll('.gl-wall .gl-tile:not(.sk)').length, busy: !!document.querySelector('.gl-wall.is-busy'), sk: !!document.querySelector('.gl-wall.is-sk'), none: !!document.querySelector('.gl-state'), span: state.gl.spanNow })`);
   const img = () => fetch(SVC + '/__img').then(r => r.json());
@@ -54,17 +54,17 @@ const writeGal = (host) => {
   // ------------------------------------------------ the same header on both tabs
   await fresh('watch/gallery/');
   const G1 = await row();
-  await click('.gl-seg a[data-dlanding="watch"]'); await settle(1200);
+  await click('.gl-seg a[data-wtab=""]'); await settle(1200);
   const V1 = await row();
   ok('one heading: 看什么 on both tabs, in the same place', G1.titleText === '看什么' && V1.titleText === '看什么' && G1.title.t === V1.title.t && G1.title.l === V1.title.l, [G1.title, V1.title]);
-  ok('one row: 视频 | 图集 at the left and the time tabs at the right, in the same place on both tabs (the same top, the seg at the same left, the tabs at the same right)', !G1.hidden && !V1.hidden && G1.seg.t === V1.seg.t && G1.seg.l === V1.seg.l && Math.abs(G1.spans.t - V1.spans.t) <= 4 && G1.seg.r < G1.spans.l, [G1, V1]);          // (the videos have the sort and the view in the same row, to the right of the time: the right edge of the time is not the same on both)
-  ok('the row says which tab is on, and the time is ONE button there on both (a clock, the span that is on, the arrows)', G1.tabs === '视频:false,图集:true' && V1.tabs === '视频:true,图集:false' && /^(今天|本周|本月|全部)\^?$/.test(G1.chips) && /^(今天|本周|本月|全部)\^?$/.test(V1.chips) && G1.nb === 1 && V1.nb === 1, [G1.chips, V1.chips, G1.nb, V1.nb]);
+  ok('one row: 全部 | the platforms | 图集 at the left and the time tabs at the right, in the same place on both tabs (the same top, the seg at the same left, the tabs at the same right)', !G1.hidden && !V1.hidden && G1.seg.t === V1.seg.t && G1.seg.l === V1.seg.l && Math.abs(G1.spans.t - V1.spans.t) <= 4 && G1.seg.r < G1.spans.l, [G1, V1]);          // (the videos have the sort and the view in the same row, to the right of the time: the right edge of the time is not the same on both)
+  ok('the row says which tab is on (图集 on the galleries, 全部 on the videos), and the time is ONE button there on both (a clock, the span that is on, the arrows)', /^全部:false,.*图集:true$/.test(G1.tabs) && /^全部:true,.*图集:false$/.test(V1.tabs) && /^(今天|本周|本月|全部)\^?$/.test(G1.chips) && /^(今天|本周|本月|全部)\^?$/.test(V1.chips) && G1.nb === 1 && V1.nb === 1, [G1.chips, V1.chips, G1.nb, V1.nb]);
   ok('the videos have no time tabs beside the heading any more (they are in the row)', V1.sub === 0 && G1.sub === 0, [V1.sub, G1.sub]);
-  const VR = await J(`(()=>{ const T=s=>{ const e=document.querySelector(s); return e && e.offsetParent ? Math.round(e.getBoundingClientRect().top) : null; }; return { seg:T('#watchSeg .gl-seg'), time:T('.tbtn'), sort:T('#sortBtn'), view:T('#viewBtn'), line:getComputedStyle(document.querySelector('.dir-line')).display }; })()`);
-  ok('the videos: the segment, the time, the sort and the view are ONE row (no row of its own for the sort and the view), and the empty row under it is gone', VR.seg !== null && [VR.time, VR.sort, VR.view].every(v => v !== null && Math.abs(v - VR.seg) <= 8) && VR.line === 'none', VR);
+  const VR = await J(`(()=>{ const T=s=>{ const e=document.querySelector(s); return e && e.offsetParent ? Math.round(e.getBoundingClientRect().top) : null; }; return { seg:T('#watchSeg .gl-seg'), time:T('.tbtn'), sort:T('#sortBtn'), view:T('#viewBtn'), line:getComputedStyle(document.querySelector('.dir-line')).display, chips:document.querySelector('#dirBar').hidden }; })()`);
+  ok('the videos: the tabs, the time and the sort are ONE row (no row of its own for them; there is no cards / rows button: the videos are cards), and the row of chips under it is gone', VR.seg !== null && [VR.time, VR.sort].every(v => v !== null && Math.abs(v - VR.seg) <= 8) && VR.view === null && VR.line === 'none' && VR.chips === true, VR);
   // a page of one program under "what to watch": no time button (a program has no span), but the sort and the view are in the row of the segment too, and no row of its own
   const SH = await J(`(()=>{ const id=[...state.shelfMap.keys()][0]; state.dShelf=id; render(); const T=s=>{ const e=document.querySelector(s); return e && e.offsetParent ? Math.round(e.getBoundingClientRect().top) : null; }; const r={ seg:T('#watchSeg .gl-seg'), sort:T('#sortBtn'), view:T('#viewBtn'), line:getComputedStyle(document.querySelector('.dir-line')).display, chip:!!document.querySelector('#viewSub [data-clear="dshelf"]'), time:!!document.querySelector('.tbtn') }; return r; })()`);
-  ok('a page of one program (under the videos): the segment, the sort and the view are ONE row, the empty row is gone, and no name-tag under the heading', SH.seg !== null && [SH.sort, SH.view].every(v => v !== null && Math.abs(v - SH.seg) <= 8) && SH.line === 'none' && SH.chip === false && SH.time === false, SH);
+  ok('a page of one program (under the videos): the tabs and the sort are ONE row (no cards / rows button), the empty row is gone, and no name-tag under the heading', SH.seg !== null && SH.sort !== null && Math.abs(SH.sort - SH.seg) <= 8 && SH.view === null && SH.line === 'none' && SH.chip === false && SH.time === false, SH);
   await J(`(()=>{ state.dShelf=''; render(); })()`); await sleep(400);
   await setSpan('month');
   ok('the time button of the videos: it says 本月 and the page keeps it (the row is not drawn again with another one)', /^本月\^?$/.test((await row()).chips) && await J(`state.dSpans.video`) === 'month');          // (a dot on it: the videos of a month are fewer than twelve, so the page shows more than was asked)
@@ -123,10 +123,10 @@ const writeGal = (host) => {
   // ------------------------------------------------ a phone: the row is one row
   await fresh('watch/gallery/', 375, 812, true);
   const P = await row();
-  ok('a phone: 视频 | 图集 and the time tabs are in ONE row (the same top), nothing wider than the screen', !P.hidden && Math.abs(P.seg.t - P.spans.t) <= 6 && P.over <= 0 && P.spans.r <= 375, P);
-  await click('.gl-seg a[data-dlanding="watch"]'); await settle(1200);
+  ok('a phone: the tabs (全部 | the platforms | 图集, the names only) and the time: nothing wider than the screen (the time may be under the tabs: a phone has no room for both in one row; the controls are folded in a later step)', !P.hidden && P.over <= 0 && P.seg.r <= 375 && P.spans.r <= 375, P);
+  await click('.gl-seg a[data-wtab=""]'); await settle(1200);
   const PV = await row();
-  ok('a phone: the same row on the videos (the segment in the same place, the time in the same row, nothing wider than the screen); the sort and the view have moved up into it', JSON.stringify(PV.seg) === JSON.stringify(P.seg) && Math.abs(PV.spans.t - P.spans.t) <= 4 && PV.over <= 0 && PV.spans.r <= 375, [P, PV]);
+  ok('a phone: the same row on the videos (the tabs in the same place, the time under them as on the galleries, nothing wider than the screen)', JSON.stringify(PV.seg) === JSON.stringify(P.seg) && Math.abs(PV.spans.t - P.spans.t) <= 4 && PV.over <= 0 && PV.spans.r <= 375, [P, PV]);
 
   // ------------------------------------------------ the relay of the thumbnails
   writeGal(WH); await imgReset();
@@ -155,7 +155,7 @@ const writeGal = (host) => {
   writeGal(PIC);
   await fresh('watch/gallery/', 1280, 900, false, 'en');
   const E = await row();
-  ok('English: the same row (Videos | Galleries, and the four tabs), the same heading', E.titleText === 'What to watch' && /^Videos/.test(E.tabs) && /^(Today|This week|This month|All)\^?$/.test(E.chips) && E.nb === 1, E);
+  ok('English: the same row (All | the platforms | Galleries, and the time), the same heading', E.titleText === 'What to watch' && /^All:/.test(E.tabs) && /Galleries:true$/.test(E.tabs) && /^(Today|This week|This month|All)\^?$/.test(E.chips) && E.nb === 1, E);
 
   ok('no script errors in the whole run', errs.length === 0, errs);
   fs.rmSync(GAL, { recursive: true, force: true });                                              // (the made-up galleries are taken away: the demo goes back to what it was)

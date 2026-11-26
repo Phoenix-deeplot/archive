@@ -532,7 +532,12 @@ body.in-reco.sh-phone .view-head{display:none}
 body.dir-gallery .ctl-box,body.dir-gallery .dir-line{display:none}
 .gl-tile:focus-visible .gl-heart{opacity:1}
 .gl{max-width:1280px}
-.gl-seg{display:inline-flex;margin:0 0 10px;border:1px solid var(--rule);border-radius:999px;overflow:hidden;background:var(--surface)}
+.gl-seg{display:inline-flex;max-width:100%;margin:0 0 10px;border:1px solid var(--rule);border-radius:999px;overflow-x:auto;scrollbar-width:none;background:var(--surface)}
+.gl-seg::-webkit-scrollbar{display:none}
+.gl-seg a{flex:none;white-space:nowrap}
+.gl-seg a .n{margin-left:6px;font-size:12px;font-weight:400;opacity:.7}
+body.sh-phone .gl-seg a .n{display:none}          /* (a phone: the names only) */
+body.dir-watch #viewBtn,body.dir-gallery #viewBtn{display:none}
 .gl-seg a{display:inline-flex;align-items:center;min-height:40px;padding:0 20px;font-size:14.5px;color:var(--muted);text-decoration:none}
 .gl-seg a[aria-selected="true"]{background:var(--ink);color:var(--bg);font-weight:600}
 .gl-foot{margin:22px 0 8px;text-align:center}.gl-foot .link-btn{min-height:40px;border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;text-decoration:underline;cursor:pointer}
@@ -7834,7 +7839,14 @@ function glTile(x, i){
   const hue=poolHue(x.st||x.id), ratio=x.w>0 && x.h>0 ? Math.min(2.2,Math.max(0.45,x.w/x.h)) : 1.3, liked=!!state.gl.likes[x.id];
   return `<div class="gl-tile" role="button" tabindex="0" data-gl-open="${i}" style="--r:${ratio.toFixed(3)};--hue:${hue}" aria-label="${esc(x.title||x.st)}"><img src="${esc(glImg(x.src))}" data-o="${esc(x.src)}" alt="" draggable="false" loading="lazy" decoding="async" referrerpolicy="no-referrer"><button class="gl-heart${liked?' on':''}" type="button" data-gl-like="${i}" aria-pressed="${liked}" aria-label="${esc(t(liked?'glLiked':'glLike'))}">${liked?'♥':'♡'}</button></div>`;
 }
-function glSegHTML(on){ return `<div class="gl-seg" role="tablist"><a href="${PUBLIC_ROUTES.watch}" data-dlanding="watch" role="tab" aria-selected="${on==='watch'}">${esc(t('glVideos'))}</a><a href="${PUBLIC_ROUTES.gallery}" data-dlanding="gallery" role="tab" aria-selected="${on==='gallery'}">${esc(t('glGalleries'))}</a></div>`; }
+function glSegHTML(on){                                                                              // the second level of 看什么: 全部 (the videos) | the platforms of the videos | 图集 (the last: it is a platform's place, at the right of the others); no 视频 | 图集 any more
+  const d=state.dirData; if(!d) return '';
+  const base=dirList('tab'), counts=new Map(); base.forEach(it=>{ dirMeta(it); counts.set(it.plat,(counts.get(it.plat)||0)+1); });
+  const plats=platTabs(base,counts), cur=on==='gallery' ? 'gallery' : (plats.some(x=>x[0]===state.dTab) ? state.dTab : '');
+  const tab=(k,label,n,title)=>`<a href="${PUBLIC_ROUTES.watch}" data-wtab="${esc(k)}" role="tab" aria-selected="${k===cur}"${title ? ` title="${esc(title)}"` : ''}>${esc(label)}${n ? `<span class="n">${n}</span>` : ''}</a>`;
+  const gl=state.gl.idx ? `<a href="${PUBLIC_ROUTES.gallery}" data-dlanding="gallery" role="tab" aria-selected="${on==='gallery'}">${esc(t('glGalleries'))}${state.gl.idx.total ? `<span class="n">${state.gl.idx.total}</span>` : ''}</a>` : '';
+  return `<div class="gl-seg" role="tablist">${tab('',t('dtAll'),base.length)}${plats.map(([k,l,n])=>tab(k,short7(l),n,l)).join('')}${gl}</div>`;
+}
 function glPaint(){
   const root=document.getElementById('glRoot'); if(!root) return;
   const G=state.gl, tk=glWords(state.q), idx=G.idx;
@@ -10653,6 +10665,11 @@ const langOnPage = () => booksPage() || state.dLanding==='articles' || (!state.d
 const dirLf = () => langOnPage() ? state.lf : 'all';
 const DTABS_MODE_HTML=$('#dTabsMode').innerHTML;                                                  // (栏目 | 平台: the segment of the pages of articles and the whole list; the picked books make it "图书 | 有声书" and give it back)
 function renderDirBar(){                                                                          // desktop platform tabs fold after two rows; mobile keeps the horizontal strip
+  if(state.dLanding==='watch'){                                                                    // the videos: their platforms are tabs of the row under the heading (glSegHTML), there is no row of chips of its own
+    const base=dirList('tab'), counts=new Map(); base.forEach(it=>{ dirMeta(it); counts.set(it.plat,(counts.get(it.plat)||0)+1); });
+    if(state.dTab && !platTabs(base,counts).some(x=>x[0]===state.dTab)) state.dTab='';
+    $('#dirBar').hidden=true; $('#dTabs').innerHTML=''; $('#dSubs').hidden=true; $('#dSubs').innerHTML=''; return;
+  }
   $('#dirBar').hidden=false;
   const bkp=booksPage(), seg=$('#dTabsMode');
   if(bkp) abEnsure();                                                                              // (the service is asked once whether it has audiobooks: the switch "图书 | 有声书" comes with the answer)
@@ -13119,7 +13136,7 @@ function dirGoHome(){ state.dHot=false; state.dListen=false; state.dLanding=''; 
 function dirLandingHTML(items){
   if(state.dLanding==='watch') glIndex();
   if(!items.length || !['articles','watch'].includes(state.dLanding)) return '';
-  const rows=state.view==='list', saved=new Set(state.items.filter(x=>x.type==='link').map(x=>x.id));
+  const rows=state.view==='list' && state.dLanding!=='watch', saved=new Set(state.items.filter(x=>x.type==='link').map(x=>x.id));
   const title=state.dLanding==='articles' ? publicLabel('articles') : (state.lang==='zh'?'推荐视频':'Recommended videos');
   if(state.dLanding==='watch'&&!rows){
     const lead=items.find(it=>dirCardKind(it)==='video')||items[0], rest=items.filter(it=>it!==lead).slice(0,5);
@@ -13134,7 +13151,7 @@ function dirLandingHTML(items){
 function watchSegSync(spans){                                                                       // "视频 | 图集" with the time tabs at its right: ONE row, the same on both pages, under the same heading; only what is below it changes
   const el=$('#watchSeg'), on=state.dLanding==='watch' ? 'watch' : state.dLanding==='gallery' ? 'gallery' : '';
   if(on) glIndex();
-  const show=!!on && state.gl.idx!==null;                                                          // (idx undefined: the index is still being read; the row is there already, so that nothing moves when it comes)
+  const show=!!on;                                                                                 // (the row is there at once: the tab 图集 comes into it when the index of the galleries has been read, at its end, so that nothing moves)
   const html=show ? glSegHTML(on)+(spans || on==='watch' ? `<span class="ws-r">${spans||''}</span>` : '') : '';          // (the videos always have the place at the right of the segment, with or without a time button: a page of one program has the sort and the view there too)
   if(el.hidden!==!show) el.hidden=!show;
   if(el.dataset.h!==html){ const box=$('#ctlBox'); if(box && el.contains(box)) $('#vhCtl').appendChild(box); el.dataset.h=html; el.innerHTML=html; }          // (the same row is not drawn again: it does not blink; the box of the controls that lives in it is taken out first, or it would go with the old html)
@@ -13236,8 +13253,8 @@ function renderDir(){
     : curatedPicks;
   const moreTitle=state.dLanding==='articles' ? (state.lang==='zh'?'更多文章':'More articles') : (state.lang==='zh'?'更多视频':'More videos');
   const reco=discover ? dirHomeHTML() : bkp ? dirBooksHeadHTML() : landingHome ? dirLandingHTML(picks)+(picks.length && list.length>picks.length ? `<h2 class="dr-all">${esc(moreTitle)}</h2>` : '') : '';                       // one recommendation section above the unchanged article/video cards
-  $('#dirReco').innerHTML=reco; $('#dirReco').hidden=!reco; $('#dirBar').hidden=discover;
-  const rowsView=state.view==='list' && !bkp;                                                         // (the books are covers, whatever the button says: the type of the content decides, the button is not on this page)
+  $('#dirReco').innerHTML=reco; $('#dirReco').hidden=!reco; $('#dirBar').hidden=discover || state.dLanding==='watch';
+  const rowsView=state.view==='list' && !bkp && state.dLanding!=='watch';                                                         // (the books are covers, whatever the button says: the type of the content decides, the button is not on this page)
   grid.className='grid '+(rowsView?'dir-rows':'dcards');                                              // the button: cards in a tidy grid of three columns at most (the default) or light rows, on the home page too
   if(discover) list=list.filter(it=>!state.dirAbove.has(it.id));                                          // (what the page shows above is not shown again below)
   if(picks.length) list=list.filter(it=>!picks.some(p=>p.id===it.id));
@@ -14153,8 +14170,10 @@ const spanClick=e=>{                                                      // a t
 };
 $('#ctlBox').addEventListener('click',e=>{ if(spanClick(e)) e.stopPropagation(); });          // (stopped here: the heading's own handler below would take the same tap a second time where the box has not been moved)                              // (the time button of an article page lives in the box of the controls, wherever the layout moves that box)
 $('#watchSeg').addEventListener('click',e=>{
-  const a=e.target.closest('a[data-dlanding]');                                                        // 视频 | 图集 are links, but the page changes inside the page: a link would load it all again, and the page would be drawn as the home first and then as the one that was asked for
-  if(a){ if(e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); if(state.dLanding!==a.dataset.dlanding) publicGo(a.dataset.dlanding); return; }          // (a click with a key or the middle button is left to the browser: a page of its own)
+  const a=e.target.closest('a[data-dlanding], a[data-wtab]');                                          // the tabs are links, but the page changes inside the page: a link would load it all again, and the page would be drawn as the home first and then as the one that was asked for
+  if(a){ if(e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault();
+    if(a.dataset.wtab!==undefined){ if(state.dLanding!=='watch') publicGo('watch'); state.dTab=a.dataset.wtab; state.dSub=''; state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); return; }          // (全部 / a platform: the videos, in that platform; from the galleries the page goes to the videos first)
+    if(state.dLanding!==a.dataset.dlanding) publicGo(a.dataset.dlanding); return; }          // (图集: the galleries; a click with a key or the middle button is left to the browser: a page of its own)          // (a click with a key or the middle button is left to the browser: a page of its own)
   spanClick(e);
 });
 $('.view-head').addEventListener('click',e=>{                        // the active filters above the cards: click one to drop it
@@ -14384,7 +14403,7 @@ function shLayout(){
     const to=wsr || (bar && !bar.hidden ? bar.querySelector('.dir-line') : $('#vhCtl')); shMove(box0,to); [lf,so,srt,vb].forEach(e=>shMove(e,box0)); b.classList.toggle('watch-row',!!wsr);
   }
   else { [lf,so,vb].forEach(e=>shMove(e,tb,$('#noteBtn'))); }
-  if(on){ box0.hidden=dirOn() && (!bar || bar.hidden); lf.hidden=dirOn() && !langOnPage(); so.hidden=dirOn(); srt.hidden=!dirOn(); }
+  if(on){ box0.hidden=dirOn() && (!bar || bar.hidden) && !b.classList.contains('watch-row'); lf.hidden=dirOn() && !langOnPage(); so.hidden=dirOn(); srt.hidden=!dirOn(); }
   if(!on) return;
   shTheme();
   { const sl=so.selectedOptions && so.selectedOptions[0]; $('#flSum').textContent=(sl ? sl.textContent : '')+' · '+t(state.view==='grid' ? 'viewIsCards' : 'viewIsList'); }

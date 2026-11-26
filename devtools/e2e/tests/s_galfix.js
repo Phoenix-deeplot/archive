@@ -82,17 +82,17 @@ const writeGal = () => {
   const histBefore = await J(`history.length`);
   await click('.gl-seg a[data-dlanding="gallery"]', 1500);
   const s1 = await J(`({ mark:window.__mark, same:window.__origin===performance.timeOrigin, path:location.pathname, hist:history.length, seen:window.__seen, gallery:state.dLanding, body:document.body.classList.contains('dir-gallery'), tiles:document.querySelectorAll('.gl-wall .gl-tile').length })`);
-  ok('视频 → 图集: the page is not loaded again (the mark is still there, the same document), the address is the gallery one, one more entry in the history', s1.mark === 'same-page' && s1.same && s1.path === '/watch/gallery/' && s1.hist === Math.min(50, histBefore + 1), [s1, histBefore]);          // (a browser keeps 50 entries of history: this tab has been through many pages of the tests before this one)
+  ok('全部 → 图集: the page is not loaded again (the mark is still there, the same document), the address is the gallery one, one more entry in the history', s1.mark === 'same-page' && s1.same && s1.path === '/watch/gallery/' && s1.hist === Math.min(50, histBefore + 1), [s1, histBefore]);          // (a browser keeps 50 entries of history: this tab has been through many pages of the tests before this one)
   ok('the page shows the gallery, and it was never drawn as the "discover" home on the way', s1.gallery === 'gallery' && s1.body && s1.tiles > 0 && !s1.seen, s1);
-  await click('.gl-seg a[data-dlanding="watch"]', 1500);
+  await click('.gl-seg a[data-wtab=""]', 1500);
   const s2 = await J(`({ mark:window.__mark, same:window.__origin===performance.timeOrigin, path:location.pathname, seen:window.__seen, landing:state.dLanding })`);
-  ok('图集 → 视频 the same way (and no "discover" in between either)', s2.mark === 'same-page' && s2.same && s2.path === '/watch/' && s2.landing === 'watch' && !s2.seen, s2);
+  ok('图集 → 全部 the same way (and no "discover" in between either)', s2.mark === 'same-page' && s2.same && s2.path === '/watch/' && s2.landing === 'watch' && !s2.seen, s2);
   await J(`history.back()`); await settle(1200);
-  const s3 = await J(`({ mark:window.__mark, same:window.__origin===performance.timeOrigin, path:location.pathname, landing:state.dLanding, tab:document.querySelector('.gl-seg a[aria-selected="true"]')?.textContent })`);
+  const s3 = await J(`({ mark:window.__mark, same:window.__origin===performance.timeOrigin, path:location.pathname, landing:state.dLanding, tab:document.querySelector('.gl-seg a[aria-selected="true"]')?.childNodes[0].textContent })`);
   ok('back goes to the galleries and forward to the videos, inside the same page', s3.mark === 'same-page' && s3.same && s3.path === '/watch/gallery/' && s3.landing === 'gallery' && s3.tab === '图集', s3);
   await J(`history.forward()`); await settle(1200);
-  const s4 = await J(`({ same:window.__origin===performance.timeOrigin, path:location.pathname, tab:document.querySelector('.gl-seg a[aria-selected="true"]')?.textContent })`);
-  ok('forward: the videos', s4.same && s4.path === '/watch/' && s4.tab === '视频', s4);
+  const s4 = await J(`({ same:window.__origin===performance.timeOrigin, path:location.pathname, tab:document.querySelector('.gl-seg a[aria-selected="true"]')?.childNodes[0].textContent })`);
+  ok('forward: the videos', s4.same && s4.path === '/watch/' && s4.tab === '全部', s4);
   const samples = await J(`cancelAnimationFrame(window.__raf), window.__samples`);
   const tops = new Set(samples.map(a => a[0] + ',' + a[1] + ',' + a[2] + ',' + a[3])), titles = new Set(samples.map(a => a[4])), hiddenSeen = samples.filter(a => a[5]).length;
   ok('in none of the ' + samples.length + ' frames of the whole switching did the heading or the row move (one place for each) or the row go away', tops.size === 1 && titles.size === 1 && [...titles][0] === '看什么' && hiddenSeen === 0, { places: [...tops], titles: [...titles], hiddenSeen, n: samples.length });
