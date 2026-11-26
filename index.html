@@ -535,8 +535,6 @@ body.dir-gallery .ctl-box,body.dir-gallery .dir-line{display:none}
 .gl-seg{display:inline-flex;max-width:100%;margin:0 0 10px;border:1px solid var(--rule);border-radius:999px;overflow-x:auto;scrollbar-width:none;background:var(--surface)}
 .gl-seg::-webkit-scrollbar{display:none}
 .gl-seg a{flex:none;white-space:nowrap}
-.gl-seg a .n{margin-left:6px;font-size:12px;font-weight:400;opacity:.7}
-body.sh-phone .gl-seg a .n{display:none}          /* (a phone: the names only) */
 body.dir-watch #viewBtn,body.dir-gallery #viewBtn{display:none}
 .gl-seg a{display:inline-flex;align-items:center;min-height:40px;padding:0 20px;font-size:14.5px;color:var(--muted);text-decoration:none}
 .gl-seg a[aria-selected="true"]{background:var(--ink);color:var(--bg);font-weight:600}
@@ -550,9 +548,7 @@ body.gl-mature #publicAdRail,body.gl-mature .ad-rail{display:none!important}
 .gl-heart.on{color:#ff8a65}
 .gl-line{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;margin:0 0 6px}.gl-line .ibtn{width:auto;min-width:40px;height:40px}
 .watch-seg{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;max-width:1280px;min-height:40px;margin:0 0 8px}.watch-seg[hidden]{display:none}.watch-seg .gl-seg{margin:0}          /* (视频 | 图集 at the left, the time tabs at the right: one row, the same on both pages) */
-.watch-seg .ws-r{display:flex;align-items:center;gap:6px 10px;margin-left:auto}.watch-seg .dspans{flex-wrap:nowrap}.watch-seg .upd{white-space:nowrap}
-body.sh-phone .watch-seg .ctl-box .ibtn{min-width:40px;min-height:40px}          /* (a finger: the sort button is as big as the tabs) */
-body.sh-phone .watch-seg .gl-seg a{padding:0 14px}body.sh-phone .watch-seg .dspans{gap:4px}body.sh-phone .watch-seg .dspans button{padding:4px 10px}          /* (a phone: both groups in one row) */
+body.sh-phone .watch-seg .gl-seg a{padding:0 14px}          /* (a phone: the tabs are a row that slides) */
 .dspans[aria-disabled="true"]{opacity:.4;pointer-events:none}
 .gl-tile img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .22s ease}.gl-tile img.ok{opacity:1}
 .gl-tile.sk{cursor:default;pointer-events:none;animation:glPulse 1.5s ease-in-out infinite}
@@ -1473,7 +1469,6 @@ body.in-dir #sort,#langFilter[hidden],#sort[hidden],#sortBtn[hidden],#ctlBox[hid
 .tbtn .tb-dot{position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--heat,#d9822b)}
 body.sh-phone .tbtn .tb-w{display:none}body.sh-phone .dspans .tbtn{padding:4px 10px;gap:4px}
 body.sh-phone #stripIn .cat-btn .n{display:none}          /* (a phone: the strip has no counts) */
-body.watch-row .dir-line{display:none}.watch-seg .ws-r #ctlBox{margin:0;flex-wrap:nowrap}          /* (the videos: one row; what the row under it held has moved up into it) */
 body.sh-phone .tbtn .tb-cy{display:none}body.sh-phone .dir-line #lfBtn.lf-all span{display:none}body.sh-phone .dir-line #lfBtn.lf-all{padding:0;width:40px;justify-content:center}          /* (a phone: the row is lighter: the time has no arrows, the language is a globe until a language is chosen) */
 body.shell2.side-off.in-dir header.top #topTabs{flex:0 1 auto;margin-right:20px}body.shell2.side-off header.top > .seg{flex-shrink:0}body.shell2.side-off:not(.sh-phone) header.top > .th-top{display:inline-flex;align-items:center;justify-content:center;flex:none}          /* (the side list folded: its language switch (自动 | 中, the one of the whole site) stands in the bar, 30 px after the last section (20 and the 10 px gap of the bar); the subscribe and add buttons stay at the far end) */
 .tipb{position:fixed;z-index:9999;max-width:min(280px,86vw);padding:6px 10px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:12.5px;line-height:1.4;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.22)}
@@ -7678,7 +7673,7 @@ async function fsPoolSearch(raw){
    hot.json (the most popular of all). This page reads the index first, then the files of the styles it needs. A picture is a tile (its own proportions, so the wall does not jump); a press opens the viewer
    (the big picture, left / right, the page it came from, subscribe to its gallery, a heart). A search maps the words to the styles (their synonyms) and looks in the titles. The pictures stay on their
    source's server: the tiles ask for them without a referrer. Functions and state begin with "gl". */
-state.gl={idx:undefined, busy:false, loading:false, seq:0, painted:'', group:'', style:'', sort:LS.get('glSort','hot')==='new' ? 'new' : 'hot', files:new Map(), shown:40, list:[], view:-1, found:null, mature:LS.get('glMature',false)===true, mIdx:null,
+state.gl={idx:undefined, busy:false, loading:false, seq:0, painted:'', group:'', style:'', files:new Map(), shown:40, list:[], view:-1, found:null, mature:LS.get('glMature',false)===true, mIdx:null,
   likes:(()=>{ const v=LS.get('glLikes',{}); return v && typeof v==='object' && !Array.isArray(v) ? v : {}; })()};          // (mature: the reader switched the 18+ galleries on, in this browser; likes: the pictures this reader hearted, kept here)
 const GL_PAGE=40, GL_HD=1920, GL_LIKES_MAX=120, GL_STAT_MIN=5;                                          // GL_HD: from this length of the long side a picture is "high definition": its download is for readers who are signed in (not there yet)
 const GL_GROUPS={nature:['自然风光','Nature'], city:['城市生活','City & life'], photo:['摄影','Photography'], design:['设计','Design'], art:['艺术','Art'], paint:['绘画风格','Painting'], concept:['概念设计','Concept design'], games:['游戏','Games'], people:['人物','People']};          // (in this order)
@@ -7713,24 +7708,11 @@ function glImg(u){ try{ const api=imgApi(); return api && GL_RELAY.includes(new 
 const GL_SIZED=['w.wallhaven.cc'], GL_STD_W=1280;                                                       // (the originals of these hosts are made smaller by the relay of the service: wallhaven has nothing between its 432-pixel thumbnail and the original, so this is the "standard picture" of the viewer)
 function glSized(x){ try{ const api=imgApi(); return api && x.hd && x.hd!==x.mid && GL_SIZED.includes(new URL(x.hd).hostname) ? api+'?u='+encodeURIComponent(x.hd)+'&w='+GL_STD_W : ''; }catch(e){ return ''; } }
 function glStd(x){ return glSized(x) || glImg(x.mid); }                                                   // (what the viewer shows first, what is preloaded and what is downloaded; the high-definition original is never asked for through the relay)
-const GL_WIN={day:['d'], week:['d','w'], month:['d','w','m']};          // (the window of a picture, "r" in the files: the narrowest of d = today, w = this week, m = this month; none = only in "all")
-function glSpanWant(){ return DIR_SPANS.includes(state.dSpans.gallery) ? state.dSpans.gallery : DIR_SPAN_DEFAULT.gallery; }
-function glSpanFilter(list){                                                                          // the time tab of the page: the pictures of that window; fewer than 12 and the next wider one (as the videos do)
-  const within=n=>n==='all' ? list : list.filter(x=>GL_WIN[n].includes(x.r));
-  let i=DIR_SPANS.indexOf(glSpanWant()), cur=within(DIR_SPANS[i]);
-  while(cur.length<DIR_SPAN_MIN && i<DIR_SPANS.length-1){ i++; cur=within(DIR_SPANS[i]); }
-  state.gl.spanNow=DIR_SPANS[i];                                                                      // (the window that is shown: a ring on its tab when it is not the one that was pressed)
-  return cur;
-}
 /* the time of a page is ONE button on every platform: it says what it is (a clock, and on a wide screen the word 时间), which span is on, and that it turns (the arrows); a tap goes to the next of today / this week / this month / all. The span that is shown is another one when the chosen one held too little: a dot, and the bubble says so. */
 function spanBtnHTML(kind, want, shown, off, extra){
   const next=DIR_SPANS[(DIR_SPANS.indexOf(want)+1)%DIR_SPANS.length], widened=!!shown && shown!==want;
   const tip=t('spanTip',t('span_'+want),t('span_'+next))+(widened ? ' · '+t('spanWideTip',t('span_'+want),t('span_'+shown)) : '')+(extra ? ' · '+extra : '');
   return `<span class="dspans" role="group" aria-label="${esc(t('spanLabel'))}"${off ? ' aria-disabled="true"' : ''}><button type="button" class="tbtn" data-dspan="${next}" data-dspan-kind="${kind}" data-dspan-now="${want}" title="${esc(tip)}" aria-label="${esc(tip)}">${ICON.clock}<span class="tb-w">${esc(t('spanWord'))} · </span><b>${esc(t('span_'+want))}</b><span class="tb-cy">${ICON.cycle}</span>${widened ? '<i class="tb-dot" aria-hidden="true"></i>' : ''}</button></span>`;
-}
-function glSpansHTML(){                                                                               // the time of the galleries: the same button as the videos'; it does not apply to a search or to my likes (it is dimmed there)
-  const want=glSpanWant(), off=!!glWords(state.q).length || state.gl.group==='mine', now=state.gl.spanNow || want, gen=state.gl.idx && state.gl.idx.generated || '', d=Math.floor((dirNowMs()-Date.parse(gen))/86400000);
-  return spanBtnHTML('gallery',want,now,off, gen && !isNaN(d) && d>DIR_FRESH_DAYS ? t('lastUpd',String(gen).slice(5),d) : '');
 }
 const glIdOk = v => /^[a-z0-9_-]{1,48}$/.test(String(v||'')) ? String(v) : '';                       // (the id of a gallery feed: wallhaven-portrait-mature is longer than the 24 that the ids of the catalogue may be)
 function glClean(x, style, m){                                                                          // one picture of a file (what the file says is checked here)
@@ -7805,7 +7787,6 @@ function glSpread(list, run){                                                   
 }
 function glSorted(list, mixed){
   const byDate=(a,b)=>String(b.d).localeCompare(String(a.d));
-  if(state.gl.sort==='new') return list.slice().sort((a,b)=>byDate(a,b) || glKey(b)-glKey(a));
   const l=list.slice().sort((a,b)=>glKey(b)-glKey(a) || byDate(a,b));
   return mixed ? glSpread(l,2) : l;
 }
@@ -7813,7 +7794,7 @@ async function glLoadList(){                                                    
   const G=state.gl, tk=glWords(state.q), seq=++G.seq;
   if(!G.idx) return;
   let list=[], key='', mixed=false; G.failed='';
-  G.loading=true; glPaint(); watchSegSync(glSpansHTML());                                              // (what was chosen shows as chosen at once; the pictures that were there stay, dimmed, until the new ones come: nothing is blanked)
+  G.loading=true; glPaint(); watchSegSync();                                              // (what was chosen shows as chosen at once; the pictures that were there stay, dimmed, until the new ones come: nothing is blanked)
   if(tk.length){
     key='q:'+tk.join(' ');
     const sty=glStylesFor(tk).slice(0,6), files=await Promise.all(sty.map(s=>glFile(glStyleFile(s.id), s.id, !!s.mature)));
@@ -7831,10 +7812,9 @@ async function glLoadList(){                                                    
   }
   if(seq!==G.seq) return;                                                                              // (the reader chose something else meanwhile: that one paints)
   const seen=new Set(); list=list.filter(x=>!seen.has(x.id) && seen.add(x.id));
-  if(!tk.length && G.group!=='mine') { list=glSpanFilter(list); key+='|'+glSpanWant(); }               // (the time tab: not for a search and not for my likes)
   if(G.key!==key){ G.key=key; G.shown=GL_PAGE; }
   G.list=glSorted(list, mixed); G.found=tk.length ? G.list.length : null; G.loading=false;
-  glPaint(); watchSegSync(glSpansHTML());
+  glPaint(); watchSegSync();
 }
 function glTile(x, i){
   const hue=poolHue(x.st||x.id), ratio=x.w>0 && x.h>0 ? Math.min(2.2,Math.max(0.45,x.w/x.h)) : 1.3, liked=!!state.gl.likes[x.id];
@@ -7844,9 +7824,9 @@ function glSegHTML(on){                                                         
   const d=state.dirData; if(!d) return '';
   const base=dirList('tab'), counts=new Map(); base.forEach(it=>{ dirMeta(it); counts.set(it.plat,(counts.get(it.plat)||0)+1); });
   const plats=platTabs(base,counts), cur=on==='gallery' ? 'gallery' : (plats.some(x=>x[0]===state.dTab) ? state.dTab : '');
-  const tab=(k,label,n,title)=>`<a href="${PUBLIC_ROUTES.watch}" data-wtab="${esc(k)}" role="tab" aria-selected="${k===cur}"${title ? ` title="${esc(title)}"` : ''}>${esc(label)}${n ? `<span class="n">${n}</span>` : ''}</a>`;
-  const gl=state.gl.idx ? `<a href="${PUBLIC_ROUTES.gallery}" data-dlanding="gallery" role="tab" aria-selected="${on==='gallery'}">${esc(t('glGalleries'))}${state.gl.idx.total ? `<span class="n">${state.gl.idx.total}</span>` : ''}</a>` : '';
-  const tabs=[tab('',t('dtAll'),base.length)].concat(plats.map(([k,l,n])=>tab(k,short7(l),n,l))), bi=plats.findIndex(x=>x[0]==='plat:bilibili');
+  const tab=(k,label,title)=>`<a href="${PUBLIC_ROUTES.watch}" data-wtab="${esc(k)}" role="tab" aria-selected="${k===cur}"${title ? ` title="${esc(title)}"` : ''}>${esc(label)}</a>`;
+  const gl=state.gl.idx ? `<a href="${PUBLIC_ROUTES.gallery}" data-dlanding="gallery" role="tab" aria-selected="${on==='gallery'}">${esc(t('glGalleries'))}</a>` : '';
+  const tabs=[tab('',t('dtAll'))].concat(plats.map(([k,l])=>tab(k,short7(l),l))), bi=plats.findIndex(x=>x[0]==='plat:bilibili');
   if(gl) tabs.splice(bi>=0 ? bi+2 : tabs.length, 0, gl);                                         // (图集 is at the right of B站 when B站 is there, else the last)
   return `<div class="gl-seg" role="tablist">${tabs.join('')}</div>`;
 }
@@ -7869,8 +7849,7 @@ function glPaint(){
   else if(!G.list.length) body=`<p class="gl-state">${esc(tk.length ? t('glSearchNone',state.q.trim()) : G.group==='mine' ? t('glMineNone') : t('glNone'))}</p>`;
   else { const fresh=!G.loading && G.painted!==G.key; if(!G.loading) G.painted=G.key;
     body=`<div class="gl-wall${G.loading ? ' is-busy' : fresh ? ' fresh' : ''}">${shown.map(glTile).join('')}</div>`+(more>0 && !G.loading ? `<div class="cg-more"><button class="btn" type="button" data-gl-more>${esc(t('glMore',Math.min(more,GL_PAGE)))}</button></div>` : ''); }
-  const lab=t(G.sort==='new' ? 'glSortNew' : 'glSortHot'), tip=t('sortBy',lab);
-  const line=`<div class="gl-line">${tk.length ? `<p class="gl-note">${esc(t('glFound',G.list.length,state.q.trim()))}</p>` : '<span></span>'}<button class="ibtn sort-btn" type="button" data-gl-sort title="${esc(tip)}" aria-label="${esc(tip)}">${ICON.sort}<span class="sb-l">${esc(lab)}</span></button></div>`;          // (the same button as the videos: one tap goes to the next way)
+  const line=tk.length ? `<div class="gl-line"><p class="gl-note">${esc(t('glFound',G.list.length,state.q.trim()))}</p></div>` : '';
   root.innerHTML=`<div class="cg-tabs gl-groups" role="tablist">${row1}</div>`+row2+line+body+glFootHTML();
   root.querySelectorAll('.gl-tile img').forEach(im=>{ if(im.complete && im.naturalWidth) im.classList.add('ok'); });          // (a picture that is there already shows at once; the others fade in when they come: CSS)
   const on=root.querySelector('.gl-groups [aria-selected="true"]'), strip=root.querySelector('.gl-groups'); if(on && strip && SH_PHONE.matches && strip.scrollWidth>strip.clientWidth+2) strip.scrollLeft=Math.max(0,on.offsetLeft-strip.offsetLeft-(strip.clientWidth-on.offsetWidth)/2);
@@ -7881,7 +7860,7 @@ function renderGalleryPage(){
   $('#grid').innerHTML=''; $('#empty').hidden=true; $('#moreRow').hidden=true; state.dirAbove=null; if($('#reader').hidden) state.visible=[]; $('#dirBar').hidden=true;
   $('#viewTitle').textContent=publicLabel('watch'); $('#viewSub').textContent=''; $('#dirReco').hidden=false;          // (the same heading as the videos: it does not change when the tab does)
   if(!document.getElementById('glRoot')) $('#dirReco').innerHTML='<div id="glRoot" class="gl"></div>';          // (an earlier root stays: what is on it is not blanked by a repaint)
-  watchSegSync(glSpansHTML());
+  watchSegSync();
   loadHeat(); glPaint(); glIndex().then(()=>glLoadList());
 }
 /* what readers did: a view (the viewer opened), a like, a download are counted anonymously (once a day per reader and picture) and shown from five on; the page shows its own action at once */
@@ -7991,7 +7970,6 @@ async function glSubscribe(){                                                   
     if((b=q('[data-gl-like]'))){ const x=state.gl.list[+b.dataset.glLike]; if(x) glToggleLike(x); return; }
     if((b=q('[data-gl-group]'))){ state.gl.group=b.dataset.glGroup; state.gl.style=''; if(state.q){ state.q=''; $('#q').value=''; } glLoadList(); window.scrollTo({top:0}); return; }
     if((b=q('[data-gl-style]'))){ state.gl.style=b.dataset.glStyle; if(state.q){ state.q=''; $('#q').value=''; } glLoadList(); return; }
-    if(q('[data-gl-sort]')){ state.gl.sort=state.gl.sort==='hot' ? 'new' : 'hot'; LS.set('glSort',state.gl.sort); glLoadList(); toast(t('sortBy',t(state.gl.sort==='new' ? 'glSortNew' : 'glSortHot'))); return; }
     if((b=q('[data-gl-open]'))){ glOpen(+b.dataset.glOpen); return; }
     if(q('[data-gl-mature]')){ glMatureToggle(); return; }
     if(q('[data-gl-more]')){ state.gl.shown+=GL_PAGE; glPaint(); return; }
@@ -10744,7 +10722,7 @@ function renderSubs(){                                                          
 /* ---- the composite order ("综合"): the directory's own way of ordering. A thing is worth its heat and its likes (and a pick of the owner, a place on a hot list, the program being followed here) and loses half of it in a
    half-life that depends on what it is (a video 2 days, an article 7, a sound 30, the rest 14); what has no date counts as 60 days old. The last 2 days come first (the programs that are followed before the others, 12 at most: the editor's picks, which have a place of their own above, are taken out of the list afterwards):
    a program that has news is seen, however hot the older things are. One program never has more than two in a row. */
-const DIR_HALF={video:2, article:7, audio:30}, DIR_FRESH_DAYS=2, DIR_FRESH_LEAD=12, DIR_SPANS=['day','week','month','all'], DIR_SPAN_AGE={day:2, week:8, month:31}, DIR_SPAN_MIN=12, DIR_SPAN_DEFAULT={article:'week', video:'day', all:'all', gallery:'all'};
+const DIR_HALF={video:2, article:7, audio:30}, DIR_FRESH_DAYS=2, DIR_FRESH_LEAD=12, DIR_SPANS=['day','week','month','all'], DIR_SPAN_AGE={day:2, week:8, month:31}, DIR_SPAN_MIN=12, DIR_SPAN_DEFAULT={article:'week', video:'day', all:'all'};
 const dirNowMs=()=>Date.now();
 const updChipHTML=date=>{ const d=Math.floor((dirNowMs()-Date.parse(date))/86400000); if(!date || isNaN(d) || d<=DIR_FRESH_DAYS) return ''; const tip=t('lastUpd',String(date).slice(5),d); return `<span class="upd stale" title="${esc(tip)}" aria-label="${esc(tip)}">${esc(t('lastUpdShort',String(date).slice(5)))}</span>`; };          // ("更新 11-09" when the newest news is older than two days)
 const dirAge=it=>{ const ts=Date.parse(String(it.date||'').slice(0,10)); return isNaN(ts) ? null : Math.max(0,(dirNowMs()-ts)/86400000); };
@@ -13151,11 +13129,11 @@ function dirLandingHTML(items){
   const grid=rows ? `<div class="grid dir-rows">${cards}</div>` : `<div class="grid dcards" style="--cols:${dirCols()}">${cards}</div>`;
   return `<section class="dr-sec dr-picks"><h2>${esc(title)}</h2>${grid}</section>`;
 }
-function watchSegSync(spans){                                                                       // "视频 | 图集" with the time tabs at its right: ONE row, the same on both pages, under the same heading; only what is below it changes
+function watchSegSync(){                                                                            // 全部 | the platforms | 图集: ONE row, the same on both pages, under the same heading; only what is below it changes
   const el=$('#watchSeg'), on=state.dLanding==='watch' ? 'watch' : state.dLanding==='gallery' ? 'gallery' : '';
   if(on) glIndex();
   const show=!!on;                                                                                 // (the row is there at once: the tab 图集 comes into it when the index of the galleries has been read, at its end, so that nothing moves)
-  const html=show ? glSegHTML(on)+(spans || on==='watch' ? `<span class="ws-r">${spans||''}</span>` : '') : '';          // (the videos always have the place at the right of the segment, with or without a time button: a page of one program has the sort and the view there too)
+  const html=show ? glSegHTML(on) : '';                                                              // (the tabs and nothing else: no time, no sort, no view)
   if(el.hidden!==!show) el.hidden=!show;
   if(el.dataset.h!==html){ const box=$('#ctlBox'); if(box && el.contains(box)) $('#vhCtl').appendChild(box); el.dataset.h=html; el.innerHTML=html; }          // (the same row is not drawn again: it does not blink; the box of the controls that lives in it is taken out first, or it would go with the old html)
   shLayout();                                                                                      // (the box of the controls goes into this row on the page of the videos, and back out of it on the others)
@@ -13210,7 +13188,7 @@ function renderDir(){
   const bkp=booksPage(), curList=bkp && state.dList ? bookLists().find(l=>l.id===state.dList) : null;          // the picked-books page: its genres are the tabs of the one row
   renderDirBar();
   if(bkp && state.dGenre==='audio'){ renderAudioPage(); return; }                                      // (the tab "有声书": the audiobooks, not the books of the directory)
-  const found=dirList(), byDate=(a,b)=>String(b.date||'').localeCompare(String(a.date||'')), key=state.dView==='hot' ? 'heat' : state.dsort; let list=found.slice();
+  const found=dirList(), byDate=(a,b)=>String(b.date||'').localeCompare(String(a.date||'')), key=state.dView==='hot' ? 'heat' : state.dLanding==='watch' ? 'mix' : state.dsort; let list=found.slice();
   if(key==='title') list.sort((a,b)=>a.title.localeCompare(b.title,state.lang==='zh'?'zh-Hans-CN':'en'));
   else if(key==='read') list.sort((a,b)=>(state.dirRead[b.id]||0)-(state.dirRead[a.id]||0) || byDate(a,b));                 // what was opened here last comes first
   else if(key==='heat' && heatAvailable()) list.sort((a,b)=>heatOf(b)-heatOf(a) || byDate(a,b));
@@ -13222,7 +13200,7 @@ function renderDir(){
   const spanKind = !bkp && !curList && !tk.length && !state.dShelf ? (state.dLanding==='articles' ? 'article' : state.dLanding==='watch' ? 'video' : !state.dLanding && state.dBrowse && state.dType==='all' ? 'all' : '') : '';
   let spanHTML='';
   if(spanKind){                                                                                    // the time span of the page: what the reader chose (or the page's own), widened by one step while it holds fewer than 12
-    const want=DIR_SPANS.includes(state.dSpans[spanKind]) ? state.dSpans[spanKind] : DIR_SPAN_DEFAULT[spanKind], within=n=>n==='all' ? list : list.filter(it=>{ const a=dirAge(it); return a!==null && a<DIR_SPAN_AGE[n]; });
+    const want=spanKind==='video' ? DIR_SPAN_DEFAULT.video : DIR_SPANS.includes(state.dSpans[spanKind]) ? state.dSpans[spanKind] : DIR_SPAN_DEFAULT[spanKind], within=n=>n==='all' ? list : list.filter(it=>{ const a=dirAge(it); return a!==null && a<DIR_SPAN_AGE[n]; });
     let i=DIR_SPANS.indexOf(want), cur=within(want); const wantN=cur.length;
     while(cur.length<DIR_SPAN_MIN && i<DIR_SPANS.length-1){ i++; cur=within(DIR_SPANS[i]); }
     list=cur; state.dSpanNow=DIR_SPANS[i];
@@ -13231,7 +13209,7 @@ function renderDir(){
   }
   const newest=dirNewestDate(found), oldDays=newest ? Math.floor((dirNowMs()-Date.parse(newest))/86400000) : 0;
   let updHTML='';
-  if(spanKind==='video' && !$('#watchSeg').hidden){ watchSegSync(spanHTML); spanHTML=''; }            // ("what to watch": the time button is in the row of 视频 | 图集, not beside the heading: the heading line is the same on both tabs)
+  if(spanKind==='video') spanHTML='';                                                                // ("what to watch": no time button; the window is the page's own, widened while there are too few)
   if(spanHTML){ $('#spanSlot').innerHTML=spanHTML; spanHTML=''; }                                    // (the other pages: in the box of the controls, with the sort and the language)
   const sh=state.dShelf?state.shelfMap.get(state.dShelf):null;
   $('#viewTitle').textContent = curList ? bkText(curList.name) : state.dLanding ? publicLabel(state.dLanding) : state.dType!=='all' ? t('ty_'+state.dType) : discover ? t('dirDiscover') : t('dirTitle');
@@ -14167,7 +14145,7 @@ const spanClick=e=>{                                                      // a t
   const sp=e.target.closest('[data-dspan]'); if(!sp) return false;
   if(sp.closest('[aria-disabled="true"]')) return true;
   state.dSpans[sp.dataset.dspanKind]=sp.dataset.dspan; LS.set('dirSpan',state.dSpans); state.dLimit=DIR_PAGE;
-  if(sp.dataset.dspanKind==='gallery') glLoadList(); else render();                       // (the galleries: the wall changes, the page is not drawn again)
+  render();
   toast(t('spanToast',t('span_'+sp.dataset.dspan)));                                       // (the one button says what it is now: a tap changes it, and the new state is said once)
   return true;
 };
@@ -14402,11 +14380,10 @@ function shLayout(){
   const lf=$('#langFilter'), so=$('#sort'), srt=$('#sortBtn'), vb=$('#viewBtn'), bar=$('#dirBar'), tb=$('.toolbar'), box0=$('#ctlBox');
   if(phone && !dirOn()){ shMove(so,$('#flSort')); shMove(lf,$('#flLang')); shMove(vb,$('#flView')); }          // (my shelf on a phone: the filter panel; the public space has no panel: its one row has them)
   else if(on){
-    const ws=$('#watchSeg'), wsr=dirOn() && state.dLanding==='watch' && ws && !ws.hidden ? ws.querySelector('.ws-r') : null;          // ("what to watch", the videos: 视频 | 图集, the time, the sort and the view are ONE row; the row under it has nothing left in it)
-    const to=wsr || (bar && !bar.hidden ? bar.querySelector('.dir-line') : $('#vhCtl')); shMove(box0,to); [lf,so,srt,vb].forEach(e=>shMove(e,box0)); b.classList.toggle('watch-row',!!wsr);
+    const to=bar && !bar.hidden ? bar.querySelector('.dir-line') : $('#vhCtl'); shMove(box0,to); [lf,so,srt,vb].forEach(e=>shMove(e,box0)); b.classList.remove('watch-row');
   }
   else { [lf,so,vb].forEach(e=>shMove(e,tb,$('#noteBtn'))); }
-  if(on){ box0.hidden=dirOn() && (!bar || bar.hidden) && !b.classList.contains('watch-row'); lf.hidden=dirOn() && !langOnPage(); so.hidden=dirOn(); srt.hidden=!dirOn(); }
+  if(on){ box0.hidden=dirOn() && (!bar || bar.hidden); lf.hidden=dirOn() && !langOnPage(); so.hidden=dirOn(); srt.hidden=!dirOn(); }
   if(!on) return;
   shTheme();
   { const sl=so.selectedOptions && so.selectedOptions[0]; $('#flSum').textContent=(sl ? sl.textContent : '')+' · '+t(state.view==='grid' ? 'viewIsCards' : 'viewIsList'); }

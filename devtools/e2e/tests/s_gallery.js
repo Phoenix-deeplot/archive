@@ -80,18 +80,14 @@ const writeGal = () => {
   await click('[data-gl-group=""]');
   await c.shot(SH + '/gallery_zh.png');
 
-  // ------------------------------------------------ the order: hot (what the sources gave, and what readers did) / newest
-  ok('the sort is the one button of the videos (an icon; one tap goes to the next way), "热度" is on, and there is no line that explains the page', await J(`(()=>{ const b=document.querySelector('.gl-line .sort-btn'); return !!b && b.classList.contains('ibtn') && b.querySelector('.sb-l').textContent==='热度' && !!b.querySelector('svg') && state.gl.sort==='hot' && !document.querySelector('.gl-sort') && !document.querySelector('.gl-note'); })()`));
+  // ------------------------------------------------ the order: hot (what the sources gave, and what readers did); no button to change it
+  ok('the galleries have no sort button and no time button (the hottest first is the order), and there is no line that explains the page', await J(`!document.querySelector('.gl-line') && !document.querySelector('[data-gl-sort]') && ![...document.querySelectorAll('.sort-btn,.tbtn,#viewBtn')].some(e=>e.offsetParent) && !document.querySelector('#watchSeg .tbtn') && !document.querySelector('.gl-sort') && !document.querySelector('.gl-note')`));          // (the buttons of the other pages stay in the page, hidden)
   await J(`if(state.heat) state.heat.pictures={}; render()`); await settle(900);          // (the counters of a rig that was used before have figures of their own: this check starts from none)
   await click('[data-gl-group="nature"]'); await click('[data-gl-style="landscape"]');
   const hot0 = await J(`state.gl.list.slice(0,3).map(x=>x.id).join()`);
   await J(`state.heat=state.heat||{items:{},shelves:{},sources:{}}; state.heat.pictures={'wh-landscape11':{o:40,s:0,u:0,l:9,d:0,h:400,dl:6}}; render()`); await settle(900);
   ok('what readers did lifts a picture: the one that readers looked at, liked and downloaded most comes first (the others by their own score)', hot0 === 'wh-landscape0,wh-landscape1,wh-landscape2' && await J(`state.gl.list[0].id`) === 'wh-landscape11', [hot0, await J(`state.gl.list.slice(0,3).map(x=>x.id).join()`)]);
   await J(`state.heat.pictures={}`);
-  await click('[data-gl-sort]');
-  ok('one tap: "最新" sorts by the date (the newest first), the button says so, a line says which way it is now, and the choice is kept', await J(`(()=>{ const d=state.gl.list.map(x=>x.d); return d.length===12 && d.every((v,i)=>!i || d[i-1]>=v); })()`) && await J(`LS.get('glSort','')`) === 'new' && await J(`document.querySelector('.gl-line .sort-btn .sb-l').textContent`) === '最新' && /最新/.test(await J(`document.querySelector('#toastMsg').textContent`)));
-  await click('[data-gl-sort]');
-  ok('the next tap is back to "热度"', await J(`state.gl.sort`) === 'hot' && await J(`document.querySelector('.gl-line .sort-btn .sb-l').textContent`) === '热度');
 
   // ------------------------------------------------ the heart on a tile, "my likes"
   await click('[data-gl-group=""]');
@@ -206,7 +202,7 @@ const writeGal = () => {
 
   // ------------------------------------------------ English
   await fresh('en');
-  ok('English: the groups are English, the sort and the box say so', JSON.stringify(await groups()) === JSON.stringify(['Hot', 'Nature', 'Art']) && await J(`document.querySelector('#qScope').textContent`) === 'Galleries' && await J(`document.querySelector('.gl-line .sort-btn .sb-l').textContent`) === 'Hot');
+  ok('English: the groups are English, the box says so', JSON.stringify(await groups()) === JSON.stringify(['Hot', 'Nature', 'Art']) && await J(`document.querySelector('#qScope').textContent`) === 'Galleries');
   await typeQ('mountain');
   ok('English search: mountain → Mountains', await tiles() === 6 && /“mountain”: 6/.test(await J(`document.querySelector('.gl-note').textContent`)));
 
@@ -214,7 +210,7 @@ const writeGal = () => {
   await fresh('zh', 'watch/gallery/', 390, 844, true);
   ok('a phone: two columns, no sideways scroll; the first row has the few chips that fit (not thirty styles)', await J(`getComputedStyle(document.querySelector('.gl-wall')).columnCount==='2' && document.documentElement.scrollWidth<=innerWidth+1`) && (await groups()).length === 3);
   await click('[data-gl-group="nature"]');
-  ok('a group opens its styles in a second row; the sort button is 40 px high', (await styles()).length === 4 && await J(`document.querySelector('.gl-line .sort-btn').getBoundingClientRect().height>=40`));
+  ok('a group opens its styles in a second row', (await styles()).length === 4);
   await click('.gl-tile');
   ok('the viewer is the whole screen, the buttons are 44 px high, the arrows are not there (a swipe)', await J(`(()=>{ const v=document.querySelector('#glView').getBoundingClientRect(), b=document.querySelector('#glHd').getBoundingClientRect(), d=document.querySelector('#glDl').getBoundingClientRect(); return Math.round(v.width)===innerWidth && Math.round(v.height)===innerHeight && b.height>=44 && d.height>=44 && getComputedStyle(document.querySelector('#glNext')).display==='none'; })()`));
   await c.shot(SH + '/gallery_phone.png');
