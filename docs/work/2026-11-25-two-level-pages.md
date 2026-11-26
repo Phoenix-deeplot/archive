@@ -171,3 +171,4 @@
   - **旧 master 上就失败的**（不是这次引起的）：`s_lang` 1、`s_mobile` 3（紧凑卡 / 三点菜单 / 手机列表，书架）、`s_readerui` 1、`s_text` 2、`s_sync` 3、`s_first`（没跑完）、`s_dir` 2 + 崩、`s_fresh`、`s_hotpage`、`s_rich`、`s_player` 1、`s_bookcache` 2、`s_dirkeep` 1、`s_epub` 1（另有一项偶发）、`s_gallery` 5（高清锁）。
   - **仍然过时、要重写的**：`s_listen`（旧版“音乐 | 播客”切换和 30 条一页；旧 master 上就崩在第一项）、`s_music_list`（同样）、`s_books` 里 2 项和 `s_bookcards` 里 1 项（“只有自己网站的期刊”这个前提早就不成立）。
 - 删除的分支和 worktree：`claude/music-source-pick`、`claude/two-level-pages` 和它们的 worktree，以及基线用的 `claude-tl-base`（见下面的最后一条记录）。
+- 11-26 合并后的修正（榜单两栏、会滑动的行、书单新卡片）也合并进 master（`c2c7e3a`，再加 `s_bookpage` 的检查更新）。合并后跑了相关的 16 个测试：`s_music_home`、`s_music_reco`、`s_music_mobile`、`s_music_modes`、`s_music_core`、`s_pod_show`、`s_audiobook`、`s_bookpaged`、`s_public_bar`、`s_phonebar`、`s_watchrow`、`s_dir_cards`、`s_view_titles`、`s_stories` 全过；`s_bookpage`（书单改成一整排以后：5 张、小“全部”、手机上一排滑动）更新后 41 项过；`s_bookcards` 里 1 项是旧的“期刊”前提（旧 master 上就失败）。`s_listen`、`s_music_list` 仍是旧设计的检查，没改。

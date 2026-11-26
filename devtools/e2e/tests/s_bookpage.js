@@ -77,9 +77,9 @@ const addBooks = () => {
   await c.shot(P.SHOTS + '/bookpage_home.png');
 
   // ------------------------------------------------ the book lists
-  ok('全部: the lists come first, four (a phone: two), in the order of their maker', (await lists()).join('|') === '入门|程序员|古典|小说', await lists());
-  ok('...and a button for the rest: "全部 5 张书单 ›"', await J(`(()=>{ const b=document.querySelector('.bkp-lists .dt-more'); return !!b && /5/.test(b.textContent) && b.dataset.bktab==='lists'; })()`));
-  await J(`document.querySelector('.bkp-lists .dt-more').click()`); await sleep(500);
+  ok('全部: the lists come first, ALL of them in one row that slides (no bar), in the order of their maker', (await lists()).join('|') === '入门|程序员|古典|小说|更多' && await J(`(()=>{ const r=document.querySelector('.bkp-lists .bkp-slide'); return !!r && getComputedStyle(r).overflowX==='auto' && getComputedStyle(r).scrollbarWidth==='none'; })()`), await lists());
+  ok('...and the small "全部" in the heading of the row (a grid icon and the word, not at the end of the row) goes to the tab 书单', await J(`(()=>{ const b=document.querySelector('.bkp-lists .bkp-h .row-all'); return !!b && /全部/.test(b.textContent) && !!b.querySelector('svg') && b.dataset.bktab==='lists'; })()`));
+  await J(`document.querySelector('.bkp-lists .row-all').click()`); await sleep(500);
   ok('it is the tab 书单: all five lists (with their lines), no books under them, no sort / language buttons', (await lists()).length === 5 && /书单\*$/.test(await bktabs()) && await J(`document.querySelectorAll('.bkp-full .bkp-b').length===5 && document.querySelector('#grid').children.length===0 && getComputedStyle(document.querySelector('#ctlBox')).display==='none'`), [await lists(), await bktabs()]);
   await c.shot(P.SHOTS + '/bookpage_lists.png');
   await J(`document.querySelector('.bkp-list').click()`); await sleep(700);
@@ -96,7 +96,7 @@ const addBooks = () => {
   await J(`document.querySelector('.bkp-list').click()`); await sleep(600);
   ok('a list opened from 全部: the way back says 精选读物 and leads to 全部 (the lists strip and all the books)', (await J(`document.querySelector('.bkp-back').textContent`)) === '‹ 精选读物');
   await J(`document.querySelector('.bkp-back').click()`); await sleep(500);
-  ok('the way back leads to 全部: all the books, the heading of the page', (await titles()).length === 6 && (await head()).title === '精选读物' && /^全部\*/.test(await bktabs()) && (await lists()).length === 4);
+  ok('the way back leads to 全部: all the books, the heading of the page', (await titles()).length === 6 && (await head()).title === '精选读物' && /^全部\*/.test(await bktabs()) && (await lists()).length === 5);
 
   await goTab('lists');
   await J(`state.q='tale'; render()`); await sleep(500);
@@ -152,8 +152,8 @@ const addBooks = () => {
   // ------------------------------------------------ a phone
   await c.mobile(390, 780, 3); await sleep(500);
   await fresh(); await toPage();
-  const ph0 = await J(`(()=>{ const rs=[...document.querySelectorAll('.bkp-list')].filter(b=>b.offsetParent!==null).map(b=>b.getBoundingClientRect()), tb=[...document.querySelectorAll('#dTabsMode [data-bktab]')].map(b=>Math.round(b.getBoundingClientRect().height)), ar=document.querySelector('.bkp-ar'), more=document.querySelector('.bkp-lists .dt-more'); return {lists:rs.length, cols:new Set(rs.map(r=>Math.round(r.left))).size, right:Math.max(...rs.map(r=>r.right)), vw:innerWidth, tabH:Math.min(...tb), tabs:document.querySelectorAll('#dTabsMode [data-bktab]').length, over:document.documentElement.scrollWidth>innerWidth, more:!!more && more.offsetParent!==null, ar:!ar ? 'none' : getComputedStyle(ar).overflowX, arSlides:!ar || ar.scrollWidth>ar.clientWidth, others:[...document.querySelectorAll('#dirReco *')].filter(e=>!e.closest('.bkp-ar')).some(e=>{ const o=getComputedStyle(e).overflowX; return (o==='auto'||o==='scroll') && e.scrollWidth>e.clientWidth; })}; })()`);
-  ok('on a phone, 全部: the second level is finger-sized (40 px) tabs in one row, two lists side by side (the button says there are more), the row of audiobook covers slides sideways (and only it), nothing sideways on the page', ph0.tabH >= 40 && ph0.lists === 2 && ph0.cols === 2 && ph0.right <= ph0.vw && ph0.more && !ph0.over && !ph0.others && (ph0.ar === 'none' || (ph0.ar === 'auto' && ph0.arSlides)), ph0);
+  const ph0 = await J(`(()=>{ const rs=[...document.querySelectorAll('.bkp-lists .bkp-slide .bkp-list')].map(b=>b.getBoundingClientRect()), tb=[...document.querySelectorAll('#dTabsMode [data-bktab]')].map(b=>Math.round(b.getBoundingClientRect().height)), ar=document.querySelector('.bkp-ar'), sl=document.querySelector('.bkp-slide'), all=[...document.querySelectorAll('.bkp-h .row-all')]; return {lists:rs.length, first:Math.round(rs[0].left), w:Math.round(rs[0].width), next:Math.round(rs[1].left), vw:innerWidth, tabH:Math.min(...tb), tabs:document.querySelectorAll('#dTabsMode [data-bktab]').length, over:document.documentElement.scrollWidth>innerWidth, all:all.length, allOk:all.every(b=>b.offsetParent!==null && b.getBoundingClientRect().right<=innerWidth), ar:!ar ? 'none' : getComputedStyle(ar).overflowX, arSlides:!ar || ar.scrollWidth>ar.clientWidth, slOverflow:sl ? getComputedStyle(sl).overflowX : 'none', slSlides:!!sl && sl.scrollWidth>sl.clientWidth, others:[...document.querySelectorAll('#dirReco *')].filter(e=>!e.closest('.bkp-ar') && !e.closest('.bkp-slide')).some(e=>{ const o=getComputedStyle(e).overflowX; return (o==='auto'||o==='scroll') && e.scrollWidth>e.clientWidth; })}; })()`);
+  ok('on a phone, 全部: the second level is finger-sized (40 px) tabs in one row; the book lists and the audiobook covers are two rows that slide sideways (and only they), a list card is wider than half the screen and the next one shows; the small "全部" is in the heading of each; nothing sideways on the page', ph0.tabH >= 40 && ph0.lists === 5 && ph0.first >= 8 && ph0.w > ph0.vw / 2 && ph0.next < ph0.vw && ph0.slOverflow === 'auto' && ph0.slSlides && (ph0.ar === 'none' || (ph0.ar === 'auto' && ph0.arSlides)) && ph0.all === (ph0.ar === 'none' ? 1 : 2) && ph0.allOk && !ph0.over && !ph0.others, ph0);
   await goTab('books');
   const ph = await J(`(()=>{ const tb=[...document.querySelectorAll('#dTabs [data-bgenre]')].map(b=>Math.round(b.getBoundingClientRect().height)); return {tabH:Math.min(...tb), over:document.documentElement.scrollWidth>innerWidth, slide:getComputedStyle(document.querySelector('#dTabs')).overflowX, wrap:getComputedStyle(document.querySelector('#dTabs')).flexWrap}; })()`);
   ok('on a phone, 书籍: the genres are finger-sized (40 px) in one row that slides', ph.tabH >= 40 && !ph.over && ph.slide === 'auto' && ph.wrap === 'nowrap', ph);
@@ -174,7 +174,7 @@ const addBooks = () => {
   await goTab('books');
   ok('English: the heading (nothing under it), the second level, the lists (全部), the genres (书籍)', he.title === 'Reading picks' && he.sub === '' && /^All\*\|Books\|(Audiobooks\|)?Book lists$/.test(tabsAll) && (await tabs()) === 'All*|Fiction|Philosophy|Tech|Magazines', [he, tabsAll, await tabs()]);
   await goTab('');
-  ok('English: the lists of 全部', (await lists()).join('|') === 'Start|Developers|Old books|Fiction', await lists());
+  ok('English: the lists of 全部', (await lists()).join('|') === 'Start|Developers|Old books|Fiction|More', await lists());
   const te = await J(`(()=>{ const c=${card('The Tale')}; return {meta:c.querySelector('.xmeta').textContent, all:c.textContent, badges:!!c.querySelector('.why, .ftype, .lic, .chips, .tag, .shelf-link, .mono-sm')}; })()`);
   ok('English: the card says "English" and "3 chapters", and has no badge and no licence', /English/.test(te.meta) && /3 chapters/.test(te.meta) && !te.badges && !/Public domain|Editor/i.test(te.all), te);
   await J(`document.querySelector('.bkp-list').click()`); await sleep(500);
