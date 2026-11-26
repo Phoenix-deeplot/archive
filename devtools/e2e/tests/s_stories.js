@@ -28,7 +28,7 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
     await waitFor(`document.querySelector('#lpRoot .lp-tabs')`, 9000); await sleep(300);
   };
   const toPodcasts = async () => { await J(`document.querySelector('#lpRoot [data-lp-mode="podcast"]').click()`); await waitFor(`document.querySelector('#lpRoot .lp-podside')`, 6000); await sleep(300); };
-  const strip = () => J(`[...document.querySelectorAll('#lpRoot .lp-podside .lp-si')].map(b=>b.querySelector('.lp-sn').textContent.trim()+(b.getAttribute('aria-current')==='true'?'*':''))`);
+  const strip = () => J(`[...document.querySelectorAll('#lpRoot .lp-podside [data-lp-g]')].map(b=>b.querySelector('.lp-sn').textContent.trim()+(b.getAttribute('aria-current')==='true'?'*':''))`);
   await c.desktop(1280, 900, 1);
 
   // ------------------------------------------------ the service has the lists
@@ -36,14 +36,14 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   await toPodcasts();
   const st = await strip();
   ok('the podcast side: the top list first, then the story lists (by style, then hot by platform), then the charts of the countries', st.slice(0, 2).join('|').startsWith('热门播客') && st.slice(1, 6).join('|') === '悬疑怪谈|真实罪案|喜马拉雅 · 故事热门|小宇宙 · 故事热门|荔枝FM · 故事热门' && st.indexOf('中国大陆播客榜') > 5, st);
-  await J(`[...document.querySelectorAll('#lpRoot .lp-podside .lp-si')].find(b=>b.querySelector('.lp-sn').textContent.trim()==='悬疑怪谈').click()`);
+  await J(`[...document.querySelectorAll('#lpRoot .lp-podside [data-lp-g]')].find(b=>b.querySelector('.lp-sn').textContent.trim()==='悬疑怪谈').click()`);
   await waitFor(`document.querySelectorAll('#lpRoot .lp-rows .ls-row, #lpRoot .lp-grid .lp-sc').length>=8`, 8000);
   const items = await J(`[...document.querySelectorAll('#lpRoot .ls-row, #lpRoot .lp-sc')].map(r=>r.textContent.trim().replace(/\\s+/g,' ').slice(0,60))`);
   ok('a list of stories: a row for each show (the newest episode of it), as in the charts of podcasts', items.length === 8 && /Story episode 0 of mystery/.test(items[0]) && /Story show mys0/.test(items[0]), items.slice(0, 2));
   await J(`(document.querySelector('#lpRoot .ls-row .ls-main') || document.querySelector('#lpRoot .lp-sc .lp-cv')).click()`);
   ok('a click plays the episode (whole, from the own server of the show): the bar plays it as an episode, speed and all, and the list of the bar is the list on the screen', await waitFor(`pl.q.length>=8 && plAudio.currentTime>0.05 && !document.body.classList.contains('pl-music')`, 9000), [await J(`pl.q.length`), await J(`plAudio.currentTime`)]);
   await J(`plAudio.pause()`);
-  await J(`[...document.querySelectorAll('#lpRoot .lp-podside .lp-si')].find(b=>/小宇宙/.test(b.querySelector('.lp-sn').textContent)).click()`);
+  await J(`[...document.querySelectorAll('#lpRoot .lp-podside [data-lp-g]')].find(b=>/小宇宙/.test(b.querySelector('.lp-sn').textContent)).click()`);
   ok('a hot list of a platform opens too', await waitFor(`/Story episode 0 of hot-xiaoyuzhou/.test(document.querySelector('#lpRoot').textContent)`, 8000));
 
   // ------------------------------------------------ who does not get them
