@@ -57,13 +57,13 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   await J(`Z.lpLoad('fo-test')`); await waitFor(`Z.lpGroupItems('fo-test','').items.length===8`);
   const play = n => J(`Z.listenGo('fo:${n}', Z.lpGroupItems('fo-test','').items)`);
   await play(6);
-  ok('a song whose only sound is gone (404): the service is asked for new sounds once, and the song plays from what it found', await waitFor(`pl.q[pl.i]==='tmp:ls:fo:6' && plAudio.currentTime>0.05 && pl.cands[0] && pl.cands[0].p==='bodian'`, 12000) && (await log2()).includes('resolve:fo Only bad'), [await J(`pl.q[pl.i]`), await log2()]);
+  ok('a song whose only sound is gone (404): the service is asked for new sounds once, and the song plays from what it found', await waitFor(`pl.q[pl.i]==='tmp:ls:fo:6' && plAudio.currentTime>0.05 && pl.cands[0] && pl.cands[0].p==='bodian'`, 12000) && (await log2()).some(x => x.startsWith('resolve:fo Only bad')), [await J(`pl.q[pl.i]`), await log2()]);          // (the question is afresh now: the service would give back the same dead addresses that it kept)
   await J(`plAudio.pause()`);
   for (const [mode, name] of [['none', 'the service has nothing either'], ['down', 'the service is down']]) {
     await fresh('v2=1&extra=1&rs=' + mode);
     await J(`Z.lpLoad('fo-test')`); await waitFor(`Z.lpGroupItems('fo-test','').items.length===8`);
     await play(6);
-    ok(name + ': the song is given up (once asked for) and the next one, the last of the list, plays; nothing breaks, no endless wait', await waitFor(`pl.q[pl.i]==='tmp:ls:fo:7' && plAudio.currentTime>0.05`, 12000) && (await log2()).filter(x => x === 'resolve:fo Only bad').length === 1, [await J(`pl.q[pl.i]`), await log2()]);
+    ok(name + ': the song is given up (once asked for) and the next one, the last of the list, plays; nothing breaks, no endless wait', await waitFor(`pl.q[pl.i]==='tmp:ls:fo:7' && plAudio.currentTime>0.05`, 12000) && (await log2()).filter(x => x.startsWith('resolve:fo Only bad')).length === 1, [await J(`pl.q[pl.i]`), await log2()]);
     await J(`plAudio.pause()`);
   }
 

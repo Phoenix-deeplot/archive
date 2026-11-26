@@ -4174,6 +4174,8 @@ Object.assign(I18N.en,{sortBy:v=>`Sort: ${v}`, sortBooks:'Picks'});
     Object.assign(I18N.en,{plBuffering:'Buffering…', plQL:'Quality', plQD:'Per song: standard about 4 MB, high about 10 MB, lossless 30–50 MB; on mobile data with “spare data” on, always standard', plQ_low:'Standard 128k', plQ_high:'High 320k', plQ_lossless:'Lossless', plFinding:'Finding a sound…', lsWholeS:'Full', lsmBigS:'about 30 MB', plLyrT:'Lyrics', plLyrL:'Show lyrics', plLyrD:'For songs that have lyrics, a “Lyrics” tab next to the queue', plLyrFrom:v=>`Lyrics from ${v}`, lpSearch:'Search', lpSearchPh:'Search songs or artists', lpSearchHint:'Type a song or an artist, two letters at least; each result says whether it is a full song or a preview', lpSearching:'Searching…', lpSearchErr:'Search is not available right now', lpSearchNone:v=>`Nothing found for “${v}”`, lpSearchPartial:'Some sources did not answer in time; here is what came in', lpSearchHist:'Recent searches', lpSearchClear:'Clear', lsmWhole:'Find the full song', lsmSrc:'Change source', lsmFinding:'Looking for the full song…', lsmNoWhole:'No full song found', lsmWholeDone:'Switched to the full song', lsmSrcDone:v=>`Switched to ${v}`, lsmNoSrc:'This song has only one source for now', lsmFindMore:'Look for other sources', lsmBusy:'Looking for sources…', srcN_bodian:'Bodian', srcN_netease:'NetEase Cloud Music', srcN_audius:'Audius', srcN_jamendo:'Jamendo', srcN_apple:'Apple Music', srcN_deezer:'Deezer', lpAskT:'What do you like to hear?', lpAskD:'Pick a few and the picks get better. Kept on this device only.', lpAskGo:'Done', lpAskSkip:'Not now', askPop:'Pop', askRock:'Rock', askHiphop:'Hip-hop', askElec:'Electronic', askJazz:'Jazz', askClassic:'Classical', askFolk:'Folk', askCn:'Chinese', askJpKr:'Japan & Korea', askWest:'Western'});
     Object.assign(I18N.zh,{plDataL:'手机流量下小字提示', plDataD:'用手机流量放大文件（无损约 30–50 MB）时，播放条上写一句；这首歌有小文件的音源就先用它', plCellular:v=>`手机流量 · ${v}`});
     Object.assign(I18N.en,{plDataL:'Say so on mobile data', plDataD:'When a big file (lossless, 30–50 MB) plays on mobile data the bar says so in small letters; a small source of the song, if there is one, comes first', plCellular:v=>`Mobile data · ${v}`});
+    Object.assign(I18N.zh,{lsmDeadS:'放不出来', lsmPickFail:(a,b)=>`“${a}”放不出来，先用“${b}”`});
+    Object.assign(I18N.en,{lsmDeadS:'did not play', lsmPickFail:(a,b)=>`“${a}” did not play; “${b}” is used instead`});
     Object.assign(I18N.zh,{abTab:'有声书', abTitle:'有声书', abIntro:'有头有尾的书，一章一章往后听，记住听到哪里。这里只收公版和电台自己的节目。', abNone:'有声书暂时看不了', abChapters:n=>`${n} 章`, abHours:h=>`${h} 小时`, abMins:m=>`${m} 分钟`, abGoLast:n=>`接着听 · 第 ${n} 章`, abGoStart:'从头听', abAt:n=>`听到第 ${n} 章`, abResume:(b,n)=>`接着听《${b}》第 ${n} 章`, abHot:'热门', abErr:'这本书现在读不到', abStale:'这本书现在读不到最新的，先用上次读到的。', abRtP:'公版：文字已进入公共领域', abRtB:'电台自己的节目', abFrom:v=>`声音来自 ${v}`, abGlobal:'海外', abGlobalTip:'声音在国外的服务器上，在中国大陆可能很慢', abChFail:v=>`《${v}》这一章放不了`, abRetry:'重试'});
     Object.assign(I18N.en,{abTab:'Audiobooks', abTitle:'Audiobooks', abIntro:'Books with a beginning and an end, heard chapter after chapter, picking up where you left. Only public domain and a broadcaster\'s own programmes.', abNone:'Audiobooks are not available right now', abChapters:n=>`${n} chapters`, abHours:h=>`${h} h`, abMins:m=>`${m} min`, abGoLast:n=>`Carry on · chapter ${n}`, abGoStart:'From the start', abAt:n=>`at chapter ${n}`, abResume:(b,n)=>`Carry on with ${b}, chapter ${n}`, abHot:'Popular', abErr:'This book cannot be read right now', abStale:'The newest cannot be read right now; what was read last time is used.', abRtP:'Public domain: the text belongs to everybody', abRtB:'The broadcaster\'s own programme', abFrom:v=>`Sound from ${v}`, abGlobal:'Overseas', abGlobalTip:'The sound is on a server abroad and may be slow in mainland China', abChFail:v=>`“${v}” does not play`, abRetry:'Try again'});
     Object.assign(I18N.zh,{abRtSource:'公开节目源：音频由原站提供'});
@@ -8204,10 +8206,10 @@ function lpRedo(o){                                                             
   if(!((x && x.preview===true) || (it && it.preview===true))) return;
   const was=state.lp.rsDone.has(k) || !!(x && x.rsAsked===true) || !!(it && it.rsAsked===true);                // (asked before: the new question is afresh; a song that was never asked is asked as for the first time)
   state.lp.rsDone.delete(k); lpPre.done.delete(k);
-  [x,it].forEach(z=>{ if(z){ z.rsAsked=false; z.rsTried=false; z.rsRetry=false; z.rsRedo=was; } });
+  [x,it].forEach(z=>{ if(z){ z.rsAsked=false; z.rsTried=false; z.rsRetry=false; z.rsFell=false; z.rsRedo=was; } });
 }
 function lpRedoAll(){                                                                                   // "whole first" (or a source) was chosen: every song that came back without a whole one is looked for again, when it is its turn
-  const done=state.lp.rsDone, f=z=>{ if(z && !z.pod && z.preview===true){ z.rsRedo=z.rsAsked===true || done.has(String(z.id).replace(/^tmp:ls:/,'')); z.rsAsked=false; z.rsTried=false; z.rsRetry=false; } };
+  const done=state.lp.rsDone, f=z=>{ if(z && !z.pod && z.preview===true){ z.rsRedo=z.rsAsked===true || done.has(String(z.id).replace(/^tmp:ls:/,'')); z.rsAsked=false; z.rsTried=false; z.rsRetry=false; z.rsFell=false; } };
   lpSeen.forEach(f); state.tmp.forEach((z,k)=>{ if(String(k).startsWith('tmp:ls:')) f(z); });
   done.clear(); lpPre.done.clear();
 }
@@ -8226,8 +8228,8 @@ function plCands(it){                                                           
   if(!cs.length && httpUrl(a.url)) cs=[{p:'', k:it.preview?'preview':'full', audio:a.url, net:'any', big:false}];
   if(plSet.src==='free') cs=cs.filter(c=>!c.p || PL_FREE.has(c.p));
   const home=LS.get('lpRegion', state.lang==='zh'?'cn':'global')==='cn' ? 'cn' : 'global';
-  const rank=c=>[it.pref && c.p===it.pref ? 0 : 1, c.k==='preview' ? 1 : 0, plSet.src==='speed' ? +(c.big===true) : 0, +plSave3(c), c.net==='any' || c.net===home ? 0 : 1];          // (the source the reader chose for this song first; whole before preview in every setting (a VIP song has only a big whole file: "speed first" must not give it up for 30 seconds), then "speed first": the small ones before the big ones, on mobile data a small file before a big one, then a sound near the reader before one far away)
-  return cs.map((c,i)=>({c,i,r:rank(c)})).sort((x,y)=>{ for(let k=0;k<5;k++) if(x.r[k]!==y.r[k]) return x.r[k]-y.r[k]; return x.i-y.i; }).map(x=>x.c);
+  const rank=c=>[c.dead ? 1 : 0, it.pref && c.p===it.pref ? 0 : 1, c.k==='preview' ? 1 : 0, plSet.src==='speed' ? +(c.big===true) : 0, +plSave3(c), c.net==='any' || c.net===home ? 0 : 1];          // (a sound that did not play is the last one; the source the reader chose for this song first; whole before preview in every setting (a VIP song has only a big whole file: "speed first" must not give it up for 30 seconds), then "speed first": the small ones before the big ones, on mobile data a small file before a big one, then a sound near the reader before one far away)
+  return cs.map((c,i)=>({c,i,r:rank(c)})).sort((x,y)=>{ for(let k=0;k<6;k++) if(x.r[k]!==y.r[k]) return x.r[k]-y.r[k]; return x.i-y.i; }).map(x=>x.c);
 }
 const PL_MODE_ICON={                                                                                  // the play mode, one picture each: the list again, one song again, shuffled, in order and stop
   list:'<svg class="icon" viewBox="0 0 24 24"><path d="M4 11V9a3 3 0 0 1 3-3h11M15 3l3 3-3 3M20 13v2a3 3 0 0 1-3 3H6M9 21l-3-3 3-3"/></svg>',
@@ -8301,7 +8303,15 @@ function plTrouble(id, why){                                                    
      && (it0.cands||[]).some(c=>c.rs && c.k==='full' && !c.audio && (c.net==='any' || c.net===(lpRegionPref()==='cn' ? 'cn' : 'global')))){          // (a whole sound at hand is gone, only previews are left, and a source of the reader's side has promised another whole song with no address yet: it is asked for before a preview is taken)
     const at=plAudio.currentTime>3 ? plAudio.currentTime : pl.want, go=pl.go; pl.loaded=''; plAudio.pause(); plFinding(pl.q.indexOf(id), go, at, true); return;
   }
-  if(pl.ci<pl.cands.length-1){ if(plAudio.currentTime>3) pl.want=plAudio.currentTime; pl.ci++; plStart(pl.go); if(plDlg.open) plSheet(); return; }
+  if(pl.ci<pl.cands.length-1){
+    if(plAudio.currentTime>3) pl.want=plAudio.currentTime;
+    const next=pl.cands[pl.ci+1];
+    if(c0) c0.dead=true;                                                                              // (it does not play: the sounds of the song are put in order without it from now on, until the service gives it another address or the reader chooses it again)
+    if(it0 && plIsMusic(it0) && c0 && it0.pref && c0.p===it0.pref) toast(t('lsmPickFail',lpSrcName(c0.p),lpSrcName(next.p)));          // (the source the reader chose is not skipped in silence)
+    pl.ci++; plStart(pl.go); if(plDlg.open) plSheet();
+    if(c0 && c0.k==='full' && next.k==='preview') plAskWhole(id);                                    // (a whole song gave up and a preview takes its place: another whole song is looked for, afresh, in the background)
+    return;
+  }
   if(why==='stall'){ toast(t('plSlow')); return; }
   const rk=id+'#'+pl.ci;
   if(why==='error' && !plRetried.has(rk)){ plRetried.add(rk); const go=pl.go, at=plAudio.currentTime>3 ? plAudio.currentTime : pl.want; pl.want=at; setTimeout(()=>{ if(pl.loaded===id) plStart(go); },900); return; }          // (a dropped connection or a server that was busy is not a sound that is gone: one more try of the same sound)
@@ -8331,8 +8341,18 @@ function plRetryWhole(id){                                                      
   it.rsRetry=true; x.rsRetry=true;
   setTimeout(()=>{ plResolve(id,'fresh').then(()=>{
     const k=pl.q.indexOf(id), cur=plItem(id);
-    if(k>=0 && pl.i===k && cur && pl.loaded===id && plAudio.currentTime<25 && !pl.cands.some(c=>c.k==='full') && plCands(cur).some(c=>c.k==='full')) plSwitch(id);
+    if(k>=0 && pl.i===k && cur && pl.loaded===id && plAudio.currentTime<25 && !pl.cands.some(plLiveWhole) && plCands(cur).some(plLiveWhole)) plSwitch(id);
   }); },2500);
+}
+const plLiveWhole=c=>c.k==='full' && !c.dead;                                                           // (a whole sound that has not failed)
+function plAskWhole(id){                                                                              // a whole sound gave up and a preview took its place: the service is asked once more, afresh, without stopping the sound; a whole song that comes while the preview is at its beginning takes over
+  const it=plItem(id), x=lpSeen.get(String(id).slice(7)); if(!it || !x || !plIsMusic(it) || it.rsFell || !state.lp.v2 || plSet.src==='free') return;
+  if(Date.now()-(x.rsFreshAt||0)<8000) return;                                                         // (it was asked afresh a moment ago: the answer that came is the one that was needed)
+  it.rsFell=true;
+  plResolve(id,'fresh').then(()=>{
+    const k=pl.q.indexOf(id), cur=plItem(id);
+    if(k>=0 && pl.i===k && cur && pl.loaded===id && plAudio.currentTime<25 && !pl.cands.some(plLiveWhole) && plCands(cur).some(plLiveWhole)) plSwitch(id);
+  });
 }
 function plFinding(i, go, start, force){                                                                      // the song has no sound (yet): the service is asked for one, then the song is loaded
   const id=pl.q[i], it=plItem(id); if(!it) return;
@@ -8342,7 +8362,7 @@ function plFinding(i, go, start, force){                                        
   const fin=late=>{
     const k=pl.q.indexOf(id), cur=plItem(id); if(k<0 || pl.i!==k || !cur) return;                      // (another song was chosen meanwhile)
     if(!done){ done=true; if(pl.find===id) pl.find=''; if(!cur.need && plCands(cur).length) plLoad(k,go,start); else { plTick(); plFailed(id); } return; }
-    if(late && pl.loaded===id && plAudio.currentTime<25 && !pl.cands.some(c=>c.k==='full') && plCands(cur).some(c=>c.k==='full')) plSwitch(id);          // (the whole song was found after the preview began)
+    if(late && pl.loaded===id && plAudio.currentTime<25 && !pl.cands.some(plLiveWhole) && plCands(cur).some(plLiveWhole)) plSwitch(id);          // (the whole song was found after the preview began)
   };
   plResolve(id,force).then(()=>{ fin(done); plRetryWhole(id); });
   if(soft) setTimeout(()=>{ if(!done) fin(false); },PL_UP_MS);
@@ -8356,6 +8376,7 @@ function plFailed(id){
 }
 function plLenCheck(){                                                                                // the length of the sound is not the song's (a cut, a wrong song): the next sound, when there is one
   const it=plCur(), c=pl.cands[pl.ci]; if(!it || !c || c.k==='preview' || pl.ci>=pl.cands.length-1) return;
+  if(it.pref && c.p===it.pref) return;                                                                // (the reader chose this source: its length is not argued with)
   const want=plAudioOf(it).dur, d=plAudio.duration;
   if(want>45 && isFinite(d) && d>0 && Math.abs(d-want)>Math.max(8,want*.15)) plTrouble(pl.loaded,'len');          // (a length of 45 seconds or less is the length of a preview, not of the song (Apple Music says 30): it says nothing, or the whole song that was found would be given up for the preview it came from)
 }
@@ -11075,8 +11096,9 @@ function listenClean(x){                                                        
 async function lpResolve(x, force){                                                                   // -> {cands, ttl, lyrics} of a song (fresh sounds, and its words when a source has them), or null: the service says nothing (older service, no answer)
   const api=listenApi(), L=state.lp; if(!api || !L.v2 || !x) return null;
   const hit=L.rs.get(x.id); if(hit && !force && Date.now()<hit.exp) return hit.r;
+  if(force) x.rsFreshAt=Date.now();                                                                  // (when it was last asked afresh)
   try{
-    const u=api+'?resolve=1&id='+encodeURIComponent(x.id)+'&t='+encodeURIComponent(x.title)+'&a='+encodeURIComponent(x.artist||'')+'&d='+(x.dur||0)+'&lang='+state.lang+'&region='+lpRegionPref()+'&q='+plQuality()+(force==='fresh' ? '&fresh=1' : '');
+    const u=api+'?resolve=1&id='+encodeURIComponent(x.id)+'&t='+encodeURIComponent(x.title)+'&a='+encodeURIComponent(x.artist||'')+'&d='+(x.dur||0)+'&lang='+state.lang+'&region='+lpRegionPref()+'&q='+plQuality()+(force ? '&fresh=1&nc='+Date.now() : '');          // (afresh: the service skips what it kept, and `nc` makes the address new, so that the CDN in between does not give back the answer it kept for ten minutes)
     const r=await fetch(u,{credentials:'omit'}), d=await r.json().catch(()=>null);
     if(!d || d.ok!==true || !Array.isArray(d.cands)) return null;
     const out={cands:d.cands.slice(0,8).map(lpCleanCand).filter(c=>c && c.audio), ttl:Math.max(1,Math.min(3600,+d.ttl||600)), lyrics:lpCleanLyrics(d.lyrics)};
@@ -11085,6 +11107,9 @@ async function lpResolve(x, force){                                             
   }catch(e){ return null; }
 }
 function lpApplyResolve(x, it, r){                                                                    // what resolve found goes into the song (and into the bar's copy of it): its new sounds first, the old ones of other sources after them
+  if(!it) it=state.tmp.get('tmp:ls:'+x.id) || null;
+  const failed=new Set((x.cands||[]).concat(it && it.cands || []).filter(c=>c && c.dead && c.audio).map(c=>c.p+'|'+c.audio));
+  r.cands.forEach(n=>{ if(failed.has(n.p+'|'+n.audio)) n.dead=true; });                            // (the same address that did not play is not tried again as if it were new)
   const keep=(x.cands||[]).filter(c=>c.audio && !r.cands.some(n=>n.p===c.p));
   x.cands=r.cands.concat(keep).slice(0,8);
   const whole=x.cands.find(c=>c.audio && c.k==='full'), any=whole || x.cands.find(c=>c.audio);
@@ -11092,6 +11117,19 @@ function lpApplyResolve(x, it, r){                                              
   if(r.lyrics) x.lyrics=r.lyrics; else if(x.lyrics===undefined) x.lyrics=null;                      // (null: looked for and there are none)
   if(!it) it=state.tmp.get('tmp:ls:'+x.id) || null;                                                 // (a question asked beforehand, at a hover or at a look, has no copy in its hands: the bar's copy of the song, when there is one, gets the answer too, or the song is played from what it knew before)
   if(it){ it.cands=x.cands; it.audio={...it.audio, url:x.audio}; it.need=x.need; it.preview=x.preview; it.rsExp=x.rsExp||0; it.lyrics=x.lyrics; }
+}
+function lpSyncCands(x, it){                                                                          // a song is two objects, the row and its copy in the bar: what one learned (a source that was found, a sound that did not play, the source the reader chose) the other gets too
+  if(!x || !it || x.cands===it.cands) return;
+  const by=new Map(); (it.cands||[]).forEach(c=>{ if(c) by.set(c.p,c); });
+  (x.cands||[]).forEach(c=>{ if(!c) return; const o=by.get(c.p); if(!o || (o.dead && c.audio && c.audio!==o.audio)) by.set(c.p,c); });          // (the bar's copy was through the questions to the service; a row has the newer one only when the bar's sound for that source is a dead one)
+  const all=[...by.values()].slice(0,8); if(!all.some(c=>c.audio)) return;
+  const dead=new Set((it.cands||[]).concat(x.cands||[]).filter(c=>c && c.dead && c.audio).map(c=>c.p+'|'+c.audio));
+  all.forEach(c=>{ if(dead.has(c.p+'|'+c.audio)) c.dead=true; });
+  x.cands=all; it.cands=all;
+  const whole=all.find(c=>c.audio && c.k==='full'), any=whole || all.find(c=>c.audio);
+  x.audio=any ? any.audio : ''; x.preview=!whole; x.need=!x.audio;
+  it.audio={...it.audio, url:x.audio}; it.need=x.need; it.preview=x.preview;
+  const pref=it.pref || x.pref; if(pref){ x.pref=pref; it.pref=pref; }
 }
 function lpCleanGroup(g){
   const s=v=>typeof v==='string' ? v : '';
@@ -12217,6 +12255,7 @@ function lpGoMy(id){ const L=state.lp; if(!L.open && L.tab==='rec') L.homeY=wind
 function listenMark(){ const cur=pl.i>=0 ? pl.q[pl.i] : '', on=plPlaying(); document.querySelectorAll('[data-ls-row]').forEach(r=>r.classList.toggle('is-playing', on && cur==='tmp:ls:'+r.dataset.lsRow)); abMark(); }
 function listenTmp(x){                                                                              // a song as the player takes it (an item that is only being played, kept nowhere)
   const id='tmp:ls:'+x.id; lpSeen.set(x.id,x);
+  if(state.tmp.get(id) && !x.pod && x.mode==='stream') lpSyncCands(x,state.tmp.get(id));                // (played again from a row that learned something since: the copy in the bar learns it too)
   if(!state.tmp.get(id)) state.tmp.set(id,{id, source:'tmp', type:'link', url:x.id.startsWith('pod:') ? x.url : '', title:x.title, summary:x.lic ? [x.artist, x.lic, x.lic.includes(x.from) ? '' : x.from].filter(Boolean).join(' · ') : '', image:x.cover||'',
     audio:{url:x.audio||'', type:'audio/mpeg', dur:x.dur||0}, cands:x.cands||[], need:!x.audio, rsExp:x.rsExp||0, lyrics:x.lyrics, pod:!!x.pod, preview:!!x.preview, keywords:[], lang:'', date:x.date||'', category:'notes', from:x.artist||x.from});
   return id;
@@ -12253,10 +12292,11 @@ function lsMenuOpen(id, view){
   const act=(k,ic,label)=>`<button class="lsm-act" type="button" data-lsm="${k}">${ic}<span>${esc(label)}</span></button>`, liked=lpIsLiked(id);
   const v2=state.lp.v2 && !x.pod;
   if(view==='src'){
+    { const bar=state.tmp.get('tmp:ls:'+id); if(bar) lpSyncCands(x,bar); }                          // (the bar's copy of the song knows which sounds did not play: the list says so)
     const cs=(x.cands||[]).filter(c=>c.audio), tid='tmp:ls:'+id, playing=pl.q[pl.i]===tid && pl.cands[pl.ci] ? pl.cands[pl.ci].p : '', first=(state.tmp.get(tid)||{}).pref || (plCands(state.tmp.get(tid)||{type:'link',audio:{url:x.audio},cands:cs})[0]||{}).p, cur=playing || first;
     const mb=c=>c.size>0 ? ' · '+Math.max(1,Math.round(c.size/1048576))+' MB' : c.big ? ' · '+t('lsmBigS') : '';
     $('#lsmBody').innerHTML=`<button class="lsm-act" type="button" data-lsm="back">${LP_BACK}<span>${esc(t('lpBack'))}</span></button>`
-      + (cs.length ? cs.map(c=>`<button class="lsm-act" type="button" data-lsm-src="${esc(c.p)}" aria-pressed="${c.p===cur}"><span>${esc(lpSrcName(c.p))}</span><span class="r">${esc((c.k==='preview' ? t('lsPreviewS') : t('lsWholeS'))+mb(c))}${c.p===cur ? ' ✓' : ''}</span></button>`).join('') : `<p class="lsm-note">${esc(t('lsmNoSrc'))}</p>`)
+      + (cs.length ? cs.map(c=>`<button class="lsm-act" type="button" data-lsm-src="${esc(c.p)}" aria-pressed="${c.p===cur}"><span>${esc(lpSrcName(c.p))}</span><span class="r">${esc((c.k==='preview' ? t('lsPreviewS') : t('lsWholeS'))+mb(c)+(c.dead ? ' · '+t('lsmDeadS') : ''))}${c.p===cur ? ' ✓' : ''}</span></button>`).join('') : `<p class="lsm-note">${esc(t('lsmNoSrc'))}</p>`)
       + `<button class="lsm-act" type="button" data-lsm="find">${LSM_ICON.src}<span>${esc(t(lsMenu.dataset.busy==='1' ? 'lsmBusy' : 'lsmFindMore'))}</span></button>`;
   } else if(view==='add'){
     const ls=lpLists();
@@ -12286,7 +12326,8 @@ function lpMoreSources(x, again){                                               
   lpResolve(x, !!again).then(r=>{ if(r) lpApplyResolve(x, state.tmp.get('tmp:ls:'+id), r); menu.dataset.busy=''; if(menu.open && menu.dataset.view==='src' && menu.dataset.id===id) lsMenuOpen(id,'src'); });
 }
 function lpPickSource(x, p){                                                                           // the source the reader chose for a song comes first (for this visit); a song that plays is played again from the same place
-  const tid='tmp:ls:'+x.id, it=state.tmp.get(tid); x.pref=p; if(it) it.pref=p;
+  const tid='tmp:ls:'+x.id, it=state.tmp.get(tid); x.pref=p; if(it){ it.pref=p; lpSyncCands(x,it); }          // (the list of sources is the row's: the bar's copy gets the sources that the row has before it is told which one to use)
+  (x.cands||[]).concat(it && it.cands || []).forEach(c=>{ if(c && c.p===p) delete c.dead; });           // (chosen by the reader: it is tried again, whatever happened to it before)
   toast(t('lsmSrcDone',lpSrcName(p))); if(it && pl.q[pl.i]===tid) plSwitch(tid);
 }
 function lpPlayNext(x){                                                                              // "play next": right after the song that plays (or, with nothing in the bar, play it)

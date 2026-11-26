@@ -60,6 +60,10 @@
 ### claude
 
 - 11-25：线上复现，查明原因，写规划。
+- 11-25：A–D 做完（`index.html`）：`fresh` 带 `nc` 绕过 CDN；放不出来的来源标 `dead` 排最后；退到试听时后台再问一次整首，找到就换上；`lpPickSource` / `listenTmp` / 来源菜单先把行和播放条的来源同步（`lpSyncCands`）；点选的来源不再被长度检查拒绝，放不出来时提示“X 放不出来，先用 Y”，来源列表标“放不出来”。
+- 11-25：测试：新增 `s_music_pick.js`（4 组 16 项）+ 假服务新增 `rs=cdn`、`sbod=1`、几首 Pick 歌；在旧页面上跑它 5 项失败，新页面 16 项通过。改了 `s_music_data`、`s_music_search` 里三处只认“不带 fresh”的断言（现在“所有声音都放不出来”的再问也是 fresh）。相关音乐测试 `s_music_whole / search / data / failover / core / modes / player2 / lyrics / artist / quality / reco / home` 通过。
+- 11-25：与本次无关、master 上就已经失败的（music-simplify 之后没跟着改的测试）：`s_player`（单集卡的标记）1 项、`s_music_list` 3 项、`s_listen` 1 项；整站改版（`2026-11-25-two-level-pages.md`）动导航时一起改。
+- 未做、记给服务端的事（用户说等后期）：`resolve` 缓存取出的答案里 `ttl` 要减去已过去的时间；有 Audius 整首的答案不能因此把“波点这次没答上”按整首缓存 20 分钟；艺人名“周杰伦 / 周杰倫”要对上同一首歌。
 
 ## 4. 合并记录
 
