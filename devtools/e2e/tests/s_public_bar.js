@@ -30,7 +30,7 @@ const get = p => fetch(SVC + p).then(r => r.json());
     const main = document.querySelector('.main');
     const kids = [...main.children].filter(vis).filter(e => !e.matches('header.top'));
     const first = kids.find(e => e.getBoundingClientRect().height > 8);
-    const row = [document.querySelector('#dirBar'), document.querySelector('#lpRoot .lp-bar'), document.querySelector('.hot-views')].find(vis) || null;          // (the hot page’s own two-way switch is Codex’s: it never needs to slide)
+    const row = [document.querySelector('#dirBar'), document.querySelector('#watchSeg'), document.querySelector('#lpRoot .lp-bar'), document.querySelector('.hot-views')].find(vis) || null;          // (看什么: the row under the heading, 全部 | the platforms | 图集 and the time)          // (the hot page’s own two-way switch is Codex’s: it never needs to slide)
     const slideEls = row ? [row, ...row.querySelectorAll('*')].filter(e => { const o = getComputedStyle(e).overflowX; return o === 'auto' || o === 'scroll'; }) : [];
     const icon = [...main.querySelectorAll('button')].filter(vis).filter(b => !b.textContent.trim() && b.querySelector('svg, i'));
     const noTip = icon.filter(b => !(b.title || b.getAttribute('aria-label'))).map(b => b.className + '|' + b.id);
