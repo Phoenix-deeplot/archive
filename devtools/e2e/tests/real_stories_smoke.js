@@ -26,8 +26,8 @@ const BASE = 'http://127.0.0.1:8820/', SVC = 'http://127.0.0.1:8840', DIRF = P.D
   await J(`document.querySelector('#cats [data-dlisten]').click()`);
   await waitFor(`document.querySelector('#lpRoot .lp-tabs')`, 20000);
   await J(`document.querySelector('#lpRoot [data-lp-mode="podcast"]').click()`); await sleep(1500);
-  console.log('podcast strip:', JSON.stringify(await J(`[...document.querySelectorAll('#lpRoot .lp-strip .lp-ch')].map(b=>b.textContent).slice(0,12)`)));
-  await J(`[...document.querySelectorAll('#lpRoot .lp-strip .lp-ch')].find(b=>b.textContent==='悬疑怪谈').click()`);
+  console.log('podcast strip:', JSON.stringify(await J(`[...document.querySelectorAll('#lpRoot .lp-podside .lp-si')].map(b=>b.querySelector('.lp-sn').textContent.trim()).slice(0,12)`)));
+  await J(`[...document.querySelectorAll('#lpRoot .lp-podside .lp-si')].find(b=>b.querySelector('.lp-sn').textContent.trim()==='悬疑怪谈').click()`);
   console.log('mystery rows:', await waitFor(`document.querySelectorAll('#lpRoot .ls-row, #lpRoot .lp-sc').length>=4 && document.querySelectorAll('#lpRoot .ls-row, #lpRoot .lp-sc').length`, 40000), JSON.stringify(await J(`[...document.querySelectorAll('#lpRoot .ls-row, #lpRoot .lp-sc')].slice(0,5).map(r=>r.textContent.trim().replace(/\\s+/g,' ').slice(0,60))`)));
   await J(`(document.querySelector('#lpRoot .ls-row .ls-main') || document.querySelector('#lpRoot .lp-sc .lp-cv')).click()`);
   console.log('a story plays:', await waitFor(`pl.loaded && plAudio.currentTime>0.3`, 40000), await J(`plAudio.currentSrc.slice(0,60)`), await J(`plAudio.duration`));

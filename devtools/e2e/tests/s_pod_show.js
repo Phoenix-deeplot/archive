@@ -27,7 +27,7 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
     await waitFor(`document.querySelector('#lpRoot .lp-tabs')`, 9000); await sleep(300);
   };
   const tabs = () => J(`[...document.querySelectorAll('#lpRoot .lp-bar .lp-tab')].map(b=>b.textContent+(b.getAttribute('aria-selected')==='true'?'*':'')).join('|')`);
-  const toPodcasts = async () => { await J(`document.querySelector('#lpRoot .lp-tab[data-lp-mode="podcast"]').click()`); await waitFor(`document.querySelector('#lpRoot .lp-strip')`, 6000); await sleep(300); };
+  const toPodcasts = async () => { await J(`document.querySelector('#lpRoot .lp-tab[data-lp-mode="podcast"]').click()`); await waitFor(`document.querySelector('#lpRoot .lp-podside')`, 6000); await sleep(300); };
   const type = async (text, enter) => { await J(`(()=>{ const i=document.querySelector('#q'); i.focus(); i.value=${JSON.stringify(text)}; i.dispatchEvent(new Event('input',{bubbles:true})); ${enter ? "i.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true,cancelable:true}));" : ''} })()`); };
   const eps = () => J(`[...document.querySelectorAll('#lpRoot .lp-show .ls-row .ls-t')].map(b=>b.textContent)`);
   await c.desktop(1280, 900, 1);
@@ -38,13 +38,15 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   await J(`document.querySelector('#lpRoot .lp-tab[data-lp-tab="chart"]').click()`); await sleep(500);
   ok('榜单 is on, still the same three tabs', (await tabs()) === '推荐|榜单*|播客', await tabs());
   await toPodcasts();
-  ok('播客 is on: the same row of tabs (the podcast lists under it); NO sort and NO cards / rows button; the focus button is the one of the music side, at the right end of the row; the lists have no "专注" of their own', (await tabs()) === '推荐|榜单|播客*' && await J(`!!document.querySelector('#lpRoot .lp-strip') && !document.querySelector('#lpRoot .lp-sort, #lpRoot .lp-view, #lpRoot .lp-ctl, #lpRoot [data-lp-focus]') && !!document.querySelector('#lpRoot .lp-bar .lp-aud[data-lp-focus-open]') && !document.querySelector('#lpRoot .lp-grid, #lpRoot .lp-sc')`), await tabs());
+  ok('播客 is on: the same row of tabs (the podcast lists under it); NO sort and NO cards / rows button; the focus button is the one of the music side, at the right end of the row; the lists have no "专注" of their own', (await tabs()) === '推荐|榜单|播客*' && await J(`!!document.querySelector('#lpRoot .lp-podside') && !document.querySelector('#lpRoot .lp-sort, #lpRoot .lp-view, #lpRoot .lp-ctl, #lpRoot [data-lp-focus]') && !!document.querySelector('#lpRoot .lp-bar .lp-aud[data-lp-focus-open]') && !document.querySelector('#lpRoot .lp-grid, #lpRoot .lp-sc')`), await tabs());
+  ok('the lists are a column at the left (a strip on a phone) in groups, the episodes of the list that is on at the right: the same two panes as the music side; no chips of lists any more', await J(`(()=>{ const d=document.querySelector('#lpRoot .lp-dt'), s=d && d.querySelector('.lp-podside'), m=d && d.querySelector('.lp-dt-main'); if(!s || !m) return false; const rs=s.getBoundingClientRect(), rm=m.getBoundingClientRect(); return rs.right<=rm.left+1 && getComputedStyle(s).flexDirection==='column' && s.querySelectorAll('.lp-sg').length>=3 && s.querySelectorAll('.lp-si').length>=5 && !!s.querySelector('.lp-si[aria-current="true"]') && !document.querySelector('#lpRoot .lp-strip, #lpRoot .lp-ch') && !!m.querySelector('.ls-row'); })()`));
+  ok('a row of an episode has "⋯" and no link to the page of Apple', await J(`(()=>{ const r=document.querySelectorAll('#lpRoot .lp-dt-main .ls-row'); return r.length>0 && [...r].every(x=>!!x.querySelector('.ls-more') && !x.querySelector('.ls-src')); })()`));
   await J(`document.querySelector('#lpRoot .lp-bar .lp-aud').click()`); await sleep(900);
   ok('the focus button opens the focus mode (with the episodes of the list)', await J(`!!document.querySelector('dialog[open]')`));
   await J(`document.querySelector('dialog[open]') && document.querySelector('dialog[open]').close()`); await sleep(300);
   await fresh(); await toPodcasts();          // (the focus mode took the list into the bar: the rest of the test starts from a clean page)
   await J(`document.querySelector('#lpRoot .lp-tab[data-lp-tab="rec"]').click()`); await sleep(500);
-  ok('a tap on 推荐 goes back to the music side', (await tabs()) === '推荐*|榜单|播客' && await J(`!document.querySelector('#lpRoot .lp-strip')`), await tabs());
+  ok('a tap on 推荐 goes back to the music side', (await tabs()) === '推荐*|榜单|播客' && await J(`!document.querySelector('#lpRoot .lp-podside')`), await tabs());
 
   // ------------------------------------------------ a show found by search: its page
   await toPodcasts();
@@ -74,7 +76,7 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   await J(`plAudio.pause()`);
   await J(`document.querySelector('#lpRoot [data-ps-back]').click()`); await sleep(300);
   await J(`document.querySelector('#lpRoot [data-lp-sback]').click()`); await sleep(600);
-  ok('on the podcast tab, above the lists, "继续收听" has that episode (the show, the day); the lists are still under it', await J(`(()=>{ const r=document.querySelectorAll('#lpRoot .lp-resume .ls-row'); return r.length===1 && /Long ep 22/.test(r[0].textContent) && /Long Podcast/.test(r[0].textContent) && !!document.querySelector('#lpRoot .lp-strip'); })()`), await J(`(document.querySelector('#lpRoot .lp-resume')||{textContent:''}).textContent`));
+  ok('on the podcast tab, above the lists, "继续收听" has that episode (the show, the day); the lists are still under it', await J(`(()=>{ const r=document.querySelectorAll('#lpRoot .lp-resume .ls-row'); return r.length===1 && /Long ep 22/.test(r[0].textContent) && /Long Podcast/.test(r[0].textContent) && !!document.querySelector('#lpRoot .lp-podside'); })()`), await J(`(document.querySelector('#lpRoot .lp-resume')||{textContent:''}).textContent`));
   await J(`document.querySelector('#lpRoot .lp-resume .ls-main').click()`);
   ok('a tap on it plays that episode (the other rows of the page are not queued behind it)', await waitFor(`plAudio.currentTime>0.05 && /Long ep 22/.test((state.tmp.get(pl.q[pl.i])||{}).title||'') && pl.q.length>=pl.i+1 && !pl.q.slice(pl.i+1).some(id=>/Story|Episode/.test((state.tmp.get(id)||{}).title||''))`, 9000), [await J(`pl.q.length`), await J(`pl.i`)]);
   await J(`plAudio.pause()`);
@@ -90,7 +92,7 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   // ------------------------------------------------ a show found by its name, from a row of a list
   await fresh();
   await toPodcasts();
-  await J(`[...document.querySelectorAll('#lpRoot .lp-strip .lp-ch')].find(b=>b.textContent==='悬疑怪谈').click()`);
+  await J(`[...document.querySelectorAll('#lpRoot .lp-podside .lp-si')].find(b=>b.querySelector('.lp-sn').textContent.trim()==='悬疑怪谈').click()`);
   await waitFor(`document.querySelectorAll('#lpRoot .ls-row').length>=8`, 8000);
   ok('on a row of an episode the name of the show is a link, and the day of the episode is after it', await J(`(()=>{ const r=document.querySelector('#lpRoot .ls-row'); return !!r.querySelector('.ls-w[data-pod-show]') && /^· \\d\\d-\\d\\d/.test(r.querySelector('.ls-x').textContent.trim()); })()`), await J(`document.querySelector('#lpRoot .ls-row .ls-m').outerHTML`));
   await J(`document.querySelectorAll('#lpRoot .ls-row .ls-w[data-pod-show]')[0].click()`);          // (the fake search finds "Story show ...1" and "...3", not "...0": the first row is not found, the second is)
@@ -102,18 +104,30 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
 
   // ------------------------------------------------ a show of Xiaoyuzhou's kind (its feed gives a 403 page): Apple's directory has the episodes; the whole list, so "from the start" is there
   await fresh(); await toPodcasts();
-  await J(`[...document.querySelectorAll('#lpRoot .lp-strip .lp-ch')].find(b=>b.textContent==='悬疑怪谈').click()`);
+  await J(`[...document.querySelectorAll('#lpRoot .lp-podside .lp-si')].find(b=>b.querySelector('.lp-sn').textContent.trim()==='悬疑怪谈').click()`);
   await waitFor(`document.querySelectorAll('#lpRoot .ls-row').length>=8`, 8000);
   await J(`document.querySelectorAll('#lpRoot .ls-row .ls-w[data-pod-show]')[3].click()`);
   ok('a row whose show has Apple\'s number: the show is asked of Apple\'s directory; its feed is the blocked kind, so the episodes come from Apple\'s directory: ten, the newest first; the head says how many (12)', await waitFor(`document.querySelectorAll('#lpRoot .lp-show .ls-row').length===10`, 12000) && (await eps())[0] === 'Story ep 12' && /12/.test(await J(`document.querySelector('#lpRoot .lp-show-h .ps-m').textContent`)), [await eps(), await J(`document.querySelector('#lpRoot .lp-show-h .ps-m').textContent`)]);
   ok('the buttons: "听最新 · 第 12 期" (main), "从头听 · 第 1 期", "订阅" (it can be followed: the RSSHub of the service makes a feed of a show of Xiaoyuzhou)', await J(`[...document.querySelectorAll('#lpRoot .lp-show-acts .btn')].map(b=>b.textContent.trim()+(b.disabled?'(off)':'')).join('|')`) === '听最新 · 第 12 期|从头听 · 第 1 期|订阅', await J(`[...document.querySelectorAll('#lpRoot .lp-show-acts .btn')].map(b=>b.textContent.trim()+(b.disabled?'(off)':'')).join('|')`));
-  ok('the link of an episode says where it goes: Apple\'s page', await J(`document.querySelector('#lpRoot .lp-show .ls-row .ls-src').title`) === '去 Apple Podcasts 的页面', await J(`document.querySelector('#lpRoot .lp-show .ls-row .ls-src').title`));
+  ok('a row of an episode of the show has "⋯" and no link to another site (it is heard here)', await J(`(()=>{ const r=document.querySelectorAll('#lpRoot .lp-show .ls-row'); return r.length>0 && [...r].every(x=>!!x.querySelector('.ls-more') && !x.querySelector('.ls-src')); })()`));
   await J(`document.querySelector('#lpRoot [data-ps-sub2]').click()`); await sleep(500);
   ok('"订阅" follows it through the RSSHub address (a subscription whose address is .../rsshub/xiaoyuzhou/podcast/<the number in the address of its sound>)', await J(`/已订阅/.test(document.querySelector('#toast').textContent) && JSON.stringify(LS.get('cols', [])).includes('/rsshub/xiaoyuzhou/podcast/625635587bfca4e73e990703')`), [await J(`document.querySelector('#toast').textContent`), await J(`JSON.stringify(LS.get('cols', [])).slice(0, 300)`)]);
   await J(`document.querySelector('#lpRoot [data-ps-first]').click()`);
   ok('"从头听" plays the FIRST episode (12) and the newer ones follow it in order', await waitFor(`plAudio.currentTime>0.05 && /Story ep 1$/.test((state.tmp.get(pl.q[pl.i])||{}).title||'') && /Story ep 2$/.test((state.tmp.get(pl.q[pl.i+1])||{}).title||'')`, 9000), await J(`pl.q.slice(Math.max(0,pl.i-1), pl.i+3).map(id=>(state.tmp.get(id)||{}).title)`));
   await J(`plAudio.pause()`);
   ok('after that the main button is "继续：Story ep 1" (the first one is begun), and "从头听" stays beside it', await waitFor(`/继续：Story ep 1/.test((document.querySelector('#lpRoot [data-ps-cont]')||{textContent:''}).textContent) && !!document.querySelector('#lpRoot [data-ps-first]')`, 4000));
+  await J(`document.querySelector('#lpRoot [data-ps-back]').click()`); await sleep(400);
+  await J(`document.querySelectorAll('#lpRoot .lp-dt-main .ls-row .ls-more')[3].click()`);
+  ok('the ⋯ of an episode: the whole show, from the start, follow, play next (no ♥, no play lists)', await waitFor(`document.querySelector('#lsMenu').open`, 4000) && await J(`[...document.querySelectorAll('#lsmBody .lsm-act')].map(b=>b.dataset.lsm).join()`) === 'show,first,subs,next', await J(`[...document.querySelectorAll('#lsmBody .lsm-act')].map(b=>b.dataset.lsm).join()`));
+  await J(`document.querySelector('#lsmBody [data-lsm="first"]').click()`);
+  ok('"从头听这档节目" in the menu opens the show and plays its FIRST episode (12), from a list, in one go', await waitFor(`!!document.querySelector('#lpRoot .lp-show') && plAudio.currentTime>0.05 && /Story ep 1$/.test((state.tmp.get(pl.q[pl.i])||{}).title||'')`, 14000), await J(`pl.i>=0 ? (state.tmp.get(pl.q[pl.i])||{}).title : ''`));
+  await J(`plAudio.pause()`);
+  await waitFor(`document.querySelectorAll('#lpRoot .lp-show .ls-row').length===10`, 12000);
+  await J(`document.querySelectorAll('#lpRoot .lp-show .ls-row .ls-more')[2].click()`);
+  ok('on the page of a show the ⋯ of an episode has no "whole show" (it is there already): from the start, follow, play next', await waitFor(`document.querySelector('#lsMenu').open`, 4000) && await J(`[...document.querySelectorAll('#lsmBody .lsm-act')].map(b=>b.dataset.lsm).join()`) === 'first,subs,next');
+  await J(`document.querySelector('#lsMenu').close()`);
+  await J(`document.querySelector('#lpRoot [data-ps-back]').click()`); await sleep(400);
+
 
   // ------------------------------------------------ a show of 300 episodes whose feed is gone: Apple gives the newest 200: no "from the start", and the page says so
   await fresh(); await toPodcasts(); await type('huge', true);
@@ -133,9 +147,16 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   ok('it reads the older episodes (fifty at a time) and then plays the first one: "VLong ep 1", with "VLong ep 2" after it', await waitFor(`plAudio.currentTime>0.05 && /VLong ep 1$/.test((state.tmp.get(pl.q[pl.i])||{}).title||'') && /VLong ep 2$/.test((state.tmp.get(pl.q[pl.i+1])||{}).title||'')`, 14000), await J(`pl.q.slice(Math.max(0,pl.i-1), pl.i+3).map(id=>(state.tmp.get(id)||{}).title)`));
   await J(`plAudio.pause()`);
 
+  // ------------------------------------------------ a wide screen: two columns of episodes (the pane at the right of the column of lists is wide enough)
+  await c.desktop(1920, 1000, 1); await fresh(); await toPodcasts();
+  ok('a wide screen: the episodes are two columns, nothing blank at the right; a screen of 1280 has one column (the column of lists takes its place)', await J(`getComputedStyle(document.querySelector('#lpRoot .lp-dt-main .lp-podrows')).gridTemplateColumns.trim().split(/\\s+/).length`) === 2);
+  await c.desktop(1280, 900, 1); await fresh(); await toPodcasts();
+  ok('...at 1280 one column', await J(`getComputedStyle(document.querySelector('#lpRoot .lp-dt-main .lp-podrows')).gridTemplateColumns.trim().split(/\\s+/).length`) === 1);
+
   // ------------------------------------------------ a phone
   await c.mobile(390, 780, 3); await sleep(400);
   await fresh(); await toPodcasts();
+  ok('on a phone the lists are a strip that slides (one row of round pictures and names), under the tabs', await J(`(()=>{ const s=document.querySelector('#lpRoot .lp-podside'); return getComputedStyle(s).flexDirection==='row' && getComputedStyle(s).overflowX==='auto' && s.scrollWidth>s.clientWidth; })()`));
   const ph = await J(`(()=>{ const bar=document.querySelector('#lpRoot .lp-bar'), tabs=[...bar.querySelectorAll('.lp-tab')].map(b=>b.getBoundingClientRect()), aud=bar.querySelector('.lp-aud').getBoundingClientRect(); const x=(a,b)=>a.right>b.left+1 && b.right>a.left+1 && a.bottom>b.top+1 && b.bottom>a.top+1; return {n:tabs.length, oneRow:new Set(tabs.map(r=>Math.round(r.top))).size===1, aud:Math.abs(aud.top-tabs[0].top)<24, apart:!tabs.some(r=>x(r,aud)), over:document.documentElement.scrollWidth>innerWidth, h:Math.round(Math.min(...tabs.map(r=>r.height)))}; })()`);
   ok('on a phone: the three tabs and the focus button are one row, nothing on top of anything; nothing sideways on the page; the tabs are at least 36 px high', ph.n === 3 && ph.oneRow && ph.aud && ph.apart && !ph.over && ph.h >= 36, ph);
   await c.desktop(1280, 900, 1);
