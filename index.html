@@ -2010,6 +2010,7 @@ body.reader-focus .rbook{display:none}
 .bk-a{position:relative;z-index:1;font-size:max(9px,11cqw);line-height:1.3;opacity:.85;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .xcard.bkcard .sum{-webkit-line-clamp:3}
 .xcard.bkcard .xmeta .au{display:none}
+.xmeta .tag.byreader{padding:0 8px;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-weight:600}
 .bk-by{margin:-3px 0 6px;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bk-go{flex:none;display:inline-flex;align-items:center;min-height:32px;margin-right:6px;padding:0 12px;border:1px solid var(--accent);border-radius:999px;background:transparent;color:var(--accent);font:600 13px/1 var(--sans);cursor:pointer}
 .bk-go:hover,.bk-go:focus-visible{background:var(--accent);color:var(--surface,#fff);outline:none}
@@ -2087,6 +2088,7 @@ body.dir-books #viewBtn,body.dir-bknone .ctl-box{display:none}
 .bkp-tabs{padding-top:12px}
 .bkp-head>.bkp-lists+.bkp-tabs{padding-top:8px}
 .bkp-au{margin:10px 0 0}
+.chk-sec{margin:12px 0 0;font-size:14px;line-height:1.5}.chk-sec .bad{color:#c0392b}
 .bkp-back{border:0;background:none;padding:6px 0;font:inherit;font-size:14px;font-weight:600;color:var(--accent);cursor:pointer;min-height:36px}
 .bkp-back:hover,.bkp-back:focus-visible{text-decoration:underline;text-underline-offset:3px;outline:none}
 @media (max-width:900px){.bkp-source-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -6443,7 +6445,8 @@ async function bookPrefetch(it){                                                
   const nx=bookItem(d,n); if(bookPre.has(nx.id) || hasText(nx)) return; bookPre.add(nx.id);
   try{ const r=await bookFetch(nx); await storeText(nx,r); }catch(e){ /* it is read when it is opened */ }
 }
-const isPickedBook = it => !!it && it.type==='book' && !!it.license;                                // a book of the picked list (it has a licence): the card of such a book is its own
+const isPickedBook = it => !!it && it.type==='book' && !!it.license;
+const isReaderBook = it => !!it && it.type==='book' && !it.license && ['post','link'].includes((state.shelfMap.get(it.shelf)||{}).kind);          // (a book that a reader sent: a card with its details, or a link to its page; shown with the picked ones, after them, marked)                                // a book of the picked list (it has a licence): the card of such a book is its own
 function bookCoverInner(it){                                                                       // a book drawn as a book: its colour, the title big (the size by its length), the author at the foot
   const [bg,mid,ink]=coverLook(it).pal, n=[...String(it.title||'')].length, size=n<=4?'s1':n<=8?'s2':n<=14?'s3':'s4';
   return `<span class="bk-book ${size}" style="--bb:${ink};--bf:${bg};--bm:${mid}"><span class="bk-t">${esc(it.title)}</span>${it.author?`<span class="bk-a">${esc(it.author)}</span>`:''}</span>`;
@@ -10884,6 +10887,7 @@ function dirStatsHTML(it, live){                                                
   return `<span class="cstats">${heart}${eye}${fire}</span>`;
 }
 function dirMetaLine(it, sh){
+  if(isReaderBook(it)){ const lm=dirLangMark(it), day=dirDay(it); return `<span class="tag byreader">${esc(t('bkReader'))}</span>`+(lm ? `<span class="lm">${esc(lm)}</span>` : '')+(day ? `<span>${esc(day)}</span>` : ''); }          // (a reader's book: said so, and when; the author is under the title)
   if(isPickedBook(it)){                                                                           // a picked book: its language, author, where it is read, the chapters and where this reader is (no type, no shelf, no licence: those are in the reader)
     const lg=it.lang==='zh' ? t('langZh') : it.lang==='en' ? t('langEn') : '', src=bookSource(it), ch=bookChs(it);
     return (lg ? `<span class="lm">${esc(lg)}</span>` : '') + (it.author ? `<button class="au" type="button" data-bauthor="${esc(it.author)}">${esc(it.author)}</button>` : '') + (src ? `<span>${esc(src)}</span>` : '') + (ch ? `<span>${esc(t('bookChN',ch.n.length))}</span>${bookReadAt(it)}` : '');
@@ -11695,6 +11699,8 @@ Object.assign(I18N.zh,{lpAskD:'选几个，推荐会更准。只记在这台设�
 Object.assign(I18N.en,{lpAskD:'Pick a few and the picks get better. Kept on this device (and with your account once you sign in).', lpFocusS:'Focus', lpFocusT:'Focus mode', lpFlAll:'All'});
 Object.assign(I18N.zh,{lpCgMore:n=>`更多 ${n} ▾`, lpCgLess:'收起 ▴', lpPK_lang:'语言', lpPK_rec:'每日推荐', lpPK_art:'歌手', lpInterest:'感兴趣', lpFeatH:'热门精选', lpAllT:'全部歌单', lpPrev:'向前滑', lpNext:'向后滑', lpLastT:n=>'继续 · '+n, lpAllS:'全部', lpPK_chart:'榜单', lpG_mine:'为你', lpG_hot:'热门歌单', lpG_lang:'语言', lpG_style:'风格', lpG_scene:'场景', lpG_art:'歌手'});
 Object.assign(I18N.zh,{lpAllChartT:'全部榜单'});
+Object.assign(I18N.zh,{bkReader:'读者推荐', chkSection:'通过后会出现在', sec_articles:'精选文章', sec_watch:'看什么', sec_books:'精选读物 · 书籍', sec_podcasts:'听什么 · 播客', sec_subscriptions:'发现订阅（里面的文章、视频、音频各进各的版块）', sec_none:'暂时不收：音乐的单曲和歌单；播客和音频订阅请选“播客”或“音频”'});
+Object.assign(I18N.en,{bkReader:'Reader pick', chkSection:'After approval it shows in', sec_articles:'Picked articles', sec_watch:'What to watch', sec_books:'Reading picks · Books', sec_podcasts:'What to listen to · Podcasts', sec_subscriptions:'Discover subscriptions (its articles, videos and sounds go to their own sections)', sec_none:'Not taken yet: songs and play lists; for a podcast or an audio feed choose podcast or audio'});
 Object.assign(I18N.en,{lpCgMore:n=>`More (${n}) ▾`, lpCgLess:'Fewer ▴', lpPK_lang:'LANGUAGE', lpPK_rec:'DAILY', lpPK_art:'Artist', lpInterest:'For you', lpFeatH:'Hot picks', lpAllT:'All lists', lpPrev:'Back', lpNext:'Next', lpLastT:n=>'Continue · '+n, lpAllS:'All', lpPK_chart:'CHART', lpG_mine:'For you', lpG_hot:'Hot lists', lpG_lang:'Languages', lpG_style:'Styles', lpG_scene:'Moods', lpG_art:'Artists'});
 Object.assign(I18N.en,{lpAllChartT:'All charts'});
 function lpSpread(items, per, n){ const out=[], c=new Map(); for(const x of items){ const k=x.artist||x.id; if((c.get(k)||0)>=per) continue; c.set(k,(c.get(k)||0)+1); out.push(x); if(out.length>=n) break; } return out; }
@@ -13155,7 +13161,6 @@ function dirList(skip){
     const lf=dirLf(); if(lf==='zh' && it.lang==='en') return false; if(lf==='en' && it.lang==='zh') return false;
     if(skip!=='type' && state.dType!=='all' && dirTypeOf(it)!==state.dType) return false;
     if(bkp && skip!=='type'){                                                                          // (the numbers beside the sidebar's types do not change with a book list, a genre or an author)
-      if((state.shelfMap.get(it.shelf)||{}).kind==='post') return false;                               // (the page of the picked books has the picked ones: a reader's book card is found in "all", by search and by the type "book")
       if(bkIds && !bkIds.has(it.id)) return false;
       if(skip!=='genre' && state.dGenre && bookGenre(it)!==state.dGenre) return false;
       if(state.dAuthor && it.author!==state.dAuthor) return false;
@@ -13265,7 +13270,7 @@ function renderDir(){
   else if(key==='read') list.sort((a,b)=>(state.dirRead[b.id]||0)-(state.dirRead[a.id]||0) || byDate(a,b));                 // what was opened here last comes first
   else if(key==='heat' && heatAvailable()) list.sort((a,b)=>heatOf(b)-heatOf(a) || byDate(a,b));
   else if(key==='mix' && !bkp && !tk.length) list=dirMixOrder(list);
-  else if(bkp) list.sort((a,b)=>(b.lang===state.lang)-(a.lang===state.lang) || heatOf(b)-heatOf(a) || a.title.localeCompare(b.title,state.lang==='zh'?'zh-Hans-CN':'en'));          // (books have no dates: the page's language first, then what is read most, then the title)
+  else if(bkp) list.sort((a,b)=>Number(isReaderBook(a))-Number(isReaderBook(b)) || (b.lang===state.lang)-(a.lang===state.lang) || heatOf(b)-heatOf(a) || a.title.localeCompare(b.title,state.lang==='zh'?'zh-Hans-CN':'en'));          // (books have no dates: the page's language first, then what is read most, then the title)
   else list=interleaveDays(list.sort(byDate));
   if(!bkp && !tk.length) list=dirLangFirst(list);                                                      // (the page's own language first, the other one after: nothing is hidden; a tag on a card does that)
   const bkNotes = curList ? new Map(curList.books.map(b=>[b.id,bkText(b.why)])) : null;
@@ -13509,12 +13514,10 @@ const APPLY_TYPES=['article','video','audio','podcast','music','book','news','ot
 const APPLY_CATEGORIES=['hot','tech','study','business','world','entertainment','audio','books','shopping','other'];
 function applyMetaControls(r){
   const type=APPLY_TYPES.includes(r.content_type)?r.content_type:'article', category=APPLY_CATEGORIES.includes(r.category)?r.category:'other';
-  const lang=['zh','en','multi'].includes(r.language)?r.language:'multi', selected=new Set(Array.isArray(r.placements)?r.placements:[]);
+  const lang=['zh','en','multi'].includes(r.language)?r.language:'multi';
   const types=APPLY_TYPES.map(x=>'<option value="'+x+'"'+(x===type?' selected':'')+'>'+esc(t('type_'+x))+'</option>').join('');
   const cats=APPLY_CATEGORIES.map(x=>'<option value="'+x+'"'+(x===category?' selected':'')+'>'+esc(t('cat_'+x))+'</option>').join('');
   const langs=['zh','en','multi'].map(x=>'<option value="'+x+'"'+(x===lang?' selected':'')+'>'+esc(t('lang_'+x))+'</option>').join('');
-  const modules=placementSlugs();
-  const placementHtml=modules.map(x=>{const label=t('module_'+x),pair=SOURCE_PLACEMENT_LABELS[x],fallback=pair?sourceApplyLabel(pair):x;return '<label><input type="checkbox" data-placement="'+esc(x)+'"'+(selected.has(x)?' checked':'')+'><span>'+esc(label&&label!=='module_'+x?label:fallback)+'</span></label>';}).join('');
   const topicHTML=r.what==='url'
     ? '<label for="applyTopics">'+esc(t('applyMetaTopics'))+'</label><input id="applyTopics" type="text" value="'+esc((r.topics||r.tags||[]).join(', '))+'" autocomplete="off"><p class="apply-meta-note">'+esc(t('applyMetaTagsHint'))+'</p>'
     : '<p class="apply-meta-note">'+esc(t('applyMetaTopics')+': '+((r.topics||r.tags||[]).join(', ')||'—'))+' '+esc(t('applyMetaTagsFormHint'))+'</p>';
@@ -13522,18 +13525,23 @@ function applyMetaControls(r){
     +'<div><label for="applyType">'+esc(t('applyMetaType'))+'</label><select id="applyType">'+types+'</select></div>'
     +'<div><label for="applyCategory">'+esc(t('applyMetaCategory'))+'</label><select id="applyCategory">'+cats+'</select></div>'
     +'<div><label for="applyLanguage">'+esc(t('applyMetaLanguage'))+'</label><select id="applyLanguage">'+langs+'</select></div>'
-    +'<div>'+topicHTML+'</div></div><div><label>'+esc(t('applyMetaPlacements'))+'</label><div class="apply-placement-list">'+placementHtml+'</div>'
-    +'<p class="apply-meta-note">'+esc(t('applyMetaPlacementHint'))+'</p></div></section>';
+    +'<div>'+topicHTML+'</div></div></section>';
 }
 function applyMetaPayload(){
   const r=submitCheck||{}, type=$('#applyType'), category=$('#applyCategory'), language=$('#applyLanguage'), topic=$('#applyTopics');
   const topics=r.what==='url'&&topic ? topic.value.split(/[,，、]/).map(x=>x.trim()).filter(Boolean).slice(0,5)
     : submitTab==='post' ? withForm($('#postTags').value,postForm).split(/[,，、]/).map(x=>x.trim()).filter(Boolean).slice(0,5)
     : submitTab==='card' ? withForm($('#cardTags').value,cardForm).split(/[,，、]/).map(x=>x.trim()).filter(Boolean).slice(0,5) : (r.topics||r.tags||[]);
-  const placements=[...document.querySelectorAll('#submitCheck [data-placement]:checked')].map(x=>x.dataset.placement);
   return {content_type:type?type.value:r.content_type||'article',category:category?category.value:r.category||'other',
-          language:language?language.value:r.language||'',topics,placements};
+          language:language?language.value:r.language||'',topics};          // (no sections: the service gives them by the type)
 }
+function submitSectionOf(r, type){                                                                  // where an approved submission shows (the same rule as the service's)
+  if(type==='music') return 'none';
+  if(r.what==='post') return 'articles'; if(r.what==='record') return 'books';
+  if(r.what==='url' && (r.kind==='feed' || r.kind==='repo')) return type==='podcast' || type==='audio' ? 'podcasts' : 'subscriptions';
+  return {video:'watch', book:'books'}[type] || 'articles';
+}
+const submitSectionHTML=sec=>sec==='none' ? `<p class="chk-sec" id="chkSection"><span class="bad">${esc(t('sec_none'))}</span></p>` : `<p class="chk-sec" id="chkSection"><b>${esc(t('chkSection'))}</b> <span>${esc(t('sec_'+sec))}</span></p>`;
 function renderCheck(r){
   const box=$('#submitCheck'), zh=state.lang==='zh', row=(k,v)=>v?`<tr><th>${esc(t(k))}</th><td>${esc(v)}</td></tr>`:'';
   const rows = r.what==='post'
@@ -13546,12 +13554,14 @@ function renderCheck(r){
   const own = feedApi() && r.what!=='post' && r.what!=='record' && r.kind==='feed' && httpUrl(r.source) ? `<p class="chk-sub">${esc(t('chkSubNote'))} <button class="link-btn" type="button" data-sub-this="${esc(r.source)}">${esc(t('chkSubBtn'))}</button></p>` : '';
   box.innerHTML=`<p class="chk-title">${esc(t('chkOk'))}</p><table class="chk">${rows}</table>${latest?`<p class="chk-sub">${esc(t('chkLatest'))}</p><ul class="chk-list">${latest}</ul>`:''}${own}${warn}`;
   box.insertAdjacentHTML('beforeend',applyMetaControls(r));
+  box.insertAdjacentHTML('beforeend',submitSectionHTML(r.section && r.content_type===(($('#applyType')||{}).value||r.content_type) ? r.section : submitSectionOf(r, ($('#applyType')||{}).value || r.content_type)));
   box.hidden=false;
 }
 function subscribeThis(url,lookup=true){ submitDlg.close(); openAdd(null,'sub'); if(url){ $('#fsUrl').value=url; if(lookup) fsFind(); } }          // the "收录" window -> "添加 → 订阅" with the address filled in
 $('#submitToSub').addEventListener('click',()=>{ const c=classifyUrl($('#submitUrl').value); subscribeThis((c && c.url) || $('#submitUrl').value.trim()); });
 $('#submitRsshubToSub').addEventListener('click',()=>{ const url=$('#submitUrl').value.trim(); if(isRsshubSubscriptionAddress(url)) subscribeThis(url,false); });
 $('#submitCheck').addEventListener('click',e=>{ const b=e.target.closest('[data-sub-this]'); if(b) subscribeThis(b.dataset.subThis); });
+$('#submitCheck').addEventListener('change',e=>{ if(e.target.id!=='applyType' || !submitCheck) return; const sec=submitSectionOf(submitCheck, e.target.value), p=$('#chkSection'); if(p) p.outerHTML=submitSectionHTML(sec); updateSubmit(); });          // (the type was changed: the line follows, and a song is not taken)
 const msgOf = (d,r) => (d && (state.lang==='zh' ? d.message : d.message_en || d.message)) || (t('saveFail')+(r&&r.status||''));
 async function runCheck(){
   const api=submitApi(), post=submitTab==='post', card=submitTab==='card'; if(!api) return;
@@ -13595,7 +13605,8 @@ function updateSubmit(){
     k.className = 'kind-line' + ((c && BAD_KINDS.includes(c.key)) || have || (c && c.key==='reader' && !mine) ? ' bad' : '');
     valid = c && c.key==='reader' ? !!(api && mine) : !!(c && !BAD_KINDS.includes(c.key) && !have && (api || submitRepo()));
   }
-  $('#submitGo').disabled = !valid || ((api ? checked : true) && !ticked);
+  const musicChosen=!!api && checked && !!$('#applyType') && $('#applyType').value==='music';          // (songs and play lists are not taken yet: the line says what to send)
+  $('#submitGo').disabled = !valid || musicChosen || ((api ? checked : true) && !ticked);
 }
 function setSubmitTab(tab){
   submitTab = (tab==='post' || tab==='card') && submitApi() ? tab : 'url';

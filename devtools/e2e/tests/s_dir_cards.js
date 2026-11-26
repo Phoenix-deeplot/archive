@@ -64,11 +64,12 @@ const addBooks = () => {
   ok('the type "book" lists it, with the books that can be read', t.includes('我是成龙') && t.includes('The Tale') && t.includes('Short Story'), t);
   ok('...and not the two that were left out', !t.includes('Only A Summary') && !t.includes('A Card On A Blog Shelf'), t);
 
-  // ------------------------------------------------ the page of the picked books has the picked books only
+  // ------------------------------------------------ the page of the picked reading has the picked books, and after them the books that readers sent (marked)
   await J(`state.dType='all'; render()`); await sleep(300);
   await J(`document.querySelector('#cats [data-dlanding="books"]').click()`); await sleep(1000);
   t = await titles();
-  ok('the page of the picked books: the two picked books, and not the reader\'s card', t.length === 2 && t.includes('The Tale') && t.includes('Short Story') && !t.includes('我是成龙'), t);
+  ok('the page of the picked reading: the two picked books, then the reader\'s card (last)', t.length === 3 && t.slice(0, 2).includes('The Tale') && t.slice(0, 2).includes('Short Story') && t[2] === '我是成龙', t);
+  ok('...the reader\'s card says so ("读者推荐"), and has a drawn cover and no "试读" button; the picked ones do not say it', await J(`(()=>{ const cs=[...document.querySelectorAll('#grid .xcard')], r=cs.find(c=>/我是成龙/.test(c.textContent)); return !!r && !!r.querySelector('.tag.byreader') && /读者推荐/.test(r.querySelector('.xmeta').textContent) && !!r.querySelector('.xcover.bk') && !r.querySelector('.bk-go') && cs.filter(c=>c!==r).every(c=>!c.querySelector('.tag.byreader')); })()`));
   await c.shot(P.SHOTS + '/dir_cards_picked.png');
 
   // ------------------------------------------------ the shelf of the community shows it, with the other post
