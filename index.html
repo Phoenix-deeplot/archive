@@ -796,6 +796,12 @@ body.sh-phone .ls-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}bo
 ::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--ink) 40%,transparent);background-clip:padding-box}
 ::-webkit-scrollbar-corner{background:transparent}
 .lp-rowwrap{position:relative}
+.row-all{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:0 11px 0 9px;border:1px solid color-mix(in srgb,var(--accent) 55%,var(--rule));border-radius:999px;background:color-mix(in srgb,var(--accent) 7%,transparent);color:var(--accent);font:600 13px/1 var(--sans);cursor:pointer}
+.row-all .icon{width:15px;height:15px}
+.row-all:hover,.row-all:focus-visible{background:var(--accent);color:var(--surface,#fff);border-color:var(--accent);outline:none}
+.lp-rowwrap[data-r]>:is(.lp-shelf,.lp-style-track,.bkp-ar,.bkp-slide){-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 34px),transparent)}
+.lp-rowwrap[data-l]>:is(.lp-shelf,.lp-style-track,.bkp-ar,.bkp-slide){-webkit-mask-image:linear-gradient(to right,transparent,#000 34px);mask-image:linear-gradient(to right,transparent,#000 34px)}
+.lp-rowwrap[data-l][data-r]>:is(.lp-shelf,.lp-style-track,.bkp-ar,.bkp-slide){-webkit-mask-image:linear-gradient(to right,transparent,#000 34px,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(to right,transparent,#000 34px,#000 calc(100% - 34px),transparent)}          /* (a row that can still go on fades at that edge: it says that there is more) */
 .lp-arw{display:none;position:absolute;top:34%;z-index:3;width:32px;height:32px;place-items:center;padding:0;border:1px solid var(--rule);border-radius:50%;background:var(--bg);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.16);cursor:pointer}
 .lp-arw .icon{width:18px;height:18px}
 .lp-arw.l{left:-10px}
@@ -974,7 +980,6 @@ body.dir-listen #sort,body.dir-listen #viewBtn,body.dir-listen #langFilter,body.
 .lp-mc span{font-size:12.5px;color:var(--muted)}
 .lp-shelf{display:flex;gap:12px;overflow-x:auto;padding:2px 0 8px;scroll-snap-type:x proximity;scrollbar-width:none}
 .lp-shelf::-webkit-scrollbar{display:none}
-@media (hover:hover) and (pointer:fine){.lp-shelf{scrollbar-width:thin;scrollbar-color:var(--rule) transparent}.lp-shelf::-webkit-scrollbar{display:block;height:8px}.lp-shelf::-webkit-scrollbar-thumb{background:var(--rule);border-radius:4px}}          /* (a mouse has no finger to slide a row with: a thin bar shows that there is more, shift + wheel moves it) */
 .lp-gc{flex:0 0 112px;display:grid;gap:6px;border:0;background:none;padding:0;color:var(--ink);font:inherit;text-align:left;cursor:pointer;scroll-snap-align:start}
 .lp-gg .lp-gc{flex:none;width:auto}
 .lp-gcv{display:grid;place-items:center;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:hsl(var(--h) 45% 55% / .22);color:var(--ink)}
@@ -2034,30 +2039,33 @@ button.au:hover,button.au:focus-visible{text-decoration:underline;text-underline
 /* the page of the picked books: book lists (a small stack of covers and a name), the row of genres */
 .bkp-head{margin:0 0 16px;max-width:1280px}
 .bkp-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.bkp-list{display:flex;align-items:center;gap:12px;min-width:0;padding:10px 12px;border:1px solid var(--rule);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.bkp-list{display:flex;align-items:center;gap:14px;min-width:0;min-height:128px;padding:14px;border:1px solid var(--rule);border-radius:14px;background:linear-gradient(135deg,color-mix(in srgb,var(--lc,var(--accent)) 13%,var(--surface)),var(--surface) 72%);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .bkp-list:hover,.bkp-list:focus-visible{border-color:var(--accent);outline:none}
-.bkp-stack{position:relative;flex:none;width:50px;height:56px}
-.bkp-stack i{position:absolute;bottom:0;width:28px;height:42px;border-radius:2px 4px 4px 2px;box-shadow:inset 3px 0 0 rgba(255,255,255,.2),0 2px 5px rgba(0,0,0,.22)}
-.bkp-stack i:nth-child(1){left:0;height:36px;transform:rotate(-6deg);transform-origin:bottom right}
-.bkp-stack i:nth-child(2){left:11px;height:48px}
-.bkp-stack i:nth-child(3){left:22px;height:40px;transform:rotate(6deg);transform-origin:bottom left}
-.bkp-txt{min-width:0;display:flex;flex-direction:column;gap:2px}
-.bkp-name{font:700 15px/1.35 var(--serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bkp-n{font-size:12.5px;color:var(--muted)}
+.bkp-fan{position:relative;flex:none;width:104px;height:104px}
+.bkp-bk{position:absolute;bottom:0;width:62px;height:84px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.28))}
+.bkp-bk:nth-child(1){left:21px;height:92px;z-index:2}
+.bkp-bk:nth-child(2){left:0;height:76px;transform:rotate(-7deg);transform-origin:bottom right}
+.bkp-bk:nth-child(3){left:42px;height:80px;transform:rotate(6deg);transform-origin:bottom left}          /* (the first book of the list is in front, the next two behind it) */
+.bkp-bk .bk-book{width:100%;height:100%;aspect-ratio:auto;border-radius:2px 5px 5px 2px;box-shadow:inset 2px 0 0 rgba(255,255,255,.18);padding:9% 7% 8% 14%}
+.bkp-bk .bk-a{display:none}
+.bkp-bk .bk-book .bk-t{-webkit-line-clamp:4}
+.bkp-txt{min-width:0;display:flex;flex-direction:column;gap:5px}
+.bkp-name{font:700 16px/1.35 var(--serif);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bkp-b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.55;color:var(--muted)}
+.bkp-n{font-size:12px;color:var(--muted);opacity:.85}
 .bkp-head>*+*{margin-top:16px}
 .bkp-b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;font-size:12px;line-height:1.45;color:var(--muted)}
-.bkp-full .bkp-list{align-items:flex-start;padding:14px}
+.bkp-full .bkp-list{align-items:center}
 .bkp-full .bkp-row{grid-template-columns:repeat(3,minmax(0,1fr))}
-.bkp-full .bkp-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;white-space:normal}
 @media (max-width:900px){.bkp-full .bkp-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){.bkp-full .bkp-row{grid-template-columns:1fr}}
 .bkp-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 8px;font:700 16px/1.3 var(--serif)}
 .bkp-h .link-btn{font:600 13px var(--sans);color:var(--accent);background:none;border:0;padding:6px 0;min-height:36px;cursor:pointer}
-.bkp-ar,.bkp-slide{display:flex;gap:14px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:thin;-webkit-overflow-scrolling:touch;padding:0 0 6px}          /* (the audiobooks and the book lists of 全部: ONE row that slides, on every side: a finger swipes it, a mouse drags it or uses the thin bar) */
+.bkp-ar,.bkp-slide{display:flex;gap:14px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:0 0 6px}.bkp-ar::-webkit-scrollbar,.bkp-slide::-webkit-scrollbar{display:none}          /* (the audiobooks and the book lists of 全部: ONE row that slides, on every side, without a bar: a finger swipes it, a mouse drags it, the arrows are on a wide screen) */
 .bkp-slide{gap:10px}
 .bkp-ab{flex:0 0 clamp(96px,10vw,124px);scroll-snap-align:start}
-.bkp-slide>.bkp-list{flex:0 0 clamp(200px,22vw,250px);scroll-snap-align:start}
-@media(max-width:620px){.bkp-ar,.bkp-slide{margin:0 -16px;padding:0 16px 2px;scroll-padding-inline:16px;scrollbar-width:none}.bkp-ar::-webkit-scrollbar,.bkp-slide::-webkit-scrollbar{display:none}.bkp-ar{gap:12px}.bkp-ab{flex-basis:92px}.bkp-slide>.bkp-list{flex-basis:min(72vw,248px)}}
+.bkp-slide>.bkp-list{flex:0 0 clamp(300px,28vw,364px);scroll-snap-align:start}
+@media(max-width:620px){.bkp-ar,.bkp-slide{margin:0 -16px;padding:0 16px 2px;scroll-padding-inline:16px;scrollbar-width:none}.bkp-ar::-webkit-scrollbar,.bkp-slide::-webkit-scrollbar{display:none}.bkp-ar{gap:12px}.bkp-ab{flex-basis:92px}.bkp-slide>.bkp-list{flex-basis:min(86vw,336px)}}
 .bkp-ab{display:flex;flex-direction:column;gap:6px;min-width:0;padding:0 0 4px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .bkp-ab .ab-cv{width:100%;height:auto;aspect-ratio:3/4}
 .bkp-abt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.4}
@@ -2082,7 +2090,7 @@ body.dir-books #viewBtn,body.dir-bknone .ctl-box{display:none}
 .bkp-back{border:0;background:none;padding:6px 0;font:inherit;font-size:14px;font-weight:600;color:var(--accent);cursor:pointer;min-height:36px}
 .bkp-back:hover,.bkp-back:focus-visible{text-decoration:underline;text-underline-offset:3px;outline:none}
 @media (max-width:900px){.bkp-source-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:420px){.bkp-list{padding:9px 10px;gap:9px}.bkp-stack{width:42px}.bkp-stack i{width:24px}.bkp-stack i:nth-child(2){left:9px}.bkp-stack i:nth-child(3){left:18px}.bkp-name{font-size:14px}}
+@media (max-width:420px){.bkp-list{padding:12px;gap:12px;min-height:118px}.bkp-fan{width:92px;height:96px}.bkp-bk{width:55px;height:76px}.bkp-bk:nth-child(1){left:18px;height:84px}.bkp-bk:nth-child(2){left:0;height:68px}.bkp-bk:nth-child(3){left:37px;height:72px}.bkp-name{font-size:15px}.bkp-b{font-size:12.5px}}
 @media (max-width:420px){.bkp-sources{padding:10px}.bkp-sources-head{align-items:flex-start;flex-direction:column;gap:3px}.bkp-source-grid{grid-template-columns:1fr}.bkp-source{padding:9px 10px}}
 body.has-player .rc-act{bottom:calc(var(--pl-h) + 34px + env(safe-area-inset-bottom,0px))}          /* the bar of the recommended page sticks above the player (and the tab on its edge), not under it */
 body.has-player.pl-folded .rc-act{bottom:calc(78px + env(safe-area-inset-bottom,0px))}              /* ... or above the round button of a folded one */
@@ -6483,14 +6491,14 @@ function bkTab(){
   if(state.dBk==='lists' && tokens().length && !state.dList) return 'books';                         // (a search finds books: the lists have nothing to search in)
   return state.dBk==='books' || (state.dBk==='lists' && k.includes('lists')) ? state.dBk : '';
 }
-const bkListCard=(l,bm,full)=>{
-  const bs=l.books.map(b=>bm.get(b.id)).filter(Boolean).slice(0,3), blurb=full ? bkText(l.blurb) : '';
-  return `<button class="bkp-list" type="button" data-blist="${esc(l.id)}"><span class="bkp-stack" aria-hidden="true">${bs.map(b=>`<i style="background:${coverLook(b).pal[2]}"></i>`).join('')}</span><span class="bkp-txt"><span class="bkp-name">${esc(bkText(l.name))}</span><span class="bkp-n">${esc(t('bkListN',l.books.length))}</span>${blurb ? `<span class="bkp-b">${esc(blurb)}</span>` : ''}</span></button>`;
+const bkListCard=(l,bm,full)=>{                                                                    // a book list: its first three books drawn as books, fanned out, its name, what it is about and how many books
+  const bs=l.books.map(b=>bm.get(b.id)).filter(Boolean).slice(0,3), blurb=bkText(l.blurb), lc=bs[0] ? coverLook(bs[0]).pal[2] : '';
+  return `<button class="bkp-list" type="button" data-blist="${esc(l.id)}"${lc ? ` style="--lc:${lc}"` : ''}><span class="bkp-fan" aria-hidden="true">${bs.map(b=>`<span class="bkp-bk">${bookCoverInner(b)}</span>`).join('')}</span><span class="bkp-txt"><span class="bkp-name">${esc(bkText(l.name))}</span>${blurb ? `<span class="bkp-b">${esc(blurb)}</span>` : ''}<span class="bkp-n">${esc(t('bkListN',l.books.length))}</span></span></button>`;
 };
 function bkAudioStrip(){                                                                           // the audiobooks of 全部: one row of covers (the hottest first, in the language that is chosen), the rest is a tap away
   const A=state.ab, lf=dirLf(); if(!A.idx) return '';
   const books=A.idx.books.filter(b=>lf==='all' || b.lang===lf).slice().sort((a,b)=>(a.hot||1e6)-(b.hot||1e6)).slice(0,24); if(!books.length) return '';          // (one row that slides, on every side)
-  return `<section class="bkp-aud" aria-label="${esc(t('abTab'))}"><h2 class="bkp-h"><span>${esc(t('abTab'))}</span><button class="link-btn" type="button" data-bktab="audio">${esc(t('bkAllMore'))}</button></h2><div class="bkp-ar">${books.map(b=>`<button class="bkp-ab" type="button" data-bk-ab="${esc(b.id)}"><span class="ab-cv">${b.cover ? `<img src="${esc(b.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : lpNoteCover(b.id)}</span><span class="bkp-abt">${esc(abTitle(b))}</span></button>`).join('')}</div></section>`;
+  return `<section class="bkp-aud" aria-label="${esc(t('abTab'))}"><h2 class="bkp-h"><span>${esc(t('abTab'))}</span>${rowAllHTML('data-bktab="audio"', t('abTab'))}</h2><div class="lp-rowwrap">${lpArrow(-1)}<div class="bkp-ar">${books.map(b=>`<button class="bkp-ab" type="button" data-bk-ab="${esc(b.id)}"><span class="ab-cv">${b.cover ? `<img src="${esc(b.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : lpNoteCover(b.id)}</span><span class="bkp-abt">${esc(abTitle(b))}</span></button>`).join('')}</div>${lpArrow(1)}</div></section>`;
 }
 function dirBooksHeadHTML(){                                                                       // above the books: the way back out of a list, the book lists and the audiobooks of 全部 (all the lists in 书单), an author
   const lists=bookLists(), cur=state.dList ? lists.find(l=>l.id===state.dList) : null, bm=new Map(state.dirData.items.map(i=>[i.id,i])), tab=bkTab();
@@ -6499,7 +6507,7 @@ function dirBooksHeadHTML(){                                                    
   let html='';
   if(lists.length && !filtered && tab==='lists') html+=`<section class="bkp-lists bkp-full" aria-label="${esc(t('bkLists'))}"><div class="bkp-row">${lists.map(l=>bkListCard(l,bm,true)).join('')}</div></section>`;
   else if(!filtered && tab==='') {
-    if(lists.length) html+=`<section class="bkp-lists" aria-label="${esc(t('bkLists'))}"><h2 class="bkp-h"><span>${esc(t('bkLists'))}</span><button class="link-btn" type="button" data-bktab="lists">${esc(t('bkAllMore'))}</button></h2><div class="bkp-row bkp-slide">${lists.map(l=>bkListCard(l,bm,false)).join('')}</div></section>`;          // (all the lists in one row that slides, on every side)
+    if(lists.length) html+=`<section class="bkp-lists" aria-label="${esc(t('bkLists'))}"><h2 class="bkp-h"><span>${esc(t('bkLists'))}</span>${rowAllHTML('data-bktab="lists"', t('bkLists'))}</h2><div class="lp-rowwrap">${lpArrow(-1)}<div class="bkp-row bkp-slide">${lists.map(l=>bkListCard(l,bm,false)).join('')}</div>${lpArrow(1)}</div></section>`;          // (all the lists in one row that slides, on every side)
     html+=bkAudioStrip();
   }
   if(state.dAuthor) html+=`<p class="bkp-au"><button class="chip" type="button" data-bauthor="" title="${esc(t('clearTag'))}"><b>${esc(t('bkAuthorChip')+state.dAuthor)}</b><em>✕</em></button></p>`;
@@ -11686,7 +11694,9 @@ const LP_CLOCK='<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r=
 Object.assign(I18N.zh,{lpAskD:'选几个，推荐会更准。只记在这台设备上（登录后随账号同步）。', lpFocusS:'专注', lpFocusT:'专注模式', lpFlAll:'全部'});
 Object.assign(I18N.en,{lpAskD:'Pick a few and the picks get better. Kept on this device (and with your account once you sign in).', lpFocusS:'Focus', lpFocusT:'Focus mode', lpFlAll:'All'});
 Object.assign(I18N.zh,{lpCgMore:n=>`更多 ${n} ▾`, lpCgLess:'收起 ▴', lpPK_lang:'语言', lpPK_rec:'每日推荐', lpPK_art:'歌手', lpInterest:'感兴趣', lpFeatH:'热门精选', lpAllT:'全部歌单', lpPrev:'向前滑', lpNext:'向后滑', lpLastT:n=>'继续 · '+n, lpAllS:'全部', lpPK_chart:'榜单', lpG_mine:'为你', lpG_hot:'热门歌单', lpG_lang:'语言', lpG_style:'风格', lpG_scene:'场景', lpG_art:'歌手'});
+Object.assign(I18N.zh,{lpAllChartT:'全部榜单'});
 Object.assign(I18N.en,{lpCgMore:n=>`More (${n}) ▾`, lpCgLess:'Fewer ▴', lpPK_lang:'LANGUAGE', lpPK_rec:'DAILY', lpPK_art:'Artist', lpInterest:'For you', lpFeatH:'Hot picks', lpAllT:'All lists', lpPrev:'Back', lpNext:'Next', lpLastT:n=>'Continue · '+n, lpAllS:'All', lpPK_chart:'CHART', lpG_mine:'For you', lpG_hot:'Hot lists', lpG_lang:'Languages', lpG_style:'Styles', lpG_scene:'Moods', lpG_art:'Artists'});
+Object.assign(I18N.en,{lpAllChartT:'All charts'});
 function lpSpread(items, per, n){ const out=[], c=new Map(); for(const x of items){ const k=x.artist||x.id; if((c.get(k)||0)>=per) continue; c.set(k,(c.get(k)||0)+1); out.push(x); if(out.length>=n) break; } return out; }
 const LP_SEL_LANGS=['zh','en','ja','ko','yue'], LP_SEL_SCENES=['chill','focus','sleep','workout','commute','study'], LP_SEL_STYLES={zh:['zh-pop','zh-rap','zh-folk','zh-rock','zh-guofeng','zh-dj','acg','ins'], en:['pop','hiphop','rock','electronic','acg','jazz','classical']};
 function lpSelItems(lang){                                                                            // the songs of one language of the catalogue: what the taste likes first, an artist at most twice, a hundred of them
@@ -11720,8 +11730,7 @@ function lpEntryPoster(e){
 }
 function lpInterestHTML(all){                                                                         // the first row: my things and the languages / kinds of music / scenes, one after the other, swiped by hand
   const E=lpEntries(all);
-  const allT=`<button class="lp-gc lp-allt" type="button" data-lp-allopen><span class="lp-gcv"><span class="lp-allv">${ICON.grid}</span></span><span class="lp-gct">${esc(t('lpAllS'))}</span></button>`;
-  return `<div class="lp-secbar"><h3 class="lp-h">${esc(t('lpInterest'))}</h3></div><div class="lp-rowwrap">${lpArrow(-1)}<div class="lp-shelf lp-int">${[E.mine[0]].concat(E.last ? [E.last] : [], E.mine.slice(1), E.mix).map(e=>`<button class="lp-gc" type="button" ${lpEAttr(e)}="${esc(e.id)}"><span class="lp-gcv">${lpEntryPoster(e)}</span><span class="lp-gct">${esc(e.kind==='last' ? t('lpLastT',e.name) : e.name)}</span></button>`).join('')}${allT}</div>${lpArrow(1)}</div>`;
+  return `<div class="lp-secbar"><h3 class="lp-h">${esc(t('lpInterest'))}</h3>${rowAllHTML('data-lp-allopen', t('lpAllT'))}</div><div class="lp-rowwrap">${lpArrow(-1)}<div class="lp-shelf lp-int">${[E.mine[0]].concat(E.last ? [E.last] : [], E.mine.slice(1), E.mix).map(e=>`<button class="lp-gc" type="button" ${lpEAttr(e)}="${esc(e.id)}"><span class="lp-gcv">${lpEntryPoster(e)}</span><span class="lp-gct">${esc(e.kind==='last' ? t('lpLastT',e.name) : e.name)}</span></button>`).join('')}</div>${lpArrow(1)}</div>`;
 }
 function lpFeaturedHTML(all){                                                                         // the second row: the hot lists with their pictures and the hot artists, mixed, and it slides by itself
   const E=lpEntries(all), out=[]; let h=0, a=0;
@@ -11732,7 +11741,7 @@ function lpFeaturedHTML(all){                                                   
     const art=e.cover ? `<img src="${esc(e.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="lp-style-poster" style="--c1:${th.c[0]};--c2:${th.c[1]}"><svg class="deco" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${LP_DECO[th.deco]}</svg>${e.kind==='art' ? `<b class="lp-fa">${esc(Array.from(e.name)[0]||'♪')}</b>` : lpIcon(th.icon)}</span>`;
     return `<button class="lp-style-card" type="button" ${lpEAttr(e)}="${esc(e.id)}" aria-label="${esc(e.name)}"><span class="lp-style-art">${art}</span><span class="lp-style-shade" aria-hidden="true"></span>${e.kind==='art' ? `<i class="lp-style-tag">${esc(t('lpPK_art'))}</i>` : ''}<span class="lp-style-name">${esc(e.name)}</span></button>`;
   }).join('');
-  return `<div class="lp-secbar"><h3 class="lp-h">${esc(t('lpFeatH'))}</h3></div><section class="lp-style-row"><div class="lp-rowwrap">${lpArrow(-1)}<div class="lp-style-track" id="lpStyleTrack" tabindex="0">${cards}</div>${lpArrow(1)}</div></section>`;
+  return `<div class="lp-secbar"><h3 class="lp-h">${esc(t('lpFeatH'))}</h3>${out.length>10 ? rowAllHTML('data-lp-allopen', t('lpAllT')) : ''}</div><section class="lp-style-row"><div class="lp-rowwrap">${lpArrow(-1)}<div class="lp-style-track" id="lpStyleTrack" tabindex="0">${cards}</div>${lpArrow(1)}</div></section>`;
 }
 function lpSideV(e){
   if(e.cover) return `<img src="${esc(e.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">`;
@@ -11751,23 +11760,30 @@ function lpSideHTML(all, cur){                                                  
   return `<nav class="lp-side" aria-label="${esc(t('lpInterest'))}">${allB}${grouped.map(([k,list],i)=>`<span class="lp-sg" aria-hidden="true">${esc(t('lpG_'+k))}</span>`+list.map(e=>{ const [tg,rest]=lpNameParts(e.name); return `<button class="lp-si" type="button" ${lpEAttr(e)}="${esc(e.id)}" aria-current="${e.id===cur}" title="${esc(e.name)}"><span class="lp-sv">${lpSideV(e)}</span><span class="lp-sn">${tg ? `<i class="lp-tg">${esc(tg)} </i>` : ''}${esc(rest)}</span></button>`; }).join('')).join('')}</nav>`;
 }
 let lpAllDlg=null;
-function lpAllOpen(){                                                                                 // the sheet of all the lists, grouped: what is not in the row is found here (a language, a kind of music, a scene, an artist)
+function lpChartOpen(id){                                                                            // a chart is opened in two panes (from a tile of the row or from the sheet of all the charts)
+  const L=state.lp, g=lpGroups().find(x=>x.id===id); L.tab='chart'; L.mode='music'; L.ps=null; L.hist=false; L.cg=id; if(g){ L.cr=lpRegionOf(g); LS.set('lpCR',L.cr); }
+  L.cOpen=true; L.open=false; L.shown=LP_PAGE; LS.set('lpTab','chart'); lpPaint(); lpEnsure(); lpToTop();
+}
+function lpAllOpen(kind){                                                                             // the sheet of all the lists, grouped: what is not in the row is found here (a language, a kind of music, a scene, an artist); kind 'chart': all the charts by region
   if(!lpAllDlg){
     lpAllDlg=document.createElement('dialog'); lpAllDlg.className='plp lpa'; lpAllDlg.innerHTML=`<div class="plp-in"><div class="plp-top"><h2>${esc(t('lpAllT'))}</h2><button class="plp-ic" type="button" data-lpa-x aria-label="${esc(t('lpCardsClose'))}"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="plp-body lpa-body"></div></div>`;
     document.body.appendChild(lpAllDlg);
     lpAllDlg.addEventListener('click',e=>{
       if(e.target===lpAllDlg || e.target.closest('[data-lpa-x]')){ lpAllDlg.close(); return; }
-      const g=e.target.closest('[data-lp-g]'), m=e.target.closest('[data-lp-my]'); if(!g && !m) return;
-      lpAllDlg.close(); if(m) lpGoMy(m.dataset.lpMy); else { lpPick(g.dataset.lpG); lpPaint(); lpEnsure(); lpToTop(); }
+      const g=e.target.closest('[data-lp-g]'), m=e.target.closest('[data-lp-my]'), cb=e.target.closest('[data-lp-cgb]'); if(!g && !m && !cb) return;
+      lpAllDlg.close(); if(cb) lpChartOpen(cb.dataset.lpCgb); else if(m) lpGoMy(m.dataset.lpMy); else { lpPick(g.dataset.lpG); lpPaint(); lpEnsure(); lpToTop(); }
     });
   }
-  lpAllDlg.querySelector('.lpa-body').innerHTML=lpEntriesGrouped(lpGroups()).map(([k,list])=>`<section class="lpa-g"><h3>${esc(t('lpG_'+k))}</h3><div class="lpa-grid">${list.map(e=>`<button class="lp-gc" type="button" ${lpEAttr(e)}="${esc(e.id)}"><span class="lp-gcv">${lpEntryPoster(e)}</span><span class="lp-gct">${esc(e.name)}</span></button>`).join('')}</div></section>`).join('');
+  lpAllDlg.querySelector('h2').textContent=t(kind==='chart' ? 'lpAllChartT' : 'lpAllT');
+  if(kind==='chart') lpAllDlg.querySelector('.lpa-body').innerHTML=lpChartAll().map(([r,list])=>`<section class="lpa-g"><h3>${esc(t('lpR_'+r))}</h3><div class="lpa-grid">${list.map(g=>`<button class="lp-gc" type="button" data-lp-cgb="${esc(g.id)}"><span class="lp-gcv">${g.cover ? `<img src="${esc(g.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : lpPoster(g)}</span><span class="lp-gct">${esc(lpName(g))}</span></button>`).join('')}</div></section>`).join('');
+  else lpAllDlg.querySelector('.lpa-body').innerHTML=lpEntriesGrouped(lpGroups()).map(([k,list])=>`<section class="lpa-g"><h3>${esc(t('lpG_'+k))}</h3><div class="lpa-grid">${list.map(e=>`<button class="lp-gc" type="button" ${lpEAttr(e)}="${esc(e.id)}"><span class="lp-gcv">${lpEntryPoster(e)}</span><span class="lp-gct">${esc(e.name)}</span></button>`).join('')}</div></section>`).join('');
   if(!lpAllDlg.open) lpAllDlg.showModal();
 }
+const rowAllHTML=(attr, aria)=>`<button class="row-all" type="button" ${attr} aria-label="${esc(aria)}" title="${esc(aria)}">${ICON.grid}<span>${esc(t('lpAllS'))}</span></button>`;          // (the small "all" of a row that slides: in the line of its heading, not at the end of the row)
 const lpArrow=d=>`<button class="lp-arw ${d<0 ? 'l' : 'r'}" type="button" data-lp-arw="${d}" aria-label="${esc(t(d<0 ? 'lpPrev' : 'lpNext'))}" tabindex="-1"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="${d<0 ? 'M15 6l-6 6 6 6' : 'M9 6l6 6-6 6'}"/></svg></button>`;
 function lpArrowSync(){                                                                               // an arrow shows when its row can go that way (a wide screen with a mouse: the rows can be dragged, the arrows say so)
-  document.querySelectorAll('#lpRoot .lp-rowwrap').forEach(w=>{
-    const r=w.querySelector('.lp-shelf, .lp-style-track'); if(!r) return;
+  document.querySelectorAll('.lp-rowwrap').forEach(w=>{
+    const r=w.querySelector('.lp-shelf, .lp-style-track, .bkp-ar, .bkp-slide'); if(!r) return;
     const sync=()=>{ if(r.scrollLeft>2) w.dataset.l='1'; else delete w.dataset.l; if(r.scrollLeft+r.clientWidth<r.scrollWidth-2) w.dataset.r='1'; else delete w.dataset.r; };
     if(!r._arw){ r._arw=1; r.addEventListener('scroll',sync,{passive:true}); }
     sync();
@@ -11826,7 +11842,8 @@ function lpChartHTML(all){                                                      
   const c=lpChartCur();
   if(!L.cOpen){
     const tiles=ar.map(([r,list])=>list.map(g=>{ const h=Math.abs(hashStr(g.id))%360; return `<button class="lp-gc" type="button" data-lp-cgb="${esc(g.id)}" aria-current="${!!c.g && g.id===c.g.id}" style="--h:${h}"><span class="lp-gcv">${g.cover ? `<img src="${esc(g.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : lpPoster(g)}</span><span class="lp-gct">${esc(lpName(g))}</span><span class="lp-gcs">${esc(t('lpR_'+r))}</span></button>`; }).join('')).join('');
-    return `<div class="lp-rowwrap">${lpArrow(-1)}<div class="lp-shelf lp-cgrow" aria-label="${esc(t('lpTab_chart'))}">${tiles}</div>${lpArrow(1)}</div>${c.g ? lpSongsHTML(c.g.id, all) : ''}`;
+    const n=ar.reduce((k,x)=>k+x[1].length,0);
+    return `<div class="lp-secbar"><h3 class="lp-h">${esc(t('lpTab_chart'))}</h3>${n>10 ? rowAllHTML('data-lp-callopen', t('lpAllChartT')) : ''}</div><div class="lp-rowwrap">${lpArrow(-1)}<div class="lp-shelf lp-cgrow" aria-label="${esc(t('lpTab_chart'))}">${tiles}</div>${lpArrow(1)}</div>${c.g ? lpSongsHTML(c.g.id, all) : ''}`;
   }
   return `<div class="lp-dt">${lpChartSideHTML(ar, c.g ? c.g.id : '')}<div class="lp-dt-main">${c.g ? lpSongsHTML(c.g.id, all) : ''}</div></div>`;
 }
@@ -12510,9 +12527,10 @@ function listenClick(e){
   if((b=q('[data-lp-all]'))){ lpLastSet(b.dataset.lpAll); lpPlayGroup(b.dataset.lpAll); return true; }
   if((b=q('[data-lp-mode]'))){ lpSetMode(b.dataset.lpMode); return true; }
   if((b=q('[data-lp-tab]'))){ lpTab(b.dataset.lpTab); return true; }
-  if((b=q('[data-lp-cgb]'))){ const L=state.lp, g=lpGroups().find(x=>x.id===b.dataset.lpCgb); L.cg=b.dataset.lpCgb; if(g){ L.cr=lpRegionOf(g); LS.set('lpCR',L.cr); } L.cOpen=true; L.shown=LP_PAGE; lpPaint(); lpEnsure(); lpToTop(); return true; }
+  if((b=q('[data-lp-cgb]'))){ lpChartOpen(b.dataset.lpCgb); return true; }
   if(q('[data-lp-allopen]')){ lpAllOpen(); return true; }
-  if((b=q('[data-lp-arw]'))){ const r=b.closest('.lp-rowwrap').querySelector('.lp-shelf, .lp-style-track'); lpStyleCarouselStop(); r.scrollBy({left:(+b.dataset.lpArw)*Math.max(200,r.clientWidth*.8), behavior:'smooth'}); return true; }
+  if(q('[data-lp-callopen]')){ lpAllOpen('chart'); return true; }
+  if((b=q('[data-lp-arw]'))){ const r=b.closest('.lp-rowwrap').querySelector('.lp-shelf, .lp-style-track, .bkp-ar, .bkp-slide'); lpStyleCarouselStop(); r.scrollBy({left:(+b.dataset.lpArw)*Math.max(200,r.clientWidth*.8), behavior:'smooth'}); return true; }
   if(q('[data-lp-back]')){ const L=state.lp; L.open=false; L.cOpen=false; L.shown=LP_PAGE; lpPaint(); if(L.homeY!=null){ window.scrollTo(0,L.homeY); L.homeY=null; } else lpToTop(); return true; }
   if((b=q('[data-lp-lang]'))){ const L=state.lp; L.lf=b.dataset.lpLang; LS.set('lpLF',L.lf); L.batch=0; L.shown=LP_PAGE; lpRecReset(); lpPaint(); return true; }
   if((b=q('[data-lp-artist]'))){ const w=b.dataset.lpArtist, i=$('#q'); if(i) i.value=w; lpTopSearch(w); lpSearchGo(w,true); return true; }
@@ -13285,7 +13303,7 @@ function renderDir(){
     : curatedPicks;
   const moreTitle=state.dLanding==='articles' ? (state.lang==='zh'?'更多文章':'More articles') : (state.lang==='zh'?'更多视频':'More videos');
   const reco=discover ? dirHomeHTML() : bkp ? dirBooksHeadHTML() : landingHome ? dirLandingHTML(picks)+(picks.length && list.length>picks.length ? `<h2 class="dr-all">${esc(moreTitle)}</h2>` : '') : '';                       // one recommendation section above the unchanged article/video cards
-  $('#dirReco').innerHTML=reco; $('#dirReco').hidden=!reco; $('#dirBar').hidden=discover || state.dLanding==='watch';
+  $('#dirReco').innerHTML=reco; $('#dirReco').hidden=!reco; $('#dirBar').hidden=discover || state.dLanding==='watch'; if(bkp) requestAnimationFrame(lpArrowSync);
   const rowsView=false;                                                                                  // (cards on every page of the public space: the type of the content decides, there is no cards / rows button)
   grid.className='grid '+(rowsView?'dir-rows':'dcards');                                              // the button: cards in a tidy grid of three columns at most (the default) or light rows, on the home page too
   if(discover) list=list.filter(it=>!state.dirAbove.has(it.id));                                          // (what the page shows above is not shown again below)
