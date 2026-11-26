@@ -34,20 +34,13 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   await fresh('picks/articles/', true);
   ok('phone: the strip has no numbers (精选文章 35, 看什么 2 and 全部 37 are gone)', (await J(`[...document.querySelectorAll('#stripIn .cat-btn .n')].filter(e=>getComputedStyle(e).display!=='none').length`)) === 0);
   let b = await tb();
-  ok('phone: the time is ONE button (no four buttons), with the span that is on, and its bubble says what it is and what a tap gives', b && b.n === 1 && /^(今天|本周|本月|全部)/.test(b.text) && /时间：.+点一下切换到/.test(b.tip) && b.word === false, b);
-  const lighter = await J(`({ arrows:getComputedStyle(document.querySelector('.tbtn .tb-cy')).display, lfW:Math.round(document.querySelector('#lfBtn').getBoundingClientRect().width), lfText:getComputedStyle(document.querySelector('#lfBtn span')).display })`);
-  ok('phone: the row is lighter: the time button has no arrows, and the language is a globe alone (40 px) until a language is chosen', lighter.arrows === 'none' && lighter.lfText === 'none' && lighter.lfW <= 44, lighter);
-  const t0 = await R('.tbtn'), sort0 = await R('#sortBtn'), view0 = await R('#viewBtn'), seg0 = await R('#dTabsMode');
-  ok('phone: the segment 栏目 | 平台 and the buttons (time, sort, language, view) are ONE row', t0 && sort0 && view0 && seg0 && Math.abs(t0.t - seg0.t) <= 8 && Math.abs(sort0.t - seg0.t) <= 8 && Math.abs(view0.t - seg0.t) <= 8 && view0.r <= 390, [seg0, t0, sort0, view0]);
+  ok('phone: there is no time button and no sort button and no cards / rows button on the page of the articles (the page has its own window and the composite order)', b === null && (await J(`[...document.querySelectorAll('.tbtn,#sortBtn,#viewBtn')].filter(e=>e.offsetParent).length`)) === 0, b);
+  const lighter = await J(`({ lfW:Math.round(document.querySelector('#lfBtn').getBoundingClientRect().width), lfH:Math.round(document.querySelector('#lfBtn').getBoundingClientRect().height), lfText:document.querySelector('#lfBtn span') ? 'there' : 'none', icon:Math.round(document.querySelector('#lfBtn svg').getBoundingClientRect().width) })`);
+  ok('phone: the language is one small round button: a thin globe alone (40 px) until a language is chosen', lighter.lfText === 'none' && lighter.lfW === 40 && lighter.lfH === 40 && lighter.icon <= 16, lighter);
+  const lf0 = await R('#lfBtn'), seg0 = await R('#dTabsMode');
+  ok('phone: the segment 栏目 | 平台 and the language button are ONE row', lf0 && seg0 && Math.abs(lf0.t + lf0.h / 2 - (seg0.t + seg0.h / 2)) <= 6 && lf0.r <= 390, [seg0, lf0]);
   const card = await R('#grid .card, .dir-reco .card, .dcards .card');
-  ok('phone: the first card starts high on the screen (the controls are four rows at most)', !!card && card.t < 560, card);
-  const was = b.text; await click('.tbtn', 900);
-  const b2 = await tb();
-  ok('phone: a tap goes to the next span, the label and the bubble change, and one line says the new state', b2 && b2.text !== was && b2.next !== b.next && /时间：/.test(await J(`document.querySelector('#toastMsg').textContent`)), [b, b2]);
-  const order = ['今天', '本周', '本月', '全部'];
-  let seen = [(b2.text.match(/今天|本周|本月|全部/) || [''])[0]];
-  for (let k = 0; k < 3; k++) { await click('.tbtn', 700); seen.push(((await tb()).text.match(/今天|本周|本月|全部/) || [''])[0]); }
-  ok('phone: four taps go round the four spans and come back', new Set(seen.slice(0, 4)).size === 4 && seen[3] !== seen[0] && order.includes(seen[0]), seen);
+  ok('phone: the first card starts high on the screen (one row of controls)', !!card && card.t < 460, card);
 
   // chips: no tag is added, a tap on the chip that is on lets it go
   await click('#dTabsMode [data-dtabs="plat"]', 700);
@@ -82,23 +75,22 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
 
   // ================================================ a phone: the name of a button
   await fresh('picks/articles/', true);
-  const sortTip = await J(`document.querySelector('#sortBtn').getAttribute('title')`), sortKey = await J(`state.dsort`);
-  await J(`(()=>{ const e=document.querySelector('#sortBtn'); e.dispatchEvent(new PointerEvent('pointerdown',{pointerType:'touch',bubbles:true,cancelable:true})); })()`); await sleep(650);
+  const lfTip = await J(`document.querySelector('#lfBtn').getAttribute('title')`), lfKey = await J(`state.lf`);          // (the language button: the only tool of the page that has no word)
+  await J(`(()=>{ const e=document.querySelector('#lfBtn'); e.dispatchEvent(new PointerEvent('pointerdown',{pointerType:'touch',bubbles:true,cancelable:true})); })()`); await sleep(650);
   const bub = await J(`(()=>{ const t=document.querySelector('.tipb'); return t ? t.textContent : null; })()`);
-  ok('a finger held on the sort button for 0.4 s: a bubble with its name appears', !!bub && bub === sortTip && /排序|Sort/i.test(bub), [bub, sortTip]);
-  await J(`(()=>{ const e=document.querySelector('#sortBtn'); e.dispatchEvent(new PointerEvent('pointerup',{pointerType:'touch',bubbles:true,cancelable:true})); e.click(); })()`); await sleep(400);
-  ok('…and the tap that follows the hold does nothing (the sort is what it was)', (await J(`state.dsort`)) === sortKey, [sortKey, await J(`state.dsort`)]);
+  ok('a finger held on the language button for 0.4 s: a bubble with its name appears', !!bub && bub === lfTip && /语言|language/i.test(bub), [bub, lfTip]);
+  await J(`(()=>{ const e=document.querySelector('#lfBtn'); e.dispatchEvent(new PointerEvent('pointerup',{pointerType:'touch',bubbles:true,cancelable:true})); e.click(); })()`); await sleep(400);
+  ok('…and the tap that follows the hold does nothing (the language is what it was)', (await J(`state.lf`)) === lfKey, [lfKey, await J(`state.lf`)]);
   await sleep(2000);
   ok('…the bubble goes away by itself', (await J(`!!document.querySelector('.tipb')`)) === false);
-  await J(`(()=>{ const e=document.querySelector('#sortBtn'); e.dispatchEvent(new PointerEvent('pointerdown',{pointerType:'touch',bubbles:true,cancelable:true})); e.dispatchEvent(new PointerEvent('pointerup',{pointerType:'touch',bubbles:true,cancelable:true})); e.click(); })()`); await sleep(600);
-  ok('a quick tap is a tap: the sort goes to the next way, and a line says which', (await J(`state.dsort`)) !== sortKey && /排序|Sort/i.test(await J(`document.querySelector('#toastMsg').textContent`)), [sortKey, await J(`state.dsort`)]);
+  await J(`(()=>{ const e=document.querySelector('#lfBtn'); e.dispatchEvent(new PointerEvent('pointerdown',{pointerType:'touch',bubbles:true,cancelable:true})); e.dispatchEvent(new PointerEvent('pointerup',{pointerType:'touch',bubbles:true,cancelable:true})); e.click(); })()`); await sleep(600);
+  ok('a quick tap is a tap: the language goes to the next one, and a line says which', (await J(`state.lf`)) !== lfKey && /语言|language/i.test(await J(`document.querySelector('#toastMsg').textContent`)), [lfKey, await J(`state.lf`)]);
+  await J(`document.querySelector('#lfBtn').click(); document.querySelector('#lfBtn').click(); 1`); await sleep(300);
 
   // ================================================ a computer
   await fresh('picks/articles/', false);
   b = await tb();
-  ok('desktop: the time is ONE button too, and on a wide screen it says the word 时间 (a clock, 时间 · 本周, the arrows)', b && b.n === 1 && b.word === true && /^时间 · (今天|本周|本月|全部)/.test(b.text) && /时间：.+点一下切换到/.test(b.tip), b);
-  const dwas = b.text; await click('.tbtn', 900);
-  ok('desktop: a tap goes to the next span', (await tb()).text !== dwas);
+  ok('desktop: no time button, no sort button and no cards / rows button either', b === null && (await J(`[...document.querySelectorAll('.tbtn,#sortBtn,#viewBtn')].filter(e=>e.offsetParent).length`)) === 0, b);
   ok('desktop: the numbers of the list on the left stay (the strip of a phone is the only one without them)', (await J(`[...document.querySelectorAll('#cats .cat-btn .n')].filter(e=>getComputedStyle(e).display!=='none').length`)) > 0);
   await click('#dTabsMode [data-dtabs="plat"]', 700);
   const dchips = await J(`[...document.querySelectorAll('#dTabs [data-dtab]')].map(x=>x.dataset.dtab)`);
@@ -110,11 +102,11 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   await J(`(()=>{ state.dShelf=''; render(); })()`);
   await click(`#dTabs [data-dtab="${dchips[1]}"]`, 700); await click('#lfBtn', 700);
   ok('desktop: a platform and a language are chosen, and still no tag is added under the heading', (await J(`state.dTab`)) === dchips[1] && (await J(`state.lf`)) !== 'all' && (await J(`document.querySelectorAll('#viewSub [data-clear]').length`)) === 0);
-  await J(`(()=>{ const e=document.querySelector('#viewBtn'); e.dispatchEvent(new PointerEvent('pointerover',{pointerType:'mouse',bubbles:true})); })()`); await sleep(800);
+  await J(`(()=>{ const e=document.querySelector('#lfBtn'); e.dispatchEvent(new PointerEvent('pointerover',{pointerType:'mouse',bubbles:true})); })()`); await sleep(800);
   const hb = await J(`(()=>{ const t=document.querySelector('.tipb'); return t ? t.textContent : null; })()`);
-  ok('desktop: a mouse over a button without a word shows its name in a bubble (and the browser\'s own tooltip is not there as well: the title is off while it shows)', !!hb && (await J(`document.querySelector('#viewBtn').hasAttribute('title')`)) === false, hb);
-  await J(`(()=>{ const e=document.querySelector('#viewBtn'); e.dispatchEvent(new PointerEvent('pointerout',{pointerType:'mouse',bubbles:true,relatedTarget:document.body})); })()`); await sleep(300);
-  ok('desktop: …and it goes when the mouse goes, the title is back', (await J(`!!document.querySelector('.tipb')`)) === false && (await J(`document.querySelector('#viewBtn').hasAttribute('title')`)) === true);
+  ok('desktop: a mouse over a button without a word shows its name in a bubble (and the browser\'s own tooltip is not there as well: the title is off while it shows)', !!hb && (await J(`document.querySelector('#lfBtn').hasAttribute('title')`)) === false, hb);
+  await J(`(()=>{ const e=document.querySelector('#lfBtn'); e.dispatchEvent(new PointerEvent('pointerout',{pointerType:'mouse',bubbles:true,relatedTarget:document.body})); })()`); await sleep(300);
+  ok('desktop: …and it goes when the mouse goes, the title is back', (await J(`!!document.querySelector('.tipb')`)) === false && (await J(`document.querySelector('#lfBtn').hasAttribute('title')`)) === true);
   const dseg = await J(`(()=>{ const m=document.querySelector('#dTabsMode'); const b=m.querySelector('button'); return { radius:parseFloat(getComputedStyle(m).borderTopLeftRadius), h:Math.round(b.getBoundingClientRect().height) }; })()`);
   ok('desktop: the segment 栏目 | 平台 is the same pill as the others', dseg.radius >= 18 && dseg.h >= 38, dseg);
 

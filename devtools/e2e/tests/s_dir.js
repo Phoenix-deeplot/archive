@@ -51,7 +51,7 @@ const N = 37;                                     // the fixture's entries
   ok('the picks: 6 different cards (two whole rows of three), at most 2 of any one program, 3+ domains', mixInfo.n === 6 && mixInfo.uniq === 6 && mixInfo.all === 6 && mixInfo.maxPerShelf <= 2 && mixInfo.topics >= 3, mixInfo);
   const wf = await J(`(()=>{ const g=document.querySelector('#dirReco .dr-mix'), cs=[...g.querySelectorAll('.xcard')], r=x=>x.getBoundingClientRect(); const row=cs.slice(0,3), cov=cs.map(x=>Math.round(r(x.querySelector('.xcover')).height)); return {cols:getComputedStyle(g).gridTemplateColumns.split(' ').length, n:cs.length, sameTop:row.every(x=>Math.abs(r(x).top-r(row[0]).top)<1), sameH:row.every(x=>Math.abs(r(x).height-r(row[0]).height)<1), covers:[...new Set(cov)], over:g.scrollWidth-g.clientWidth, w:Math.round(r(cs[0]).width), foot:row.every(x=>Math.abs(r(x.querySelector('.card-foot')).bottom-r(row[0].querySelector('.card-foot')).bottom)<1)}; })()`);
   ok('the picks are a TIDY grid: three columns, every card of a row has the same top, the same height, the same cover height (all covers one shape) and its footer on the same line', wf.cols === 3 && wf.n === 6 && wf.sameTop && wf.sameH && wf.covers.length === 1 && wf.foot && wf.over <= 0, wf);
-  ok('the latest is the same grid (3 columns), the button on the toolbar offers the list', home.cols === 3 && await J(`!!document.querySelector('#viewBtn') && getComputedStyle(document.querySelector('#viewBtn')).display!=='none'`));
+  ok('the latest is the same grid (3 columns at this width), and there is no cards / rows button on the public pages', home.cols === 3 && await J(`!document.querySelector('#viewBtn').offsetParent`));
   const card = await J(`(()=>{ const cs=[...document.querySelectorAll('#dirReco .dr-mix .xcard')].slice(0,6); return {noType:cs.every(c=>!c.querySelector('.xmeta .tag') || state.dirData.items.find(i=>i.id===c.dataset.did).type!=='article'), lang:cs.every(c=>{ const it=state.dirData.items.find(i=>i.id===c.dataset.did); return (it.lang==='en')===!!c.querySelector('.lm'); }), foot:cs.every(c=>c.querySelectorAll('.card-foot button').length===2 && c.querySelectorAll('.card-foot .cstat').length===1 && !c.querySelector('.cstat.heart span') && !c.querySelector('.ext')), tags:cs.every(c=>c.querySelectorAll('.chips .kw').length<=2), lines:cs.every(c=>getComputedStyle(c.querySelector('.card-title')).webkitLineClamp==='2'), mono:cs.every(c=>!!c.querySelector('.xmeta .mono-sm'))}; })()`);
   ok('a card: no "文章" label, the language only when it is not the page’s own (EN), without counters the footer has the heart (no number) and the bookmark, no open arrow, at most two tags, a title of two lines at most, the program’s round mark before its name', card.noType && card.lang && card.foot && card.tags && card.lines && card.mono, card);
   const rk = await J(`(()=>{ const c=document.querySelector('.card[data-did="hotweibo_1"]'); if(!c) return null; const w=c.querySelector('.why'); return {why:w&&w.textContent, cls:w&&w.className, mark:[...c.querySelectorAll('svg text')].map(x=>x.textContent)}; })()`);
@@ -61,22 +61,13 @@ const N = 37;                                     // the fixture's entries
   ok('dates are days: this year’s without the year (10-20); a summary that only repeats the title is left out', rowA && /10-20/.test(rowA.meta) && !rowA.sum, rowA);
   await c.shot(require('../paths').SHOTS + '/dir_v2_desktop.png');
 
-  // the list button: light rows, on the home page too
-  await J(`document.querySelector('#viewBtn').click()`); await settle(500);
-  const lat = await J(`(()=>{ const r=document.querySelector('#grid .drow'); const th=r.querySelector('.row-thumb').getBoundingClientRect(), bm=r.querySelector('.bm').getBoundingClientRect(); return {cols:getComputedStyle(document.querySelector('#grid')).gridTemplateColumns.split(' ').length, thumb:[Math.round(th.width),Math.round(th.height)], bm:[Math.round(bm.width),Math.round(bm.height)], svg:!!r.querySelector('.row-thumb svg'), over:document.documentElement.scrollWidth-document.documentElement.clientWidth, cls:document.querySelector('#grid').className, n:document.querySelectorAll('#grid .drow').length, picks:document.querySelectorAll('#dirReco .dr-mix .drow').length, above:state.dirAbove.size, stats:!!r.querySelector('.xmeta .cstat.heart'), saved:LS.get('view','grid')}; })()`);
-  ok('the list button works on the home page: the picks and the latest are light rows (a small cover, a 44px bookmark), the choice is kept', /dir-rows/.test(lat.cls) && lat.n === Math.min(24, N - lat.above) && lat.picks === 6 && lat.above === 9 && lat.cols === 1 && lat.svg && lat.bm[0] >= 44 && lat.bm[1] >= 44 && lat.thumb[0] >= 100 && lat.over <= 0 && lat.stats && lat.saved === 'list', lat);
-  const rowSum = await J(`[...document.querySelectorAll('#grid .drow')].some(r=>{ const s=r.querySelector('.sum'); return s && getComputedStyle(s).display!=='none'; })`);
-  ok('a row shows its summary (two lines) and the counters line', rowSum);
-  await c.shot(require('../paths').SHOTS + '/dir_v2_list.png');
-  await J(`document.querySelector('#viewBtn').click()`); await settle(500);
-  ok('and the button turns the cards back', await J(`/dcards/.test(document.querySelector('#grid').className) && getComputedStyle(document.querySelector('#grid')).gridTemplateColumns.split(' ').length===3 && LS.get('view','grid')==='grid'`));
-  // never more than three columns, two on a tablet
+  // the columns follow the width: four on a wide screen, three on a tablet
   await c.desktop(1700, 1000, 1); await settle(600);
   const wide = await J(`({cols:getComputedStyle(document.querySelector('#grid')).gridTemplateColumns.split(' ').length, w:Math.round(document.querySelector('#grid .xcard').getBoundingClientRect().width)})`);
-  ok('on a wide screen the cards stay three in a row (never more), just wider', wide.cols === 3 && wide.w >= 330, wide);
+  ok('on a wide screen the cards are four in a row (250 px at least), as wide as the page allows', wide.cols === 4 && wide.w >= 250, wide);
   await c.desktop(768, 1024, 1); await settle(900);
   const tab2 = await J(`({cols:getComputedStyle(document.querySelector('#grid')).gridTemplateColumns.split(' ').length, picks:getComputedStyle(document.querySelector('#dirReco .dr-mix')).gridTemplateColumns.split(' ').length, n:document.querySelectorAll('#dirReco .dr-mix .xcard').length})`);
-  ok('on a tablet two in a row (the picks are 6: three whole rows)', tab2.cols === 2 && tab2.picks === 2 && tab2.n === 6, tab2);
+  ok('on a tablet three in a row (the picks are 6: two whole rows)', tab2.cols === 3 && tab2.picks === 3 && tab2.n === 6, tab2);
   await c.desktop(1280, 900, 1); await settle(900);
 
   // the hero opens in the reader, a bookmark does not shuffle the page
@@ -99,7 +90,7 @@ const N = 37;                                     // the fixture's entries
 
   // the domains: an article belongs to ITS domain
   const tabNames = await tabs();
-  ok('the tabs are the COLUMNS that have articles, an article in exactly one: AI 与科技 17, 学习与研究 2, 财经与商业 5 (供应链 is inside), 视频与创作者 2, 读书与深度 1 (the program names its own domain), 全球正在发生 8', tabNames.join('|') === '全部37|AI 与科技17|学习与研究2|财经与商业5|视频与创作者2|读书与深度1|全球正在发生8', tabNames);
+  ok('the tabs are the COLUMNS that have articles, an article in exactly one: AI 与科技 17, 学习与研究 2, 财经与商业 5 (供应链 is inside), 视频与创作者 2, 读书与深度 1 (the program names its own domain), 全球正在发生 8', tabNames.join('|') === '全部|AI 与科技|学习与研究|财经与商业|视频与创作者|读书与深度|全球正在发生', tabNames);          // (the tabs have no numbers)
   ok('every article has at most one column (35 of 37 have one; the two reader links have none)', await J(`state.dirData.items.every(i=>typeof i.col==='string') && state.dirData.items.filter(i=>i.col).length===35`));
   ok('the eight columns are the built-in ones (names, order)', await J(`state.dirData.columns.map(c=>c.id).join()`) === 'fun,tech,learn,biz,work,video,read,world');
   await J(`state.dsort='recent'; LS.set('dsort','recent'); render()`); await sleep(500);                    // (the order by date: the page's own language first inside a day; the composite order has its own tests, s_fresh)
@@ -112,7 +103,7 @@ const N = 37;                                     // the fixture's entries
   ok('few articles are in two domains (the tabs show different articles)', multi <= 37 * 0.3, multi);
   await clickTab('col:tech');
   const subs0 = await J(`[...document.querySelectorAll('#dSubs button')].map(b=>b.textContent).join('|')`);
-  ok('inside a column its domains are a second line (全部 17, 科技 10, 编程 7)', subs0 === '全部17|科技10|编程7', subs0);
+  ok('inside a column its domains are a second line (全部 17, 科技 10, 编程 7)', subs0 === '全部|科技|编程', subs0);
   const techTitles = await titles();
   ok('科技: the chip article is in, the market article is not; the unguessed program 数码评测周报 is in by its name', techTitles.includes('New AI chip from Nvidia doubles speed') && !techTitles.includes('Stock markets fall as inflation worries grow') && techTitles.includes('新机评测：手机') && techTitles.includes('A quiet story about nothing much'), techTitles);
   await clickTab('col:biz');
@@ -128,12 +119,9 @@ const N = 37;                                     // the fixture's entries
   const coverOk = `(()=>{ const c=document.querySelector('#grid .card[data-did="m4mmmmmmm4"] .xcover'); return /xtext/.test(c.className) && !c.querySelector('img') && /This one has a picture/.test(c.textContent); })()`;
   for (let i = 0; i < 80 && !(await J(coverOk)); i++) await sleep(150);                                // (the name of the missing host takes a few seconds to fail on a slow resolver)
   ok('a cover picture that cannot be loaded is replaced by a cover of our own (the summary on the program’s colour)', await J(coverOk));
-  await J(`document.querySelector('#viewBtn').click()`); await settle(400);
-  ok('the list button turns the tab into light rows (and the choice is kept)', await J(`/dir-rows/.test(document.querySelector('#grid').className) && document.querySelectorAll('#grid .drow').length>=10 && LS.get('view','grid')==='list'`));
-  await J(`document.querySelector('#viewBtn').click()`); await sleep(300);
   await clickTab('');
   await mode('plat');
-  ok('platform side: the FIXED platforms first (GitHub 7, 微博 6, YouTube 2, 知乎 2, Hacker News 2: names cut to 7 characters), then ALL the dynamic ones (an independent site is a platform of its own, named by its program; what readers shared is "其他"): one row, nothing behind "更多"', (await tabs()).join('|') === '全部37|GitHub7|微博6|YouTube2|知乎2|Hacker…2|供应链周刊4|Money …4|Tech N…3|其他3|数码评测周报2|每日新闻简报2', await tabs());
+  ok('platform side: the FIXED platforms first (GitHub 7, 微博 6, YouTube 2, 知乎 2, Hacker News 2: names cut to 7 characters), then ALL the dynamic ones (an independent site is a platform of its own, named by its program; what readers shared is "其他"): one row, nothing behind "更多"', (await tabs()).join('|') === '全部|GitHub|微博|YouTube|知乎|Hacker…|供应链周刊|Money …|Tech N…|其他|数码评测周报|每日新闻简报', await tabs());
   ok('a cut name keeps its full name as the tooltip', await J(`[...document.querySelectorAll('#dTabs button')].find(b=>b.textContent.startsWith('Hacker')).title`) === 'Hacker News');
   ok('every tab label is at most 7 characters (plus its number)', await J(`[...document.querySelectorAll('#dTabs button')].every(b=>[...b.firstChild.textContent].length<=7)`));
   const wrap = await J(`(()=>{ const t=document.querySelector('#dTabs'); return {wrap:getComputedStyle(t).flexWrap, ox:getComputedStyle(t).overflowX, bar:document.documentElement.scrollWidth<=document.documentElement.clientWidth+1}; })()`);
@@ -230,9 +218,6 @@ const N = 37;                                     // the fixture's entries
   ok('the same tap again takes it back (the 0 is not shown)', await J(`document.querySelector('#grid .card[data-did="a1aaaaaaa1"] .cstat.heart').getAttribute('aria-pressed')`) === 'false' && await J(`document.querySelector('#grid .card[data-did="a1aaaaaaa1"] .cstat.heart').textContent`) === '' && await J(`LS.get('dirVote',{}).a1aaaaaaa1===undefined`));
   await J(`statFlush()`); await settle(500);
   ok('and what was sent is a change, never a person: like then unlike', (await statLog()).filter(e => e.id === 'a1aaaaaaa1').map(e => e.t).join() === 'like,unlike', await statLog());
-  await J(`document.querySelector('#viewBtn').click()`); await settle(400);
-  ok('in rows the numbers are on the line under the title (♥ is a button there too)', await J(`(()=>{ const c=document.querySelector('#grid .card[data-did="a1aaaaaaa1"]'); return !!c.querySelector('.xmeta .cstat.heart') && [...c.querySelectorAll('.xmeta .cstat:not(.fire):not(.heart)')].map(x=>x.textContent).join()==='40'; })()`));
-  await J(`document.querySelector('#viewBtn').click()`); await sleep(300);
   await clickTab('');
   await mode('topic');
 
@@ -279,7 +264,7 @@ const N = 37;                                     // the fixture's entries
   await c.mobile(390, 844, 2);
   await fresh('zh'); await toDir();
   const ph0 = await J(`(()=>{ const h=document.querySelector('#dirReco .hero').getBoundingClientRect(); return {over:document.documentElement.scrollWidth-document.documentElement.clientWidth, bar:document.querySelector('#dirBar').offsetParent!==null, heroTop:Math.round(h.top), vh:innerHeight, viewBtn:getComputedStyle(document.querySelector('#viewBtn')).display, today:getComputedStyle(document.querySelector('#dirReco .today')).gridTemplateColumns.split(' ').length}; })()`);
-  ok('phone: the discovery page has no toolbar, so the hero is on the first screen; no sideways scroll; today is one column; the card / list button is there', ph0.over <= 0 && !ph0.bar && ph0.heroTop < ph0.vh * 0.6 && ph0.today === 1 && ph0.viewBtn !== 'none', ph0);
+  ok('phone: the discovery page has no toolbar, so the hero is on the first screen; no sideways scroll; today is one column; there is no card / list button', ph0.over <= 0 && !ph0.bar && ph0.heroTop < ph0.vh * 0.6 && ph0.today === 1 && ph0.viewBtn === 'none', ph0);
   await J(`document.querySelector('#dirReco [data-dr-browse]').click()`); await settle(500);
   const ph = await J(`(()=>{ const t=document.querySelector('#dTabs'); return {over:document.documentElement.scrollWidth-document.documentElement.clientWidth, wrap:getComputedStyle(t).flexWrap, ox:getComputedStyle(t).overflowX, tabsH:Math.round(t.getBoundingClientRect().height), slides:t.scrollWidth>t.clientWidth}; })()`);
   ok('phone, the whole directory: no sideways scroll of the page; the column tabs are ONE row that slides (not two lines, no "更多"), and it is one line high', ph.over <= 0 && ph.wrap === 'nowrap' && ph.ox === 'auto' && ph.tabsH <= 60 && ph.slides, ph);
@@ -293,11 +278,6 @@ const N = 37;                                     // the fixture's entries
   const cov = await J(`(()=>{ const q=document.querySelector('.xcover.xtext'); const r=q.getBoundingClientRect(), t=q.querySelector('.xquote').getBoundingClientRect(); return {fits:t.bottom<=r.bottom+1 && t.top>=r.top-1, fs:getComputedStyle(q.querySelector('.xquote')).fontSize}; })()`);
   ok('phone: the text on a text cover fits inside its cover (the cover grows with the text)', cov.fits, cov);
   await c.shot(require('../paths').SHOTS + '/dir_v2_phone.png');
-  await J(`document.querySelector('#viewBtn').click()`); await settle(500);
-  const pl = await J(`(()=>{ const r=document.querySelector('#grid .drow'), bm=r.querySelector('.bm').getBoundingClientRect(); return {cols:getComputedStyle(document.querySelector('#grid')).gridTemplateColumns.split(' ').length, bm:[Math.round(bm.width),Math.round(bm.height)], over:document.documentElement.scrollWidth-document.documentElement.clientWidth, inside:[...document.querySelectorAll('#grid .drow')].every(x=>x.getBoundingClientRect().right<=innerWidth+0.5), sum:[...document.querySelectorAll('#grid .drow .sum')].every(s=>getComputedStyle(s).webkitLineClamp==='1')}; })()`);
-  ok('phone, the list button: one column of rows, a 44px bookmark, a one-line summary, nothing sideways', pl.cols === 1 && pl.bm[0] >= 44 && pl.bm[1] >= 44 && pl.over <= 0 && pl.inside && pl.sum, pl);
-  await c.shot(require('../paths').SHOTS + '/dir_v2_phone_list.png');
-  await J(`document.querySelector('#viewBtn').click()`); await settle(400);
   await J(`document.querySelector('#dirReco [data-dr-browse]').click()`); await settle(500);
   await clickTab('col:biz');
   ok('phone: a column tab is cards too (5 of them)', await J(`document.querySelectorAll('#grid .xcard').length`) === 5);

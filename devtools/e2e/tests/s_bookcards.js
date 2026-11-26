@@ -84,12 +84,9 @@ const addBooks = () => {
   await J(`document.querySelector('#readerBack').click()`); await sleep(500);
   await J(`document.querySelector('#bookDlg').open && document.querySelector('#bookClose').click()`); await sleep(300);
 
-  // ------------------------------------------------ the list
+  // ------------------------------------------------ no list: the books are covers on every page of the public space, whatever the shelf's button says
   await J(`state.view='list'; render()`); await sleep(700);
-  const row = await info('The Tale'), rowj = await info('开放期刊');
-  ok('in the list a book is a small book, its title and author, one line of its summary and its chapters, with no button', row.row && row.hasBook && row.thumbW === 62 && row.thumbH === 84 && row.clamp === '1' && /3 章/.test(row.meta) && /A\. Writer/.test(row.meta) && row.go === '', row);
-  ok('the small book is a book (its title is on it)', row.t === 'The Tale' && rowj.hasBook, [row.t, rowj.t]);
-  await c.shot(P.SHOTS + '/bookcards_list.png');
+  ok('the public pages have no rows: a book is a card with a cover even when the shelf is set to rows', (await J(`document.querySelectorAll('#grid .drow').length`)) === 0 && (await J(`document.querySelectorAll('#grid .bkcard').length`)) > 0);
   await J(`state.view='cards'; render()`); await sleep(500);
 
   // ------------------------------------------------ the other cards are as they were

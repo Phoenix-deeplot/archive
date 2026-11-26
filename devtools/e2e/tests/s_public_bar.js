@@ -66,7 +66,7 @@ const get = p => fetch(SVC + p).then(r => r.json());
   const l1 = await lfRead(); await J(`document.querySelector('#lfBtn').click()`); await sleep(350);
   const l2 = await lfRead(); await J(`document.querySelector('#lfBtn').click()`); await sleep(350);
   const l3 = await lfRead();
-  ok('the language is one button of at least 40 px: 全部 → 中 → EN → 全部, the list follows, the tooltip names the next one', l0.n === 1 && l0.h >= 40 && [l0, l1, l2, l3].map(x => x.lf).join() === 'all,zh,en,all' && [l0, l1, l2, l3].map(x => x.text).join() === '全部,中,EN,全部' && /^内容语言：全部（点一下换成 中文）/.test(l0.tip) && /换成 English/.test(l1.tip) && l0.on === 'false' && l1.on === 'true', [l0, l1, l2, l3]);
+  ok('the language is one button of at least 40 px: a globe → 中 → EN → a globe, the list follows, the tooltip names the next one', l0.n === 1 && l0.h >= 40 && [l0, l1, l2, l3].map(x => x.lf).join() === 'all,zh,en,all' && [l0, l1, l2, l3].map(x => x.text).join() === ',中,EN,' && /^内容语言：全部（点一下换成 中文）/.test(l0.tip) && /换成 English/.test(l1.tip) && l0.on === 'false' && l1.on === 'true', [l0, l1, l2, l3]);
   // ---- the theme button of the top bar is ONE TAP (the next theme: 经典 → 深色 → 云红 → 经典), in the public space too; there is no pop-up of themes
   await go('为你推荐');
   const thTap = async () => { await J(`document.querySelector('#themeTop').click()`); await sleep(350); return J(`({t:document.documentElement.getAttribute('data-theme'), hint:document.querySelector('#themeTop').title, pop:!!document.querySelector('#themePop')})`); };
