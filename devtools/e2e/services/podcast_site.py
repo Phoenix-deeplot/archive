@@ -35,6 +35,9 @@ import datetime
 LONG = [(n + 100, 'Long ep %d' % n, (datetime.date(2026, 11, 25) - datetime.timedelta(days=25 - n)).strftime('%a, %d %b %Y 08:00:00 GMT'), ['/ep1.wav', '/ep2.wav', '/ep3.wav'][n % 3], 5 + n % 3) for n in range(25, 0, -1)]          # (25 episodes, the newest first: a show that has more than a page)
 
 
+VLONG = [(n + 500, 'VLong ep %d' % n, (datetime.date(2026, 11, 25) - datetime.timedelta(days=80 - n)).strftime('%a, %d %b %Y 08:00:00 GMT'), ['/ep1.wav', '/ep2.wav', '/ep3.wav'][n % 3], 5 + n % 3) for n in range(80, 0, -1)]          # (80 episodes: more than one reading of thirty)
+
+
 def rss(eps=None, title='English Learning Show'):
     eps = EPISODES if eps is None else eps
     items = ''.join('<item><title>%s</title><link>%s/notes/ep%d</link><guid isPermaLink="false">ep-%d</guid><pubDate>%s</pubDate><description>%s</description>'
@@ -66,6 +69,10 @@ class H(BaseHTTPRequestHandler):
             return self.send(200, rss(), 'application/rss+xml; charset=utf-8')
         if p == '/long.xml':
             return self.send(200, rss(LONG, 'Long Podcast'), 'application/rss+xml; charset=utf-8')
+        if p == '/vlong.xml':
+            return self.send(200, rss(VLONG, 'VLong Podcast'), 'application/rss+xml; charset=utf-8')
+        if p.startswith('/track/'):                                         # the sound of a show of Xiaoyuzhou's kind (/track/<24 hex>/<episode>/epN.wav): the same tones
+            p = '/' + p.rsplit('/', 1)[-1]
         if p in SOUND:
             data, rng = SOUND[p], self.headers.get('Range')
             LOG.append({'path': p, 'range': rng, 'ua': (self.headers.get('User-Agent') or '')[:40], 'referer': self.headers.get('Referer') or ''})

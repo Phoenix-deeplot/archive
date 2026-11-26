@@ -12,6 +12,7 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   const errs = [];
   c.on(m => { if (m.method === 'Runtime.exceptionThrown') errs.push(JSON.stringify(m.params.exceptionDetails.exception && m.params.exceptionDetails.exception.description || m.params.exceptionDetails.text).slice(0, 300)); });
   await c.send('Network.enable'); await c.send('Network.setCacheDisabled', { cacheDisabled: true });
+  await c.send('Page.addScriptToEvaluateOnNewDocument', { source: "window.__ZT_APPLE='http://127.0.0.1:8840/apple';" });          // (Apple's public directory is the fake one of the rig)
   const J = expr => c.js(`(()=>{ const {state,LS,pl,plAudio,render}=window.__zt||{}; return eval(${JSON.stringify(expr)}); })()`);
   const waitFor = async (expr, ms = 9000) => { const t0 = Date.now(); for (;;) { let v = false; try { v = await J(expr); } catch (e) { /* the page is busy */ } if (v || Date.now() - t0 > ms) return v; await sleep(100); } };
   const svc = q => fetch(SVC + '/__listen?mode=ok&' + q).then(r => r.json());
@@ -37,7 +38,11 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   await J(`document.querySelector('#lpRoot .lp-tab[data-lp-tab="chart"]').click()`); await sleep(500);
   ok('榜单 is on, still the same three tabs', (await tabs()) === '推荐|榜单*|播客', await tabs());
   await toPodcasts();
-  ok('播客 is on: the same row of tabs (the podcast lists under it), and the sort and view buttons at its right', (await tabs()) === '推荐|榜单|播客*' && await J(`!!document.querySelector('#lpRoot .lp-bar .lp-ctl') && !!document.querySelector('#lpRoot .lp-strip')`), await tabs());
+  ok('播客 is on: the same row of tabs (the podcast lists under it); NO sort and NO cards / rows button; the focus button is the one of the music side, at the right end of the row; the lists have no "专注" of their own', (await tabs()) === '推荐|榜单|播客*' && await J(`!!document.querySelector('#lpRoot .lp-strip') && !document.querySelector('#lpRoot .lp-sort, #lpRoot .lp-view, #lpRoot .lp-ctl, #lpRoot [data-lp-focus]') && !!document.querySelector('#lpRoot .lp-bar .lp-aud[data-lp-focus-open]') && !document.querySelector('#lpRoot .lp-grid, #lpRoot .lp-sc')`), await tabs());
+  await J(`document.querySelector('#lpRoot .lp-bar .lp-aud').click()`); await sleep(900);
+  ok('the focus button opens the focus mode (with the episodes of the list)', await J(`!!document.querySelector('dialog[open]')`));
+  await J(`document.querySelector('dialog[open]') && document.querySelector('dialog[open]').close()`); await sleep(300);
+  await fresh(); await toPodcasts();          // (the focus mode took the list into the bar: the rest of the test starts from a clean page)
   await J(`document.querySelector('#lpRoot .lp-tab[data-lp-tab="rec"]').click()`); await sleep(500);
   ok('a tap on 推荐 goes back to the music side', (await tabs()) === '推荐*|榜单|播客' && await J(`!document.querySelector('#lpRoot .lp-strip')`), await tabs());
 
@@ -63,7 +68,7 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   await J(`document.querySelector('#lpRoot [data-ps-back]').click()`); await sleep(300);
   await J(`document.querySelector('#lpSrRes .ps-row .ps-tx').click()`);
   await waitFor(`document.querySelectorAll('#lpRoot .lp-show .ls-row').length===10`, 12000);
-  ok('back on the show: "继续：Long ep 22" is the main button (the episode begun last), not "播放最新一期"', await J(`(()=>{ const b=document.querySelector('#lpRoot [data-ps-cont]'); return !!b && /Long ep 22/.test(b.textContent) && !document.querySelector('#lpRoot [data-ps-latest]'); })()`), await J(`document.querySelector('#lpRoot .lp-show-acts').textContent`));
+  ok('back on the show: "继续：Long ep 22" is the main button (the episode begun last), "听最新" and "从头听" are the small ones', await J(`(()=>{ const b=document.querySelector('#lpRoot [data-ps-cont]'); return !!b && b.classList.contains('primary') && /Long ep 22/.test(b.textContent) && !!document.querySelector('#lpRoot [data-ps-first]') && !document.querySelector('#lpRoot [data-ps-latest].primary'); })()`), await J(`document.querySelector('#lpRoot .lp-show-acts').textContent`));
   await J(`document.querySelector('#lpRoot [data-ps-cont]').click()`);
   ok('"继续" plays that episode', await waitFor(`pl.i>=0 && /Long ep 22/.test((state.tmp.get(pl.q[pl.i])||{}).title||'') && plAudio.currentTime>0.05`, 9000), await J(`pl.i>=0 ? (state.tmp.get(pl.q[pl.i])||{}).title : ''`));
   await J(`plAudio.pause()`);
@@ -95,11 +100,44 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   await J(`document.querySelector('#lpRoot .lp-tab[data-lp-tab="chart"]').click()`); await sleep(400);
   ok('a tap on another tab leaves the show page', await J(`!document.querySelector('#lpRoot .lp-show')`));
 
+  // ------------------------------------------------ a show of Xiaoyuzhou's kind (its feed gives a 403 page): Apple's directory has the episodes; the whole list, so "from the start" is there
+  await fresh(); await toPodcasts();
+  await J(`[...document.querySelectorAll('#lpRoot .lp-strip .lp-ch')].find(b=>b.textContent==='悬疑怪谈').click()`);
+  await waitFor(`document.querySelectorAll('#lpRoot .ls-row').length>=8`, 8000);
+  await J(`document.querySelectorAll('#lpRoot .ls-row .ls-w[data-pod-show]')[3].click()`);
+  ok('a row whose show has Apple\'s number: the show is asked of Apple\'s directory; its feed is the blocked kind, so the episodes come from Apple\'s directory: ten, the newest first; the head says how many (12)', await waitFor(`document.querySelectorAll('#lpRoot .lp-show .ls-row').length===10`, 12000) && (await eps())[0] === 'Story ep 12' && /12/.test(await J(`document.querySelector('#lpRoot .lp-show-h .ps-m').textContent`)), [await eps(), await J(`document.querySelector('#lpRoot .lp-show-h .ps-m').textContent`)]);
+  ok('the buttons: "听最新 · 第 12 期" (main), "从头听 · 第 1 期", "订阅" (it can be followed: the RSSHub of the service makes a feed of a show of Xiaoyuzhou)', await J(`[...document.querySelectorAll('#lpRoot .lp-show-acts .btn')].map(b=>b.textContent.trim()+(b.disabled?'(off)':'')).join('|')`) === '听最新 · 第 12 期|从头听 · 第 1 期|订阅', await J(`[...document.querySelectorAll('#lpRoot .lp-show-acts .btn')].map(b=>b.textContent.trim()+(b.disabled?'(off)':'')).join('|')`));
+  ok('the link of an episode says where it goes: Apple\'s page', await J(`document.querySelector('#lpRoot .lp-show .ls-row .ls-src').title`) === '去 Apple Podcasts 的页面', await J(`document.querySelector('#lpRoot .lp-show .ls-row .ls-src').title`));
+  await J(`document.querySelector('#lpRoot [data-ps-sub2]').click()`); await sleep(500);
+  ok('"订阅" follows it through the RSSHub address (a subscription whose address is .../rsshub/xiaoyuzhou/podcast/<the number in the address of its sound>)', await J(`/已订阅/.test(document.querySelector('#toast').textContent) && JSON.stringify(LS.get('cols', [])).includes('/rsshub/xiaoyuzhou/podcast/625635587bfca4e73e990703')`), [await J(`document.querySelector('#toast').textContent`), await J(`JSON.stringify(LS.get('cols', [])).slice(0, 300)`)]);
+  await J(`document.querySelector('#lpRoot [data-ps-first]').click()`);
+  ok('"从头听" plays the FIRST episode (12) and the newer ones follow it in order', await waitFor(`plAudio.currentTime>0.05 && /Story ep 1$/.test((state.tmp.get(pl.q[pl.i])||{}).title||'') && /Story ep 2$/.test((state.tmp.get(pl.q[pl.i+1])||{}).title||'')`, 9000), await J(`pl.q.slice(Math.max(0,pl.i-1), pl.i+3).map(id=>(state.tmp.get(id)||{}).title)`));
+  await J(`plAudio.pause()`);
+  ok('after that the main button is "继续：Story ep 1" (the first one is begun), and "从头听" stays beside it', await waitFor(`/继续：Story ep 1/.test((document.querySelector('#lpRoot [data-ps-cont]')||{textContent:''}).textContent) && !!document.querySelector('#lpRoot [data-ps-first]')`, 4000));
+
+  // ------------------------------------------------ a show of 300 episodes whose feed is gone: Apple gives the newest 200: no "from the start", and the page says so
+  await fresh(); await toPodcasts(); await type('huge', true);
+  await waitFor(`document.querySelectorAll('#lpSrRes .ps-row').length===1`, 9000);
+  await J(`document.querySelector('#lpSrRes .ps-row .ps-tx').click()`);
+  ok('a feed that cannot be read: the episodes are Apple\'s (the newest 200): the head says 300 and "只取到最近 200 期"; there is no "从头听" (the first episode is not there)', await waitFor(`document.querySelectorAll('#lpRoot .lp-show .ls-row').length===10`, 12000) && /300/.test(await J(`document.querySelector('#lpRoot .lp-show-h').textContent`)) && /只取到最近 200 期/.test(await J(`document.querySelector('#lpRoot .lp-show-h').textContent`)) && await J(`!document.querySelector('#lpRoot [data-ps-first]') && !!document.querySelector('#lpRoot [data-ps-latest]')`), await J(`document.querySelector('#lpRoot .lp-show-h').textContent`));
+  ok('"听最新" plays the newest one', await (async () => { await J(`document.querySelector('#lpRoot [data-ps-latest]').click()`); return waitFor(`plAudio.currentTime>0.05 && /Huge ep 300$/.test((state.tmp.get(pl.q[pl.i])||{}).title||'')`, 9000); })());
+  await J(`plAudio.pause()`);
+
+  // ------------------------------------------------ a feed of 80 episodes: the page has thirty; "从头听" reads the rest first
+  await fresh(); await toPodcasts(); await type('vlong', true);
+  await waitFor(`document.querySelectorAll('#lpSrRes .ps-row').length===1`, 9000);
+  await J(`document.querySelector('#lpSrRes .ps-row .ps-tx').click()`);
+  await waitFor(`document.querySelectorAll('#lpRoot .lp-show .ls-row').length===10`, 12000);
+  ok('a feed with more than the first reading: "从头听 · 第 1 期" is offered (80 is within what a feed can give)', await J(`!!document.querySelector('#lpRoot [data-ps-first]') && /80/.test(document.querySelector('#lpRoot .lp-show-h').textContent)`));
+  await J(`document.querySelector('#lpRoot [data-ps-first]').click()`);
+  ok('it reads the older episodes (fifty at a time) and then plays the first one: "VLong ep 1", with "VLong ep 2" after it', await waitFor(`plAudio.currentTime>0.05 && /VLong ep 1$/.test((state.tmp.get(pl.q[pl.i])||{}).title||'') && /VLong ep 2$/.test((state.tmp.get(pl.q[pl.i+1])||{}).title||'')`, 14000), await J(`pl.q.slice(Math.max(0,pl.i-1), pl.i+3).map(id=>(state.tmp.get(id)||{}).title)`));
+  await J(`plAudio.pause()`);
+
   // ------------------------------------------------ a phone
   await c.mobile(390, 780, 3); await sleep(400);
   await fresh(); await toPodcasts();
-  const ph = await J(`(()=>{ const bar=document.querySelector('#lpRoot .lp-bar'), tabs=[...bar.querySelectorAll('.lp-tab')].map(b=>b.getBoundingClientRect()), ctl=bar.querySelector('.lp-ctl').getBoundingClientRect(); return {n:tabs.length, oneRow:new Set(tabs.map(r=>Math.round(r.top))).size===1 && Math.abs(ctl.top-tabs[0].top)<24, over:document.documentElement.scrollWidth>innerWidth, h:Math.round(Math.min(...tabs.map(r=>r.height)))}; })()`);
-  ok('on a phone: the three tabs and the sort / view buttons are one row; nothing sideways on the page; the tabs are at least 36 px high', ph.n === 3 && ph.oneRow && !ph.over && ph.h >= 36, ph);
+  const ph = await J(`(()=>{ const bar=document.querySelector('#lpRoot .lp-bar'), tabs=[...bar.querySelectorAll('.lp-tab')].map(b=>b.getBoundingClientRect()), aud=bar.querySelector('.lp-aud').getBoundingClientRect(); const x=(a,b)=>a.right>b.left+1 && b.right>a.left+1 && a.bottom>b.top+1 && b.bottom>a.top+1; return {n:tabs.length, oneRow:new Set(tabs.map(r=>Math.round(r.top))).size===1, aud:Math.abs(aud.top-tabs[0].top)<24, apart:!tabs.some(r=>x(r,aud)), over:document.documentElement.scrollWidth>innerWidth, h:Math.round(Math.min(...tabs.map(r=>r.height)))}; })()`);
+  ok('on a phone: the three tabs and the focus button are one row, nothing on top of anything; nothing sideways on the page; the tabs are at least 36 px high', ph.n === 3 && ph.oneRow && ph.aud && ph.apart && !ph.over && ph.h >= 36, ph);
   await c.desktop(1280, 900, 1);
 
   // ------------------------------------------------ English

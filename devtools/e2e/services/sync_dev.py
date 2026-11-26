@@ -281,7 +281,7 @@ def story_group(gid, lang='zh'):
     sounds = ['/ep1.wav', '/ep2.wav', '/ep3.wav']
     plat = {'st-hot-ximalaya': 'ximalaya', 'st-hot-xiaoyuzhou': 'xiaoyuzhou', 'st-hot-lizhi': 'lizhi'}.get(gid, 'ximalaya')
     items = [{'id': 'pc:%s-%d' % (gid, i), 'title': 'Story episode %d of %s' % (i, gid[3:]), 'artist': 'Story show %s%d' % (gid[3:6], i), 'cover': ('https://img.example/st%d.jpg' % i) if i % 2 == 0 else '', 'dur': 1200 + i * 60, 'mode': 'stream',
-              'audio': POD + sounds[i % 3], 'url': 'https://podcasts.apple.com/cn/podcast/x/id%d' % (7000 + i), 'lic': '', 'from': 'Apple Podcasts', 'date': '2026-11-%02d' % (5 - i % 5), 'show': str(7000 + i), 'plat': plat} for i in range(8)]
+              'audio': POD + sounds[i % 3], 'url': 'https://podcasts.apple.com/cn/podcast/x/id%d' % (7000 + i), 'lic': '', 'from': 'Apple Podcasts', 'date': '2026-11-%02d' % (5 - i % 5), 'show': str(90000 + i), 'plat': plat} for i in range(8)]          # (Apple's number of the show, five digits: the page asks Apple's directory for the show first)
     return {'id': gid, 'name': names[gid][1], 'name_en': names[gid][2], 'kind': 'list', 'type': 'podcast', 'net': 'cn', 'region': 'cn', 'lang': 'zh', 'sub': '来源：Apple Podcasts', 'sub_en': 'From Apple Podcasts', 'items': items}
 
 
@@ -520,6 +520,20 @@ class H(BaseHTTPRequestHandler):
             elif (q.get('on') or [''])[0] == '0': PIDX['env'] = {}
             if q.get('reset'): PIDX['calls'].clear(); import music_cache; music_cache.MEM.clear()
             return self.json({'ok': True, 'on': bool(PIDX['env']), 'calls': PIDX['calls']})
+        if p.path == '/apple/lookup':                                          # a stand-in for Apple's public directory (itunes.apple.com/lookup, open to any page): a show, or its episodes (the newest 200 at most)
+            q = parse_qs(p.query); aid = (q.get('id') or [''])[0]; ent = (q.get('entity') or [''])[0]
+            AP = {'91002': ('Blocked Show', 'Hidden', 'https://feed.xyzfm.space/abcdef', 12, 12), '91003': ('Huge Show', 'Many', POD + '/gone.xml', 300, 200), '90001': ('Story show mys1', 'Tales', POD + '/long.xml', 25, 25), '90003': ('Story show mys3', 'Tales', 'https://feed.xyzfm.space/q3', 12, 12)}
+            if aid not in AP:
+                return self.reply(200, {'resultCount': 0, 'results': []})
+            name, who, feed, count, given = AP[aid]
+            show = {'kind': 'podcast', 'collectionId': int(aid), 'collectionName': name, 'artistName': who, 'feedUrl': feed, 'artworkUrl600': 'https://img.example/%s.jpg' % aid, 'trackCount': count}
+            rows = [show]
+            if ent == 'podcastEpisode':
+                for i in range(given):                                          # the newest first, as Apple gives them; the sound has a Xiaoyuzhou-like address (/track/<24 hex>/...)
+                    n = count - i
+                    rows.append({'kind': 'podcast-episode', 'trackId': 5000000 + int(aid) * 1000 + n, 'trackName': '%s ep %d' % (name.split(' ')[0], n), 'releaseDate': '2026-11-%02dT08:00:00Z' % max(1, 25 - i // 7), 'trackTimeMillis': (5 + n % 3) * 1000,
+                                 'episodeUrl': POD + '/track/625635587bfca4e73e990703/e%d/ep%d.wav' % (n, 1 + n % 3), 'trackViewUrl': 'https://podcasts.apple.com/cn/podcast/x/id%s?i=%d' % (aid, 5000000 + n)})
+            return self.reply(200, {'resultCount': len(rows), 'results': rows})
         if p.path == '/api/listen' and (parse_qs(p.query).get('pidx') or [''])[0]:
             status, ctype, body, cache = listen.handle(parse_qs(p.query), dict(PIDX['env']))
             self.send_response(status); self.send_header('Content-Type', ctype); self.cors(); self.send_header('Content-Length', str(len(body))); self.end_headers(); self.wfile.write(body)
@@ -585,6 +599,12 @@ class H(BaseHTTPRequestHandler):
                     shows = [{'id': '1234567', 'name': 'Test Podcast Show', 'artist': 'Tester', 'cover': 'https://img.example/pod.jpg', 'feed': POD + '/feed.xml', 'n': 12}, {'id': '1234568', 'name': 'Another Podcast', 'artist': 'Other', 'cover': '', 'feed': POD + '/feed.xml?b=1', 'n': 3}] if 'pod' in word.lower() else []
                     if word.lower().startswith('long'):                      # a show with 25 episodes (its page lists ten, then ten more)
                         shows = [{'id': '1234569', 'name': 'Long Podcast', 'artist': 'Many', 'cover': 'https://img.example/long.jpg', 'feed': POD + '/long.xml', 'n': 25}]
+                    elif word.lower().startswith('blocked'):                 # a show of Xiaoyuzhou: its feed address is the one that gives a "403" page, Apple's directory has the episodes
+                        shows = [{'id': '91002', 'name': 'Blocked Show', 'artist': 'Hidden', 'cover': 'https://img.example/bl.jpg', 'feed': 'https://feed.xyzfm.space/abcdef', 'n': 12}]
+                    elif word.lower().startswith('huge'):                    # 300 episodes, the feed is gone: Apple's directory gives the newest 200
+                        shows = [{'id': '91003', 'name': 'Huge Show', 'artist': 'Many', 'cover': '', 'feed': POD + '/gone.xml', 'n': 300}]
+                    elif word.lower().startswith('vlong'):                   # 80 episodes in its feed: the page reads thirty, the rest when "from the start" is chosen
+                        shows = [{'id': '91004', 'name': 'VLong Podcast', 'artist': 'Lots', 'cover': '', 'feed': POD + '/vlong.xml', 'n': 80}]
                     elif word.lower().startswith('story show'):              # the show of an episode of a story list, looked up by its name: found when the name ends in an odd digit, else not found
                         shows = [{'id': '1234570', 'name': word, 'artist': '', 'cover': '', 'feed': POD + '/long.xml', 'n': 25}] if word[-1:] in ('1', '3') else []
                     return self.reply(200, {'ok': True, 'q': word, 'shows': shows})
