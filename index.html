@@ -825,8 +825,8 @@ body.sh-phone .ls-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}bo
 .lp-allv{display:grid;place-items:center;width:100%;height:100%;background:var(--rule);color:var(--ink)}
 .lp-allv .icon{width:30%;height:30%}
 .lp-cgrow .lp-gc{flex:0 0 clamp(84px,24vw,100px)}
-.lp-cgrow .lp-gc[aria-selected="true"] .lp-gcv{outline:2px solid var(--accent);outline-offset:2px}
-.lp-cgrow .lp-gc[aria-selected="true"] .lp-gct{font-weight:600}
+.lp-gcs{display:block;margin-top:1px;font-size:11px;line-height:1.3;color:var(--muted)}
+@media(min-width:1000px){.lp-cgrow .lp-gc{flex-basis:116px}}
 dialog.lpa .plp-top h2{flex:1;margin:0;text-align:center;font-family:var(--sans);font-size:16px}
 .lpa-g{margin:8px 0 14px}
 .lpa-g h3{margin:0 0 8px;font-size:12.5px;font-weight:500;color:var(--muted)}
@@ -2041,7 +2041,6 @@ button.au:hover,button.au:focus-visible{text-decoration:underline;text-underline
 .bkp-txt{min-width:0;display:flex;flex-direction:column;gap:2px}
 .bkp-name{font:700 15px/1.35 var(--serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bkp-n{font-size:12.5px;color:var(--muted)}
-.bkp-lists .dt-more{margin-top:4px}
 .bkp-head>*+*{margin-top:16px}
 .bkp-b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;font-size:12px;line-height:1.45;color:var(--muted)}
 .bkp-full .bkp-list{align-items:flex-start;padding:14px}
@@ -2051,11 +2050,11 @@ button.au:hover,button.au:focus-visible{text-decoration:underline;text-underline
 @media (max-width:520px){.bkp-full .bkp-row{grid-template-columns:1fr}}
 .bkp-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 8px;font:700 16px/1.3 var(--serif)}
 .bkp-h .link-btn{font:600 13px var(--sans);color:var(--accent);background:none;border:0;padding:6px 0;min-height:36px;cursor:pointer}
-.bkp-ar{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 14px}
-.bkp-ar>:nth-child(n+7){display:none}
-@media(max-width:620px){.bkp-ar{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:0 16px}.bkp-ar::-webkit-scrollbar{display:none}.bkp-ar>:nth-child(n+7){display:flex}.bkp-ab{flex:0 0 92px;scroll-snap-align:start}}
-.bkp-lists .dt-more.m-only{display:none}
-@media(max-width:900px){.bkp-lists:not(.bkp-full) .bkp-row>:nth-child(n+3){display:none}.bkp-lists .dt-more.m-only{display:inline-block}}
+.bkp-ar,.bkp-slide{display:flex;gap:14px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:thin;-webkit-overflow-scrolling:touch;padding:0 0 6px}          /* (the audiobooks and the book lists of 全部: ONE row that slides, on every side: a finger swipes it, a mouse drags it or uses the thin bar) */
+.bkp-slide{gap:10px}
+.bkp-ab{flex:0 0 clamp(96px,10vw,124px);scroll-snap-align:start}
+.bkp-slide>.bkp-list{flex:0 0 clamp(200px,22vw,250px);scroll-snap-align:start}
+@media(max-width:620px){.bkp-ar,.bkp-slide{margin:0 -16px;padding:0 16px 2px;scroll-padding-inline:16px;scrollbar-width:none}.bkp-ar::-webkit-scrollbar,.bkp-slide::-webkit-scrollbar{display:none}.bkp-ar{gap:12px}.bkp-ab{flex-basis:92px}.bkp-slide>.bkp-list{flex-basis:min(72vw,248px)}}
 .bkp-ab{display:flex;flex-direction:column;gap:6px;min-width:0;padding:0 0 4px;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .bkp-ab .ab-cv{width:100%;height:auto;aspect-ratio:3/4}
 .bkp-abt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.4}
@@ -2079,7 +2078,6 @@ body.dir-books #viewBtn,body.dir-bknone .ctl-box{display:none}
 .bkp-au{margin:10px 0 0}
 .bkp-back{border:0;background:none;padding:6px 0;font:inherit;font-size:14px;font-weight:600;color:var(--accent);cursor:pointer;min-height:36px}
 .bkp-back:hover,.bkp-back:focus-visible{text-decoration:underline;text-underline-offset:3px;outline:none}
-@media (max-width:900px){.bkp-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:900px){.bkp-source-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:420px){.bkp-list{padding:9px 10px;gap:9px}.bkp-stack{width:42px}.bkp-stack i{width:24px}.bkp-stack i:nth-child(2){left:9px}.bkp-stack i:nth-child(3){left:18px}.bkp-name{font-size:14px}}
 @media (max-width:420px){.bkp-sources{padding:10px}.bkp-sources-head{align-items:flex-start;flex-direction:column;gap:3px}.bkp-source-grid{grid-template-columns:1fr}.bkp-source{padding:9px 10px}}
@@ -6488,7 +6486,7 @@ const bkListCard=(l,bm,full)=>{
 };
 function bkAudioStrip(){                                                                           // the audiobooks of 全部: one row of covers (the hottest first, in the language that is chosen), the rest is a tap away
   const A=state.ab, lf=dirLf(); if(!A.idx) return '';
-  const books=A.idx.books.filter(b=>lf==='all' || b.lang===lf).slice().sort((a,b)=>(a.hot||1e6)-(b.hot||1e6)).slice(0,12); if(!books.length) return '';          // (a wide page shows the first six, a phone slides through twelve)
+  const books=A.idx.books.filter(b=>lf==='all' || b.lang===lf).slice().sort((a,b)=>(a.hot||1e6)-(b.hot||1e6)).slice(0,24); if(!books.length) return '';          // (one row that slides, on every side)
   return `<section class="bkp-aud" aria-label="${esc(t('abTab'))}"><h2 class="bkp-h"><span>${esc(t('abTab'))}</span><button class="link-btn" type="button" data-bktab="audio">${esc(t('bkAllMore'))}</button></h2><div class="bkp-ar">${books.map(b=>`<button class="bkp-ab" type="button" data-bk-ab="${esc(b.id)}"><span class="ab-cv">${b.cover ? `<img src="${esc(b.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : lpNoteCover(b.id)}</span><span class="bkp-abt">${esc(abTitle(b))}</span></button>`).join('')}</div></section>`;
 }
 function dirBooksHeadHTML(){                                                                       // above the books: the way back out of a list, the book lists and the audiobooks of 全部 (all the lists in 书单), an author
@@ -6498,7 +6496,7 @@ function dirBooksHeadHTML(){                                                    
   let html='';
   if(lists.length && !filtered && tab==='lists') html+=`<section class="bkp-lists bkp-full" aria-label="${esc(t('bkLists'))}"><div class="bkp-row">${lists.map(l=>bkListCard(l,bm,true)).join('')}</div></section>`;
   else if(!filtered && tab==='') {
-    if(lists.length) html+=`<section class="bkp-lists" aria-label="${esc(t('bkLists'))}"><div class="bkp-row">${lists.slice(0,4).map(l=>bkListCard(l,bm,false)).join('')}</div>${lists.length>2 ? `<button class="dt-more${lists.length>4 ? '' : ' m-only'}" type="button" data-bktab="lists">${esc(t('bkListsAll',lists.length))}</button>` : ''}</section>`;          // (a phone shows two lists, a wide page four: the button is there when some are not shown)
+    if(lists.length) html+=`<section class="bkp-lists" aria-label="${esc(t('bkLists'))}"><h2 class="bkp-h"><span>${esc(t('bkLists'))}</span><button class="link-btn" type="button" data-bktab="lists">${esc(t('bkAllMore'))}</button></h2><div class="bkp-row bkp-slide">${lists.map(l=>bkListCard(l,bm,false)).join('')}</div></section>`;          // (all the lists in one row that slides, on every side)
     html+=bkAudioStrip();
   }
   if(state.dAuthor) html+=`<p class="bkp-au"><button class="chip" type="button" data-bauthor="" title="${esc(t('clearTag'))}"><b>${esc(t('bkAuthorChip')+state.dAuthor)}</b><em>✕</em></button></p>`;
@@ -11461,7 +11459,7 @@ function lpSongsHTML(cur, groups){
   const L=state.lp, pod=cur==='pod', info=lpGroupItems(cur, pod ? L.show : ''), g=groups.find(x=>x.id===cur), isPod=lpTypeOf(cur)==='podcast';
   const P=pod ? lpPods() : null, show=pod && L.show && P ? P.shows.find(s=>s.id===L.show) : null;
   const title=pod && show ? show.name : g ? lpName(g) : lpMyTitle(cur);
-  const back=!isPod && L.open && L.tab!=='chart' ? `<button class="plp-ic lp-back" type="button" data-lp-back aria-label="${esc(t('lpBack'))}">${LP_BACK}</button>` : '';
+  const back=!isPod && (L.tab==='chart' ? L.cOpen : L.open) ? `<button class="plp-ic lp-back" type="button" data-lp-back aria-label="${esc(t('lpBack'))}">${LP_BACK}</button>` : '';
   const fl=cur.startsWith('art:') && !!lpFollows()[cur.slice(4)];
   const ops2=cur==='sel:rec' ? `<button class="btn dr-act" type="button" data-lp-batch>${ICON.shuffle}<span>${esc(t('lpBatch'))}</span></button>` : cur.startsWith('art:') ? `<button class="btn dr-act" type="button" data-lp-follow="${esc(cur.slice(4))}" aria-pressed="${fl}">${esc(t(fl ? 'lpFollowed' : 'lpFollow'))}</button>` : '';
   const ops=cur.startsWith('my:l:') ? `<button class="btn dr-act" type="button" data-lp-lrename="${esc(cur)}">${esc(t('lpListRename'))}</button><button class="btn dr-act" type="button" data-lp-ldel="${esc(cur)}">${esc(t('lpListDelete'))}</button>` : '';
@@ -11491,6 +11489,11 @@ function lpRegionOf(g){                                                         
   if(id==='hot-west' || id==='dzp-1313621735' || id==='dzp-1111142221') return 'west'; if(id==='dzp-3155776842') return 'global';
   return g.lang==='zh' ? 'cn' : g.lang==='en' ? 'west' : 'global';
 }
+function lpChartAll(){                                                                               // -> [[region, its charts]]: the regions that have a chart, the reader's own side first
+  const by={cn:[], west:[], 'jp-kr':[], global:[]}, first=lpRegionPref()==='cn' ? 'cn' : 'west';
+  lpGroups().filter(g=>g.type==='music' && lpIsChart(g)).forEach(g=>by[lpRegionOf(g)].push(g));
+  return LP_REGIONS.slice().sort((a,b)=>(b===first)-(a===first)).filter(r=>by[r].length).map(r=>[r,by[r]]);
+}
 function lpChartCur(){                                                                               // -> {regs: the regions that have a chart, r: the region shown, list: its charts, g: the chart shown}
   const by={cn:[], west:[], 'jp-kr':[], global:[]}, L=state.lp;
   lpGroups().filter(g=>g.type==='music' && lpIsChart(g)).forEach(g=>by[lpRegionOf(g)].push(g));
@@ -11499,7 +11502,7 @@ function lpChartCur(){                                                          
   return {regs, r, list, g:list.find(x=>x.id===L.cg) || list[0]};
 }
 const lpPodMode=()=>state.lp.mode==='podcast' || (!lpGroups().some(g=>g.type!=='podcast') && !state.lp.home);                 // (the podcast side is shown when it was chosen, or when there is no music at all: the shows of the directory)
-function lpCur(){ const L=state.lp; if(lpPodMode()) return lpSel(); if(L.tab==='chart'){ const c=lpChartCur(); return c.g ? c.g.id : ''; } return L.open ? L.g : ''; }          // the list on the page ('' = the first or the third tab's own page)
+function lpCur(){ const L=state.lp; if(lpPodMode()) return lpSel(); if(L.tab==='chart'){ if(!L.cOpen) return ''; const c=lpChartCur(); return c.g ? c.g.id : ''; } return L.open ? L.g : ''; }          // the list on the page ('' = the first or the third tab's own page)
 function lpMixGroup(gs){ const want=lpRegionPref()==='cn' ? ['west','global'] : ['cn']; return gs.find(g=>g.type==='music' && lpIsChart(g) && want.includes(lpRegionOf(g))); }          // (the chart of another region that is mixed in)
 /* ---- the recommendation: what the reader does with songs is kept on this device only (a taste table: artists, kinds of music, parts of the world; every thing done counts half as much after 30 days), the songs of the day and of the charts
    (and the pool the service gives: the songs of the charts of the reader's side) are scored against it and mixed by the part of the world: seven in ten of the reader's own side, one and a half of each of the others, until about twenty things
@@ -11780,7 +11783,7 @@ function lpPrefetchSide(){                                                      
   ids.forEach((id,i)=>setTimeout(()=>{ if(state.lp.open) lpLoad(id); }, 400+i*450));
 }
 (()=>{ let d=null;                                                                                    // a row is dragged with the mouse (a wheel only goes down the page)
-  document.addEventListener('pointerdown',e=>{ if(e.pointerType!=='mouse' || e.button!==0) return; const el=e.target.closest && e.target.closest('.lp-shelf, .lp-style-track'); if(!el || el.scrollWidth<=el.clientWidth+2) return; d={el, x:e.clientX, l:el.scrollLeft, moved:false}; });
+  document.addEventListener('pointerdown',e=>{ if(e.pointerType!=='mouse' || e.button!==0) return; const el=e.target.closest && e.target.closest('.lp-shelf, .lp-style-track, .bkp-ar, .bkp-slide'); if(!el || el.scrollWidth<=el.clientWidth+2) return; d={el, x:e.clientX, l:el.scrollLeft, moved:false}; });
   document.addEventListener('pointermove',e=>{ if(!d) return; const dx=e.clientX-d.x; if(!d.moved && Math.abs(dx)>5){ d.moved=true; d.el.style.scrollSnapType='none'; } if(d.moved){ d.el.scrollLeft=d.l-dx; e.preventDefault(); } });
   const end=()=>{ if(!d) return; const m=d.moved, el=d.el; d=null; if(!m) return; el.style.scrollSnapType=''; const sw=ev=>{ ev.stopPropagation(); ev.preventDefault(); }; el.addEventListener('click',sw,{capture:true,once:true}); setTimeout(()=>el.removeEventListener('click',sw,true),0); };
   document.addEventListener('pointerup',end); document.addEventListener('pointercancel',end);
@@ -11812,19 +11815,17 @@ function lpAskDone(use){
   if(use && A.size){ A.forEach(k=>{ if(k[0]==='@') o.m[k.slice(1)]=[2.5,now]; else if(k[0]==='%') o.l[k.slice(1)]=[2.5,now]; else o.g[k]=[2.5,now]; }); o.n++; LS.set('lpTaste',o); }
   LS.set('lpAsked',1); L.ask=null; L.batch=0; lpRecReset(); lpPaint();
 }
-function lpChartHTML(all){
-  const c=lpChartCur(), L=state.lp; if(!c.g) return `<p class="hot-state">${esc(L.err||t('lpLoading'))}</p>`;
-  const regs=`<div class="lp-regs" role="tablist" aria-label="${esc(t('lpTab_chart'))}">${c.regs.map(r=>`<button class="lp-reg" type="button" role="tab" aria-selected="${r===c.r}" data-lp-cr="${r}">${esc(t('lpR_'+r))}</button>`).join('')}</div>`;
-  const narrow=matchMedia('(max-width:620px)').matches;
-  if(narrow && c.list.length>1){                                                                      // a phone: the charts of the region are tiles in a row, swiped sideways; the open one is in the middle
-    const tiles=`<div class="lp-shelf lp-cgrow" role="tablist" aria-label="${esc(t('lpChartPick'))}">${c.list.map(g=>`<button class="lp-gc" type="button" role="tab" aria-selected="${g.id===c.g.id}" data-lp-cgb="${esc(g.id)}"><span class="lp-gcv">${lpPoster(g)}</span><span class="lp-gct">${esc(lpName(g))}</span></button>`).join('')}</div>`;
-    return regs+tiles+lpSongsHTML(c.g.id, all);
+function lpChartSideHTML(ar, cur){                                                                  // the charts in one column, by region (a strip on a phone, a line between the regions); the one that is open is in the middle of it
+  return `<nav class="lp-side" aria-label="${esc(t('lpChartPick'))}">${ar.map(([r,list])=>`<span class="lp-sg" aria-hidden="true">${esc(t('lpR_'+r))}</span>`+list.map(g=>{ const nm=lpName(g); return `<button class="lp-si" type="button" data-lp-cgb="${esc(g.id)}" aria-current="${g.id===cur}" title="${esc(nm)}"><span class="lp-sv">${lpSideV({id:g.id, name:nm, kind:g.kind, g, cover:g.cover||''})}</span><span class="lp-sn">${esc(nm)}</span></button>`; }).join('')).join('')}</nav>`;
+}
+function lpChartHTML(all){                                                                           // the charts are ONE row of tiles on every side (swiped; a wide screen: dragged, with arrows); a tap opens the chart in two panes
+  const L=state.lp, ar=lpChartAll(); if(!ar.length) return `<p class="hot-state">${esc(L.err||t('lpLoading'))}</p>`;
+  if(!L.cOpen){
+    const tiles=ar.map(([r,list])=>list.map(g=>{ const h=Math.abs(hashStr(g.id))%360; return `<button class="lp-gc" type="button" data-lp-cgb="${esc(g.id)}" style="--h:${h}"><span class="lp-gcv">${g.cover ? `<img src="${esc(g.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : lpPoster(g)}</span><span class="lp-gct">${esc(lpName(g))}</span><span class="lp-gcs">${esc(t('lpR_'+r))}</span></button>`; }).join('')).join('');
+    return `<div class="lp-rowwrap">${lpArrow(-1)}<div class="lp-shelf lp-cgrow" aria-label="${esc(t('lpTab_chart'))}">${tiles}</div>${lpArrow(1)}</div>`;
   }
-  const fold=8, open=!!L.cgOpen || c.list.length<=fold;
-  let vis=c.list; if(!open){ vis=c.list.slice(0,fold); if(!vis.includes(c.g)) vis=vis.slice(0,fold-1).concat(c.g); }
-  const more=c.list.length>fold ? `<button class="lp-reg lp-more" type="button" data-lp-cgmore aria-expanded="${open}">${esc(open ? t('lpCgLess') : t('lpCgMore',c.list.length-vis.length))}</button>` : '';
-  const pick=c.list.length>1 ? `<div class="lp-regs lp-cgs" role="tablist" aria-label="${esc(t('lpChartPick'))}">${vis.map(g=>`<button class="lp-reg" type="button" role="tab" aria-selected="${g.id===c.g.id}" data-lp-cgb="${esc(g.id)}">${esc(lpName(g))}</button>`).join('')}${more}</div>` : '';
-  return regs+pick+lpSongsHTML(c.g.id, all);
+  const c=lpChartCur();
+  return `<div class="lp-dt">${lpChartSideHTML(ar, c.g ? c.g.id : '')}<div class="lp-dt-main">${c.g ? lpSongsHTML(c.g.id, all) : ''}</div></div>`;
 }
 const lpHist=()=>{ const a=LS.get('lpSearchHist',[]); return Array.isArray(a) ? a.filter(v=>typeof v==='string' && v).slice(0,10) : []; };
 const lpHistAdd=q=>{ if(q) LS.set('lpSearchHist',[q].concat(lpHist().filter(v=>v!==q)).slice(0,10)); };
@@ -12190,9 +12191,8 @@ function lpPaint(){
     const st=p.querySelector('.lp-strip'), on=st && st.querySelector('[aria-pressed="true"]');
     if(st && st.scrollWidth>st.clientWidth+2) st.scrollLeft = was!==null && wasCur===p.dataset.cur ? was : on ? Math.max(0, on.offsetLeft-(st.clientWidth-on.offsetWidth)/2) : 0;          // (a phone: the list that is on shows in the middle of the strip; a repaint does not move a strip somebody has scrolled)
     const styleTrack=p.querySelector('#lpStyleTrack'); if(styleTrack && wasStyle!==null) styleTrack.scrollLeft=wasStyle;
-    const cgr=p.querySelector('.lp-cgrow'), cgs=cgr && cgr.querySelector('[aria-selected="true"]');
-    if(cgr && cgs && cgr.scrollWidth>cgr.clientWidth+2) cgr.scrollLeft= wasCg && wasCg[1]===cgs.dataset.lpCgb ? wasCg[0] : Math.max(0,cgs.offsetLeft-(cgr.clientWidth-cgs.offsetWidth)/2);          // (the chart that is on shows in the middle of the row; a repaint does not move a row somebody has swiped)
-    const dtKey=state.lp.open && state.lp.tab==='rec' ? String(state.lp.g) : '', side=p.querySelector('.lp-side'), dmain=p.querySelector('.lp-dt-main'); p.dataset.dt=dtKey;
+    const cgr=p.querySelector('.lp-cgrow'); if(cgr && wasCg) cgr.scrollLeft=wasCg[0];          // (a repaint does not move the row of the charts that somebody has swiped)
+    const dtKey=state.lp.tab==='chart' ? (state.lp.cOpen ? 'c:'+state.lp.cg : '') : state.lp.open && state.lp.tab==='rec' ? String(state.lp.g) : '', side=p.querySelector('.lp-side'), dmain=p.querySelector('.lp-dt-main'); p.dataset.dt=dtKey;
     if(side){
       const cur2=side.querySelector('[aria-current="true"]'), row=getComputedStyle(side).flexDirection==='row';
       if(wasSide && wasDt===dtKey){ side.scrollLeft=wasSide[0]; side.scrollTop=wasSide[1]; }
@@ -12227,7 +12227,7 @@ function lpPick(id){
   const L=state.lp; L.ps=null; L.hist=false; if(!L.open && L.tab==='rec') L.homeY=window.scrollY; L.g=id; L.show=''; L.shown=LP_PAGE; L.mode=id.startsWith('my:') ? 'music' : lpTypeOf(id); L['g_'+L.mode]=id; LS.set('lpG',id); LS.set('lpG_'+L.mode,id);
   if(L.mode==='music'){                                                                              // (on the music side a list is shown under the tab it belongs to: a chart under the charts, any other one opened from the first or the third)
     const g=lpGroups().find(x=>x.id===id);
-    if(g && lpIsChart(g)){ L.tab='chart'; L.cr=lpRegionOf(g); L.cg=id; L.open=false; LS.set('lpTab','chart'); LS.set('lpCR',L.cr); }
+    if(g && lpIsChart(g)){ L.tab='chart'; L.cr=lpRegionOf(g); L.cg=id; L.open=false; L.cOpen=true; LS.set('lpTab','chart'); LS.set('lpCR',L.cr); }
     else { if(L.tab==='chart') L.tab='rec'; L.open=true; LS.set('lpTab',L.tab); }
   }
 }
@@ -12235,7 +12235,7 @@ function lpOpen(id){ lpPick(id); dirGoHome(); state.dListen=true; state.dLimit=D
 function lpToTop(){ const bar=$('#lpRoot .lp-bar'); if(!bar) return; const y=bar.getBoundingClientRect().top+window.scrollY-72; if(window.scrollY>y+8) window.scrollTo({top:Math.max(0,y)}); }          // (a list chosen from far down the page starts at its top, under the bar)
 function lpSelect(id){ lpPick(id); lpPaint(); lpEnsure(); lpToTop(); }
 const LP_TABS=['rec','chart'];
-function lpTab(k){ const L=state.lp; if(!LP_TABS.includes(k)) return; if(k==='rec') lpRecReset(); L.ps=null; L.hist=false; L.tab=k; L.open=false; L.mode='music'; L.shown=LP_PAGE; LS.set('lpTab',k); lpPaint(); lpEnsure(); lpToTop(); }
+function lpTab(k){ const L=state.lp; if(!LP_TABS.includes(k)) return; if(k==='rec') lpRecReset(); L.ps=null; L.hist=false; L.tab=k; L.open=false; L.cOpen=false; L.mode='music'; L.shown=LP_PAGE; LS.set('lpTab',k); lpPaint(); lpEnsure(); lpToTop(); }
 function lpStep(d){                                                                                  // a swipe on a phone: on the music side the next / the previous tab, on the podcast side the next / the previous list of the strip
   const L=state.lp;
   const hasPod=lpGroups().some(g=>g.type==='podcast'), hasMusic=lpGroups().some(g=>g.type!=='podcast');
@@ -12247,7 +12247,7 @@ function lpSetMode(mode){
   { const q=$('#q'); if(q && (qKind()==='music' || qKind()==='podcast')) q.value=''; }
   setTimeout(qScopeSync,0);                                                                            // the switch between music and podcasts: back to the list chosen last in that kind
   const L=state.lp; L.ps=null; L.hist=false;
-  if(mode==='music'){ L.mode='music'; L.open=false; L.shown=LP_PAGE; lpPaint(); lpEnsure(); lpToTop(); return; }
+  if(mode==='music'){ L.mode='music'; L.open=false; L.cOpen=false; L.shown=LP_PAGE; lpPaint(); lpEnsure(); lpToTop(); return; }
   const gs=lpGroups(), want=L['g_'+mode], ok=gs.find(g=>g.id===want && g.type===mode) || gs.find(g=>g.type===mode); if(ok) lpSelect(ok.id);
 }
 function lpRegionFlip(){ const L=state.lp; lpRecReset(); LS.set('lpRegion', lpRegionPref()==='cn' ? 'global' : 'cn'); L.cr=''; L.cg=''; LS.set('lpCR',''); L.batch=0; lpPaint(); lpEnsure(); }
@@ -12507,12 +12507,10 @@ function listenClick(e){
   if((b=q('[data-lp-all]'))){ lpLastSet(b.dataset.lpAll); lpPlayGroup(b.dataset.lpAll); return true; }
   if((b=q('[data-lp-mode]'))){ lpSetMode(b.dataset.lpMode); return true; }
   if((b=q('[data-lp-tab]'))){ lpTab(b.dataset.lpTab); return true; }
-  if((b=q('[data-lp-cgb]'))){ const L=state.lp; L.cg=b.dataset.lpCgb; L.shown=LP_PAGE; lpPaint(); lpEnsure(); return true; }
+  if((b=q('[data-lp-cgb]'))){ const L=state.lp, g=lpGroups().find(x=>x.id===b.dataset.lpCgb); L.cg=b.dataset.lpCgb; if(g){ L.cr=lpRegionOf(g); LS.set('lpCR',L.cr); } L.cOpen=true; L.shown=LP_PAGE; lpPaint(); lpEnsure(); lpToTop(); return true; }
   if(q('[data-lp-allopen]')){ lpAllOpen(); return true; }
   if((b=q('[data-lp-arw]'))){ const r=b.closest('.lp-rowwrap').querySelector('.lp-shelf, .lp-style-track'); lpStyleCarouselStop(); r.scrollBy({left:(+b.dataset.lpArw)*Math.max(200,r.clientWidth*.8), behavior:'smooth'}); return true; }
-  if(q('[data-lp-cgmore]')){ const L=state.lp; L.cgOpen=!L.cgOpen; lpPaint(); return true; }
-  if((b=q('[data-lp-cr]'))){ const L=state.lp; L.cr=b.dataset.lpCr; L.cg=''; L.cgOpen=false; L.shown=LP_PAGE; LS.set('lpCR',L.cr); lpPaint(); lpEnsure(); return true; }
-  if(q('[data-lp-back]')){ const L=state.lp; L.open=false; L.shown=LP_PAGE; lpPaint(); if(L.homeY!=null){ window.scrollTo(0,L.homeY); L.homeY=null; } else lpToTop(); return true; }
+  if(q('[data-lp-back]')){ const L=state.lp; L.open=false; L.cOpen=false; L.shown=LP_PAGE; lpPaint(); if(L.homeY!=null){ window.scrollTo(0,L.homeY); L.homeY=null; } else lpToTop(); return true; }
   if((b=q('[data-lp-lang]'))){ const L=state.lp; L.lf=b.dataset.lpLang; LS.set('lpLF',L.lf); L.batch=0; L.shown=LP_PAGE; lpRecReset(); lpPaint(); return true; }
   if((b=q('[data-lp-artist]'))){ const w=b.dataset.lpArtist, i=$('#q'); if(i) i.value=w; lpTopSearch(w); lpSearchGo(w,true); return true; }
   if((b=q('[data-lp-follow]'))){ const on=lpFollowToggle(b.dataset.lpFollow); b.textContent=t(on?'lpFollowed':'lpFollow'); b.setAttribute('aria-pressed',String(on)); return true; }
