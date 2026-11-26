@@ -535,7 +535,7 @@ body.dir-gallery .ctl-box,body.dir-gallery .dir-line{display:none}
 .gl-seg{display:inline-flex;max-width:100%;margin:0 0 10px;border:1px solid var(--rule);border-radius:999px;overflow-x:auto;scrollbar-width:none;background:var(--surface)}
 .gl-seg::-webkit-scrollbar{display:none}
 .gl-seg a{flex:none;white-space:nowrap}
-body.dir-watch #viewBtn,body.dir-gallery #viewBtn{display:none}
+body.in-dir #viewBtn{display:none}
 .gl-seg a{display:inline-flex;align-items:center;min-height:40px;padding:0 20px;font-size:14.5px;color:var(--muted);text-decoration:none}
 .gl-seg a[aria-selected="true"]{background:var(--ink);color:var(--bg);font-weight:600}
 .gl-foot{margin:22px 0 8px;text-align:center}.gl-foot .link-btn{min-height:40px;border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;text-decoration:underline;cursor:pointer}
@@ -699,9 +699,11 @@ body.noting{overflow:hidden}
 .dr-sec>.dr-note{margin:0 0 10px;font-size:12.5px;color:var(--muted)}
 .dr-mix{margin-bottom:6px}
 .dr-all{margin:6px 0 10px;font-family:var(--serif);font-size:18px}
+body.sh-phone .dr-picks[data-land="articles"]>h2{display:none}          /* (a phone: the strip says which page this is; the heading would say it twice) */
 /* today's listening: chips for the scenes, then rows (cover, title, what it is, a play mark); two columns on a wide page */
 .ls-date{font-family:var(--sans);font-size:13px;font-weight:400;color:var(--muted)}
 .ls-chips{margin:0 0 8px}
+body.sh-phone .ls-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}body.sh-phone .ls-chips::-webkit-scrollbar{display:none}body.sh-phone .ls-chips .dr-chip{flex:none}          /* (a phone: the scenes are ONE row that slides, not two rows) */
 .ls-sub{margin:0 0 6px}
 .ls-rows{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 22px}
 .ls-row{display:flex;align-items:center;border-bottom:1px solid var(--rule);min-width:0;font-family:var(--sans)}
@@ -10675,8 +10677,8 @@ function renderDirBar(){                                                        
   const tabs = state.dTabs==='topic' ? DIR_COLS.filter(c=>counts.get(c.id)).map(c=>['col:'+c.id, colName(c.id), counts.get(c.id)])
                                       : platTabs(base, counts);
   if(state.dTab && !tabs.some(x=>x[0]===state.dTab)) state.dTab='';
-  $('#dTabs').innerHTML=`<button type="button" role="tab" data-dtab="" aria-selected="${!state.dTab}">${esc(t('dtAll'))}<span class="n">${base.length}</span></button>`
-    + tabs.map(([k,l,n])=>`<button type="button" role="tab" data-dtab="${esc(k)}" title="${esc(l)}" aria-selected="${k===state.dTab}">${esc(state.dTabs==='plat' ? short7(l) : l)}<span class="n">${n}</span></button>`).join('')
+  $('#dTabs').innerHTML=`<button type="button" role="tab" data-dtab="" aria-selected="${!state.dTab}">${esc(t('dtAll'))}</button>`
+    + tabs.map(([k,l])=>`<button type="button" role="tab" data-dtab="${esc(k)}" title="${esc(l)}" aria-selected="${k===state.dTab}">${esc(state.dTabs==='plat' ? short7(l) : l)}</button>`).join('')
     + (state.dTabs==='plat'?`<button type="button" data-dplatmore hidden></button>`:'');       // (the platform list keeps its full order; desktop exposes at most two rows by default)
   fitDesktopDirTabs();
   renderSubs();
@@ -10712,7 +10714,7 @@ function renderSubs(){                                                          
     const subs=col.topics.filter(id=>cnt.get(id)).map(id=>{ const tp=dirTopics().find(x=>x.id===id)||{}; return [id, (state.lang==='zh'?tp.zh:tp.en)||id, cnt.get(id)]; });
     if(subs.length>1){
       if(state.dSub && !subs.some(x=>x[0]===state.dSub)) state.dSub='';
-      html=`<button type="button" role="tab" data-dsub="" aria-selected="${!state.dSub}">${esc(t('dtAll'))}<span class="n">${inCol.length}</span></button>` + subs.map(([id,l,n])=>`<button type="button" role="tab" data-dsub="${esc(id)}" aria-selected="${id===state.dSub}">${esc(l)}<span class="n">${n}</span></button>`).join('');
+      html=`<button type="button" role="tab" data-dsub="" aria-selected="${!state.dSub}">${esc(t('dtAll'))}</button>` + subs.map(([id,l])=>`<button type="button" role="tab" data-dsub="${esc(id)}" aria-selected="${id===state.dSub}">${esc(l)}</button>`).join('');
     } else state.dSub='';
   } else state.dSub='';
   const live = state.dTabs==='plat' && state.dTab.startsWith('plat:') && hotBase() && moduleOn('trending') ? hotOfPlat(state.dTab.slice(5)) : '';          // a platform that has a live hot list: one click to it
@@ -10984,7 +10986,7 @@ function dirIntroHTML(dlg){                                                     
 }
 function dirHomeHTML(){
   glHomeSync();                                                                                  // (three galleries on this page, when there are galleries)
-  const saved=new Set(state.items.filter(x=>x.type==='link').map(x=>x.id)), rows=state.view==='list', k=dirCols();
+  const saved=new Set(state.items.filter(x=>x.type==='link').map(x=>x.id)), rows=false, k=dirCols();          // (cards: the public space has no cards / rows button, the content decides)
   const sec=(cls,title,note,body,more)=> body ? `<section class="dr-sec ${cls}"><h2>${esc(title)}${more||''}</h2>${note?`<p class="dr-note">${note}</p>`:''}${body}</section>` : '';
   const items=dirList(), recItems=items.filter(canRecommend), p=dirProfile(), pers=p.n>=3 && moduleOn('personalized'), v=visitInfo(); // a reader with next to nothing read gets the same page as everybody
   const featuredItems=moduleCandidates(recItems,'featured'), selectedItems=moduleCandidates(recItems,'selected',pers?p:null), personalizedItems=moduleCandidates(recItems,'personalized',p), featuredScore=it=>moduleScore(it,'featured'), selectedScore=it=>moduleScore(it,'selected',pers?p:null);
@@ -11024,7 +11026,7 @@ function dirHomeHTML(){
   }
   state.dirAbove=above;                                                                           // (what is shown here is not shown again in the list below)
   const cnt=new Map(); state.dirData.items.forEach(it=>{ dirMeta(it); if(it.col) cnt.set(it.col,(cnt.get(it.col)||0)+1); });          // the way on: every column that has something, and the whole directory behind one button
-  const explore=sec('dr-explore', t('exploreTitle'), '', `<div class="dr-pickcols">${DIR_COLS.filter(c=>cnt.get(c.id)).map(c=>`<button class="dr-chip" type="button" data-dr-explore="${esc(c.id)}">${esc(colName(c.id))}<span class="n">${cnt.get(c.id)}</span></button>`).join('')}<button class="btn dr-act" type="button" data-dr-browse>${esc(t('exploreAll'))}</button></div>`);
+  const explore=sec('dr-explore', t('exploreTitle'), '', `<div class="dr-pickcols">${DIR_COLS.filter(c=>cnt.get(c.id)).map(c=>`<button class="dr-chip" type="button" data-dr-explore="${esc(c.id)}">${esc(colName(c.id))}</button>`).join('')}<button class="btn dr-act" type="button" data-dr-browse>${esc(t('exploreAll'))}</button></div>`);
   let out=(intro ? '' : guideTipHTML()) + intro + (moduleOn('featured') ? sec('dr-today', t('drToday'), '', todayBody) : '') + listenSecHTML() + glHomeHTML() + explore + cold + recent + mid + dirSubBlockHTML();
   return out ? out+`<h2 class="dr-all">${esc(t(state.dsort==='recent'||state.dsort==='mix' ? 'drLatest' : 'drAllTitle'))}</h2>` : '';
 }
@@ -13118,7 +13120,7 @@ function dirGoHome(){ state.dHot=false; state.dListen=false; state.dLanding=''; 
 function dirLandingHTML(items){
   if(state.dLanding==='watch') glIndex();
   if(!items.length || !['articles','watch'].includes(state.dLanding)) return '';
-  const rows=state.view==='list' && state.dLanding!=='watch', saved=new Set(state.items.filter(x=>x.type==='link').map(x=>x.id));
+  const rows=false, saved=new Set(state.items.filter(x=>x.type==='link').map(x=>x.id));
   const title=state.dLanding==='articles' ? publicLabel('articles') : (state.lang==='zh'?'推荐视频':'Recommended videos');
   if(state.dLanding==='watch'&&!rows){
     const lead=items.find(it=>dirCardKind(it)==='video')||items[0], rest=items.filter(it=>it!==lead).slice(0,5);
@@ -13128,7 +13130,7 @@ function dirLandingHTML(items){
   }
   const cards=items.map(it=>rows?dirRowHTML(it,[],saved,true):dirCardHTML(it,[],saved,true)).join('');
   const grid=rows ? `<div class="grid dir-rows">${cards}</div>` : `<div class="grid dcards" style="--cols:${dirCols()}">${cards}</div>`;
-  return `<section class="dr-sec dr-picks"><h2>${esc(title)}</h2>${grid}</section>`;
+  return `<section class="dr-sec dr-picks" data-land="${esc(state.dLanding)}"><h2>${esc(title)}</h2>${grid}</section>`;
 }
 function watchSegSync(){                                                                            // 全部 | the platforms | 图集: ONE row, the same on both pages, under the same heading; only what is below it changes
   const el=$('#watchSeg'), on=state.dLanding==='watch' ? 'watch' : state.dLanding==='gallery' ? 'gallery' : '';
@@ -13236,7 +13238,7 @@ function renderDir(){
   const moreTitle=state.dLanding==='articles' ? (state.lang==='zh'?'更多文章':'More articles') : (state.lang==='zh'?'更多视频':'More videos');
   const reco=discover ? dirHomeHTML() : bkp ? dirBooksHeadHTML() : landingHome ? dirLandingHTML(picks)+(picks.length && list.length>picks.length ? `<h2 class="dr-all">${esc(moreTitle)}</h2>` : '') : '';                       // one recommendation section above the unchanged article/video cards
   $('#dirReco').innerHTML=reco; $('#dirReco').hidden=!reco; $('#dirBar').hidden=discover || state.dLanding==='watch';
-  const rowsView=state.view==='list' && !bkp && state.dLanding!=='watch';                                                         // (the books are covers, whatever the button says: the type of the content decides, the button is not on this page)
+  const rowsView=false;                                                                                  // (cards on every page of the public space: the type of the content decides, there is no cards / rows button)
   grid.className='grid '+(rowsView?'dir-rows':'dcards');                                              // the button: cards in a tidy grid of three columns at most (the default) or light rows, on the home page too
   if(discover) list=list.filter(it=>!state.dirAbove.has(it.id));                                          // (what the page shows above is not shown again below)
   if(picks.length) list=list.filter(it=>!picks.some(p=>p.id===it.id));
