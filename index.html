@@ -825,6 +825,9 @@ body.sh-phone .ls-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}bo
 .lp-allv{display:grid;place-items:center;width:100%;height:100%;background:var(--rule);color:var(--ink)}
 .lp-allv .icon{width:30%;height:30%}
 .lp-cgrow .lp-gc{flex:0 0 clamp(84px,24vw,100px)}
+.lp-cgrow .lp-gc[aria-current="true"] .lp-gcv{outline:2px solid var(--accent);outline-offset:2px}
+.lp-cgrow .lp-gc[aria-current="true"] .lp-gct{font-weight:600}
+.lp-rowwrap+.lp-songs{margin-top:14px}
 .lp-gcs{display:block;margin-top:1px;font-size:11px;line-height:1.3;color:var(--muted)}
 @media(min-width:1000px){.lp-cgrow .lp-gc{flex-basis:116px}}
 dialog.lpa .plp-top h2{flex:1;margin:0;text-align:center;font-family:var(--sans);font-size:16px}
@@ -11502,7 +11505,7 @@ function lpChartCur(){                                                          
   return {regs, r, list, g:list.find(x=>x.id===L.cg) || list[0]};
 }
 const lpPodMode=()=>state.lp.mode==='podcast' || (!lpGroups().some(g=>g.type!=='podcast') && !state.lp.home);                 // (the podcast side is shown when it was chosen, or when there is no music at all: the shows of the directory)
-function lpCur(){ const L=state.lp; if(lpPodMode()) return lpSel(); if(L.tab==='chart'){ if(!L.cOpen) return ''; const c=lpChartCur(); return c.g ? c.g.id : ''; } return L.open ? L.g : ''; }          // the list on the page ('' = the first or the third tab's own page)
+function lpCur(){ const L=state.lp; if(lpPodMode()) return lpSel(); if(L.tab==='chart'){ const c=lpChartCur(); return c.g ? c.g.id : ''; } return L.open ? L.g : ''; }          // the list on the page ('' = the first or the third tab's own page)
 function lpMixGroup(gs){ const want=lpRegionPref()==='cn' ? ['west','global'] : ['cn']; return gs.find(g=>g.type==='music' && lpIsChart(g) && want.includes(lpRegionOf(g))); }          // (the chart of another region that is mixed in)
 /* ---- the recommendation: what the reader does with songs is kept on this device only (a taste table: artists, kinds of music, parts of the world; every thing done counts half as much after 30 days), the songs of the day and of the charts
    (and the pool the service gives: the songs of the charts of the reader's side) are scored against it and mixed by the part of the world: seven in ten of the reader's own side, one and a half of each of the others, until about twenty things
@@ -11818,13 +11821,13 @@ function lpAskDone(use){
 function lpChartSideHTML(ar, cur){                                                                  // the charts in one column, by region (a strip on a phone, a line between the regions); the one that is open is in the middle of it
   return `<nav class="lp-side" aria-label="${esc(t('lpChartPick'))}">${ar.map(([r,list])=>`<span class="lp-sg" aria-hidden="true">${esc(t('lpR_'+r))}</span>`+list.map(g=>{ const nm=lpName(g); return `<button class="lp-si" type="button" data-lp-cgb="${esc(g.id)}" aria-current="${g.id===cur}" title="${esc(nm)}"><span class="lp-sv">${lpSideV({id:g.id, name:nm, kind:g.kind, g, cover:g.cover||''})}</span><span class="lp-sn">${esc(nm)}</span></button>`; }).join('')).join('')}</nav>`;
 }
-function lpChartHTML(all){                                                                           // the charts are ONE row of tiles on every side (swiped; a wide screen: dragged, with arrows); a tap opens the chart in two panes
+function lpChartHTML(all){                                                                           // the charts are ONE row of tiles on every side (swiped; a wide screen: dragged, with arrows) and under it the songs of the hot chart; a tap on a tile opens that chart in two panes
   const L=state.lp, ar=lpChartAll(); if(!ar.length) return `<p class="hot-state">${esc(L.err||t('lpLoading'))}</p>`;
-  if(!L.cOpen){
-    const tiles=ar.map(([r,list])=>list.map(g=>{ const h=Math.abs(hashStr(g.id))%360; return `<button class="lp-gc" type="button" data-lp-cgb="${esc(g.id)}" style="--h:${h}"><span class="lp-gcv">${g.cover ? `<img src="${esc(g.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : lpPoster(g)}</span><span class="lp-gct">${esc(lpName(g))}</span><span class="lp-gcs">${esc(t('lpR_'+r))}</span></button>`; }).join('')).join('');
-    return `<div class="lp-rowwrap">${lpArrow(-1)}<div class="lp-shelf lp-cgrow" aria-label="${esc(t('lpTab_chart'))}">${tiles}</div>${lpArrow(1)}</div>`;
-  }
   const c=lpChartCur();
+  if(!L.cOpen){
+    const tiles=ar.map(([r,list])=>list.map(g=>{ const h=Math.abs(hashStr(g.id))%360; return `<button class="lp-gc" type="button" data-lp-cgb="${esc(g.id)}" aria-current="${!!c.g && g.id===c.g.id}" style="--h:${h}"><span class="lp-gcv">${g.cover ? `<img src="${esc(g.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : lpPoster(g)}</span><span class="lp-gct">${esc(lpName(g))}</span><span class="lp-gcs">${esc(t('lpR_'+r))}</span></button>`; }).join('')).join('');
+    return `<div class="lp-rowwrap">${lpArrow(-1)}<div class="lp-shelf lp-cgrow" aria-label="${esc(t('lpTab_chart'))}">${tiles}</div>${lpArrow(1)}</div>${c.g ? lpSongsHTML(c.g.id, all) : ''}`;
+  }
   return `<div class="lp-dt">${lpChartSideHTML(ar, c.g ? c.g.id : '')}<div class="lp-dt-main">${c.g ? lpSongsHTML(c.g.id, all) : ''}</div></div>`;
 }
 const lpHist=()=>{ const a=LS.get('lpSearchHist',[]); return Array.isArray(a) ? a.filter(v=>typeof v==='string' && v).slice(0,10) : []; };
