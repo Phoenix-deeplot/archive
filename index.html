@@ -1292,7 +1292,7 @@ body.reader-focus .rf-pill{display:flex;position:fixed;right:max(12px,env(safe-a
 .why-rank{background:var(--accent)}.why-heat{background:var(--heat)}
 .cover .why,.xcover .why{position:absolute;top:10px;left:10px;z-index:2}
 .mono-sm{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;font:700 10px/1 var(--sans);font-style:normal;flex:none}
-.lm{padding:0 5px;border:1px solid var(--rule);border-radius:4px;font-size:11px;font-weight:700;line-height:1.55}
+.lm{padding:0 5px;border:1px solid var(--rule);border-radius:4px;font-size:11px;font-weight:700;line-height:1.55}button.lm{background:none;font-family:inherit;color:inherit;cursor:pointer}button.lm:hover{border-color:var(--accent);color:var(--accent)}
 .xmeta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0;font-size:12.5px;color:var(--muted)}
 .cstat.fire{color:var(--heat);cursor:default}
 .cstat.fire .icon{width:14px;height:14px;fill:currentColor;stroke:none}
@@ -4110,6 +4110,8 @@ const state = {
 };
 Object.assign(I18N.zh,{shelfMediaHeading:'内容筛选',shelfMediaAll:'全部',shelfMediaSubscribed:'已订阅',shelfMediaArticle:'图文',shelfMediaBook:'书籍',shelfMediaNote:'笔记',shelfMediaPdf:'PDF／资料',shelfMediaAudio:'音频',shelfMediaVideo:'视频',shelfMediaGallery:'图集',shelfMediaWeb:'网页',shelfMediaEmpty:'当前筛选下没有内容。',sideDataSettings:'设置与数据',accountOpen:'个人空间'});
 Object.assign(I18N.en,{shelfMediaHeading:'Browse',shelfMediaAll:'All',shelfMediaSubscribed:'Subscribed',shelfMediaArticle:'Photo & text',shelfMediaBook:'Books',shelfMediaNote:'Notes',shelfMediaPdf:'PDF & files',shelfMediaAudio:'Audio',shelfMediaVideo:'Video',shelfMediaGallery:'Galleries',shelfMediaWeb:'Web pages',shelfMediaEmpty:'No items match this filter.',sideDataSettings:'Settings & data',accountOpen:'My space'});
+Object.assign(I18N.zh,{lfOnly:n=>'只看 '+n});
+Object.assign(I18N.en,{lfOnly:n=>'Only '+n});
 const $ = s => document.querySelector(s);
 Object.assign(I18N.zh,{themeTop:'主题', thLabel:'主题', thClassic:'经典', thCloud:'云红', setTitle:'设置', viewIsCards:'卡片', viewIsList:'列表'});
 Object.assign(I18N.en,{themeTop:'Theme', thLabel:'Theme', thClassic:'Classic', thCloud:'Cloud red', setTitle:'Settings', viewIsCards:'Cards', viewIsList:'List'});
@@ -10746,6 +10748,10 @@ function dirMixOrder(list){
   const lead=dirSpread(list.filter(dirIsNew).sort((a,b)=>Number(dirFollowed(b,follow))-Number(dirFollowed(a,follow)) || byScore(a,b)),2).slice(0,DIR_FRESH_LEAD), used=new Set(lead);
   return dirSpread(lead.concat(list.filter(it=>!used.has(it)).sort(byScore)),2);
 }
+function dirLangFirst(list){                                                                        // a stable split: what is in the other one of the two languages goes behind the rest (mixed and unknown stay in front)
+  const own=[], rest=[]; for(const it of list) (it.lang && it.lang!==state.lang && (it.lang==='zh' || it.lang==='en') ? rest : own).push(it);
+  return rest.length && own.length ? own.concat(rest) : list;
+}
 function dirNewestDate(items){ let best=''; for(const it of items){ const d=String(it.date||'').slice(0,10); if(d>best && !isNaN(Date.parse(d))) best=d; } return best; }
 function dirScore(it){                                                                          // how much an entry deserves a place up front: heat (log), freshness (halves in 3 days), the owner's pick, likes; a place on a hot list; dislikes count against it
   const sh=state.shelfMap.get(it.shelf)||{}, h=(state.heat && state.heat.items[it.id]) || {}, ts=Date.parse(String(it.date||'').slice(0,10)), age=isNaN(ts) ? 365 : Math.max(0,(Date.now()-ts)/86400000);
@@ -10844,13 +10850,14 @@ function dirStatsHTML(it, live){                                                
   const fire = hs && hs.h>0 ? `<span class="cstat fire" title="${esc(t('heatTip'))}">${ICON.flame}<span>${esc(kfmt(hs.h))}</span></span>` : '';
   return `<span class="cstats">${heart}${eye}${fire}</span>`;
 }
+const lmHTML = (l, text) => (l==='zh' || l==='en') && langOnPage() ? `<button class="lm" type="button" data-dlf="${l}" title="${esc(t('lfOnly',l==='zh' ? t('langZh') : t('langEn')))}">${esc(text)}</button>` : `<span class="lm">${esc(text)}</span>`;          // (where the language can be a filter, its mark on a card is a button: the tag)
 function dirMetaLine(it, sh){
   if(isPickedBook(it)){                                                                           // a picked book: its language, author, where it is read, the chapters and where this reader is (no type, no shelf, no licence: those are in the reader)
     const lg=it.lang==='zh' ? t('langZh') : it.lang==='en' ? t('langEn') : '', src=bookSource(it), ch=bookChs(it);
-    return (lg ? `<span class="lm">${esc(lg)}</span>` : '') + (it.author ? `<button class="au" type="button" data-bauthor="${esc(it.author)}">${esc(it.author)}</button>` : '') + (src ? `<span>${esc(src)}</span>` : '') + (ch ? `<span>${esc(t('bookChN',ch.n.length))}</span>${bookReadAt(it)}` : '');
+    return (lg ? lmHTML(it.lang,lg) : '') + (it.author ? `<button class="au" type="button" data-bauthor="${esc(it.author)}">${esc(it.author)}</button>` : '') + (src ? `<span>${esc(src)}</span>` : '') + (ch ? `<span>${esc(t('bookChN',ch.n.length))}</span>${bookReadAt(it)}` : '');
   }
   const lm=dirLangMark(it), day=dirDay(it), tn=(dirIsNew(it) ? `<span class="newtag">${esc(t('newTag'))}</span>` : '') + (it.type!=='article' ? `<span class="tag ${TYPE_COLOR[it.type]}">${esc(t('ty_'+it.type))}</span>` : '');
-  return tn + srcMark(it) + (sh ? `<button class="shelf-link" type="button" data-dshelf="${esc(sh.id)}" title="${esc(sh.name)}">${esc(sh.name)}</button>` : `<span>${esc(hostOf(it.url))}</span>`) + (lm ? `<span class="lm">${esc(lm)}</span>` : '') + (it.author ? `<span class="au">${esc(it.author)}</span>` : '') + (it.pages ? `<span>${esc(t('pages',it.pages))}</span>` : '') + (bookChs(it) ? `<span>${esc(t('bookChN',it.ch.n.length))}</span>${bookReadAt(it)}` : '') + (licName(it.license) ? `<span class="lic" title="${esc(t('bookLic'))}">${esc(licName(it.license))}</span>` : '') + (day ? `<span>${esc(day)}</span>` : '');
+  return tn + srcMark(it) + (sh ? `<button class="shelf-link" type="button" data-dshelf="${esc(sh.id)}" title="${esc(sh.name)}">${esc(sh.name)}</button>` : `<span>${esc(hostOf(it.url))}</span>`) + (lm ? lmHTML(it.lang,lm) : '') + (it.author ? `<span class="au">${esc(it.author)}</span>` : '') + (it.pages ? `<span>${esc(t('pages',it.pages))}</span>` : '') + (bookChs(it) ? `<span>${esc(t('bookChN',it.ch.n.length))}</span>${bookReadAt(it)}` : '') + (licName(it.license) ? `<span class="lic" title="${esc(t('bookLic'))}">${esc(licName(it.license))}</span>` : '') + (day ? `<span>${esc(day)}</span>` : '');
 }
 const REL='nofollow ugc noopener noreferrer';
 function dirSaveBtn(it, saved){ const on=saved.has('local:link:'+it.id), tip=t(on?'savedTip':'saveToShelf'); return `<button class="ibtn bm" type="button" data-d="save" aria-pressed="${on}" title="${esc(tip)}" aria-label="${esc(tip)}">${ICON.bookmark}</button>`; }
@@ -11028,7 +11035,7 @@ function dirHomeHTML(){
   const cnt=new Map(); state.dirData.items.forEach(it=>{ dirMeta(it); if(it.col) cnt.set(it.col,(cnt.get(it.col)||0)+1); });          // the way on: every column that has something, and the whole directory behind one button
   const explore=sec('dr-explore', t('exploreTitle'), '', `<div class="dr-pickcols">${DIR_COLS.filter(c=>cnt.get(c.id)).map(c=>`<button class="dr-chip" type="button" data-dr-explore="${esc(c.id)}">${esc(colName(c.id))}</button>`).join('')}<button class="btn dr-act" type="button" data-dr-browse>${esc(t('exploreAll'))}</button></div>`);
   let out=(intro ? '' : guideTipHTML()) + intro + (moduleOn('featured') ? sec('dr-today', t('drToday'), '', todayBody) : '') + listenSecHTML() + glHomeHTML() + explore + cold + recent + mid + dirSubBlockHTML();
-  return out ? out+`<h2 class="dr-all">${esc(t(state.dsort==='recent'||state.dsort==='mix' ? 'drLatest' : 'drAllTitle'))}</h2>` : '';
+  return out ? out+`<h2 class="dr-all">${esc(t('drLatest'))}</h2>` : '';
 }
 /* ================= today's listening ("今日听什么"): songs and podcast episodes that play in the player at the foot of the page, in lists that change every day =================
    The service (/api/listen) says which lists there are today and, for one list, its songs or episodes: each has the address of a sound this page's player plays (a whole song or episode, or the 30 seconds a
@@ -13001,6 +13008,7 @@ $('#dirReco').addEventListener('click',e=>{
   const gd=e.target.closest('[data-dr-guide]'); if(gd){ e.preventDefault(); const g=guideItem(); LS.set('guideTipOff',1); if(g) openReader(g.id); return; }
   if(e.target.closest('[data-dr-tipx]')){ LS.set('guideTipOff',1); render(); return; }
   if(e.target.closest('[data-dr-clear]')){ state.dirRead={}; LS.set('dirRead',{}); state.vote={}; LS.set('dirVote',{}); toast(t('drForYouCleared')); render(); return; }
+  const lg=e.target.closest('[data-dlf]'); if(lg){ state.lf=lg.dataset.dlf; state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); return; }
   const sh=e.target.closest('[data-dshelf]'); if(sh){ state.dShelf=sh.dataset.dshelf; state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); return; }
   const sk=e.target.closest('[data-d="save"]'); if(sk){ const c=sk.closest('.card'); if(c) toggleSaveLink(c.dataset.did); return; }
   if(dirLikeClick(e)) return;
@@ -13191,29 +13199,26 @@ function renderDir(){
   const bkp=booksPage(), curList=bkp && state.dList ? bookLists().find(l=>l.id===state.dList) : null;          // the picked-books page: its genres are the tabs of the one row
   renderDirBar();
   if(bkp && state.dGenre==='audio'){ renderAudioPage(); return; }                                      // (the tab "有声书": the audiobooks, not the books of the directory)
-  const found=dirList(), byDate=(a,b)=>String(b.date||'').localeCompare(String(a.date||'')), key=state.dView==='hot' ? 'heat' : state.dLanding==='watch' ? 'mix' : state.dsort; let list=found.slice();
+  const found=dirList(), byDate=(a,b)=>String(b.date||'').localeCompare(String(a.date||'')), key=state.dView==='hot' ? 'heat' : 'mix'; let list=found.slice();          // (the public pages have no sort button: the composite order)
   if(key==='title') list.sort((a,b)=>a.title.localeCompare(b.title,state.lang==='zh'?'zh-Hans-CN':'en'));
   else if(key==='read') list.sort((a,b)=>(state.dirRead[b.id]||0)-(state.dirRead[a.id]||0) || byDate(a,b));                 // what was opened here last comes first
   else if(key==='heat' && heatAvailable()) list.sort((a,b)=>heatOf(b)-heatOf(a) || byDate(a,b));
   else if(key==='mix' && !bkp && !tk.length) list=dirMixOrder(list);
   else if(bkp) list.sort((a,b)=>(b.lang===state.lang)-(a.lang===state.lang) || heatOf(b)-heatOf(a) || a.title.localeCompare(b.title,state.lang==='zh'?'zh-Hans-CN':'en'));          // (books have no dates: the page's language first, then what is read most, then the title)
   else list=interleaveDays(list.sort(byDate));
+  if(!bkp && !tk.length) list=dirLangFirst(list);                                                      // (the page's own language first, the other one after: nothing is hidden; a tag on a card does that)
   const bkNotes = curList ? new Map(curList.books.map(b=>[b.id,bkText(b.why)])) : null;
   if(curList){ const ord=new Map(curList.books.map((b,i)=>[b.id,i])); list.sort((a,b)=>ord.get(a.id)-ord.get(b.id)); }          // (a book list is read in the order that its maker gave)
   const spanKind = !bkp && !curList && !tk.length && !state.dShelf ? (state.dLanding==='articles' ? 'article' : state.dLanding==='watch' ? 'video' : !state.dLanding && state.dBrowse && state.dType==='all' ? 'all' : '') : '';
   let spanHTML='';
-  if(spanKind){                                                                                    // the time span of the page: what the reader chose (or the page's own), widened by one step while it holds fewer than 12
-    const want=spanKind==='video' ? DIR_SPAN_DEFAULT.video : DIR_SPANS.includes(state.dSpans[spanKind]) ? state.dSpans[spanKind] : DIR_SPAN_DEFAULT[spanKind], within=n=>n==='all' ? list : list.filter(it=>{ const a=dirAge(it); return a!==null && a<DIR_SPAN_AGE[n]; });
+  if(spanKind){                                                                                    // the time span of the page: its own (no button), widened by one step while it holds fewer than 12
+    const want=DIR_SPAN_DEFAULT[spanKind], within=n=>n==='all' ? list : list.filter(it=>{ const a=dirAge(it); return a!==null && a<DIR_SPAN_AGE[n]; });
     let i=DIR_SPANS.indexOf(want), cur=within(want); const wantN=cur.length;
     while(cur.length<DIR_SPAN_MIN && i<DIR_SPANS.length-1){ i++; cur=within(DIR_SPANS[i]); }
     list=cur; state.dSpanNow=DIR_SPANS[i];
-    const nw=dirNewestDate(found), od=nw ? Math.floor((dirNowMs()-Date.parse(nw))/86400000) : 0;
-    spanHTML=spanBtnHTML(spanKind,want,DIR_SPANS[i],false, nw && !isNaN(od) && od>DIR_FRESH_DAYS ? t('lastUpd',String(nw).slice(5),od) : '');          // (one button; a dot on it when the chosen span held too little and the next wider one is shown; the day of the last news, when it is old, is in its bubble)
   }
   const newest=dirNewestDate(found), oldDays=newest ? Math.floor((dirNowMs()-Date.parse(newest))/86400000) : 0;
   let updHTML='';
-  if(spanKind==='video') spanHTML='';                                                                // ("what to watch": no time button; the window is the page's own, widened while there are too few)
-  if(spanHTML){ $('#spanSlot').innerHTML=spanHTML; spanHTML=''; }                                    // (the other pages: in the box of the controls, with the sort and the language)
   const sh=state.dShelf?state.shelfMap.get(state.dShelf):null;
   $('#viewTitle').textContent = curList ? bkText(curList.name) : state.dLanding ? publicLabel(state.dLanding) : state.dType!=='all' ? t('ty_'+state.dType) : discover ? t('dirDiscover') : t('dirTitle');
   let sub = tk.length ? t('matchCount',list.length,state.q.trim()) : curList ? bkText(curList.blurb) : '';                                // (no count of the whole directory: the page does not need it)
@@ -13223,6 +13228,7 @@ function renderDir(){
   const clr=(k,label)=>`<button class="chip" type="button" data-clear="${k}" title="${esc(t('clearTag'))}"><b>${esc(label)}</b><em>✕</em></button>`;
   const cl=[];                                                                                    // (no tag for what the strip, the chips and the buttons already say is chosen: a platform, a column, a type, the language, the words of a search; the chosen chip is lit, and a tap on it again lets it go)
   if(state.q.trim() && ['books','audiobooks','articles','video'].includes(qKind())) cl.push(`<button class="chip q-wide" type="button" data-qwide>${esc(t('qWide'))}</button>`);
+  if(dirLf()!=='all') cl.push(clr('dlf',t('lfOnly',state.lf==='zh' ? t('langZh') : t('langEn'))));          // (the language tag: it is there while a language is chosen; a tap lets it go)
   if(!bkp && (pickOn() || topicPickOn()) && !sh) cl.push(clr('dpick',t(state.dTabs==='plat' ? 'dpSum' : 'dpSumT',pickCount())));          // (the tag chip is gone with the tags: master)
   $('#viewSub').innerHTML = html + (cl.length ? '<br>'+cl.join('') : '');
 
@@ -14064,6 +14070,7 @@ $('#addNote').addEventListener('click',()=>{ dlg.close(); openNote(''); });
 
 /* ================= events ================= */
 $('#grid').addEventListener('click',e=>{                            // the parts of a card that exist in both spaces: tags, the shelf name, save
+  const lg=e.target.closest('[data-dlf]'); if(lg){ state.lf=lg.dataset.dlf; state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); return; }
   const sh=e.target.closest('[data-dshelf]'); if(sh){ state.dShelf=state.dShelf===sh.dataset.dshelf?'':sh.dataset.dshelf; state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); return; }
   const sv=e.target.closest('[data-d="save"]'); if(sv){ const c=sv.closest('.card'); if(c) toggleSaveLink(c.dataset.did); return; }
   if(dirLikeClick(e)) return;
@@ -14386,7 +14393,7 @@ function shLayout(){
     const to=bar && !bar.hidden ? bar.querySelector('.dir-line') : $('#vhCtl'); shMove(box0,to); [lf,so,srt,vb].forEach(e=>shMove(e,box0)); b.classList.remove('watch-row');
   }
   else { [lf,so,vb].forEach(e=>shMove(e,tb,$('#noteBtn'))); }
-  if(on){ box0.hidden=dirOn() && (!bar || bar.hidden); lf.hidden=dirOn() ? !langOnPage() : !shelfBiLang(); so.hidden=true; srt.hidden=false; }          // (every page sorts with the one button that goes round the ways, as the public space does: beside the list, or in the panel of a phone; the drop-down only holds the ways)
+  if(on){ box0.hidden=dirOn(); lf.hidden=dirOn() || !shelfBiLang(); so.hidden=true; srt.hidden=dirOn(); }          // (every page sorts with the one button that goes round the ways, as the public space does: beside the list, or in the panel of a phone; the drop-down only holds the ways)
     { const r=$('#flLang') && $('#flLang').parentElement; if(r) r.style.display=lf.hidden ? 'none' : ''; }
   if(!on) return;
   shTheme();
