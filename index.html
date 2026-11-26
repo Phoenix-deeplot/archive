@@ -289,14 +289,6 @@ body.dir-discover .dir-label,body.dir-discover #dir,body.dir-discover #tagbox,bo
 .lp-show-h .ps-tx b{font:600 17px/1.35 var(--sans);white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .lp-show-acts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
 .lp-dt-main{container-type:inline-size}
-.lp-last{flex:1 1 0;min-width:0;display:none;align-items:center;gap:10px;height:36px;margin:0 104px 0 6px;padding:0 12px 0 4px;border:1px solid var(--rule);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
-.lp-last:hover,.lp-last:focus-visible{border-color:var(--accent);outline:none}
-.lp-lcv{flex:none;width:28px;height:28px;border-radius:6px;overflow:hidden;background:var(--rule);display:grid;place-items:center;font-weight:600;color:var(--muted)}
-.lp-lcv img{width:100%;height:100%;object-fit:cover}
-.lp-ltx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
-.lp-ltx b{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lp-ltx span{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lp-last>.icon{flex:none;width:17px;height:17px}
 .lp-dot{display:inline-block;width:7px;height:7px;margin-left:6px;border-radius:50%;background:var(--accent);vertical-align:middle}
 .lp-hist .ls-row{position:relative}
 .lp-hist .ls-row.ls-cont{background:color-mix(in srgb,var(--accent) 9%,transparent);box-shadow:inset 3px 0 0 var(--accent);border-radius:0 8px 8px 0}
@@ -307,7 +299,6 @@ body.dir-discover .dir-label,body.dir-discover #dir,body.dir-discover #tagbox,bo
 .lp-hist .ls-row.ls-done .ls-cv{opacity:.55}
 .ls-note{color:var(--accent)}
 .ls-prog{position:absolute;left:0;bottom:-1px;height:3px;width:var(--p);max-width:100%;border-radius:2px;background:var(--accent);opacity:.6}
-@media(max-width:980px){.lp-bar.has-last{flex-wrap:wrap}.lp-bar.has-last .lp-last{display:flex;flex:0 0 100%;order:3;height:44px;margin:6px 0 0}}          /* (a phone, and a page too narrow for two panes: the one episode is a row of its own under the tabs, 44 px; a wide screen has it in the record) */
 @container (min-width:900px){.lp-rows.lp-podrows{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none;gap:0 28px}}          /* (a wide pane: two columns of episodes; the column of lists at its left takes 236 px of the page) */
 @media(min-width:1000px){.lp-show .lp-rows.lp-podrows{grid-template-columns:repeat(2,minmax(0,1fr));max-width:none;gap:0 28px}}
 .lp-podside .lp-sg:first-child{margin-top:0}
@@ -2277,7 +2268,7 @@ body.sh-phone #dirBar #dTabsMode button,body.sh-phone .lp-modes button,body.sh-p
 body.sh-phone .dir-line{flex-wrap:nowrap;gap:3px}body.sh-phone .dir-line .ctl-box{flex-wrap:nowrap;gap:3px;margin-left:auto}
 body.sh-phone .dir-line #lfBtn{padding:0 6px;min-height:40px}          /* (a finger: every button of the row is still 40 px high; the row is one line) */
 body.sh-phone .dspans .tbtn{padding:3px 6px;gap:3px;min-height:40px}body.sh-phone .dspans .tbtn .icon{width:15px;height:15px}
-body.sh-phone .lp-bar:not(.has-last){flex-wrap:nowrap}body.sh-phone .lp-bar .lp-tabs{flex:1 1 auto}          /* (a phone: 推荐 | 榜单 | 播客 in one row, the focus button at its right; with an episode to carry on with the bar wraps: that row is under the tabs) */
+body.sh-phone .lp-bar{flex-wrap:nowrap}body.sh-phone .lp-bar .lp-tabs{flex:1 1 auto}          /* (a phone: 推荐 | 榜单 | 播客 in one row, the focus button at its right) */
 @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
 
 /* ---------- v2 additions ---------- */
@@ -12044,8 +12035,9 @@ async function psPlayFirst(){                                                   
   if(!P.complete){ lpPaint(); toast(t('psTooLong')); return; }
   const chrono=P.items.slice().reverse(); psLastSet(chrono[0].id); listenGo(chrono[0].id, chrono); lpPaint();
 }
-/* ---- 继续收听 / 收听记录: every episode that was begun (a list, a show's page, the menu), newest first, a hundred at most, on this device only. The top of the podcast tab shows ONE (the last one begun and not heard to
-   the end), inside the row of the tabs so that nothing below it moves; the column of lists has "继续收听" first, and it opens the whole record at the right. */
+/* ---- 继续收听 / 收听记录: every episode that was begun (a list, a show's page, the menu), newest first, a hundred at most, on this device only. The column of lists has "继续收听" first (a dot
+   when there is an episode to carry on with) and it opens the record at the right, where the episode to carry on with, the ones heard in part and the ones heard to the end are marked.
+   Nothing is shown at the top of the page for it, on a wide screen or on a phone. */
 const psHistList=()=>{ const a=LS.get('psHist',[]); return Array.isArray(a) ? a.filter(r=>r && r.id && httpUrl(r.audio)) : []; };
 const psHistItem=r=>({...r, artist:r.artist||r.from||'', mode:'stream', lic:'', net:'cn', preview:false, pod:true, cands:[], tags:[], market:'', src:[], need:false});
 const psHistItems=()=>psHistList().map(psHistItem);
@@ -12060,11 +12052,7 @@ function psMark(x){                                                             
   return {cls:((cont ? 'ls-cont ' : '')+(done ? 'ls-done' : pct ? 'ls-part' : '')).trim(), pct, done, cont,
     badge:cont ? `<em class="ls-pv ls-cont-b">${esc(t('psContB'))}</em>` : '', note:done ? '✓ '+esc(t('psDoneB')) : pct ? esc(t('psPct',pct)) : ''};          // (the badge is before the title: a long title is cut at its end, the badge stays)
 }
-function lpLastChip(x){
-  const cv=x.cover ? `<img src="${esc(x.cover)}" alt="" referrerpolicy="no-referrer">` : esc(Array.from(x.artist||x.title)[0]||'♪');
-  return `<button class="lp-last" type="button" data-ps-last title="${esc(x.title)}"><span class="lp-lcv">${cv}</span><span class="lp-ltx"><b>${esc(t('psLastT',x.title))}</b><span>${esc([x.artist, x.date ? String(x.date).slice(5) : ''].filter(Boolean).join(' · '))}</span></span>${ICON.play}</button>`;
-}
-function lpPodBar(modes, ctl){ const x=psLastOne(); return `<div class="lp-bar${x ? ' has-last' : ''}">${modes}${x ? lpLastChip(x) : ''}${ctl}</div>`; }
+function lpPodBar(modes, ctl){ return `<div class="lp-bar">${modes}${ctl}</div>`; }
 function lpPodRecordHTML(){                                                                            // the record at the right of the column of lists
   const items=psHistItems(), now=plPlaying() && pl.i>=0 ? pl.q[pl.i] : '';
   return `<section class="lp-songs lp-hist"><header class="lp-songs-h"><h3>${esc(t('psHistT'))}</h3><span class="lp-acts">${items.length ? `<button class="btn dr-act" type="button" data-ps-histclear>${esc(t('psHistClear'))}</button>` : ''}</span></header>`
@@ -12444,7 +12432,6 @@ function listenClick(e){
   if(q('[data-ps-latest]')){ const P=state.lp.ps; if(P && P.items.length){ psLastSet(P.items[0].id); listenGo(P.items[0].id, P.items); } return true; }
   if(q('[data-ps-first]')){ psPlayFirst(); return true; }
   if(q('[data-ps-sub2]')){ const P=state.lp.ps; if(P) psSubscribe(P); return true; }          // (a show that Xiaoyuzhou keeps to its own apps is followed through the RSSHub of the service)
-  if(q('[data-ps-last]')){ const x=psLastOne(); if(x) listenGo(x.id,[x]); return true; }          // (the one at the top: that episode)
   if(q('[data-ps-hist]')){ const L=state.lp; L.ps=null; L.hist=true; L.shown=LP_PAGE; lpPaint(); return true; }          // ("继续收听" in the column: the record at the right)
   if(q('[data-ps-histclear]')){ LS.set('psHist',[]); lpPaint(); return true; }
   if((b=q('[data-ls-go]')) && b.closest('.lp-hist')){ const x=psHistItems().find(y=>y.id===b.dataset.lsGo); if(x) listenGo(x.id,[x]); return true; }          // (a row of the record: that episode, the older ones are not queued behind it)
