@@ -67,13 +67,18 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   // a swipe across the page changes the tab
   const selTab = () => J(`document.querySelector('.lp-tabs [aria-selected="true"]').textContent.trim()`);
   const sel0 = await selTab();
-  await touch('touchStart', 330, 640); await touch('touchMove', 200, 645); await touch('touchMove', 60, 650); await touch('touchEnd'); await sleep(900);
+  const barY = () => J(`Math.round((()=>{ const r=document.querySelector('.lp-bar').getBoundingClientRect(); return r.top+r.height/2; })())`);          // (the swipes begin on the row of the tabs: a swipe that begins on a song of "for you" likes it or says no, it does not change the tab)
+  let y = await barY();
+  await touch('touchStart', 330, y); await touch('touchMove', 200, y + 4); await touch('touchMove', 60, y + 8); await touch('touchEnd'); await sleep(900);
   const sel1 = await selTab();
   ok('phone: a swipe to the left over the page goes to the next tab (推荐 → 榜单)', sel0 === '推荐' && sel1 === '榜单', [sel0, sel1]);
-  await touch('touchStart', 330, 640); await touch('touchMove', 200, 645); await touch('touchMove', 60, 650); await touch('touchEnd'); await sleep(900);
+  y = await barY();
+  await touch('touchStart', 330, y); await touch('touchMove', 200, y + 4); await touch('touchMove', 60, y + 8); await touch('touchEnd'); await sleep(900);
   ok('…and once more to 播客 (the podcast side is the third tab)', (await selTab()) === '播客', await selTab());
-  await touch('touchStart', 60, 640); await touch('touchMove', 200, 645); await touch('touchMove', 330, 650); await touch('touchEnd'); await sleep(900);
+  y = await barY();
+  await touch('touchStart', 60, y); await touch('touchMove', 200, y + 4); await touch('touchMove', 330, y + 8); await touch('touchEnd'); await sleep(900);
   ok('…and to the right goes back (播客 → 榜单)', (await selTab()) === '榜单', await selTab());
+  ok('a swipe that begins on a song of "for you" does not change the tab (it is the like / "not this one" of that song)', await (async () => { await J(`document.querySelector('.lp-tab[data-lp-tab="rec"]').click()`); await sleep(700); const r = await J(`(()=>{ const e=document.querySelector('.lp-forrows .ls-row'); if(!e) return null; const b=e.getBoundingClientRect(); return [Math.round(b.top+b.height/2)]; })()`); if (!r) return true; await touch('touchStart', 330, r[0]); await touch('touchMove', 200, r[0] + 3); await touch('touchMove', 60, r[0] + 6); await touch('touchEnd'); await sleep(700); return (await selTab()) === '推荐'; })());
 
   // ================================================ a phone: the name of a button
   await fresh('picks/articles/', true);

@@ -11932,7 +11932,7 @@ const PS_PAGE=10, PS_ASK=30;
 const psKey=feed=>hashStr(urlKey(feed)).toString(36);
 function psEp(i, s){                                                                                  // an episode of a feed as the player takes it (the same shape as an episode of a list)
   const a=feedAudio(i), u=httpUrl(i && i.url); if(!a || !u) return null;
-  return {id:'pod:ps:'+psKey(s.feed)+':'+hashStr(urlKey(u)).toString(36), title:cut(i.title,140), artist:s.name, cover:String(i.image||'').startsWith('https://') ? i.image : (s.cover||''), dur:a.dur, mode:'stream', audio:a.url, url:u, lic:'', from:s.name, net:'cn', preview:false, pod:true,
+  return {id:'pod:ps:'+psKey(s.feed)+':'+hashStr(urlKey(u)).toString(36), title:cut(i.title,140), artist:s.name, cover:s.cover || (String(i.image||'').startsWith('https://') ? i.image : ''), dur:a.dur,          /* (the cover of the show first: an episode's own picture is often a link that a page is not allowed to show) */ mode:'stream', audio:a.url, url:u, lic:'', from:s.name, net:'cn', preview:false, pod:true,
     date:/^\d{4}-\d{2}-\d{2}/.test(i.date||'') ? String(i.date).slice(0,10) : '', show:'ps:'+psKey(s.feed), cands:[], tags:[], market:'', src:[], need:false};
 }
 const psLastMap=()=>{ const o=LS.get('psLast',{}); return o && typeof o==='object' && !Array.isArray(o) ? o : {}; };
