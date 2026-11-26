@@ -1297,8 +1297,10 @@ body.reader-focus .rf-pill{display:flex;position:fixed;right:max(12px,env(safe-a
 .cstat.fire{color:var(--heat);cursor:default}
 .cstat.fire .icon{width:14px;height:14px;fill:currentColor;stroke:none}
 .card-foot .cstats:empty{display:none}
-/* the cards: an ALIGNED grid, three columns at most (two on a phone or a narrow page: more is hard to follow); every cover has the same shape, so the rows line up */
-#grid.dcards,#dirReco .dcards{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:18px 16px;max-width:1280px}
+/* the cards: an ALIGNED grid; the columns follow the width: two on a phone (up to 520 px), three on a big phone and a tablet (up to 980 px), then as many as fit with a card of 250 px at least (two at about 1000 px with the side list, three from 1110, four from 1400); every cover has the same shape, so the rows line up */
+#grid.dcards,#dirReco .dcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px 16px;max-width:1280px}
+@media (max-width:980px){#grid.dcards,#dirReco .dcards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:520px){#grid.dcards,#dirReco .dcards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .xcard{border-radius:12px;overflow:hidden}
 .xcover{position:relative;display:block;width:100%;aspect-ratio:4/3;overflow:hidden;background:var(--bg);color:inherit;text-decoration:none}
 .xcover>img,.xcover>svg.xart{display:block;width:100%;height:100%;object-fit:cover}
@@ -1377,6 +1379,16 @@ body.dir-watch #grid.dir-rows .drow[data-card-kind="video"] .row-thumb{width:132
   .tc-thumb{flex-basis:32%}
   .tc-body{padding:7px 40px 7px 10px}
   .tcard .card-title{font-size:14.5px}
+  .pdf-stage:not(.compact) .pdf-sheet{width:68%;height:87%;padding:9px 10px;gap:7px}
+  .pdf-stage:not(.compact) .pdf-head{font-size:9px}.pdf-stage:not(.compact) .pdf-title{font-size:clamp(12px,8cqw,18px)}
+  .web-window:not(.compact){inset:8% 6%}.web-window:not(.compact) .web-toolbar{min-height:22px}.web-window:not(.compact) .web-page-preview{padding:10px 12px}
+  body.dir-watch #grid.dir-rows .drow[data-card-kind="video"] .row-thumb{width:112px;height:63px}
+  .row-thumb{width:92px;height:68px}
+  .drow{gap:10px}
+  .drow .sum,.grid:not(.list) .drow .sum{display:-webkit-box;-webkit-line-clamp:1}
+  .grid:not(.list) .drow .card-title,.drow .card-title{font-size:15.5px}
+}
+@media (max-width:860px){
   #grid.dcards,#dirReco .dcards{gap:12px 10px}
   .xcard{border-radius:10px}
   .xcover{aspect-ratio:1/1}
@@ -1387,19 +1399,11 @@ body.dir-watch #grid.dir-rows .drow[data-card-kind="video"] .row-thumb{width:132
   .xquote{font-size:calc(var(--fs) * .78);-webkit-line-clamp:var(--lp,5)}
   .xcover.xtext{padding:36px 12px 18px}
   .xcover-kicker{top:9px;right:10px;gap:4px;font-size:9px}.xcover-kicker i{max-width:92px;font-size:8px}
-  .pdf-stage:not(.compact) .pdf-sheet{width:68%;height:87%;padding:9px 10px;gap:7px}
-  .pdf-stage:not(.compact) .pdf-head{font-size:9px}.pdf-stage:not(.compact) .pdf-title{font-size:clamp(12px,8cqw,18px)}
-  .web-window:not(.compact){inset:8% 6%}.web-window:not(.compact) .web-toolbar{min-height:22px}.web-window:not(.compact) .web-page-preview{padding:10px 12px}
   body.dir-watch #grid.dcards .xcover.kind-video,body.dir-watch #dirReco .dcards .xcover.kind-video{aspect-ratio:16/9}
-  body.dir-watch #grid.dir-rows .drow[data-card-kind="video"] .row-thumb{width:112px;height:63px}
   .xcover.kind-video .play.ro,.xcover.kind-audio .play.ro{width:46px;height:46px}
   .xcover.kind-video .play.ro .icon,.xcover.kind-audio .play.ro .icon{width:22px;height:22px}
   .grid:not(.list) .xcard .card-foot{min-height:36px;gap:2px}
   .grid:not(.list) .xcard .card-foot .ibtn{width:44px;height:44px;margin:-4px -8px -4px 0}
-  .row-thumb{width:92px;height:68px}
-  .drow{gap:10px}
-  .drow .sum,.grid:not(.list) .drow .sum{display:-webkit-box;-webkit-line-clamp:1}
-  .grid:not(.list) .drow .card-title,.drow .card-title{font-size:15.5px}
 }
 .cstats{display:flex;align-items:center;gap:10px;min-width:0}
 .cstat{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:4px 2px;margin:0;color:var(--muted);font:inherit;font-size:13px;line-height:1;cursor:default}
