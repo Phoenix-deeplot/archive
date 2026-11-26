@@ -16,10 +16,11 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   const J = expr => c.js(`(()=>{ const {state,LS,pl,plAudio,render}=window.__zt||{}; return eval(${JSON.stringify(expr)}); })()`);
   const waitFor = async (expr, ms = 9000) => { const t0 = Date.now(); for (;;) { let v = false; try { v = await J(expr); } catch (e) { /* the page is busy */ } if (v || Date.now() - t0 > ms) return v; await sleep(100); } };
   const svc = q => fetch(SVC + '/__listen?mode=ok&' + q).then(r => r.json());
+  let shell2 = false;          // (the phone is tried in the new shell, the one every visitor has: the old one has no "sh-phone" and hides what the rules of the phone get wrong)
   const fresh = async (q = 'v2=1', lang = 'zh') => {
     await svc('reset=1&' + q);
     await c.goto('about:blank', 200); await c.clearSite('http://127.0.0.1:8820'); await c.goto(BASE + '?lang=' + lang, 1200);
-    await J(`localStorage.setItem('archive.intro','1'); localStorage.setItem('archive.ver','"2026-10-22"'); localStorage.setItem('archive.dirIntroOff','1'); localStorage.setItem('archive.guideTipOff','1')`);
+    await J(`localStorage.setItem('archive.intro','1'); localStorage.setItem('archive.ver','"2026-10-22"'); localStorage.setItem('archive.dirIntroOff','1'); localStorage.setItem('archive.guideTipOff','1'); ${shell2 ? `localStorage.setItem('archive.shell','"2"');` : ''}`);
     await c.goto(BASE + '?lang=' + lang, 2500);
     await J(`document.querySelector('[data-space="dir"]').click()`); await sleep(1200);
     await waitFor(`document.querySelector('#cats [data-dlisten]')`, 8000);
@@ -164,18 +165,18 @@ const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name
   ok('...at 1280 one column', await J(`getComputedStyle(document.querySelector('#lpRoot .lp-dt-main .lp-podrows')).gridTemplateColumns.trim().split(/\\s+/).length`) === 1);
 
   // ------------------------------------------------ a phone
-  await c.mobile(390, 780, 3); await sleep(400);
+  await c.mobile(390, 780, 3); await sleep(400); shell2 = true;
   await fresh(); await toPodcasts();
   await J(`LS.set('psHist',[{id:'pod:ps:p:1', title:'Phone ep', artist:'Phone Show', cover:'', dur:10, audio:'http://127.0.0.1:8843/ep1.wav', url:'', date:'2026-11-20', from:'Phone Show', show:'', at:Date.now()}])`);
   await J(`document.querySelector('#lpRoot .lp-tab[data-lp-tab="chart"]').click()`); await sleep(400); await toPodcasts();
-  ok('on a phone the last episode IS at the top: a row of its own (44 px) under the tabs, then the lists; nothing sideways on the page', await J(`(()=>{ const c=document.querySelector('#lpRoot .lp-last'); if(!c || c.offsetParent===null) return false; const r=c.getBoundingClientRect(), tabs=document.querySelector('#lpRoot .lp-tabs').getBoundingClientRect(), side=document.querySelector('#lpRoot .lp-podside').getBoundingClientRect(); return Math.round(r.height)===44 && r.top>=tabs.bottom-1 && side.top>=r.bottom-1 && /继续：Phone ep/.test(c.textContent) && document.documentElement.scrollWidth<=innerWidth; })()`), await J(`(()=>{ const c=document.querySelector('#lpRoot .lp-last'); if(!c) return 'no chip'; const r=c.getBoundingClientRect(), tabs=document.querySelector('#lpRoot .lp-tabs').getBoundingClientRect(), side=document.querySelector('#lpRoot .lp-podside').getBoundingClientRect(); return {disp:getComputedStyle(c).display, h:r.height, top:r.top, tabsBottom:tabs.bottom, sideTop:side.top, bottom:r.bottom, txt:c.textContent, sw:document.documentElement.scrollWidth, iw:innerWidth, body:document.body.className}; })()`));
+  ok('on a phone (the new shell) the last episode IS at the top: a row of its own (44 px) under the tabs, across the page, NOT on top of the focus button or the tabs; then the lists; nothing sideways on the page', await J(`(()=>{ const c=document.querySelector('#lpRoot .lp-last'); if(!c || c.offsetParent===null) return false; const r=c.getBoundingClientRect(), tabs=document.querySelector('#lpRoot .lp-tabs').getBoundingClientRect(), aud=document.querySelector('#lpRoot .lp-aud').getBoundingClientRect(), side=document.querySelector('#lpRoot .lp-podside').getBoundingClientRect(); return document.body.classList.contains('sh-phone') && Math.round(r.height)===44 && r.top>=tabs.bottom-1 && r.top>=aud.bottom-1 && r.width>300 && side.top>=r.bottom-1 && /继续：Phone ep/.test(c.textContent) && document.documentElement.scrollWidth<=innerWidth; })()`), await J(`(()=>{ const c=document.querySelector('#lpRoot .lp-last'); if(!c) return 'no chip'; const r=c.getBoundingClientRect(), tabs=document.querySelector('#lpRoot .lp-tabs').getBoundingClientRect(), side=document.querySelector('#lpRoot .lp-podside').getBoundingClientRect(); return {disp:getComputedStyle(c).display, h:r.height, top:r.top, tabsBottom:tabs.bottom, sideTop:side.top, bottom:r.bottom, txt:c.textContent, sw:document.documentElement.scrollWidth, iw:innerWidth, body:document.body.className}; })()`));
   await J(`document.querySelector('#lpRoot .lp-last').click()`);
   ok('a tap on it plays that episode', await waitFor(`plAudio.currentTime>0.05 && /Phone ep/.test((state.tmp.get(pl.q[pl.i])||{}).title||'')`, 9000));
   await J(`plAudio.pause()`);
   ok('on a phone the lists are a strip that slides (one row of round pictures and names), under the tabs', await J(`(()=>{ const s=document.querySelector('#lpRoot .lp-podside'); return getComputedStyle(s).flexDirection==='row' && getComputedStyle(s).overflowX==='auto' && s.scrollWidth>s.clientWidth; })()`));
   const ph = await J(`(()=>{ const bar=document.querySelector('#lpRoot .lp-bar'), tabs=[...bar.querySelectorAll('.lp-tab')].map(b=>b.getBoundingClientRect()), aud=bar.querySelector('.lp-aud').getBoundingClientRect(); const x=(a,b)=>a.right>b.left+1 && b.right>a.left+1 && a.bottom>b.top+1 && b.bottom>a.top+1; return {n:tabs.length, oneRow:new Set(tabs.map(r=>Math.round(r.top))).size===1, aud:Math.abs(aud.top-tabs[0].top)<24, apart:!tabs.some(r=>x(r,aud)), over:document.documentElement.scrollWidth>innerWidth, h:Math.round(Math.min(...tabs.map(r=>r.height)))}; })()`);
   ok('on a phone: the three tabs and the focus button are one row, nothing on top of anything; nothing sideways on the page; the tabs are at least 36 px high', ph.n === 3 && ph.oneRow && ph.aud && ph.apart && !ph.over && ph.h >= 36, ph);
-  await c.desktop(1280, 900, 1);
+  await c.desktop(1280, 900, 1); shell2 = false;
 
   // ------------------------------------------------ English
   await fresh('v2=1', 'en');

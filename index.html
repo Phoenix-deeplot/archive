@@ -2277,7 +2277,7 @@ body.sh-phone #dirBar #dTabsMode button,body.sh-phone .lp-modes button,body.sh-p
 body.sh-phone .dir-line{flex-wrap:nowrap;gap:3px}body.sh-phone .dir-line .ctl-box{flex-wrap:nowrap;gap:3px;margin-left:auto}
 body.sh-phone .dir-line #lfBtn{padding:0 6px;min-height:40px}          /* (a finger: every button of the row is still 40 px high; the row is one line) */
 body.sh-phone .dspans .tbtn{padding:3px 6px;gap:3px;min-height:40px}body.sh-phone .dspans .tbtn .icon{width:15px;height:15px}
-body.sh-phone .lp-bar{flex-wrap:nowrap}body.sh-phone .lp-bar .lp-tabs{flex:1 1 auto}          /* (a phone: 推荐 | 榜单 | 播客 in one row; on the podcast tab the sort and the view buttons are at its right) */
+body.sh-phone .lp-bar:not(.has-last){flex-wrap:nowrap}body.sh-phone .lp-bar .lp-tabs{flex:1 1 auto}          /* (a phone: 推荐 | 榜单 | 播客 in one row, the focus button at its right; with an episode to carry on with the bar wraps: that row is under the tabs) */
 @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
 
 /* ---------- v2 additions ---------- */
