@@ -129,8 +129,8 @@ const get = p => fetch(SVC + p).then(r => r.json());
   // ---- from a podcast list
   await J(`window.scrollTo(0,0)`);
   await J(`document.querySelector('#lpRoot [data-lp-mode="podcast"]').click()`); await waitFor(`document.querySelector(${JSON.stringify(SONGS)})`); await sleep(500);
-  ok('a list of podcasts keeps its "专注" button beside "播放全部"', (await J(`[...document.querySelectorAll('#lpRoot .lp-acts > *')].map(b=>b.dataset.lpFocus!==undefined?'focus':b.dataset.lpAll!==undefined?'all':'x').join('|')`)) === 'focus|all');
-  await J(`document.querySelector('#lpRoot [data-lp-focus]').click()`); await waitFor(`fcDlg.open && pl.q[pl.i]==='tmp:ls:pc:pod-hot-0' && !plAudio.paused && plAudio.currentTime>0.2`); s = await st();
+  ok('the podcast tab has the focus button of the music side (the round button at the end of the row of the tabs), and the list has only "播放全部" beside its name', (await J(`[...document.querySelectorAll('#lpRoot .lp-acts > *')].map(b=>b.dataset.lpFocus!==undefined?'focus':b.dataset.lpAll!==undefined?'all':'x').join('|')`)) === 'all' && await J(`!!document.querySelector('#lpRoot .lp-bar .lp-aud[data-lp-focus-open]')`));
+  await J(`document.querySelector('#lpRoot .lp-bar .lp-aud').click()`); await waitFor(`fcDlg.open && pl.q[pl.i]==='tmp:ls:pc:pod-hot-0' && !plAudio.paused && plAudio.currentTime>0.2`); s = await st();
   ok('"专注" on the podcast chart plays that chart from its first episode and the chip says 播客', s.open && s.kinds === '音乐|播客*' && s.cur === 'tmp:ls:pc:pod-hot-0', s);
   await key('Escape'); await J(`plStop()`);
 

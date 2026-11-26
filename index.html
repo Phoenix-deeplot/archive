@@ -12417,7 +12417,7 @@ function listenClick(e){
   if((b=q('[data-lp-lang]'))){ const L=state.lp; L.lf=b.dataset.lpLang; LS.set('lpLF',L.lf); L.batch=0; L.shown=LP_PAGE; lpRecReset(); lpPaint(); return true; }
   if((b=q('[data-lp-artist]'))){ const w=b.dataset.lpArtist, i=$('#q'); if(i) i.value=w; lpTopSearch(w); lpSearchGo(w,true); return true; }
   if((b=q('[data-lp-follow]'))){ const on=lpFollowToggle(b.dataset.lpFollow); b.textContent=t(on?'lpFollowed':'lpFollow'); b.setAttribute('aria-pressed',String(on)); return true; }
-  if(q('[data-lp-focus-open]')){ if(lpPodMode()) focusOpen(plCur() ? undefined : lpShownItems().slice(0,60), 'podcast'); else focusOpen(plCur() ? undefined : lpRecItems().filter(x=>!x.pod).slice(0,60), 'music'); return true; }          // (the same button on the music tabs and on the podcast tab)
+  if(q('[data-lp-focus-open]')){ if(lpPodMode()) focusOpen(lpShownItems().slice(0,60), 'podcast'); else focusOpen(plCur() ? undefined : lpRecItems().filter(x=>!x.pod).slice(0,60), 'music'); return true; }          // (the same button on the music tabs and on the podcast tab)
   if(q('[data-lp-cards]')){ lpCardsOpen(); return true; }
   if(q('[data-lp-batch]')){ state.lp.batch++; state.lp.shown=LP_PAGE; lpPaint(); return true; }
   if(q('[data-lp-radio]')){ const items=lpRecItems(); if(items.length) listenGo(items[0].id, items); return true; }
