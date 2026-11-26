@@ -1292,7 +1292,7 @@ body.reader-focus .rf-pill{display:flex;position:fixed;right:max(12px,env(safe-a
 .why-rank{background:var(--accent)}.why-heat{background:var(--heat)}
 .cover .why,.xcover .why{position:absolute;top:10px;left:10px;z-index:2}
 .mono-sm{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;font:700 10px/1 var(--sans);font-style:normal;flex:none}
-.lm{padding:0 5px;border:1px solid var(--rule);border-radius:4px;font-size:11px;font-weight:700;line-height:1.55}button.lm{background:none;font-family:inherit;color:inherit;cursor:pointer}button.lm:hover{border-color:var(--accent);color:var(--accent)}
+.lm{padding:0 5px;border:1px solid var(--rule);border-radius:4px;font-size:11px;font-weight:700;line-height:1.55}
 .xmeta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0;font-size:12.5px;color:var(--muted)}
 .cstat.fire{color:var(--heat);cursor:default}
 .cstat.fire .icon{width:14px;height:14px;fill:currentColor;stroke:none}
@@ -1461,8 +1461,7 @@ body.in-dir #sort,#langFilter[hidden],#sort[hidden],#sortBtn[hidden],#ctlBox[hid
 .dr-foot .btn{padding:3px 10px;font-size:12.5px}
 .dr-rank{font-family:var(--sans);font-weight:700;color:var(--accent)}
 .heat{display:inline-flex;align-items:center;gap:3px;font-weight:600;color:var(--heat)}
-#lfBtn{display:inline-flex;align-items:center;gap:5px}
-#lfBtn .icon{width:16px;height:16px}
+.lf-seg{border-radius:999px}.lf-seg button{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:40px;padding:0 12px;font-size:14px;font-weight:500}.lf-seg button[aria-pressed="true"]{font-weight:700}.lf-seg .icon{width:17px;height:17px}          /* (the language of the content: a pill of three, the height of the others) */
 .dspans{display:inline-flex;flex-wrap:wrap;gap:6px;vertical-align:middle}
 .dspans button{border:1px solid var(--rule);background:transparent;color:var(--muted);border-radius:999px;padding:4px 14px;min-height:40px;font:inherit;font-size:13px;cursor:pointer}
 .dspans button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
@@ -1471,7 +1470,7 @@ body.in-dir #sort,#langFilter[hidden],#sort[hidden],#sortBtn[hidden],#ctlBox[hid
 .tbtn .tb-dot{position:absolute;top:3px;right:3px;width:7px;height:7px;border-radius:50%;background:var(--heat,#d9822b)}
 body.sh-phone .tbtn .tb-w{display:none}body.sh-phone .dspans .tbtn{padding:4px 10px;gap:4px}
 body.sh-phone #stripIn .cat-btn .n{display:none}          /* (a phone: the strip has no counts) */
-body.sh-phone .tbtn .tb-cy{display:none}body.sh-phone .dir-line #lfBtn.lf-all span{display:none}body.sh-phone .dir-line #lfBtn.lf-all{padding:0;width:40px;justify-content:center}          /* (a phone: the row is lighter: the time has no arrows, the language is a globe until a language is chosen) */
+body.sh-phone .tbtn .tb-cy{display:none}          /* (a phone: the row is lighter: the time has no arrows) */
 body.shell2.side-off.in-dir header.top #topTabs{flex:0 1 auto;margin-right:20px}body.shell2.side-off header.top > .seg{flex-shrink:0}body.shell2.side-off:not(.sh-phone) header.top > .th-top{display:inline-flex;align-items:center;justify-content:center;flex:none}          /* (the side list folded: its language switch (自动 | 中, the one of the whole site) stands in the bar, 30 px after the last section (20 and the 10 px gap of the bar); the subscribe and add buttons stay at the far end) */
 .tipb{position:fixed;z-index:9999;max-width:min(280px,86vw);padding:6px 10px;border-radius:8px;background:var(--ink);color:var(--bg);font-size:12.5px;line-height:1.4;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.22)}
 .dspans button[aria-current="true"]:not([aria-pressed="true"]){border-color:var(--ink);color:var(--ink);box-shadow:0 0 0 1px var(--ink) inset}
@@ -2262,12 +2261,13 @@ html.ptr{overscroll-behavior-y:contain}
   .hot-mode,.lp-tab,.dir-tabs button{min-height:36px;padding-top:0;padding-bottom:0;padding-inline:14px;font-size:13.5px}
 }
 /* ONE segment on every page and every platform: the pill of 视频 | 图集, the same height, the same type (栏目 | 平台, 音乐 | 播客, 图书 | 有声书); the chips and the strip are their own kind */
-#dirBar #dTabsMode,.lp-modes.seg,.gl-seg{border-radius:999px}
+#dirBar #dTabsMode,.lp-modes.seg,.gl-seg,.lf-seg{border-radius:999px}
 #dirBar #dTabsMode button,.lp-modes button,.gl-seg a{min-height:40px;padding:0 18px;font-size:14.5px;white-space:nowrap}
 .gl-seg a[aria-selected="true"],.lp-modes button[aria-selected="true"],#dirBar #dTabsMode button[aria-pressed="true"]{font-weight:600}
+#dirBar .lf-seg button{min-height:40px;padding:0 12px;font-size:14px;font-weight:500}#dirBar .lf-seg button[aria-pressed="true"]{font-weight:700}
 body.sh-phone #dirBar #dTabsMode button,body.sh-phone .lp-modes button,body.sh-phone .gl-seg a{padding:0 10px;font-size:14px;min-width:0}
 body.sh-phone .dir-line{flex-wrap:nowrap;gap:3px}body.sh-phone .dir-line .ctl-box{flex-wrap:nowrap;gap:3px;margin-left:auto}
-body.sh-phone .dir-line #lfBtn{padding:0 6px;min-height:40px}          /* (a finger: every button of the row is still 40 px high; the row is one line) */
+body.sh-phone #dirBar .lf-seg button{min-width:40px;padding:0 9px}          /* (a finger: every button of the row is still 40 px high; the row is one line) */
 body.sh-phone .dspans .tbtn{padding:3px 6px;gap:3px;min-height:40px}body.sh-phone .dspans .tbtn .icon{width:15px;height:15px}
 body.sh-phone .lp-bar{flex-wrap:nowrap}body.sh-phone .lp-bar .lp-tabs{flex:1 1 auto}          /* (a phone: 推荐 | 榜单 | 播客 in one row, the focus button at its right) */
 @media (prefers-reduced-motion:reduce){*{transition:none !important;animation:none !important}}
@@ -2959,8 +2959,8 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
       </div>
       <div id="topTabs"></div>
       <div class="toolbar">
-        <div class="seg lf-one" role="group" id="langFilter" aria-label="Content language">
-          <button type="button" id="lfBtn" aria-pressed="false">全部</button>
+        <div class="seg lf-seg" role="group" id="langFilter" aria-label="Content language">
+          <button type="button" data-lf="all" aria-pressed="true"></button><button type="button" data-lf="zh" aria-pressed="false">中</button><button type="button" data-lf="en" aria-pressed="false">EN</button>
         </div>
         <select id="sort" aria-label="Sort">
           <option value="mix" data-i="sortMix">综合</option>
@@ -4110,8 +4110,8 @@ const state = {
 };
 Object.assign(I18N.zh,{shelfMediaHeading:'内容筛选',shelfMediaAll:'全部',shelfMediaSubscribed:'已订阅',shelfMediaArticle:'图文',shelfMediaBook:'书籍',shelfMediaNote:'笔记',shelfMediaPdf:'PDF／资料',shelfMediaAudio:'音频',shelfMediaVideo:'视频',shelfMediaGallery:'图集',shelfMediaWeb:'网页',shelfMediaEmpty:'当前筛选下没有内容。',sideDataSettings:'设置与数据',accountOpen:'个人空间'});
 Object.assign(I18N.en,{shelfMediaHeading:'Browse',shelfMediaAll:'All',shelfMediaSubscribed:'Subscribed',shelfMediaArticle:'Photo & text',shelfMediaBook:'Books',shelfMediaNote:'Notes',shelfMediaPdf:'PDF & files',shelfMediaAudio:'Audio',shelfMediaVideo:'Video',shelfMediaGallery:'Galleries',shelfMediaWeb:'Web pages',shelfMediaEmpty:'No items match this filter.',sideDataSettings:'Settings & data',accountOpen:'My space'});
-Object.assign(I18N.zh,{lfOnly:n=>'只看 '+n});
-Object.assign(I18N.en,{lfOnly:n=>'Only '+n});
+Object.assign(I18N.zh,{lfSet:n=>'内容语言：'+n});
+Object.assign(I18N.en,{lfSet:n=>'Content language: '+n});
 const $ = s => document.querySelector(s);
 Object.assign(I18N.zh,{themeTop:'主题', thLabel:'主题', thClassic:'经典', thCloud:'云红', setTitle:'设置', viewIsCards:'卡片', viewIsList:'列表'});
 Object.assign(I18N.en,{themeTop:'Theme', thLabel:'Theme', thClassic:'Classic', thCloud:'Cloud red', setTitle:'Settings', viewIsCards:'Cards', viewIsList:'List'});
@@ -5960,7 +5960,7 @@ function render(){
   document.querySelectorAll('[data-i-aria]').forEach(el=>{ el.setAttribute('aria-label',t(el.dataset.iAria)); el.title=t(el.dataset.iAria); });
   document.querySelectorAll('[data-i-ph]').forEach(el=>{ el.placeholder=t(el.dataset.iPh); });
   $('#langBtn').textContent=$('#langTop').textContent=state.lang==='zh' ? '中' : 'EN'; document.querySelector('[data-lang="auto"]').setAttribute('aria-pressed',String(state.langAuto));          // ("auto" follows the system; the button shows the language and switches it to the other one)
-  { const lb=$('#lfBtn'), cur=state.lf, nxt=LF_NEXT[cur]||'zh', nm=k=>k==='zh' ? t('langZh') : k==='en' ? t('langEn') : t('lfAll'); lb.innerHTML = ICON.globe+`<span>${esc(cur==='zh' ? '中' : cur==='en' ? 'EN' : t('lfAll'))}</span>`; lb.classList.toggle('lf-all',cur==='all'); lb.setAttribute('aria-pressed',String(cur!=='all')); const tip=t('lfTip',nm(cur),nm(nxt)); lb.title=tip; lb.setAttribute('aria-label',tip); }          // (one button: it says the language that is on, and the tooltip says what the next tap gives)
+  { const nm=k=>k==='zh' ? t('langZh') : k==='en' ? t('langEn') : t('lfAll'); $('#langFilter').querySelectorAll('[data-lf]').forEach(b=>{ const k=b.dataset.lf, tip=t('lfSet',nm(k)); b.setAttribute('aria-pressed',String(state.lf===k)); b.title=tip; b.setAttribute('aria-label',tip); if(k==='all' && !b.firstChild) b.innerHTML=ICON.globe; }); }          // (the language of the CONTENT: a pill of three, a globe (all) | 中 | EN; the one that is on is dark)
   const dm=dirOn(), heatOn=heatAvailable(), sel=$('#sort');                                                // my shelf: added / published / read / title; the directory: newest / read here / heat / title
   [...sel.options].forEach(o=>{ o.hidden=o.disabled = dm ? o.value==='date' : (o.value==='heat' || o.value==='mix'); if(o.value==='heat' && !heatOn) o.hidden=o.disabled=true; if(o.value==='recent') o.textContent=t(dm?'sortNewest':'sortRecent'); });
   { const cs=dm ? state.dsort : state.sort; sel.value = dm ? (['mix','recent','heat','read','title'].includes(cs) && !(cs==='heat' && !heatOn) ? cs : 'mix') : (cs==='heat' || cs==='mix' ? 'recent' : cs); }          // (the directory's own choice, "composite" at first; my shelf keeps its own)
@@ -10645,7 +10645,6 @@ const pickOn = () => false, topicPickOn = () => false, pickCount = () => 0;     
 const clearPick = () => { state.dPick.clear(); saveDirPick(); state.dPickT.clear(); saveDirPickT(); };
 const short7 = s => { const a=[...String(s)]; return a.length>7 ? a.slice(0,6).join('')+'…' : String(s); };      // a long name is cut to 7 characters
 /* The language of the content (all / 中 / EN) is a filter only where there is a lot to filter: the picked books, the picked articles and the whole list. Elsewhere it is not offered and not applied (the interface language already puts its own first). */
-const LF_NEXT = {all:'zh', zh:'en', en:'all'};                                              // (the language button: all (mixed) -> 中 -> EN -> all)
 const langOnPage = () => booksPage() || state.dLanding==='articles' || (!state.dLanding && state.dBrowse && state.dType==='all');
 const dirLf = () => langOnPage() ? state.lf : 'all';
 function shelfBiLang(){ if(state.lf!=='all') return true; const seen=new Set(); for(const it of scoped()){ if(it.lang==='zh' || it.lang==='en') seen.add(it.lang); if(seen.size>1) return true; } return false; }          // (my shelf: the language button is there when the shelf holds both, or when one is chosen, to let it go)
@@ -10850,14 +10849,13 @@ function dirStatsHTML(it, live){                                                
   const fire = hs && hs.h>0 ? `<span class="cstat fire" title="${esc(t('heatTip'))}">${ICON.flame}<span>${esc(kfmt(hs.h))}</span></span>` : '';
   return `<span class="cstats">${heart}${eye}${fire}</span>`;
 }
-const lmHTML = (l, text) => (l==='zh' || l==='en') && langOnPage() ? `<button class="lm" type="button" data-dlf="${l}" title="${esc(t('lfOnly',l==='zh' ? t('langZh') : t('langEn')))}">${esc(text)}</button>` : `<span class="lm">${esc(text)}</span>`;          // (where the language can be a filter, its mark on a card is a button: the tag)
 function dirMetaLine(it, sh){
   if(isPickedBook(it)){                                                                           // a picked book: its language, author, where it is read, the chapters and where this reader is (no type, no shelf, no licence: those are in the reader)
     const lg=it.lang==='zh' ? t('langZh') : it.lang==='en' ? t('langEn') : '', src=bookSource(it), ch=bookChs(it);
-    return (lg ? lmHTML(it.lang,lg) : '') + (it.author ? `<button class="au" type="button" data-bauthor="${esc(it.author)}">${esc(it.author)}</button>` : '') + (src ? `<span>${esc(src)}</span>` : '') + (ch ? `<span>${esc(t('bookChN',ch.n.length))}</span>${bookReadAt(it)}` : '');
+    return (lg ? `<span class="lm">${esc(lg)}</span>` : '') + (it.author ? `<button class="au" type="button" data-bauthor="${esc(it.author)}">${esc(it.author)}</button>` : '') + (src ? `<span>${esc(src)}</span>` : '') + (ch ? `<span>${esc(t('bookChN',ch.n.length))}</span>${bookReadAt(it)}` : '');
   }
   const lm=dirLangMark(it), day=dirDay(it), tn=(dirIsNew(it) ? `<span class="newtag">${esc(t('newTag'))}</span>` : '') + (it.type!=='article' ? `<span class="tag ${TYPE_COLOR[it.type]}">${esc(t('ty_'+it.type))}</span>` : '');
-  return tn + srcMark(it) + (sh ? `<button class="shelf-link" type="button" data-dshelf="${esc(sh.id)}" title="${esc(sh.name)}">${esc(sh.name)}</button>` : `<span>${esc(hostOf(it.url))}</span>`) + (lm ? lmHTML(it.lang,lm) : '') + (it.author ? `<span class="au">${esc(it.author)}</span>` : '') + (it.pages ? `<span>${esc(t('pages',it.pages))}</span>` : '') + (bookChs(it) ? `<span>${esc(t('bookChN',it.ch.n.length))}</span>${bookReadAt(it)}` : '') + (licName(it.license) ? `<span class="lic" title="${esc(t('bookLic'))}">${esc(licName(it.license))}</span>` : '') + (day ? `<span>${esc(day)}</span>` : '');
+  return tn + srcMark(it) + (sh ? `<button class="shelf-link" type="button" data-dshelf="${esc(sh.id)}" title="${esc(sh.name)}">${esc(sh.name)}</button>` : `<span>${esc(hostOf(it.url))}</span>`) + (lm ? `<span class="lm">${esc(lm)}</span>` : '') + (it.author ? `<span class="au">${esc(it.author)}</span>` : '') + (it.pages ? `<span>${esc(t('pages',it.pages))}</span>` : '') + (bookChs(it) ? `<span>${esc(t('bookChN',it.ch.n.length))}</span>${bookReadAt(it)}` : '') + (licName(it.license) ? `<span class="lic" title="${esc(t('bookLic'))}">${esc(licName(it.license))}</span>` : '') + (day ? `<span>${esc(day)}</span>` : '');
 }
 const REL='nofollow ugc noopener noreferrer';
 function dirSaveBtn(it, saved){ const on=saved.has('local:link:'+it.id), tip=t(on?'savedTip':'saveToShelf'); return `<button class="ibtn bm" type="button" data-d="save" aria-pressed="${on}" title="${esc(tip)}" aria-label="${esc(tip)}">${ICON.bookmark}</button>`; }
@@ -13008,7 +13006,6 @@ $('#dirReco').addEventListener('click',e=>{
   const gd=e.target.closest('[data-dr-guide]'); if(gd){ e.preventDefault(); const g=guideItem(); LS.set('guideTipOff',1); if(g) openReader(g.id); return; }
   if(e.target.closest('[data-dr-tipx]')){ LS.set('guideTipOff',1); render(); return; }
   if(e.target.closest('[data-dr-clear]')){ state.dirRead={}; LS.set('dirRead',{}); state.vote={}; LS.set('dirVote',{}); toast(t('drForYouCleared')); render(); return; }
-  const lg=e.target.closest('[data-dlf]'); if(lg){ state.lf=lg.dataset.dlf; state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); return; }
   const sh=e.target.closest('[data-dshelf]'); if(sh){ state.dShelf=sh.dataset.dshelf; state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); return; }
   const sk=e.target.closest('[data-d="save"]'); if(sk){ const c=sk.closest('.card'); if(c) toggleSaveLink(c.dataset.did); return; }
   if(dirLikeClick(e)) return;
@@ -13228,7 +13225,6 @@ function renderDir(){
   const clr=(k,label)=>`<button class="chip" type="button" data-clear="${k}" title="${esc(t('clearTag'))}"><b>${esc(label)}</b><em>✕</em></button>`;
   const cl=[];                                                                                    // (no tag for what the strip, the chips and the buttons already say is chosen: a platform, a column, a type, the language, the words of a search; the chosen chip is lit, and a tap on it again lets it go)
   if(state.q.trim() && ['books','audiobooks','articles','video'].includes(qKind())) cl.push(`<button class="chip q-wide" type="button" data-qwide>${esc(t('qWide'))}</button>`);
-  if(dirLf()!=='all') cl.push(clr('dlf',t('lfOnly',state.lf==='zh' ? t('langZh') : t('langEn'))));          // (the language tag: it is there while a language is chosen; a tap lets it go)
   if(!bkp && (pickOn() || topicPickOn()) && !sh) cl.push(clr('dpick',t(state.dTabs==='plat' ? 'dpSum' : 'dpSumT',pickCount())));          // (the tag chip is gone with the tags: master)
   $('#viewSub').innerHTML = html + (cl.length ? '<br>'+cl.join('') : '');
 
@@ -14070,7 +14066,6 @@ $('#addNote').addEventListener('click',()=>{ dlg.close(); openNote(''); });
 
 /* ================= events ================= */
 $('#grid').addEventListener('click',e=>{                            // the parts of a card that exist in both spaces: tags, the shelf name, save
-  const lg=e.target.closest('[data-dlf]'); if(lg){ state.lf=lg.dataset.dlf; state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); return; }
   const sh=e.target.closest('[data-dshelf]'); if(sh){ state.dShelf=state.dShelf===sh.dataset.dshelf?'':sh.dataset.dshelf; state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); return; }
   const sv=e.target.closest('[data-d="save"]'); if(sv){ const c=sv.closest('.card'); if(c) toggleSaveLink(c.dataset.did); return; }
   if(dirLikeClick(e)) return;
@@ -14330,7 +14325,7 @@ function setLang(v){                                                            
 document.querySelector('[data-lang="auto"]').addEventListener('click',()=>setLang('auto'));
 $('#langBtn').addEventListener('click',()=>setLang(state.lang==='zh' ? 'en' : 'zh'));
 addEventListener('languagechange',()=>{ if(state.langAuto && sysLang()!==state.lang) setLang('auto'); });                 // (the system's language was changed while the page is open)
-$('#lfBtn').addEventListener('click',()=>{ state.lf=LF_NEXT[state.lf]||'zh'; render(); toast(t('lfToast', state.lf==='zh' ? t('langZh') : state.lf==='en' ? t('langEn') : t('lfAll'))); });          // (the button is a globe and a word; the line says it once more: this is the language of the CONTENT)
+$('#langFilter').addEventListener('click',e=>{ const b=e.target.closest('[data-lf]'); if(!b || b.dataset.lf===state.lf) return; state.lf=b.dataset.lf; state.dLimit=DIR_PAGE; render(); });
 function shellSel(){ return String(LS.get('shell', window.__ZT_SHELL || '2')); }                          // "2": the new shell (the default: a home-screen app on an iPhone cannot take a switch in the address), "1": the old page (?shell=1)
 function themeNow(){ return state.theme==='cloud' && shellSel()!=='2' ? 'light' : state.theme; }                 // (the third theme is the new shell's: the old page shows it as the light one)
 function themeEff(){ const t0=themeNow(); return t0==='auto' ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light') : t0; }          // (what is on screen: the system's choice when none was made)
@@ -14393,7 +14388,7 @@ function shLayout(){
     const to=bar && !bar.hidden ? bar.querySelector('.dir-line') : $('#vhCtl'); shMove(box0,to); [lf,so,srt,vb].forEach(e=>shMove(e,box0)); b.classList.remove('watch-row');
   }
   else { [lf,so,vb].forEach(e=>shMove(e,tb,$('#noteBtn'))); }
-  if(on){ box0.hidden=dirOn(); lf.hidden=dirOn() || !shelfBiLang(); so.hidden=true; srt.hidden=dirOn(); }          // (every page sorts with the one button that goes round the ways, as the public space does: beside the list, or in the panel of a phone; the drop-down only holds the ways)
+  if(on){ box0.hidden=dirOn() && !(langOnPage() && bar && !bar.hidden); lf.hidden=dirOn() ? !langOnPage() : !shelfBiLang(); so.hidden=true; srt.hidden=dirOn(); }          // (every page sorts with the one button that goes round the ways, as the public space does: beside the list, or in the panel of a phone; the drop-down only holds the ways)
     { const r=$('#flLang') && $('#flLang').parentElement; if(r) r.style.display=lf.hidden ? 'none' : ''; }
   if(!on) return;
   shTheme();
