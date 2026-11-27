@@ -105,6 +105,14 @@
   - 验证：新增测试 49 个，在内存存储和**用户本机 PostgreSQL**（独立库 `zt_community_test`，含两个线程同时决定只有一个生效）上都通过；相关 9 个测试模块 206 个，只剩基线上就有的 4 个失败（test_submission 2、test_records 2），没有新增；后台新标签在真实页面上走通（看全文和审计、拒绝写原因、通过、分组）。页面这边只做了便宜检查（重名函数、语法、`git diff --check`）和加载检查，书架卡各状态徽章没有在真实提交流程里点过（需要阶段 C 的整条链路）。
   - 还没做：审核（阶段 B）、发布和下架到前台（阶段 C）、作者全文（阶段 D）。现在打开开关，书籍卡和文章会进库、能在后台看到和决定，但**通过后不会出现在前台**，所以开关要等 C 完成再开。
   - 用户要做的（阶段 A）：无。等 C 完成时在 Neon 里执行 `016_community.sql`，再把 `COMMUNITY_DB` 设为 1。
+- 11-27 **阶段 B、C、D、E 做完（开关 `COMMUNITY_DB` 仍然关着）**，用户说“继续所有的，完成后给我预览”：
+  - **B 审核**（服务 `review_ai.py`）：预检（对审核员喊话的文字按垃圾处理，不调用模型）→ 裁决缓存（同一内容不重复花钱）→ 一审 → 拿不准则二审（读更多文本）→ 规则（`decide`：通过要“模型说通过 + 置信度 ≥ 0.8 + 各项风险 ≤ 1”，拒绝要“模型说拒绝且有把握，或严重风险”，其余是拿不准）→ 二审后仍拿不准进人工；失败按 1、5、30 分钟重试，第四次进人工；每日预算 `REVIEW_DAILY_MAX`（默认 300）用完就保持待处理，绝不因没钱而通过；申诉由深度模型重读一次，成立 → 通过，否则 → 人工终审；通过的按 5% 抽检（后台“抽检”分组）；模型是任何 OpenAI 兼容接口（默认 DeepSeek，变量沿用 `SOURCE_REVIEW_*` 的命名，`REVIEW_*` 优先；深度模型默认和快模型同一个，`deepseek-reasoner` 对严格 JSON 输出的支持没验证过，所以没当默认）；`REVIEW_PROVIDER=mock` 是规则版替身，用于测试和本机预览。触发：`/api/community` 的 `sweep`（带 `COMMUNITY_SWEEP_TOKEN`）每次审核几秒；`.github/workflows/community-sweep.yml` 每 10 分钟调一次；`REVIEW_INLINE=1` 时提交当场审核。后台新增“立即审核”和“抽检”。
+  - **C 发布和下架**（`community_books.py`）：通过即上架（公开前缀，最后写清单）；下架立刻删公开文字（暂存留着，恢复就是复制）；`GET /api/community?items`（读者投稿叠加进目录的条目）、`?card=<id>`（信息页，所有字符转义）；页面把它们并进 `directory.json` 的条目（`mergeCommunity`），书籍卡 / 文章 / 作者的书各按自己的方式打开；浏览器每次重新核对清单，只有 Vercel 的 CDN 缓存一分钟（`Vercel-CDN-Cache-Control`；一开始用 `stale-while-revalidate` 让浏览器先给旧清单，预览里撞上了，已改）。
+  - **D 作者全文**：`objectstore.py`（R2 的 S3 接口，或本地目录）；上传按章分块（`upload_init / upload_part / upload_complete`，最多 800 章、250 万字、一章 12 万字）；暂存区不公开；`/api/book?b=community:<id>&c=<n>` 从对象存储读，读路径不碰数据库；页面“上传全文”窗口（txt / md，UTF-8 或 GBK，按“第N章 / Chapter N / # ”切章，没有标题就每约 6000 字一段），“我上传过的书”列表和申诉；阅读器读到章中 20 秒后一次预取后面两章。
+  - **E**：书籍卡和文章在新流程里不再开 GitHub issue（开关打开时）；地址类（订阅源 / 网站 / 仓库）仍走 GitHub，因为要抓取登记。
+  - 验证：相关 14 个测试模块共 463 个，只剩未改动分支上同名的已知失败 9 个（test_submission 2、test_records 2、test_bookapi 5）；新增测试：`test_community`（含 PostgreSQL）、`_submit`、`_admin`、`_review`、`_books` 共 100+ 个；PostgreSQL（用户本机，独立库）上存储层和提交层 53 个全过；本机预览（真 PostgreSQL + 本地目录当对象存储 + 规则版审核）里在真实页面上走通：作者书上架并按章读（预取后两章）、文章和书籍卡出现在“精选文章 / 精选读物”（读者推荐标）、文章在阅读器里读出来、上传 3 章的书自动审核上架、广告书被拒并显示原因、申诉后转人工、后台“立即审核 / 已上架 / 已拒绝 / 抽检”。
+  - **没验证 / 没做**：真实的 DeepSeek（模型调用只用本机假的 HTTP 服务测过请求格式和密钥不外泄）；真实的 R2（只用假客户端测）；Neon（用的是本机 PostgreSQL）；章末无缝续读（做的是预取，没做同页续读）；文字的近似重复检测（现在靠完整指纹 + 标题 / 作者 / 简介相似）；每日导出到 git 的备份；EPUB / PDF 上传。
+  - 用户要做的：见最终说明（Neon 执行 `016_community.sql`；Vercel 环境变量 `COMMUNITY_DB=1`、`REVIEW_API_KEY`、`COMMUNITY_SWEEP_TOKEN`、R2 的四个变量；GitHub 仓库 secret `COMMUNITY_SWEEP_TOKEN`；部署）。合并顺序：submit-routing（两个仓库）→ submit-v2。
 
 ### codex
 
