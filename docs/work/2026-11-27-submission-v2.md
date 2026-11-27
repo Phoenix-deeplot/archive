@@ -99,6 +99,12 @@
 ### claude
 
 - 11-27：规划写好；用户确认“开始”，并把“最优配置”更正为“按实际需求的高性价比配置”（已改：审核默认 DeepSeek、不强依赖 QStash）。开分支 `claude/submit-v2`（页面和服务各一个，叠在 `claude/submit-routing` 上），先做阶段 A。
+- 11-27 **阶段 A 做完（开关 `COMMUNITY_DB` 仍然关着，不影响任何现有流程）**：
+  - 服务（`shelf-directory`，`claude/submit-v2`，4 个提交）：`migrations/016_community.sql`（schema `community`：`submissions`、`audit`、`rejected`）；`community.py`（状态机 + `MemoryStore` / `PgStore`，每次转换是一条“只从允许的状态出发”的原子更新并写审计；令牌只存哈希）；`submission.py`（`COMMUNITY_DB=1` 时书籍卡和文章写库，不开 issue、不碰 GitHub，查重 / 限流 / 已拒绝都读库；关着时和以前一样；地址类仍走 GitHub）；`GET /api/submit?status=<id>&token=<t>`；`communityapi.py` + `api_routes/community.py` + 路由（后台：list / get / decide / takedown / restore / stats，沿用管理密码会话，拒绝会被记住，申诉成立会清除）；后台页新增“投稿库”标签。
+  - 页面（`claude/submit-v2`）：提交成功后保存 `{id, token, title}`，书架卡显示真实状态（审核中 / 已通过正在上架 / 已上架 / 没有通过（悬停看原因）/ 申诉中 / 已下架）；书籍卡也能按标题认出“已列入”；没有 token 的旧记录两周后自动忘掉。
+  - 验证：新增测试 49 个，在内存存储和**用户本机 PostgreSQL**（独立库 `zt_community_test`，含两个线程同时决定只有一个生效）上都通过；相关 9 个测试模块 206 个，只剩基线上就有的 4 个失败（test_submission 2、test_records 2），没有新增；后台新标签在真实页面上走通（看全文和审计、拒绝写原因、通过、分组）。页面这边只做了便宜检查（重名函数、语法、`git diff --check`）和加载检查，书架卡各状态徽章没有在真实提交流程里点过（需要阶段 C 的整条链路）。
+  - 还没做：审核（阶段 B）、发布和下架到前台（阶段 C）、作者全文（阶段 D）。现在打开开关，书籍卡和文章会进库、能在后台看到和决定，但**通过后不会出现在前台**，所以开关要等 C 完成再开。
+  - 用户要做的（阶段 A）：无。等 C 完成时在 Neon 里执行 `016_community.sql`，再把 `COMMUNITY_DB` 设为 1。
 
 ### codex
 
