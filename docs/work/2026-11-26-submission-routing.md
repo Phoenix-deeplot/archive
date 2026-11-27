@@ -95,6 +95,6 @@
 
 ## 4. 合并记录
 
-- 合并顺序：
-- 合并后的测试结果：
-- 删除的分支和 worktree：
+- 合并顺序：11-27 用户说“合并”。页面仓库：`claude/submit-routing` → `claude/submit-v2`（叠在它上面，已含当时的 master）→ `claude/ux-fixes`（先把 master 并进分支，无冲突），三个都快进到 master `0621d76`；master 文件夹里用户本地的 `index.html` 一行（`accountAuth.configured=true`）先暂存、合并后还原。服务仓库（shelf-directory）：`claude/submit-routing` → `claude/submit-v2`（先并 master，无冲突）快进到 master `9573d053`；`.env.example`、`authapi.py`、`sampler.csv` 是别人未提交的，没动。
+- 合并后的测试结果：服务：相关 21 个测试模块 676 个，合并前后都只剩 9 个基线上就有的失败（test_submission 2、test_records 2、test_bookapi 5）；PostgreSQL 上存储层和提交层 53 个全过。页面：浏览器测试 14 个（`s_submit_sections`、`s_dir_cards`、`s_gallery`、`s_artist`、`s_watchrow`、`s_dir`、`s_books`、`s_bookcards`、`s_shell`、`s_mobile`、`s_first`、`s_hot`、`s_search_scope`、`s_sections`），与干净 master 上的基线逐行对比：体验修补最初多出 14 行失败（图集分组芯片多了“换一批”图标、默认顺序被随机扰动），已改（图标不算分组、默认顺序保持稳定，只有按了“换一批”才扰动；推荐页的三张拼图仍按天轮换；测试同步并新增一条检查），重跑后 0 行新增，其余 `s_gallery` 的 5 行（高清锁定，需要原始夹具）与基线相同。
+- 删除的分支和 worktree：页面：分支 `claude/submit-routing`、`claude/submit-v2`、`claude/ux-fixes` 和它们的 worktree（以及临时的 `_tmp-base`）；服务：分支 `claude/submit-routing`、`claude/submit-v2` 和两个 worktree。没推送、没部署；`COMMUNITY_DB` 仍关着。
