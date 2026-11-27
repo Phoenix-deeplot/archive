@@ -54,7 +54,7 @@ const writeGal = () => {
   const click = async sel => { await J(`document.querySelector(${JSON.stringify(sel)}).click()`); await settle(500); };
   const typeQ = async v => { await J(`const i=document.querySelector('#q'); i.value=${JSON.stringify(v)}; i.dispatchEvent(new Event('input',{bubbles:true}))`); await settle(1200); };
   const nSubs = () => J(`state.cols.filter(x=>x.feed).length`);
-  const groups = () => J(`[...document.querySelectorAll('.gl-groups .cg-tab')].map(x=>x.textContent)`);
+  const groups = () => J(`[...document.querySelectorAll('.gl-groups .cg-tab:not(.gl-refresh)')].map(x=>x.textContent)`);          // (the shuffle icon at the end of the row is not a group)
   const styles = () => J(`[...document.querySelectorAll('.gl-styles .cg-tag')].map(x=>x.textContent)`);
   const tiles = () => J(`document.querySelectorAll('.gl-tile').length`);
   const posts = async () => { await sleep(1500); return J(`window.__posts.join('|')`); };
@@ -71,6 +71,10 @@ const writeGal = () => {
   ok('the side list has NO row of its own for the galleries: "看什么" is the row, and it is the one that is on', await J(`(()=>{ const rows=[...document.querySelectorAll('#cats .cat-btn')]; const w=rows.find(b=>b.dataset.dlanding==='watch'); return !rows.some(b=>b.dataset.dlanding==='gallery') && !!w && w.getAttribute('aria-current')==='true'; })()`));
   ok('two rows of chips: the groups first (hot, nature, art; the groups the index has), and no second row on "hot"', JSON.stringify(await groups()) === JSON.stringify(['热门', '自然风光', '艺术']) && (await styles()).length === 0, await groups());
   ok('hot: a wall of tiles (40 at most at once), each with the proportions of its picture and a heart, the pictures asked for without a referrer', await J(`(()=>{ const t=[...document.querySelectorAll('.gl-tile')]; return t.length===32 && t.every(x=>/^[0-9.]+$/.test(x.style.getPropertyValue('--r')) && x.querySelector('img').referrerPolicy==='no-referrer' && x.querySelector('img').loading==='lazy' && !!x.querySelector('.gl-heart')); })()`));
+  const shuffleBtn = await J(`(()=>{ const b=document.querySelector('.gl-groups .gl-refresh'); return !!b && b.getAttribute('aria-label')==='换一批' && !!b.querySelector('svg'); })()`);
+  const shuffled = await (async () => { const n0 = await tiles(); const before = await J(`[...document.querySelectorAll('.gl-tile img')].map(i=>i.dataset.o).join()`); await click('.gl-groups .gl-refresh'); await settle(800); const after = await J(`[...document.querySelectorAll('.gl-tile img')].map(i=>i.dataset.o).join()`); return n0 === await tiles() && [...before.split(',')].sort().join() === [...after.split(',')].sort().join() && before !== after; })();
+  await fresh('zh');          // (the shuffle is a seed kept in the page: the page begins again, so that the steps below see the plain order)
+  ok('a shuffle icon ends the row of groups ("换一批"); pressing it keeps the same pictures (the order changes, the wall starts again from the top)', shuffleBtn && shuffled);
   await click('[data-gl-group="nature"]');
   ok('a group: the second row has its styles (全部 and the three), the wall has the pictures of all three (24)', JSON.stringify(await styles()) === JSON.stringify(['全部', '风景', '山川', '太空']) && await tiles() === 24, [await styles(), await tiles()]);
   await click('[data-gl-style="landscape"]');
@@ -163,7 +167,7 @@ const writeGal = () => {
   await fresh('zh');
   ok('by default the page never asks for the 18+ files and has no 18+ chip; the way to switch them on is a quiet line at the foot', await J(`!performance.getEntriesByType('resource').some(r=>r.name.includes('/mature/')) && !document.body.classList.contains('gl-mature') && !document.querySelector('.gl-m') && document.querySelector('[data-gl-mature]').textContent==='显示成人内容（18+）'`));
   await click('[data-gl-mature]'); await settle(1200);
-  ok('switched on (the age question is answered): the 18+ chip is there after the groups, the ad rail is hidden, the choice is kept', await J(`[...document.querySelectorAll('.gl-groups .cg-tab')].slice(-1)[0].textContent==='18+' && document.body.classList.contains('gl-mature') && LS.get('glMature',false)===true && document.querySelector('[data-gl-mature]').textContent==='隐藏成人内容'`));
+  ok('switched on (the age question is answered): the 18+ chip is there after the groups, the ad rail is hidden, the choice is kept', await J(`[...document.querySelectorAll('.gl-groups .cg-tab:not(.gl-refresh)')].slice(-1)[0].textContent==='18+' && document.body.classList.contains('gl-mature') && LS.get('glMature',false)===true && document.querySelector('[data-gl-mature]').textContent==='隐藏成人内容'`));
   await click('[data-gl-group="m"]'); await settle(900);
   ok('the 18+ chip: the pictures from the file of its own, its styles in the second row', await tiles() === 5 && JSON.stringify(await styles()) === JSON.stringify(['全部', '人像']), [await tiles(), await styles()]);
   await click('.gl-tile'); await settle(800);

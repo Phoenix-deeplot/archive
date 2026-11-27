@@ -7832,8 +7832,7 @@ function glStylesFor(tk){                                                       
 }
 /* the order: "hot" is the popularity the source gave (0-100 inside its feed) plus what readers of this site did (views, likes, downloads of the last 7 days: the counters of the service); "newest" is the date */
 const glHeat = id => { const h=state.heat && state.heat.pictures && state.heat.pictures[id]; return h ? (h.h||0) : 0; };
-const glSeed = () => { try{ return String(state.gl.seed || todayKey()); }catch(e){ return ''; } };          // (the order changes with the day, and when "换一批" is pressed: `seed`)
-const glKey = x => x.s + 10*Math.log2(1+glHeat(x.id)) + (state.gl.likes[x.id] ? 4 : 0) + (Math.abs(hashStr(x.id+'|'+glSeed()))%1000)/1000*GL_JIT;
+const glKey = (x, seed) => x.s + 10*Math.log2(1+glHeat(x.id)) + (state.gl.likes[x.id] ? 4 : 0) + ((seed=seed===undefined ? (state.gl.seed||'') : seed) ? (Math.abs(hashStr(x.id+'|'+seed))%1000)/1000*GL_JIT : 0);          // (the order is the plain one: the score and what readers did; a seed (the one that "换一批" makes, or the day for the three on the discovery page) shuffles it a little)
 function glSpread(list, run){                                                                        // no gallery more than `run` times in a row (the next other one is pulled forward)
   const left=list.slice(), out=[];
   while(left.length){ let k=left.findIndex(x=>!(out.length>=run && out.slice(-run).every(o=>o.f===x.f))); if(k<0) k=0; out.push(left.splice(k,1)[0]); }
@@ -7843,9 +7842,9 @@ function glRefresh(){                                                           
   const G=state.gl; G.seed=String(Date.now()).slice(-7)+Math.floor(Math.random()*1000); G.shown=GL_PAGE; G.painted='';
   G.spin=true; window.scrollTo({top:0}); glLoadList();
 }
-function glSorted(list, mixed){
+function glSorted(list, mixed, seed){
   const byDate=(a,b)=>String(b.d).localeCompare(String(a.d));
-  const l=list.slice().sort((a,b)=>glKey(b)-glKey(a) || byDate(a,b));
+  const l=list.slice().sort((a,b)=>glKey(b,seed)-glKey(a,seed) || byDate(a,b));
   return mixed ? glSpread(l,2) : l;
 }
 async function glLoadList(){                                                                         // -> the pictures of what is chosen now (a search, my likes, a style, a group of styles, or the hot ones), once they are read
@@ -8063,7 +8062,7 @@ async function glHomeSync(){                                                    
   await glIndex(); if(!G.idx) return;
   const pick=['landscape','anime','space','wallpaper','minimal','portrait'].map(id=>G.idx.styles.find(s=>s.id===id)).filter(Boolean).slice(0,3);
   const files=await Promise.all(pick.map(s=>glFile('items-'+s.id+'.json', s.id)));
-  G.home=pick.map((s,i)=>({id:s.id, name:glName(s), pics:glSorted(files[i]||[], false).slice(0,4).map(x=>x.src)})).filter(h=>h.pics.length>=3);          // (the four best of the day: the order turns with the day, so the three galleries are not the same pictures every time)
+  G.home=pick.map((s,i)=>({id:s.id, name:glName(s), pics:glSorted(files[i]||[], false, String(todayKey())).slice(0,4).map(x=>x.src)})).filter(h=>h.pics.length>=3);          // (the four best of the day: the order turns with the day, so the three galleries are not the same pictures every time)
   if(G.home.length && dirOn() && dirIsHome() && !state.dLanding) render();
 }
 document.addEventListener('click',e=>{
