@@ -12308,7 +12308,7 @@ function lpSetMode(mode){
   const gs=lpGroups(), want=L['g_'+mode], ok=gs.find(g=>g.id===want && g.type===mode) || gs.find(g=>g.type===mode); if(ok) lpSelect(ok.id);
 }
 function lpRegionFlip(){ const L=state.lp; lpRecReset(); LS.set('lpRegion', lpRegionPref()==='cn' ? 'global' : 'cn'); L.cr=''; L.cg=''; LS.set('lpCR',''); L.batch=0; lpPaint(); lpEnsure(); }
-function lpGoMy(id){ const L=state.lp; if(!L.open && L.tab==='rec') L.homeY=window.scrollY; L.g=id; L.open=true; L.mode='music'; L.shown=LP_PAGE; if(L.tab==='chart') L.tab='rec'; lpPaint(); lpToTop(); }
+function lpGoMy(id){ const L=state.lp; if(!L.open && L.tab==='rec') L.homeY=window.scrollY; L.g=id; L.open=true; L.mode='music'; L.shown=LP_PAGE; if(L.tab==='chart') L.tab='rec'; if(/^art:/.test(id)) lpArtistEnsure(id.slice(4)); lpPaint(); lpToTop(); }
 function listenMark(){ const cur=pl.i>=0 ? pl.q[pl.i] : '', on=plPlaying(); document.querySelectorAll('[data-ls-row]').forEach(r=>r.classList.toggle('is-playing', on && cur==='tmp:ls:'+r.dataset.lsRow)); abMark(); }
 function listenTmp(x){                                                                              // a song as the player takes it (an item that is only being played, kept nowhere)
   const id='tmp:ls:'+x.id; lpSeen.set(x.id,x);
