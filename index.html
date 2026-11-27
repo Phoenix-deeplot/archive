@@ -5861,13 +5861,15 @@ function cardHTML(it, tk, hiddenView){
   const same = it.same ? state.items.find(x=>x.id===it.same) : null;
   // every card in my shelf can ask the maintainer to take it into the public space (the globe), unless it is there already: what is sent depends on what the item is (see publishKind)
   const pubKind = publishKind(it);
-  const listedPost = pubKind==='post' && !!state.dirData && state.dirData.items.some(i=>i.shelf==='posts' && i.title===it.title);
-  const listed = inDir || listedPost;
+  const pr=pubReqOf(it.id), phase=pubPhaseOf(pr), reqTitle=(pr && pr.title) || it.title;
+  const communityItem=i=>i.shelf==='posts' || (state.shelfMap.get(i.shelf)||{}).kind==='post';
+  const listedPost = (pubKind==='post' || (pubKind==='card' && !!pr)) && !!state.dirData && state.dirData.items.some(i=>i.title===reqTitle && communityItem(i));          // (a book card too, by the title it was sent with: the card of a file was never recognised, and stayed "waiting")
+  const listed = inDir || listedPost || phase==='listed';
   const canPublish = !!pubKind && !listed;
-  const asked = canPublish && !!state.pubReq[it.id];
+  const asked = canPublish && ['pending','approved','appealed'].includes(phase), refused = canPublish && phase==='rejected', taken = canPublish && phase==='removed';
   const publishOffer=it.source!=='preview' && (it.type==='link'||['static','local','folder','server'].includes(it.source));
-  const publishControl=listed ? `<button class="ibtn is-done" type="button" data-act="published" title="${esc(t('publishDone'))}" aria-label="${esc(t('publishDone'))}">${ICON.globe}</button>` : publishOffer ? ib('publish',ICON.globe,t(asked?'publishAgain':'publishTip')) : '';
-  const badges = (it.unread?`<span class="where good new-badge">${esc(t('feedNew'))}</span>`:'') + (au?`<span class="where good">${esc(t('plPodcast'))}</span>`:'') + (hasText(it)?`<span class="where">${esc(t('fullText'))}</span>`:'') + (isLink && isNoread(it)?`<span class="where" title="${esc(it.noread.msg||'')}">${esc(t('origOnly'))}</span>`:'') + (it.source==='local' && !isLink && it.data===undefined && it.html===undefined?`<span class="where">${esc(t(it.bk?'syncCloud':'syncListOnly'))}</span>`:'') + (listed?`<span class="where good">${esc(t('badgeInDir'))}</span>`:'') + (asked?`<span class="where">${esc(t('badgeAsked'))}</span>`:'') + (same?`<span class="where warn" title="${esc(same.title)}">${esc(t('badgeSame',cut(same.title,16)))}</span>`:'');
+  const publishControl=listed ? `<button class="ibtn is-done" type="button" data-act="published" title="${esc(t('publishDone'))}" aria-label="${esc(t('publishDone'))}">${ICON.globe}</button>` : publishOffer ? ib('publish',ICON.globe,t(asked||refused||taken?'publishAgain':'publishTip')) : '';
+  const badges = (it.unread?`<span class="where good new-badge">${esc(t('feedNew'))}</span>`:'') + (au?`<span class="where good">${esc(t('plPodcast'))}</span>`:'') + (hasText(it)?`<span class="where">${esc(t('fullText'))}</span>`:'') + (isLink && isNoread(it)?`<span class="where" title="${esc(it.noread.msg||'')}">${esc(t('origOnly'))}</span>`:'') + (it.source==='local' && !isLink && it.data===undefined && it.html===undefined?`<span class="where">${esc(t(it.bk?'syncCloud':'syncListOnly'))}</span>`:'') + (listed?`<span class="where good">${esc(t('badgeInDir'))}</span>`:'') + (asked?`<span class="where">${esc(t(phase==='approved'?'badgeApproved':phase==='appealed'?'badgeAppealed':'badgeAsked'))}</span>`:'') + (refused?`<span class="where warn"${pr.why?` title="${esc(pr.why)}"`:''}>${esc(t('badgeRefused'))}</span>`:'') + (taken?`<span class="where warn">${esc(t('badgeRemoved'))}</span>`:'') + (same?`<span class="where warn" title="${esc(same.title)}">${esc(t('badgeSame',cut(same.title,16)))}</span>`:'');
   const acts = hiddenView
     ? `<button class="btn restore-btn" type="button" data-act="restore">${ICON.restore}${esc(t('restore'))}</button>${manage?`<button class="btn danger" type="button" data-act="purge">${ICON.trash}${esc(t('delForever'))}</button>`:''}`
     : `<span class="acts collapsible shelf-acts">${au?ib('play',ICON.play,t('plListen')):''}${ib('star',ICON.star,star?t('unstarTip'):t('starTip'),star)}${mainHide}<button class="ibtn more" type="button" data-act="more" aria-haspopup="true" aria-expanded="false" title="${esc(t('cardMore'))}" aria-label="${esc(t('cardMore'))}">${ICON.more}</button><span class="shelf-more" role="group" aria-label="${state.lang==='zh'?'更多操作':'More actions'}">${au?ib('enqueue',ICON.queue,t('plEnq'))+ib('notes',ICON.notes,t('plNotes')):''}${ib('pin',ICON.pin,pinned?t('unpinTip'):t('pinTip'),pinned)}${menuHide}${it.source==='local' && it.type==='md'?ib('edit',ICON.pen,t('editNote')):''}${canMove?ib('move',ICON.move,t('move')):''}${publishControl}${href?`<a class="ibtn" href="${esc(href)}" target="_blank" rel="noopener" title="${esc(t('newTab'))}" aria-label="${esc(t('newTab'))}">${ICON.ext}</a>`:''}${manage?ib('purge',ICON.trash,t('delTip')).replace('class="ibtn"','class="ibtn is-del"'):''}</span></span>`;
@@ -13140,7 +13142,7 @@ async function loadDirectory(force){
   state.dirBusy=false; updNoteSync();
   if(redraw) render(); if(dlg.open && !$('#addSubPane').hidden) renderStarter();
   if(state.dirData && dirOn()){ const h=loadHeat(force); if(force) await h; }                           // (asked on purpose: the heat is looked at again too, and waited for)
-  recoSync();
+  recoSync(); pubPoll();
 }
 /* look at the public space again now (a pull down, coming back after a while): what is unchanged is not drawn again. -> true when the network answered */
 async function dirRefresh(){
@@ -13440,6 +13442,29 @@ $('#subScope').addEventListener('change',e=>{ subIdx=+e.target.value||0; paintSu
 /* ================= submit an address to the directory =================
    One address and one tick. The rest is decided by the directory's bot, so this only says what it will make of the address
    (from its shape, no network) and opens GitHub's submission form with both already filled in. */
+Object.assign(I18N.zh,{badgeApproved:'通过了，正在上架', badgeAppealed:'申诉中', badgeRefused:'没有通过', badgeRemoved:'已下架'});
+Object.assign(I18N.en,{badgeApproved:'Approved, being listed', badgeAppealed:'Appeal in review', badgeRefused:'Not accepted', badgeRemoved:'Taken down'});
+/* What the page knows of a submission it sent (state.pubReq[item id]): {at, id, token, title, ph, why, appeal}. With an id and a token (the service keeps submissions in a database) the service is asked where it
+   stands and ph is pending | approved | listed | rejected | appealed | removed. A number (the time only: the way through GitHub, nobody can tell more) is "waiting" for two weeks, then it is forgotten. */
+const PUB_WAIT_MS=14*86400000;
+function pubReqOf(id){ const v=state.pubReq[id]; return !v ? null : typeof v==='number' ? {at:v} : typeof v==='object' ? v : null; }
+function pubPhaseOf(r){ return !r ? '' : r.ph ? r.ph : Date.now()-(+r.at||0)<PUB_WAIT_MS ? 'pending' : ''; }
+let pubPollAt=0;
+async function pubPoll(force){                                                                       // where the submissions that have an id stand: asked at most once a minute, what is final is not asked again
+  const api=submitApi(); if(!api || (!force && Date.now()-pubPollAt<60000)) return; pubPollAt=Date.now();
+  let changed=false;
+  for(const k of Object.keys(state.pubReq)){
+    const r=pubReqOf(k); if(!r || !r.id || !r.token || r.ph==='listed' || r.ph==='removed' || (r.ph==='rejected' && !r.appeal)) continue;
+    try{
+      const x=await fetch(api+'?status='+encodeURIComponent(r.id)+'&token='+encodeURIComponent(r.token),{credentials:'omit'});
+      if(x.status===404){ delete state.pubReq[k]; changed=true; continue; }                           // (the service does not know it any more: not "waiting" for ever)
+      const d=await x.json().catch(()=>null); if(!d || d.ok!==true) continue;
+      const nr={...r, ph:String(d.phase||''), why:String((state.lang==='zh' ? d.reason : d.reason_en) || d.reason || ''), appeal:d.can_appeal===true};
+      if(JSON.stringify(nr)!==JSON.stringify(r)){ state.pubReq[k]=nr; changed=true; }
+    }catch(e){ /* the network: asked again later */ }
+  }
+  if(changed){ LS.set('pubReq',state.pubReq); render(); }
+}
 const submitDlg=$('#submitDlg'), RIGHTS_OPTION='我有权发布这些内容 / I have the right to publish this content';
 function classifyUrl(raw){
   let s=String(raw||'').trim(); if(!s) return null;
@@ -13675,7 +13700,7 @@ async function sendSubmit(){
     const r=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
     const d=await r.json().catch(()=>({}));
     if(r.ok && d.ok){
-      if(submitFrom){ state.pubReq[submitFrom.id]=Date.now(); LS.set('pubReq',state.pubReq); }       // the card shows "waiting for review" until the directory lists it
+      if(submitFrom){ state.pubReq[submitFrom.id]=d.id && d.token ? {at:Date.now(), id:String(d.id), token:String(d.token), title:String(payload.title||''), ph:'pending'} : Date.now(); LS.set('pubReq',state.pubReq); }       // the card says where it stands: with an id and a token the service is asked (pubPoll); without them (the way through GitHub) it is "waiting" for two weeks
       setResult(''); submitDlg.close(); toast(t('submitDone')); render(); return;
     }
     setResult(msgOf(d,r),'bad');
