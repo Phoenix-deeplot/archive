@@ -13496,7 +13496,7 @@ async function pubPoll(force){                                                  
       if(JSON.stringify(nr)!==JSON.stringify(r)){ state.pubReq[k]=nr; changed=true; }
     }catch(e){ /* the network: asked again later */ }
   }
-  if(changed){ LS.set('pubReq',state.pubReq); render(); }
+  if(changed){ LS.set('pubReq',state.pubReq); render(); if(typeof upMineSync==='function') upMineSync(); }
 }
 Object.assign(I18N.zh,{stabBook:'上传全文', upTitle:'上传你写的书', upHint:'把全文传上来，审核通过后，读者在“精选读物”里点开就能按章阅读。只收你自己写的作品；可以随时要求下架。', upFileLbl:'文件（TXT 或 Markdown，UTF-8 或 GBK）',
   upNameLbl:'书名', upAuthorLbl:'作者（笔名也可以）', upSummaryLbl:'简介（一两句话，说说它讲什么）', upRights:'我是作者，同意把这本书公开发布在目录里（可随时要求下架）', upGo:'上传并提交审核',
