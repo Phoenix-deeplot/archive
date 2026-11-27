@@ -564,6 +564,9 @@ body.sh-phone .watch-seg .gl-seg a{padding:0 14px}          /* (a phone: the tab
 .gl-acts .btn.locked{opacity:.85}
 .gl-acts #glHd[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
 .gl-groups{padding-bottom:6px}.gl-styles{padding-bottom:6px}
+.gl-refresh{display:inline-flex;align-items:center;justify-content:center;padding-left:10px;padding-right:10px}.gl-refresh .icon{width:16px;height:16px}.gl-refresh.spin .icon{animation:glspin .5s ease}
+@keyframes glspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.gl-refresh.spin .icon{animation:none}}
 .gl-tile img{display:block;width:100%;height:100%;object-fit:cover}
 .gl-tile:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @media (min-width:700px){.gl-wall{column-count:3}}
@@ -798,7 +801,10 @@ body.sh-phone .ls-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}bo
 .lp-rowwrap{position:relative}
 .row-all{flex:none;display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:0 11px 0 9px;border:1px solid color-mix(in srgb,var(--accent) 55%,var(--rule));border-radius:999px;background:color-mix(in srgb,var(--accent) 7%,transparent);color:var(--accent);font:600 13px/1 var(--sans);cursor:pointer}
 .row-all .icon{width:15px;height:15px}
+.lp-secacts{display:inline-flex;align-items:center;gap:6px}.row-all.lp-shuf{padding:0 9px}.row-all.lp-shuf.spin .icon{animation:glspin .5s ease}
+@media (prefers-reduced-motion:reduce){.row-all.lp-shuf.spin .icon{animation:none}}
 .row-all:hover,.row-all:focus-visible{background:var(--accent);color:var(--surface,#fff);border-color:var(--accent);outline:none}
+:is(.lp-shelf,.lp-style-track,.bkp-ar,.bkp-slide) img{-webkit-user-drag:none;user-select:none}          /* (a picture in a row is not dragged away as a picture when the row is dragged) */
 .lp-rowwrap[data-r]>:is(.lp-shelf,.lp-style-track,.bkp-ar,.bkp-slide){-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 34px),transparent)}
 .lp-rowwrap[data-l]>:is(.lp-shelf,.lp-style-track,.bkp-ar,.bkp-slide){-webkit-mask-image:linear-gradient(to right,transparent,#000 34px);mask-image:linear-gradient(to right,transparent,#000 34px)}
 .lp-rowwrap[data-l][data-r]>:is(.lp-shelf,.lp-style-track,.bkp-ar,.bkp-slide){-webkit-mask-image:linear-gradient(to right,transparent,#000 34px,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(to right,transparent,#000 34px,#000 calc(100% - 34px),transparent)}          /* (a row that can still go on fades at that edge: it says that there is more) */
@@ -1320,8 +1326,8 @@ body.reader-focus .rf-pill{display:flex;position:fixed;right:max(12px,env(safe-a
 .xcover-kicker b{flex:none;padding:3px 6px;border:1px solid color-mix(in srgb,var(--ti) 25%,transparent);border-radius:999px;background:color-mix(in srgb,var(--tb) 82%,transparent)}
 .xcover-kicker i{min-width:0;overflow:hidden;color:color-mix(in srgb,var(--ti) 72%,transparent);font:500 9px/1.2 var(--sans);text-overflow:ellipsis;white-space:nowrap}
 .xcover.web-cover{display:flex;align-items:center;justify-content:center;background:var(--tb)}
-.xcover.kind-video .play.ro,.xcover.kind-audio .play.ro{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);width:52px;height:52px;border:1px solid rgba(255,255,255,.58);background:rgba(20,28,34,.78);box-shadow:0 3px 14px rgba(0,0,0,.28);backdrop-filter:blur(3px)}
-.xcover.kind-video .play.ro .icon,.xcover.kind-audio .play.ro .icon{width:24px;height:24px}
+.xcover.kind-video .play.ro,.xcover.kind-audio .play.ro{left:auto;right:14px;top:auto;bottom:14px;transform:none;width:44px;height:44px;border:1px solid rgba(255,255,255,.58);background:rgba(20,28,34,.78);box-shadow:0 3px 14px rgba(0,0,0,.28);backdrop-filter:blur(3px)}
+.xcover.kind-video .play.ro .icon,.xcover.kind-audio .play.ro .icon{width:20px;height:20px}
 body.dir-watch #grid.dcards .xcover.kind-video,body.dir-watch #dirReco .dcards .xcover.kind-video{aspect-ratio:16/9}
 body.dir-watch #grid.dir-rows .drow[data-card-kind="video"] .row-thumb{width:132px;height:74px}
 .xbody{display:flex;flex-direction:column;flex:1;padding:12px 14px 6px}
@@ -1408,8 +1414,8 @@ body.dir-watch #grid.dir-rows .drow[data-card-kind="video"] .row-thumb{width:132
   .xcover.xtext{padding:36px 12px 18px}
   .xcover-kicker{top:9px;right:10px;gap:4px;font-size:9px}.xcover-kicker i{max-width:92px;font-size:8px}
   body.dir-watch #grid.dcards .xcover.kind-video,body.dir-watch #dirReco .dcards .xcover.kind-video{aspect-ratio:16/9}
-  .xcover.kind-video .play.ro,.xcover.kind-audio .play.ro{width:46px;height:46px}
-  .xcover.kind-video .play.ro .icon,.xcover.kind-audio .play.ro .icon{width:22px;height:22px}
+  .xcover.kind-video .play.ro,.xcover.kind-audio .play.ro{right:10px;bottom:10px;width:38px;height:38px}
+  .xcover.kind-video .play.ro .icon,.xcover.kind-audio .play.ro .icon{width:18px;height:18px}
   .grid:not(.list) .xcard .card-foot{min-height:36px;gap:2px}
   .grid:not(.list) .xcard .card-foot .ibtn{width:44px;height:44px;margin:-4px -8px -4px 0}
 }
@@ -1605,7 +1611,7 @@ body:not(.in-dir) #grid .cover-gallery.count-2 .cover-gallery-cell{grid-row:1 / 
 body:not(.in-dir) #grid .cover-gallery-cell img,
 body:not(.in-dir) #grid .cover-gallery-cell svg{display:block;width:100%;height:100%;object-fit:cover}
 body:not(.in-dir) #grid .media-count{position:absolute;left:10px;bottom:10px;z-index:2;padding:5px 8px;border-radius:999px;background:rgba(15,22,26,.78);color:#fff;font:600 12px/1.1 var(--sans);letter-spacing:.01em}
-body:not(.in-dir) #grid .video-mark{position:absolute;left:12px;bottom:12px;z-index:2;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(15,22,26,.78);color:#fff}
+body:not(.in-dir) #grid .video-mark{position:absolute;right:12px;bottom:12px;z-index:2;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(15,22,26,.78);color:#fff}
 body:not(.in-dir) #grid .video-mark .icon{width:22px;height:22px}
 body:not(.in-dir) #grid .ftype{z-index:2}
 body:not(.in-dir) #grid .card-foot .acts.shelf-acts{position:static;flex:none;flex-wrap:nowrap;align-items:center;gap:4px}
@@ -2106,19 +2112,19 @@ body.has-player.pl-folded{--pl-h:0px}
 .pl-mini .pl-cover{width:44px;height:44px;border-radius:50%}
 .pl-mini .pl-main{width:44px;height:44px}
 .card .cover{position:relative}
-.card .cover .play{position:absolute;left:10px;bottom:10px;width:44px;height:44px;border-radius:50%;background:rgba(20,28,34,.84);color:#fff;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer}
+.card .cover .play{position:absolute;right:10px;bottom:10px;width:44px;height:44px;border-radius:50%;background:rgba(20,28,34,.84);color:#fff;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer}
 .card .cover .play .icon{width:22px;height:22px}
 .card.is-playing .cover .play{background:var(--accent)}
 .xcover,.hero-cover,.tc-thumb,.row-thumb{position:relative}
 .hero .hero-cover{position:absolute;inset:0}                /* (the picture of the big card fills it; it does not make it tall) */
-.play.ro{position:absolute;left:10px;bottom:10px;width:40px;height:40px;border-radius:50%;background:rgba(20,28,34,.84);color:#fff;display:grid;place-items:center;pointer-events:none;z-index:2}
+.play.ro{position:absolute;right:10px;bottom:10px;width:40px;height:40px;border-radius:50%;background:rgba(20,28,34,.84);color:#fff;display:grid;place-items:center;pointer-events:none;z-index:2}
 .play.ro .icon{width:20px;height:20px}
-.row-thumb .play.ro,.tc-thumb .play.ro{width:30px;height:30px;left:6px;bottom:6px}
+.row-thumb .play.ro,.tc-thumb .play.ro{width:30px;height:30px;right:6px;bottom:6px}
 .row-thumb .play.ro .icon,.tc-thumb .play.ro .icon{width:16px;height:16px}
-.hero-cover.kind-video .play.ro,.hero-cover.kind-audio .play.ro,.tc-thumb.kind-video .play.ro,.tc-thumb.kind-audio .play.ro{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);width:44px;height:44px;border:1px solid rgba(255,255,255,.62);background:rgba(20,28,34,.8);box-shadow:0 3px 12px rgba(0,0,0,.3)}
-.hero-cover.kind-video .play.ro .icon,.hero-cover.kind-audio .play.ro .icon,.tc-thumb.kind-video .play.ro .icon,.tc-thumb.kind-audio .play.ro .icon{width:20px;height:20px}
-.row-thumb.kind-video .play.ro,.row-thumb.kind-audio .play.ro{left:50%;top:50%;bottom:auto;transform:translate(-50%,-50%);width:36px;height:36px;border:1px solid rgba(255,255,255,.62);background:rgba(20,28,34,.8)}
-.row-thumb.kind-video .play.ro .icon,.row-thumb.kind-audio .play.ro .icon{width:18px;height:18px}
+.hero-cover.kind-video .play.ro,.hero-cover.kind-audio .play.ro,.tc-thumb.kind-video .play.ro,.tc-thumb.kind-audio .play.ro{left:auto;top:auto;right:10px;bottom:10px;transform:none;width:38px;height:38px;border:1px solid rgba(255,255,255,.62);background:rgba(20,28,34,.8);box-shadow:0 3px 12px rgba(0,0,0,.3)}
+.hero-cover.kind-video .play.ro .icon,.hero-cover.kind-audio .play.ro .icon,.tc-thumb.kind-video .play.ro .icon,.tc-thumb.kind-audio .play.ro .icon{width:18px;height:18px}
+.row-thumb.kind-video .play.ro,.row-thumb.kind-audio .play.ro{left:auto;top:auto;right:6px;bottom:6px;transform:none;width:30px;height:30px;border:1px solid rgba(255,255,255,.62);background:rgba(20,28,34,.8)}
+.row-thumb.kind-video .play.ro .icon,.row-thumb.kind-audio .play.ro .icon{width:15px;height:15px}
 .today .hero-cover.kind-video .play.ro,.today .tc-thumb.kind-video .play.ro{left:auto;top:auto;right:8px;bottom:8px;transform:none;width:32px;height:32px;border:1px solid rgba(255,255,255,.72);background:rgba(20,28,34,.88);box-shadow:0 2px 8px rgba(0,0,0,.38)}
 .today .hero-cover.kind-video .play.ro .icon,.today .tc-thumb.kind-video .play.ro .icon{width:15px;height:15px}
 @media(max-width:640px){.today .hero-cover.kind-video .play.ro,.today .tc-thumb.kind-video .play.ro{right:6px;bottom:6px;width:28px;height:28px}.today .hero-cover.kind-video .play.ro .icon,.today .tc-thumb.kind-video .play.ro .icon{width:14px;height:14px}}
@@ -7693,10 +7699,12 @@ async function fsPoolSearch(raw){
    source's server: the tiles ask for them without a referrer. Functions and state begin with "gl". */
 state.gl={idx:undefined, busy:false, loading:false, seq:0, painted:'', group:'', style:'', files:new Map(), shown:40, list:[], view:-1, found:null, mature:LS.get('glMature',false)===true, mIdx:null,
   likes:(()=>{ const v=LS.get('glLikes',{}); return v && typeof v==='object' && !Array.isArray(v) ? v : {}; })()};          // (mature: the reader switched the 18+ galleries on, in this browser; likes: the pictures this reader hearted, kept here)
-const GL_PAGE=40, GL_HD=1920, GL_LIKES_MAX=120, GL_STAT_MIN=5;                                          // GL_HD: from this length of the long side a picture is "high definition": its download is for readers who are signed in (not there yet)
+const GL_JIT=16, GL_PAGE=40, GL_HD=1920, GL_LIKES_MAX=120, GL_STAT_MIN=5;                                          // GL_HD: from this length of the long side a picture is "high definition": its download is for readers who are signed in (not there yet)
 const GL_GROUPS={nature:['自然风光','Nature'], city:['城市生活','City & life'], photo:['摄影','Photography'], design:['设计','Design'], art:['艺术','Art'], paint:['绘画风格','Painting'], concept:['概念设计','Concept design'], games:['游戏','Games'], people:['人物','People']};          // (in this order)
 const glGroupName = g => (GL_GROUPS[g]||[g,g])[state.lang==='en' ? 1 : 0];
 const GL_ICON={dl:'<svg class="icon" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14"/></svg>', lock:'<svg class="icon" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>', eye:'<svg class="icon" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/></svg>'};
+Object.assign(I18N.zh,{glRefresh:'换一批'}); Object.assign(I18N.en,{glRefresh:'Show another batch'});
+Object.assign(I18N.zh,{lpShuffle:'换一批'}); Object.assign(I18N.en,{lpShuffle:'Show another batch'});
 Object.assign(I18N.zh,{
   glTitle:'图集', glVideos:'视频', glGalleries:'图集', glAll:'热门', glNote:'图片来自各来源的公开接口，归原站所有；点图看大图，点 ♥ 收藏。', glNone:'这个风格里没有找到图。', glSearchNone:n=>`没有找到“${n}”的图集。试试风格名，比如 风景、二次元、极简。`,
   glLoading:'正在读取图集…', glFail:'图集暂时读不出来。', glRetry:'重试', glMore:n=>`再看 ${n} 张`, glFound:(n,q)=>`“${q}”：${n} 张`, glClose:'关闭', glPrev:'上一张', glNext:'下一张', glSource:'看原图页', glSub:'订阅这个风格',
@@ -7797,11 +7805,16 @@ function glStylesFor(tk){                                                       
 }
 /* the order: "hot" is the popularity the source gave (0-100 inside its feed) plus what readers of this site did (views, likes, downloads of the last 7 days: the counters of the service); "newest" is the date */
 const glHeat = id => { const h=state.heat && state.heat.pictures && state.heat.pictures[id]; return h ? (h.h||0) : 0; };
-const glKey = x => x.s + 10*Math.log2(1+glHeat(x.id)) + (state.gl.likes[x.id] ? 4 : 0);
+const glSeed = () => { try{ return String(state.gl.seed || todayKey()); }catch(e){ return ''; } };          // (the order changes with the day, and when "换一批" is pressed: `seed`)
+const glKey = x => x.s + 10*Math.log2(1+glHeat(x.id)) + (state.gl.likes[x.id] ? 4 : 0) + (Math.abs(hashStr(x.id+'|'+glSeed()))%1000)/1000*GL_JIT;
 function glSpread(list, run){                                                                        // no gallery more than `run` times in a row (the next other one is pulled forward)
   const left=list.slice(), out=[];
   while(left.length){ let k=left.findIndex(x=>!(out.length>=run && out.slice(-run).every(o=>o.f===x.f))); if(k<0) k=0; out.push(left.splice(k,1)[0]); }
   return out;
+}
+function glRefresh(){                                                                            // "换一批": a new seed, the same pictures in a new order, from the top (what was read stays read: no new request)
+  const G=state.gl; G.seed=String(Date.now()).slice(-7)+Math.floor(Math.random()*1000); G.shown=GL_PAGE; G.painted='';
+  G.spin=true; window.scrollTo({top:0}); glLoadList();
 }
 function glSorted(list, mixed){
   const byDate=(a,b)=>String(b.d).localeCompare(String(a.d));
@@ -7856,7 +7869,7 @@ function glPaint(){
   /* two rows: the groups (hot, nature, city, design, art, people, my likes, 18+), and under a group its styles: a phone has seven chips and then at most seven, not thirty in one row */
   const mineN=Object.keys(G.likes).length, groups=glGroups(), adult=G.mature && G.mIdx && G.mIdx.styles.length;
   const gb=(id,label,cls)=>`<button class="cg-tab${cls||''}" type="button" role="tab" data-gl-group="${esc(id)}" aria-selected="${!tk.length && G.group===id}">${esc(label)}</button>`;
-  const row1=gb('',t('glAll'))+groups.map(g=>gb(g,glGroupName(g))).join('')+(mineN ? gb('mine','♥ '+t('glMine')+' '+mineN) : '')+(adult ? gb('m','18+',' gl-m') : '');
+  const row1=gb('',t('glAll'))+groups.map(g=>gb(g,glGroupName(g))).join('')+(mineN ? gb('mine','♥ '+t('glMine')+' '+mineN) : '')+(adult ? gb('m','18+',' gl-m') : '')+(G.group!=='mine' ? `<button class="cg-tab gl-refresh" type="button" data-gl-refresh aria-label="${esc(t('glRefresh'))}" title="${esc(t('glRefresh'))}">${ICON.cycle}</button>` : '');
   const styles=!tk.length && G.group && G.group!=='mine' ? glStylesOf(G.group) : [];
   const sb=(id,label)=>`<button class="cg-tag" type="button" data-gl-style="${esc(id)}" aria-pressed="${G.style===id}">${esc(label)}</button>`;
   const row2=styles.length ? `<div class="cg-tags gl-styles">${sb('',t('cgAllTags'))}${styles.map(s=>sb(s.id,glName(s))).join('')}</div>` : '';
@@ -7869,6 +7882,7 @@ function glPaint(){
     body=`<div class="gl-wall${G.loading ? ' is-busy' : fresh ? ' fresh' : ''}">${shown.map(glTile).join('')}</div>`+(more>0 && !G.loading ? `<div class="cg-more"><button class="btn" type="button" data-gl-more>${esc(t('glMore',Math.min(more,GL_PAGE)))}</button></div>` : ''); }
   const line=tk.length ? `<div class="gl-line"><p class="gl-note">${esc(t('glFound',G.list.length,state.q.trim()))}</p></div>` : '';
   root.innerHTML=`<div class="cg-tabs gl-groups" role="tablist">${row1}</div>`+row2+line+body+glFootHTML();
+  if(G.spin){ G.spin=false; const rb=root.querySelector('.gl-refresh'); if(rb) rb.classList.add('spin'); }
   root.querySelectorAll('.gl-tile img').forEach(im=>{ if(im.complete && im.naturalWidth) im.classList.add('ok'); });          // (a picture that is there already shows at once; the others fade in when they come: CSS)
   const on=root.querySelector('.gl-groups [aria-selected="true"]'), strip=root.querySelector('.gl-groups'); if(on && strip && SH_PHONE.matches && strip.scrollWidth>strip.clientWidth+2) strip.scrollLeft=Math.max(0,on.offsetLeft-strip.offsetLeft-(strip.clientWidth-on.offsetWidth)/2);
 }
@@ -7991,6 +8005,7 @@ async function glSubscribe(){                                                   
     if((b=q('[data-gl-open]'))){ glOpen(+b.dataset.glOpen); return; }
     if(q('[data-gl-mature]')){ glMatureToggle(); return; }
     if(q('[data-gl-more]')){ state.gl.shown+=GL_PAGE; glPaint(); return; }
+    if(q('[data-gl-refresh]')){ glRefresh(); return; }
     if(q('[data-gl-retry]')){ state.gl.ready=null; state.gl.files.clear(); state.gl.idx=undefined; glIndex().then(()=>glLoadList()); glPaint(); return; }
   });
   document.addEventListener('contextmenu',e=>{                                                      // no menu on a picture of the galleries (and, on a high-definition one, the reason is said)
@@ -7998,7 +8013,7 @@ async function glSubscribe(){                                                   
     e.preventDefault(); if(e.target.closest('#glView')){ const x=state.gl.list[state.gl.view]; if(x && glIsHD(x)) toast(t('glHdLocked')); }
   });
   document.addEventListener('dragstart',e=>{ if(e.target.closest && e.target.closest('#glView, #glRoot')) e.preventDefault(); });
-  document.addEventListener('error',e=>{ const im=e.target; if(im && im.tagName==='IMG' && im.dataset && im.dataset.o && !im.dataset.t && im.closest('#glRoot')){ im.dataset.t='1'; im.src=im.dataset.o; } },true);          // (a tile that the relay did not give: its own address)
+  document.addEventListener('error',e=>{ const im=e.target; if(im && im.tagName==='IMG' && im.dataset && im.dataset.o && !im.dataset.t && im.closest('#glRoot, .gl-home')){ im.dataset.t='1'; im.src=im.dataset.o; } },true);          // (a tile that the relay did not give: its own address)
   document.addEventListener('load',e=>{ const im=e.target; if(im && im.tagName==='IMG' && im.closest && im.closest('#glRoot .gl-tile')) im.classList.add('ok'); },true);          // (a picture fades in when it has come)
   addEventListener('resize',()=>{ if($('#glView').open && glLast) glDraw(glLast); });
   document.addEventListener('keydown',e=>{
@@ -8014,14 +8029,14 @@ async function glSubscribe(){                                                   
 /* the way in from the discovery page: three galleries (a few pictures each); pressing one opens the gallery page at that style */
 function glHomeHTML(){
   const G=state.gl; if(!G.idx || !G.home || !G.home.length) return '';
-  return `<section class="dr-sec gl-home"><h2>${esc(t('glHome'))}<button class="btn dr-act more" type="button" data-gl-home-more>${esc(t('glHomeMore'))}</button></h2><div class="gl-home-row">${G.home.map(h=>`<button class="gl-card" type="button" data-gl-home="${esc(h.id)}"><span class="gl-mosaic">${h.pics.map(p=>`<img src="${esc(p)}" alt="" loading="lazy" referrerpolicy="no-referrer">`).join('')}</span><span class="gl-card-t">${esc(h.name)}</span></button>`).join('')}</div></section>`;
+  return `<section class="dr-sec gl-home"><h2>${esc(t('glHome'))}<button class="btn dr-act more" type="button" data-gl-home-more>${esc(t('glHomeMore'))}</button></h2><div class="gl-home-row">${G.home.map(h=>`<button class="gl-card" type="button" data-gl-home="${esc(h.id)}"><span class="gl-mosaic">${h.pics.map(p=>`<img src="${esc(glImg(p))}" data-o="${esc(p)}" alt="" loading="lazy" referrerpolicy="no-referrer">`).join('')}</span><span class="gl-card-t">${esc(h.name)}</span></button>`).join('')}</div></section>`;
 }
 async function glHomeSync(){                                                                         // the three: the first of these styles that the index has; their first pictures
   const G=state.gl; if(G.home!==undefined || !poolBase()) return; G.home=null;
   await glIndex(); if(!G.idx) return;
   const pick=['landscape','anime','space','wallpaper','minimal','portrait'].map(id=>G.idx.styles.find(s=>s.id===id)).filter(Boolean).slice(0,3);
   const files=await Promise.all(pick.map(s=>glFile('items-'+s.id+'.json', s.id)));
-  G.home=pick.map((s,i)=>({id:s.id, name:glName(s), pics:((files[i]||[]).slice(0,4)).map(x=>x.src)})).filter(h=>h.pics.length>=3);
+  G.home=pick.map((s,i)=>({id:s.id, name:glName(s), pics:glSorted(files[i]||[], false).slice(0,4).map(x=>x.src)})).filter(h=>h.pics.length>=3);          // (the four best of the day: the order turns with the day, so the three galleries are not the same pictures every time)
   if(G.home.length && dirOn() && dirIsHome() && !state.dLanding) render();
 }
 document.addEventListener('click',e=>{
@@ -11442,7 +11457,7 @@ const lpShownItems=()=>{ const L=state.lp; if(L.ps) return L.ps.items.slice(0,L.
 function lpEnsure(){                                                                                 // the lists that the page on the screen needs are asked for (the daily picks for the radio, the chart that is shown, the list that was opened)
   if(!listenApi()) return; lpIndex(); const L=state.lp; if(L.tab==='rec' && !lpPodMode()) lpHomeEnsure(); if(L.v2 && L.tab==='rec' && !lpPodMode() && L.snapNo) lpPoolEnsure();
   if(!lpPodMode() && L.tab==='rec'){ const gs=lpGroups(), d=gs.find(g=>g.type==='music' && g.kind==='daily'), m=lpMixGroup(gs); if(d) lpLoad(d.id); if(m) lpLoad(m.id); }
-  const cur=lpCur(); if(cur && cur!=='pod' && !/^(my|sel|art):/.test(cur)) lpLoad(cur);
+  const cur=lpCur(); if(cur && cur!=='pod' && !/^(my|sel|art):/.test(cur)) lpLoad(cur); else if(/^art:/.test(cur||'')) lpArtistEnsure(cur.slice(4));
 }
 function lpDate(){ const ymd=String((state.lp.idx && state.lp.idx.date) || today()).split('-').map(Number), dd=new Date(ymd[0],ymd[1]-1,ymd[2]); return isNaN(dd) ? '' : dd.toLocaleDateString(state.lang==='zh' ? 'zh-CN' : 'en', {month:'long', day:'numeric'}); }
 function lpMeta(x){ return [x.artist || x.from, x.pod && x.date ? String(x.date).slice(5) : '', x.hot ? '🔥 '+t('lpRank',x.hot) : '', x.preview ? t('lsPreviewS') : '', x.net==='global' ? t('lsGlobal') : ''].filter(Boolean); }          // (an episode says its day (month-day) after the show: what is current)          // (who it is by, how hot it is (the place in a chart), "preview" when it is one, "overseas": nothing else)
@@ -11708,14 +11723,14 @@ function lpSelItems(lang){                                                      
 }
 const LP_SCENE_HOURS={focus:[9,10,11,14,15,16,17], study:[9,10,14,15,16,17,20,21], commute:[7,8,17,18], workout:[6,7,17,18,19], chill:[12,13,20,21,22], sleep:[22,23,0,1,2,3,4,5]};
 function lpEntries(all){                                                                              // everything that can be opened, flat: mine (what the taste picks first, liked, recent, my lists), the languages / kinds of music / scenes (the taste, the hour of the day and the day decide the order), the hot lists with their pictures (another order each day), the hot artists (those that are followed first)
-  const L=state.lp, T=lpTaste(), now=Date.now(), seed=todayKey(), pool=lpSnapPool(), H=L.home, hr=new Date().getHours(), cl=v=>Math.max(-3,Math.min(5,v));
-  const music=new Map(all.filter(g=>g.type==='music').map(g=>[g.id,g])), jit=id=>(Math.abs(hashStr(id+'|'+seed))%100)/100*.6, mix=[];
+  const L=state.lp, T=lpTaste(), now=Date.now(), seed=L.fseed||todayKey(), pool=lpSnapPool(), H=L.home, hr=new Date().getHours(), cl=v=>Math.max(-3,Math.min(5,v));
+  const music=new Map(all.filter(g=>g.type==='music').map(g=>[g.id,g])), jit=id=>(Math.abs(hashStr(id+'|'+seed))%100)/100*.6, jitH=id=>(Math.abs(hashStr(id+'|'+seed))%100)/100*1.6, mix=[];          // (jitH: for the hot lists and artists, which change with the day and with "换一批", and lean to what the reader does)
   if(pool.length) for(const l of LP_SEL_LANGS) if(pool.some(x=>x.lang===l)) mix.push({id:'sel:'+l, kind:'lang', grp:'lang', name:t('lpLang_'+l), s:cl(lpDecay(T.l[l],now))+jit('sel:'+l)});
   for(const id of LP_SEL_STYLES[state.lang==='zh' ? 'zh' : 'en']){ const g=music.get(id); if(g) mix.push({id, kind:'group', grp:'style', g, name:lpName(g), s:cl(lpDecay(T.g[id],now))+jit(id)}); }
   for(const id of LP_SEL_SCENES){ const g=music.get(id); if(g) mix.push({id, kind:'group', grp:'scene', g, name:lpName(g), s:((LP_SCENE_HOURS[id]||[]).includes(hr) ? 1.2 : 0)+jit(id)}); }
   mix.sort((a,b)=>b.s-a.s);
-  const hot=all.filter(g=>g.type==='music' && g.kind==='list' && !lpIsChart(g)).map(g=>({id:g.id, kind:'group', g, name:lpName(g), cover:g.cover||'', s:jit(g.id)})).sort((a,b)=>b.s-a.s);
-  const fol=lpFollows(), arts=((H && H.artists) || []).map(a=>({id:'art:'+a.a, kind:'art', name:a.a, cover:a.c||'', s:(fol[a.a] ? 5 : 0)+jit(a.a)})).sort((a,b)=>b.s-a.s);
+  const hot=all.filter(g=>g.type==='music' && g.kind==='list' && !lpIsChart(g)).map(g=>({id:g.id, kind:'group', g, name:lpName(g), cover:g.cover||'', s:jitH(g.id)+.5*cl(lpDecay(T.g[g.id],now))+.4*cl(lpDecay(T.l[g.lang],now))})).sort((a,b)=>b.s-a.s);
+  const fol=lpFollows(), arts=((H && H.artists) || []).map(a=>({id:'art:'+a.a, kind:'art', name:a.a, cover:a.c||'', s:(fol[a.a] ? 5 : 0)+.6*cl(lpDecay(T.a[a.a],now))+jitH(a.a)})).sort((a,b)=>b.s-a.s);
   const lastO=LS.get('lpLast',null), lastId=lastO && typeof lastO.id==='string' ? lastO.id : '', lg=lastId ? music.get(lastId) : null;
   const last=lastId && !['sel:rec','my:likes','my:recent','my:lists','my:sim'].includes(lastId) && (lg || /^(sel|art|my:l):/.test(lastId) || lastId.startsWith('my:l:')) ? {id:lastId, kind:'last', g:lg||null, grp:'last', name:lg ? lpName(lg) : String(lastO.name||lpMyTitle(lastId)), cover:lg ? (lg.cover||'') : ''} : null;
   const mine=[{id:'sel:rec', kind:'rec', name:t('lpInterest')}, {id:'my:likes', kind:'mine', name:lpMyTitle('my:likes'), n:lpLikes().length}, {id:'my:recent', kind:'mine', name:lpMyTitle('my:recent'), n:lpRecent().length}, {id:'my:lists', kind:'mine', name:lpMyTitle('my:lists'), n:lpLists().length}];
@@ -11741,7 +11756,7 @@ function lpFeaturedHTML(all){                                                   
     const art=e.cover ? `<img src="${esc(e.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="lp-style-poster" style="--c1:${th.c[0]};--c2:${th.c[1]}"><svg class="deco" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${LP_DECO[th.deco]}</svg>${e.kind==='art' ? `<b class="lp-fa">${esc(Array.from(e.name)[0]||'♪')}</b>` : lpIcon(th.icon)}</span>`;
     return `<button class="lp-style-card" type="button" ${lpEAttr(e)}="${esc(e.id)}" aria-label="${esc(e.name)}"><span class="lp-style-art">${art}</span><span class="lp-style-shade" aria-hidden="true"></span>${e.kind==='art' ? `<i class="lp-style-tag">${esc(t('lpPK_art'))}</i>` : ''}<span class="lp-style-name">${esc(e.name)}</span></button>`;
   }).join('');
-  return `<div class="lp-secbar"><h3 class="lp-h">${esc(t('lpFeatH'))}</h3>${out.length>10 ? rowAllHTML('data-lp-allopen', t('lpAllT')) : ''}</div><section class="lp-style-row"><div class="lp-rowwrap">${lpArrow(-1)}<div class="lp-style-track" id="lpStyleTrack" tabindex="0">${cards}</div>${lpArrow(1)}</div></section>`;
+  return `<div class="lp-secbar"><h3 class="lp-h">${esc(t('lpFeatH'))}</h3><span class="lp-secacts"><button class="row-all lp-shuf" type="button" data-lp-shuffle aria-label="${esc(t('lpShuffle'))}" title="${esc(t('lpShuffle'))}">${ICON.cycle}</button>${out.length>10 ? rowAllHTML('data-lp-allopen', t('lpAllT')) : ''}</span></div><section class="lp-style-row"><div class="lp-rowwrap">${lpArrow(-1)}<div class="lp-style-track" id="lpStyleTrack" tabindex="0">${cards}</div>${lpArrow(1)}</div></section>`;
 }
 function lpSideV(e){
   if(e.cover) return `<img src="${esc(e.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">`;
@@ -11791,7 +11806,22 @@ function lpArrowSync(){                                                         
 }
 const lpDetailHTML=(all, body)=>`<div class="lp-dt">${lpSideHTML(all, state.lp.g)}<div class="lp-dt-main">${body}</div></div>`;
 const lpSkelHTML=()=>`<div class="lp-sk" aria-hidden="true">${'<i></i>'.repeat(8)}</div>`;
-function lpArtistSongs(name){ const w=String(name||'').trim().toLowerCase(), no=new Set(lpNo().ids); return lpSnapPool().filter(x=>!no.has(x.id) && lpArtistNames(x.artist).includes(w)).sort((a,b)=>b.heat-a.heat).slice(0,100); }
+const lpArtCache=new Map();                                                                          // artist (lower case) -> {state:'load'|'ok'|'err', songs, at}: the best songs of every source, from the service (the catalogue alone has only the songs that were in a chart)
+function lpArtistSongs(name){                                                                          // the songs of the service first (the best of every source), then those the catalogue has of the artist, one of each song
+  const w=String(name||'').trim().toLowerCase(), no=new Set(lpNo().ids), c=lpArtCache.get(w), seen=new Set(), out=[];
+  const pool=lpSnapPool().filter(x=>lpArtistNames(x.artist).includes(w)).sort((a,b)=>b.heat-a.heat);
+  for(const x of ((c && c.songs) || []).concat(pool)){ if(no.has(x.id)) continue; const k=lpSongKey(x); if(seen.has(k)) continue; seen.add(k); out.push(x); }
+  return out.slice(0,150);
+}
+function lpArtistEnsure(name){                                                                         // the list of an artist is asked for once (again after two minutes when it failed); when it comes, the page is painted again if it is still on the screen
+  const w=String(name||'').trim().toLowerCase(), api=listenApi(), c=lpArtCache.get(w); if(!w || !api) return;
+  if(c && (c.state!=='err' || Date.now()-c.at<120000)) return;
+  lpArtCache.set(w,{state:'load', songs:[], at:Date.now()});
+  fetch(api+'?artist='+encodeURIComponent(String(name).trim())+'&lang='+state.lang+'&region='+lpRegionPref()+'&caps=resolve',{credentials:'omit'}).then(r=>r.json()).then(d=>{
+    if(!d || d.ok!==true || !Array.isArray(d.songs)) throw new Error('artist');
+    lpArtCache.set(w,{state:'ok', songs:d.songs.slice(0,80).map(listenClean).filter(Boolean), at:Date.now()});
+  }).catch(()=>{ lpArtCache.set(w,{state:'err', songs:[], at:Date.now()}); }).then(()=>{ if(lpCur()==='art:'+String(name).trim()) lpPaint(); });
+}
 function lpLastSet(id){                                                                               // the list a song was played from (the page "感兴趣" shows it as the first thing to go on with)
   if(!id || id==='my:sim' || id==='sel:rec' || lpPodMode()) return;
   const g=lpGroups().find(x=>x.id===id), name=g ? lpName(g) : lpMyTitle(id); if(name) LS.set('lpLast',{id, name:String(name).slice(0,60)});
@@ -11806,6 +11836,13 @@ function lpPrefetchSide(){                                                      
   document.addEventListener('pointermove',e=>{ if(!d) return; const dx=e.clientX-d.x; if(!d.moved && Math.abs(dx)>5){ d.moved=true; d.el.style.scrollSnapType='none'; } if(d.moved){ d.el.scrollLeft=d.l-dx; e.preventDefault(); } });
   const end=()=>{ if(!d) return; const m=d.moved, el=d.el; d=null; if(!m) return; el.style.scrollSnapType=''; const sw=ev=>{ ev.stopPropagation(); ev.preventDefault(); }; el.addEventListener('click',sw,{capture:true,once:true}); setTimeout(()=>el.removeEventListener('click',sw,true),0); };
   document.addEventListener('pointerup',end); document.addEventListener('pointercancel',end);
+})();
+(()=>{ let g=null;                                                                                    // a finger that swipes a row, or that touches a row that is still rolling, does not open what is under it (a book list opened by a swipe)
+  const ROW='.lp-shelf, .lp-style-track, .bkp-ar, .bkp-slide', SW=10;
+  document.addEventListener('scroll',e=>{ const el=e.target; if(el && el.nodeType===1 && el.matches(ROW)) el._rl=Date.now(); },true);
+  document.addEventListener('pointerdown',e=>{ if(e.pointerType==='mouse'){ g=null; return; } const el=e.target.closest && e.target.closest(ROW); g=el ? {el, x:e.clientX, y:e.clientY, l:el.scrollLeft, roll:!el.matches('.lp-style-track') && Date.now()-(el._rl||0)<160} : null; },true);          // (the row that slides by itself is not "rolling" for this: what is on it can be pressed)
+  document.addEventListener('click',e=>{ const s=g; g=null; if(!s || !s.el.contains(e.target)) return; if(s.roll || Math.abs(e.clientX-s.x)>SW || Math.abs(e.clientY-s.y)>SW || Math.abs(s.el.scrollLeft-s.l)>4){ e.stopPropagation(); e.preventDefault(); } },true);
+  document.addEventListener('pointerup',()=>{ setTimeout(()=>{ g=null; },350); },true);
 })();
 const lpLf=()=>{ const L=state.lp; return L.home && lpSnapPool().length>0 ? '' : L.lf; };          // (the language chips are only on the page without the catalogue: with it the languages are among the picked lists)
 function lpRecHTML(all){                                                                             // the play lists in a row (it begins with my three squares: liked, recent, my lists, each with its number), then the songs for you as rows: thirty, more when the end is reached; an icon plays them, one brings another batch
@@ -12529,6 +12566,7 @@ function listenClick(e){
   if((b=q('[data-lp-tab]'))){ lpTab(b.dataset.lpTab); return true; }
   if((b=q('[data-lp-cgb]'))){ lpChartOpen(b.dataset.lpCgb); return true; }
   if(q('[data-lp-allopen]')){ lpAllOpen(); return true; }
+  if(q('[data-lp-shuffle]')){ state.lp.fseed=String(Date.now()).slice(-7)+Math.floor(Math.random()*1000); lpPaint(); const sb=document.querySelector('.lp-shuf'); if(sb) sb.classList.add('spin'); return true; }          // ("换一批": the hot lists and artists in a new order, the taste still counting)
   if(q('[data-lp-callopen]')){ lpAllOpen('chart'); return true; }
   if((b=q('[data-lp-arw]'))){ const r=b.closest('.lp-rowwrap').querySelector('.lp-shelf, .lp-style-track, .bkp-ar, .bkp-slide'); lpStyleCarouselStop(); r.scrollBy({left:(+b.dataset.lpArw)*Math.max(200,r.clientWidth*.8), behavior:'smooth'}); return true; }
   if(q('[data-lp-back]')){ const L=state.lp; L.open=false; L.cOpen=false; L.shown=LP_PAGE; lpPaint(); if(L.homeY!=null){ window.scrollTo(0,L.homeY); L.homeY=null; } else lpToTop(); return true; }
