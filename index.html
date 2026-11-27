@@ -1326,8 +1326,7 @@ body.reader-focus .rf-pill{display:flex;position:fixed;right:max(12px,env(safe-a
 .xcover-kicker b{flex:none;padding:3px 6px;border:1px solid color-mix(in srgb,var(--ti) 25%,transparent);border-radius:999px;background:color-mix(in srgb,var(--tb) 82%,transparent)}
 .xcover-kicker i{min-width:0;overflow:hidden;color:color-mix(in srgb,var(--ti) 72%,transparent);font:500 9px/1.2 var(--sans);text-overflow:ellipsis;white-space:nowrap}
 .xcover.web-cover{display:flex;align-items:center;justify-content:center;background:var(--tb)}
-.xcover.kind-video .play.ro,.xcover.kind-audio .play.ro{left:auto;right:14px;top:auto;bottom:14px;transform:none;width:44px;height:44px;border:1px solid rgba(255,255,255,.58);background:rgba(20,28,34,.78);box-shadow:0 3px 14px rgba(0,0,0,.28);backdrop-filter:blur(3px)}
-.xcover.kind-video .play.ro .icon,.xcover.kind-audio .play.ro .icon{width:20px;height:20px}
+.xcover.kind-video .play.ro,.xcover.kind-audio .play.ro{border:1px solid rgba(255,255,255,.58);background:rgba(20,28,34,.78);box-shadow:0 3px 14px rgba(0,0,0,.28);backdrop-filter:blur(3px)}
 body.dir-watch #grid.dcards .xcover.kind-video,body.dir-watch #dirReco .dcards .xcover.kind-video{aspect-ratio:16/9}
 body.dir-watch #grid.dir-rows .drow[data-card-kind="video"] .row-thumb{width:132px;height:74px}
 .xbody{display:flex;flex-direction:column;flex:1;padding:12px 14px 6px}
@@ -1414,8 +1413,6 @@ body.dir-watch #grid.dir-rows .drow[data-card-kind="video"] .row-thumb{width:132
   .xcover.xtext{padding:36px 12px 18px}
   .xcover-kicker{top:9px;right:10px;gap:4px;font-size:9px}.xcover-kicker i{max-width:92px;font-size:8px}
   body.dir-watch #grid.dcards .xcover.kind-video,body.dir-watch #dirReco .dcards .xcover.kind-video{aspect-ratio:16/9}
-  .xcover.kind-video .play.ro,.xcover.kind-audio .play.ro{right:10px;bottom:10px;width:38px;height:38px}
-  .xcover.kind-video .play.ro .icon,.xcover.kind-audio .play.ro .icon{width:18px;height:18px}
   .grid:not(.list) .xcard .card-foot{min-height:36px;gap:2px}
   .grid:not(.list) .xcard .card-foot .ibtn{width:44px;height:44px;margin:-4px -8px -4px 0}
 }
@@ -1611,8 +1608,7 @@ body:not(.in-dir) #grid .cover-gallery.count-2 .cover-gallery-cell{grid-row:1 / 
 body:not(.in-dir) #grid .cover-gallery-cell img,
 body:not(.in-dir) #grid .cover-gallery-cell svg{display:block;width:100%;height:100%;object-fit:cover}
 body:not(.in-dir) #grid .media-count{position:absolute;left:10px;bottom:10px;z-index:2;padding:5px 8px;border-radius:999px;background:rgba(15,22,26,.78);color:#fff;font:600 12px/1.1 var(--sans);letter-spacing:.01em}
-body:not(.in-dir) #grid .video-mark{position:absolute;right:12px;bottom:12px;z-index:2;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(15,22,26,.78);color:#fff}
-body:not(.in-dir) #grid .video-mark .icon{width:22px;height:22px}
+body:not(.in-dir) #grid .video-mark{position:absolute;z-index:2;border-radius:50%;display:grid;place-items:center;background:rgba(15,22,26,.78);color:#fff}
 body:not(.in-dir) #grid .ftype{z-index:2}
 body:not(.in-dir) #grid .card-foot .acts.shelf-acts{position:static;flex:none;flex-wrap:nowrap;align-items:center;gap:4px}
 body:not(.in-dir) #grid .shelf-acts>.ibtn{display:inline-flex}
@@ -2112,22 +2108,15 @@ body.has-player.pl-folded{--pl-h:0px}
 .pl-mini .pl-cover{width:44px;height:44px;border-radius:50%}
 .pl-mini .pl-main{width:44px;height:44px}
 .card .cover{position:relative}
-.card .cover .play{position:absolute;right:10px;bottom:10px;width:44px;height:44px;border-radius:50%;background:rgba(20,28,34,.84);color:#fff;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer}
-.card .cover .play .icon{width:22px;height:22px}
+.card .cover .play{position:absolute;border-radius:50%;background:rgba(20,28,34,.84);color:#fff;display:grid;place-items:center;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer}
 .card.is-playing .cover .play{background:var(--accent)}
 .xcover,.hero-cover,.tc-thumb,.row-thumb{position:relative}
 .hero .hero-cover{position:absolute;inset:0}                /* (the picture of the big card fills it; it does not make it tall) */
-.play.ro{position:absolute;right:10px;bottom:10px;width:40px;height:40px;border-radius:50%;background:rgba(20,28,34,.84);color:#fff;display:grid;place-items:center;pointer-events:none;z-index:2}
-.play.ro .icon{width:20px;height:20px}
-.row-thumb .play.ro,.tc-thumb .play.ro{width:30px;height:30px;right:6px;bottom:6px}
-.row-thumb .play.ro .icon,.tc-thumb .play.ro .icon{width:16px;height:16px}
-.hero-cover.kind-video .play.ro,.hero-cover.kind-audio .play.ro,.tc-thumb.kind-video .play.ro,.tc-thumb.kind-audio .play.ro{left:auto;top:auto;right:10px;bottom:10px;transform:none;width:38px;height:38px;border:1px solid rgba(255,255,255,.62);background:rgba(20,28,34,.8);box-shadow:0 3px 12px rgba(0,0,0,.3)}
-.hero-cover.kind-video .play.ro .icon,.hero-cover.kind-audio .play.ro .icon,.tc-thumb.kind-video .play.ro .icon,.tc-thumb.kind-audio .play.ro .icon{width:18px;height:18px}
-.row-thumb.kind-video .play.ro,.row-thumb.kind-audio .play.ro{left:auto;top:auto;right:6px;bottom:6px;transform:none;width:30px;height:30px;border:1px solid rgba(255,255,255,.62);background:rgba(20,28,34,.8)}
-.row-thumb.kind-video .play.ro .icon,.row-thumb.kind-audio .play.ro .icon{width:15px;height:15px}
-.today .hero-cover.kind-video .play.ro,.today .tc-thumb.kind-video .play.ro{left:auto;top:auto;right:8px;bottom:8px;transform:none;width:32px;height:32px;border:1px solid rgba(255,255,255,.72);background:rgba(20,28,34,.88);box-shadow:0 2px 8px rgba(0,0,0,.38)}
-.today .hero-cover.kind-video .play.ro .icon,.today .tc-thumb.kind-video .play.ro .icon{width:15px;height:15px}
-@media(max-width:640px){.today .hero-cover.kind-video .play.ro,.today .tc-thumb.kind-video .play.ro{right:6px;bottom:6px;width:28px;height:28px}.today .hero-cover.kind-video .play.ro .icon,.today .tc-thumb.kind-video .play.ro .icon{width:14px;height:14px}}
+/* the play mark of a cover: always at the bottom right, and its size follows the cover (a eighth of its width, 26 to 44 px; the corner distance too), so that on a small thumbnail it only says "plays" and on a large cover it is not a big disc over the picture */
+.play.ro,.card .cover .play,body:not(.in-dir) #grid .video-mark{left:auto;top:auto;transform:none;right:clamp(5px,3%,12px);bottom:clamp(5px,3%,12px);width:clamp(26px,12%,44px);height:auto;aspect-ratio:1}
+.play.ro{position:absolute;border-radius:50%;background:rgba(20,28,34,.84);color:#fff;display:grid;place-items:center;pointer-events:none;z-index:2}
+.play.ro .icon,.card .cover .play .icon,body:not(.in-dir) #grid .video-mark .icon{width:52%;height:52%}
+.hero-cover.kind-video .play.ro,.hero-cover.kind-audio .play.ro,.tc-thumb.kind-video .play.ro,.tc-thumb.kind-audio .play.ro,.row-thumb.kind-video .play.ro,.row-thumb.kind-audio .play.ro{border:1px solid rgba(255,255,255,.62);background:rgba(20,28,34,.8);box-shadow:0 2px 10px rgba(0,0,0,.3)}
 .pl-hero{display:flex;gap:14px;align-items:center;margin:0 0 8px}
 .pl-hero img,.pl-hero .pl-letter{width:84px;height:84px;border-radius:12px;object-fit:cover;background:var(--rule);flex:none;display:grid;place-items:center}
 .pl-hero-t .pl-srcb{margin:0;justify-self:start;background:none;font:inherit;font-size:11px;line-height:1;cursor:pointer;vertical-align:baseline}.pl-hero-t{min-width:0;display:grid;gap:3px}.pl-hero-t b{font-size:16px;line-height:1.35}.pl-hero-t span{color:var(--muted);font-size:13px}
@@ -11837,12 +11826,12 @@ function lpPrefetchSide(){                                                      
   const end=()=>{ if(!d) return; const m=d.moved, el=d.el; d=null; if(!m) return; el.style.scrollSnapType=''; const sw=ev=>{ ev.stopPropagation(); ev.preventDefault(); }; el.addEventListener('click',sw,{capture:true,once:true}); setTimeout(()=>el.removeEventListener('click',sw,true),0); };
   document.addEventListener('pointerup',end); document.addEventListener('pointercancel',end);
 })();
-(()=>{ let g=null;                                                                                    // a finger that swipes a row, or that touches a row that is still rolling, does not open what is under it (a book list opened by a swipe)
-  const ROW='.lp-shelf, .lp-style-track, .bkp-ar, .bkp-slide', SW=10;
+(()=>{ let g=null;                                                                                    // a press that drags a row (mouse: 5 px, finger: 10 px), or a finger on a row that is still rolling, does not open what is under it (a book list opened by a swipe). It does not depend on when the click comes: it compares where the press began and where the click is (the click can come some tens of milliseconds after the button goes up)
+  const ROW='.lp-shelf, .lp-style-track, .bkp-ar, .bkp-slide';
   document.addEventListener('scroll',e=>{ const el=e.target; if(el && el.nodeType===1 && el.matches(ROW)) el._rl=Date.now(); },true);
-  document.addEventListener('pointerdown',e=>{ if(e.pointerType==='mouse'){ g=null; return; } const el=e.target.closest && e.target.closest(ROW); g=el ? {el, x:e.clientX, y:e.clientY, l:el.scrollLeft, roll:!el.matches('.lp-style-track') && Date.now()-(el._rl||0)<160} : null; },true);          // (the row that slides by itself is not "rolling" for this: what is on it can be pressed)
-  document.addEventListener('click',e=>{ const s=g; g=null; if(!s || !s.el.contains(e.target)) return; if(s.roll || Math.abs(e.clientX-s.x)>SW || Math.abs(e.clientY-s.y)>SW || Math.abs(s.el.scrollLeft-s.l)>4){ e.stopPropagation(); e.preventDefault(); } },true);
-  document.addEventListener('pointerup',()=>{ setTimeout(()=>{ g=null; },350); },true);
+  document.addEventListener('pointerdown',e=>{ if(e.pointerType==='mouse' && e.button!==0){ g=null; return; } const el=e.target.closest && e.target.closest(ROW), mouse=e.pointerType==='mouse'; g=el ? {el, mouse, x:e.clientX, y:e.clientY, l:el.scrollLeft, roll:!mouse && !el.matches('.lp-style-track') && Date.now()-(el._rl||0)<160} : null; },true);          // (the row that slides by itself is not "rolling" for this: what is on it can be pressed)
+  window.addEventListener('click',e=>{ const s=g; g=null; if(!s || !s.el.contains(e.target)) return; const sw=s.mouse ? 5 : 10;          /* (on the window, in the capture phase: before the handlers of the document, among them the one of the book lists, which is a capture handler of the document itself) */ if(s.roll || Math.abs(e.clientX-s.x)>sw || Math.abs(e.clientY-s.y)>sw || Math.abs(s.el.scrollLeft-s.l)>4){ e.stopPropagation(); e.preventDefault(); } },true);
+  document.addEventListener('pointerup',()=>{ setTimeout(()=>{ g=null; },800); },true);
 })();
 const lpLf=()=>{ const L=state.lp; return L.home && lpSnapPool().length>0 ? '' : L.lf; };          // (the language chips are only on the page without the catalogue: with it the languages are among the picked lists)
 function lpRecHTML(all){                                                                             // the play lists in a row (it begins with my three squares: liked, recent, my lists, each with its number), then the songs for you as rows: thirty, more when the end is reached; an icon plays them, one brings another batch
