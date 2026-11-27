@@ -2012,6 +2012,7 @@ body.reader-focus .rbook{display:none}
 .bk-a{position:relative;z-index:1;font-size:max(9px,11cqw);line-height:1.3;opacity:.85;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .xcard.bkcard .sum{-webkit-line-clamp:3}
 .xcard.bkcard .xmeta .au{display:none}
+.xmeta .tag.byreader{padding:0 8px;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-weight:600}
 .bk-by{margin:-3px 0 6px;font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bk-go{flex:none;display:inline-flex;align-items:center;min-height:32px;margin-right:6px;padding:0 12px;border:1px solid var(--accent);border-radius:999px;background:transparent;color:var(--accent);font:600 13px/1 var(--sans);cursor:pointer}
 .bk-go:hover,.bk-go:focus-visible{background:var(--accent);color:var(--surface,#fff);outline:none}
@@ -2089,6 +2090,7 @@ body.dir-books #viewBtn,body.dir-bknone .ctl-box{display:none}
 .bkp-tabs{padding-top:12px}
 .bkp-head>.bkp-lists+.bkp-tabs{padding-top:8px}
 .bkp-au{margin:10px 0 0}
+.chk-sec{margin:12px 0 0;font-size:14px;line-height:1.5}.chk-sec .bad{color:#c0392b}
 .bkp-back{border:0;background:none;padding:6px 0;font:inherit;font-size:14px;font-weight:600;color:var(--accent);cursor:pointer;min-height:36px}
 .bkp-back:hover,.bkp-back:focus-visible{text-decoration:underline;text-underline-offset:3px;outline:none}
 @media (max-width:900px){.bkp-source-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -2290,6 +2292,7 @@ body.sh-phone .lp-bar{flex-wrap:nowrap}body.sh-phone .lp-bar .lp-tabs{flex:1 1 a
 .is-hidden .cover{filter:grayscale(.85);opacity:.6}
 .restore-btn{margin-left:auto}
 .where{border:1px solid var(--rule);border-radius:999px;padding:0 8px;font-size:12px;line-height:1.7;color:var(--muted)}
+button.where{cursor:pointer;background:none;font-family:inherit}button.where:hover,button.where:focus-visible{background:var(--c-tools);color:var(--surface,#fff);outline:none}
 .is-hidden .card-foot{flex-wrap:wrap}
 .is-hidden .card-foot > span:first-child{flex-basis:100%}
 .is-hidden .restore-btn{margin-left:0}
@@ -3466,6 +3469,34 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
   </div>
 </dialog>
 
+<dialog id="uploadDlg" aria-labelledby="upTitle">
+  <div class="dlg">
+    <div class="dlg-head"><h2 id="upTitle" data-i="upTitle">上传你写的书</h2></div>
+    <div class="dlg-body">
+      <p class="sub-hint" data-i="upHint">把全文传上来，审核通过后，读者在“精选读物”里点开就能按章阅读。只收你自己写的作品；可以随时要求下架。</p>
+      <label for="upFile" data-i="upFileLbl">文件（TXT 或 Markdown，UTF-8 或 GBK）</label>
+      <input type="file" id="upFile" accept=".txt,.md,.markdown,text/plain,text/markdown">
+      <p class="kind-line" id="upInfo" role="status"></p>
+      <label for="upName" data-i="upNameLbl">书名</label>
+      <input type="text" id="upName" maxlength="120" autocomplete="off">
+      <label for="upAuthor" data-i="upAuthorLbl">作者（笔名也可以）</label>
+      <input type="text" id="upAuthor" maxlength="40" autocomplete="off">
+      <label for="upTags" data-i="postTagsLbl">标签（可选，逗号分隔，最多 5 个）</label>
+      <input type="text" id="upTags" autocomplete="off">
+      <label for="upSummary" data-i="upSummaryLbl">简介（一两句话，说说它讲什么）</label>
+      <textarea id="upSummary" rows="3" spellcheck="false"></textarea>
+      <input type="text" id="upHp" class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label class="check" style="margin-top:14px !important"><input type="checkbox" id="upRights"><span data-i="upRights">我是作者，同意把这本书公开发布在目录里（可随时要求下架）</span></label>
+      <p class="result-line" id="upResult" role="status"></p>
+      <div id="upMine"></div>
+    </div>
+    <div class="dlg-foot">
+      <button class="btn" type="button" id="upCancel" data-i="cancel">取消</button>
+      <button class="btn primary" type="button" id="upGo" disabled data-i="upGo">上传并提交审核</button>
+    </div>
+  </div>
+</dialog>
+
 <dialog id="submitDlg" aria-labelledby="submitTitle">
   <div class="dlg">
     <div class="dlg-head"><h2 id="submitTitle">收录一个网址</h2></div>
@@ -3474,6 +3505,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
         <button type="button" data-stab="url" aria-pressed="true" data-i="stabUrl">网址</button>
         <button type="button" data-stab="post" aria-pressed="false" data-i="stabPost">写文章</button>
         <button type="button" data-stab="card" aria-pressed="false" data-i="stabCard">书籍</button>
+        <button type="button" data-stab="book" aria-pressed="false" data-i="stabBook">上传全文</button>
       </div>
       <div id="paneUrl">
         <p class="sub-hint" data-i="submitHint"></p>
@@ -5854,13 +5886,15 @@ function cardHTML(it, tk, hiddenView){
   const same = it.same ? state.items.find(x=>x.id===it.same) : null;
   // every card in my shelf can ask the maintainer to take it into the public space (the globe), unless it is there already: what is sent depends on what the item is (see publishKind)
   const pubKind = publishKind(it);
-  const listedPost = pubKind==='post' && !!state.dirData && state.dirData.items.some(i=>i.shelf==='posts' && i.title===it.title);
-  const listed = inDir || listedPost;
+  const pr=pubReqOf(it.id), phase=pubPhaseOf(pr), reqTitle=(pr && pr.title) || it.title;
+  const communityItem=i=>i.shelf==='posts' || (state.shelfMap.get(i.shelf)||{}).kind==='post';
+  const listedPost = (pubKind==='post' || (pubKind==='card' && !!pr)) && !!state.dirData && state.dirData.items.some(i=>i.title===reqTitle && communityItem(i));          // (a book card too, by the title it was sent with: the card of a file was never recognised, and stayed "waiting")
+  const listed = inDir || listedPost || phase==='listed';
   const canPublish = !!pubKind && !listed;
-  const asked = canPublish && !!state.pubReq[it.id];
+  const asked = canPublish && ['pending','approved','appealed'].includes(phase), refused = canPublish && phase==='rejected', taken = canPublish && phase==='removed';
   const publishOffer=it.source!=='preview' && (it.type==='link'||['static','local','folder','server'].includes(it.source));
-  const publishControl=listed ? `<button class="ibtn is-done" type="button" data-act="published" title="${esc(t('publishDone'))}" aria-label="${esc(t('publishDone'))}">${ICON.globe}</button>` : publishOffer ? ib('publish',ICON.globe,t(asked?'publishAgain':'publishTip')) : '';
-  const badges = (it.unread?`<span class="where good new-badge">${esc(t('feedNew'))}</span>`:'') + (au?`<span class="where good">${esc(t('plPodcast'))}</span>`:'') + (hasText(it)?`<span class="where">${esc(t('fullText'))}</span>`:'') + (isLink && isNoread(it)?`<span class="where" title="${esc(it.noread.msg||'')}">${esc(t('origOnly'))}</span>`:'') + (it.source==='local' && !isLink && it.data===undefined && it.html===undefined?`<span class="where">${esc(t(it.bk?'syncCloud':'syncListOnly'))}</span>`:'') + (listed?`<span class="where good">${esc(t('badgeInDir'))}</span>`:'') + (asked?`<span class="where">${esc(t('badgeAsked'))}</span>`:'') + (same?`<span class="where warn" title="${esc(same.title)}">${esc(t('badgeSame',cut(same.title,16)))}</span>`:'');
+  const publishControl=listed ? `<button class="ibtn is-done" type="button" data-act="published" title="${esc(t('publishDone'))}" aria-label="${esc(t('publishDone'))}">${ICON.globe}</button>` : publishOffer ? ib('publish',ICON.globe,t(asked||refused||taken?'publishAgain':'publishTip')) : '';
+  const badges = (it.unread?`<span class="where good new-badge">${esc(t('feedNew'))}</span>`:'') + (au?`<span class="where good">${esc(t('plPodcast'))}</span>`:'') + (hasText(it)?`<span class="where">${esc(t('fullText'))}</span>`:'') + (isLink && isNoread(it)?`<span class="where" title="${esc(it.noread.msg||'')}">${esc(t('origOnly'))}</span>`:'') + (it.source==='local' && !isLink && it.data===undefined && it.html===undefined?`<span class="where">${esc(t(it.bk?'syncCloud':'syncListOnly'))}</span>`:'') + (listed?`<span class="where good">${esc(t('badgeInDir'))}</span>`:'') + (asked?`<span class="where">${esc(t(phase==='approved'?'badgeApproved':phase==='appealed'?'badgeAppealed':'badgeAsked'))}</span>`:'') + (refused?`<span class="where warn"${pr.why?` title="${esc(pr.why)}"`:''}>${esc(t('badgeRefused'))}</span>${pr.appeal?`<button class="where warn appeal-btn" type="button" data-appeal="${esc(it.id)}">${esc(t('appealBtn'))}</button>`:''}`:'') + (taken?`<span class="where warn">${esc(t('badgeRemoved'))}</span>`:'') + (same?`<span class="where warn" title="${esc(same.title)}">${esc(t('badgeSame',cut(same.title,16)))}</span>`:'');
   const acts = hiddenView
     ? `<button class="btn restore-btn" type="button" data-act="restore">${ICON.restore}${esc(t('restore'))}</button>${manage?`<button class="btn danger" type="button" data-act="purge">${ICON.trash}${esc(t('delForever'))}</button>`:''}`
     : `<span class="acts collapsible shelf-acts">${au?ib('play',ICON.play,t('plListen')):''}${ib('star',ICON.star,star?t('unstarTip'):t('starTip'),star)}${mainHide}<button class="ibtn more" type="button" data-act="more" aria-haspopup="true" aria-expanded="false" title="${esc(t('cardMore'))}" aria-label="${esc(t('cardMore'))}">${ICON.more}</button><span class="shelf-more" role="group" aria-label="${state.lang==='zh'?'更多操作':'More actions'}">${au?ib('enqueue',ICON.queue,t('plEnq'))+ib('notes',ICON.notes,t('plNotes')):''}${ib('pin',ICON.pin,pinned?t('unpinTip'):t('pinTip'),pinned)}${menuHide}${it.source==='local' && it.type==='md'?ib('edit',ICON.pen,t('editNote')):''}${canMove?ib('move',ICON.move,t('move')):''}${publishControl}${href?`<a class="ibtn" href="${esc(href)}" target="_blank" rel="noopener" title="${esc(t('newTab'))}" aria-label="${esc(t('newTab'))}">${ICON.ext}</a>`:''}${manage?ib('purge',ICON.trash,t('delTip')).replace('class="ibtn"','class="ibtn is-del"'):''}</span></span>`;
@@ -6376,7 +6410,7 @@ function openDirReader(did, push){                                              
   if(saved) return openReader(saved.id,push);
   if(!dirReadable(d) || !feedApi()){ window.open(d.url,'_blank','noopener,noreferrer'); return; }
   const id='tmp:'+did; let it=state.tmp.get(id);
-  if(!it){ it={id, source:'tmp', type:'link', url:d.url, title:d.title, summary:d.summary, keywords:(d.tags||[]).slice(0,8), lang:d.lang, date:d.date, category:'notes', from:(state.shelfMap.get(d.shelf)||{}).name||hostOf(d.url), ...(d.type==='book' && d.bid ? {bk:{b:d.bid, c:0}, lic:d.license||''} : {})}; state.tmp.set(id,it); }
+  if(!it){ it={id, source:'tmp', type:'link', url:d.url, title:d.title, summary:d.summary, keywords:(d.tags||[]).slice(0,8), lang:d.lang, date:d.date, category:'notes', from:(state.shelfMap.get(d.shelf)||{}).name||hostOf(d.url), ...(d.bid ? {bk:{b:d.bid, c:0}, lic:d.license||''} : {})}; state.tmp.set(id,it); }
   return openReader(id,push);
 }
 /* ===== the picked books of the directory ("精选图书"): a book with chapters (ch = {s: site, p: prefix, n: [names]}; chapter i is https://<s>/wiki/<p><n[i]>) opens in a window with its chapters.
@@ -6434,11 +6468,15 @@ function bookEndHTML(it){                                                       
 }
 const bookPre=new Set();
 async function bookPrefetch(it){                                                                   // the next chapter, once, when the reader is well into this one: it is there when asked for
-  const d=state.dirData && state.dirData.items.find(x=>x.id===it.bookOf), ch=bookChs(d), n=it.bk.c+1; if(!ch || n>=ch.n.length || navigator.onLine===false) return;
-  const nx=bookItem(d,n); if(bookPre.has(nx.id) || hasText(nx)) return; bookPre.add(nx.id);
-  try{ const r=await bookFetch(nx); await storeText(nx,r); }catch(e){ /* it is read when it is opened */ }
+  const d=state.dirData && state.dirData.items.find(x=>x.id===it.bookOf), ch=bookChs(d); if(!ch || navigator.onLine===false) return;
+  for(const k of [1,2]){                                                                           // (the next two: a reader at a normal speed always has the next one in hand)
+    const n=it.bk.c+k; if(n>=ch.n.length) return;
+    const nx=bookItem(d,n); if(bookPre.has(nx.id) || hasText(nx)) continue; bookPre.add(nx.id);
+    try{ const r=await bookFetch(nx); await storeText(nx,r); }catch(e){ return; /* it is read when it is opened */ }
+  }
 }
-const isPickedBook = it => !!it && it.type==='book' && !!it.license;                                // a book of the picked list (it has a licence): the card of such a book is its own
+const isPickedBook = it => !!it && it.type==='book' && !!it.license;
+const isReaderBook = it => !!it && it.type==='book' && !it.license && ['post','link'].includes((state.shelfMap.get(it.shelf)||{}).kind);          // (a book that a reader sent: a card with its details, or a link to its page; shown with the picked ones, after them, marked)                                // a book of the picked list (it has a licence): the card of such a book is its own
 function bookCoverInner(it){                                                                       // a book drawn as a book: its colour, the title big (the size by its length), the author at the foot
   const [bg,mid,ink]=coverLook(it).pal, n=[...String(it.title||'')].length, size=n<=4?'s1':n<=8?'s2':n<=14?'s3':'s4';
   return `<span class="bk-book ${size}" style="--bb:${ink};--bf:${bg};--bm:${mid}"><span class="bk-t">${esc(it.title)}</span>${it.author?`<span class="bk-a">${esc(it.author)}</span>`:''}</span>`;
@@ -10888,6 +10926,7 @@ function dirStatsHTML(it, live){                                                
   return `<span class="cstats">${heart}${eye}${fire}</span>`;
 }
 function dirMetaLine(it, sh){
+  if(isReaderBook(it)){ const lm=dirLangMark(it), day=dirDay(it); return `<span class="tag byreader">${esc(t('bkReader'))}</span>`+(lm ? `<span class="lm">${esc(lm)}</span>` : '')+(day ? `<span>${esc(day)}</span>` : ''); }          // (a reader's book: said so, and when; the author is under the title)
   if(isPickedBook(it)){                                                                           // a picked book: its language, author, where it is read, the chapters and where this reader is (no type, no shelf, no licence: those are in the reader)
     const lg=it.lang==='zh' ? t('langZh') : it.lang==='en' ? t('langEn') : '', src=bookSource(it), ch=bookChs(it);
     return (lg ? `<span class="lm">${esc(lg)}</span>` : '') + (it.author ? `<button class="au" type="button" data-bauthor="${esc(it.author)}">${esc(it.author)}</button>` : '') + (src ? `<span>${esc(src)}</span>` : '') + (ch ? `<span>${esc(t('bookChN',ch.n.length))}</span>${bookReadAt(it)}` : '');
@@ -11699,6 +11738,8 @@ Object.assign(I18N.zh,{lpAskD:'选几个，推荐会更准。只记在这台设�
 Object.assign(I18N.en,{lpAskD:'Pick a few and the picks get better. Kept on this device (and with your account once you sign in).', lpFocusS:'Focus', lpFocusT:'Focus mode', lpFlAll:'All'});
 Object.assign(I18N.zh,{lpCgMore:n=>`更多 ${n} ▾`, lpCgLess:'收起 ▴', lpPK_lang:'语言', lpPK_rec:'每日推荐', lpPK_art:'歌手', lpInterest:'感兴趣', lpFeatH:'热门精选', lpAllT:'全部歌单', lpPrev:'向前滑', lpNext:'向后滑', lpLastT:n=>'继续 · '+n, lpAllS:'全部', lpPK_chart:'榜单', lpG_mine:'为你', lpG_hot:'热门歌单', lpG_lang:'语言', lpG_style:'风格', lpG_scene:'场景', lpG_art:'歌手'});
 Object.assign(I18N.zh,{lpAllChartT:'全部榜单'});
+Object.assign(I18N.zh,{formHint_book:'只有书名、作者和简介的书，点开只能看到这些信息；想让读者点开就能读，请选“在线书籍”并填上能免费在线读的网址。', bkReader:'读者推荐', chkSection:'通过后会出现在', sec_articles:'精选文章', sec_watch:'看什么', sec_books:'精选读物 · 书籍', sec_podcasts:'听什么 · 播客', sec_subscriptions:'发现订阅（里面的文章、视频、音频各进各的版块）', sec_none:'暂时不收：音乐的单曲和歌单；播客和音频订阅请选“播客”或“音频”'});
+Object.assign(I18N.en,{formHint_book:'A book with only a title, an author and a summary opens as that information; to let readers open and read it, choose “A book to read online” and add the address where it can be read for free.', bkReader:'Reader pick', chkSection:'After approval it shows in', sec_articles:'Picked articles', sec_watch:'What to watch', sec_books:'Reading picks · Books', sec_podcasts:'What to listen to · Podcasts', sec_subscriptions:'Discover subscriptions (its articles, videos and sounds go to their own sections)', sec_none:'Not taken yet: songs and play lists; for a podcast or an audio feed choose podcast or audio'});
 Object.assign(I18N.en,{lpCgMore:n=>`More (${n}) ▾`, lpCgLess:'Fewer ▴', lpPK_lang:'LANGUAGE', lpPK_rec:'DAILY', lpPK_art:'Artist', lpInterest:'For you', lpFeatH:'Hot picks', lpAllT:'All lists', lpPrev:'Back', lpNext:'Next', lpLastT:n=>'Continue · '+n, lpAllS:'All', lpPK_chart:'CHART', lpG_mine:'For you', lpG_hot:'Hot lists', lpG_lang:'Languages', lpG_style:'Styles', lpG_scene:'Moods', lpG_art:'Artists'});
 Object.assign(I18N.en,{lpAllChartT:'All charts'});
 function lpSpread(items, per, n){ const out=[], c=new Map(); for(const x of items){ const k=x.artist||x.id; if((c.get(k)||0)>=per) continue; c.set(k,(c.get(k)||0)+1); out.push(x); if(out.length>=n) break; } return out; }
@@ -13155,13 +13196,13 @@ async function loadDirectory(force){
     const text=(early && await early.dir) || await (async()=>{ const r=await fetch(new URL('directory.json',base),{cache:'no-cache'}); if(!r.ok) throw new Error('HTTP '+r.status); return r.text(); })();
     const raw=JSON.parse(text), api=opsApiForDirectory(raw); let ops=null;
     if(api){ ops=(early && early.ops && early.o===api+'?public=1') ? dirOpsParse(await early.ops) : await loadPublicOps(raw); if(!ops && state.dirSrc) ops=JSON.parse(state.dirSrc.ops); }          // (an operations service that does not answer: what was known stays)
-    const opsKey=JSON.stringify(ops||null); state.dirAt=Date.now();                                    // (the network answered: this is the time shown as "updated")
+    const cm=await loadCommunity(raw), opsKey=JSON.stringify(ops||null)+(cm ? '|c:'+cm.items.map(i=>i.id+(i.hash||'')).join(',') : ''); state.dirAt=Date.now(); mergeCommunity(raw,cm);                                    // (the network answered: this is the time shown as "updated")
     if(!state.dirSrc || state.dirSrc.text!==text || state.dirSrc.ops!==opsKey){ dirBuild(raw,ops); state.dirSrc={text, ops:opsKey}; redraw=true; dirKeptPut(base,'',{dirText:text, ops}); }
   }catch(e){ if(!state.dirData){ state.dirState='error'; state.dirErr=e.message||String(e); redraw=true; } }
   state.dirBusy=false; updNoteSync();
   if(redraw) render(); if(dlg.open && !$('#addSubPane').hidden) renderStarter();
   if(state.dirData && dirOn()){ const h=loadHeat(force); if(force) await h; }                           // (asked on purpose: the heat is looked at again too, and waited for)
-  recoSync();
+  recoSync(); pubPoll();
 }
 /* look at the public space again now (a pull down, coming back after a while): what is unchanged is not drawn again. -> true when the network answered */
 async function dirRefresh(){
@@ -13182,7 +13223,6 @@ function dirList(skip){
     const lf=dirLf(); if(lf==='zh' && it.lang==='en') return false; if(lf==='en' && it.lang==='zh') return false;
     if(skip!=='type' && state.dType!=='all' && dirTypeOf(it)!==state.dType) return false;
     if(bkp && skip!=='type'){                                                                          // (the numbers beside the sidebar's types do not change with a book list, a genre or an author)
-      if((state.shelfMap.get(it.shelf)||{}).kind==='post') return false;                               // (the page of the picked books has the picked ones: a reader's book card is found in "all", by search and by the type "book")
       if(bkIds && !bkIds.has(it.id)) return false;
       if(skip!=='genre' && state.dGenre && bookGenre(it)!==state.dGenre) return false;
       if(state.dAuthor && it.author!==state.dAuthor) return false;
@@ -13292,7 +13332,7 @@ function renderDir(){
   else if(key==='read') list.sort((a,b)=>(state.dirRead[b.id]||0)-(state.dirRead[a.id]||0) || byDate(a,b));                 // what was opened here last comes first
   else if(key==='heat' && heatAvailable()) list.sort((a,b)=>heatOf(b)-heatOf(a) || byDate(a,b));
   else if(key==='mix' && !bkp && !tk.length) list=dirMixOrder(list);
-  else if(bkp) list.sort((a,b)=>(b.lang===state.lang)-(a.lang===state.lang) || heatOf(b)-heatOf(a) || a.title.localeCompare(b.title,state.lang==='zh'?'zh-Hans-CN':'en'));          // (books have no dates: the page's language first, then what is read most, then the title)
+  else if(bkp) list.sort((a,b)=>Number(isReaderBook(a))-Number(isReaderBook(b)) || (b.lang===state.lang)-(a.lang===state.lang) || heatOf(b)-heatOf(a) || a.title.localeCompare(b.title,state.lang==='zh'?'zh-Hans-CN':'en'));          // (books have no dates: the page's language first, then what is read most, then the title)
   else list=interleaveDays(list.sort(byDate));
   if(!bkp && !tk.length) list=dirLangFirst(list);                                                      // (the page's own language first, the other one after: nothing is hidden; a tag on a card does that)
   const bkNotes = curList ? new Map(curList.books.map(b=>[b.id,bkText(b.why)])) : null;
@@ -13462,6 +13502,119 @@ $('#subScope').addEventListener('change',e=>{ subIdx=+e.target.value||0; paintSu
 /* ================= submit an address to the directory =================
    One address and one tick. The rest is decided by the directory's bot, so this only says what it will make of the address
    (from its shape, no network) and opens GitHub's submission form with both already filled in. */
+Object.assign(I18N.zh,{badgeApproved:'通过了，正在上架', badgeAppealed:'申诉中', badgeRefused:'没有通过', badgeRemoved:'已下架'});
+Object.assign(I18N.en,{badgeApproved:'Approved, being listed', badgeAppealed:'Appeal in review', badgeRefused:'Not accepted', badgeRemoved:'Taken down'});
+/* What the page knows of a submission it sent (state.pubReq[item id]): {at, id, token, title, ph, why, appeal}. With an id and a token (the service keeps submissions in a database) the service is asked where it
+   stands and ph is pending | approved | listed | rejected | appealed | removed. A number (the time only: the way through GitHub, nobody can tell more) is "waiting" for two weeks, then it is forgotten. */
+const PUB_WAIT_MS=14*86400000;
+function pubReqOf(id){ const v=state.pubReq[id]; return !v ? null : typeof v==='number' ? {at:v} : typeof v==='object' ? v : null; }
+function pubPhaseOf(r){ return !r ? '' : r.ph ? r.ph : Date.now()-(+r.at||0)<PUB_WAIT_MS ? 'pending' : ''; }
+let pubPollAt=0;
+async function pubPoll(force){                                                                       // where the submissions that have an id stand: asked at most once a minute, what is final is not asked again
+  const api=submitApi(); if(!api || (!force && Date.now()-pubPollAt<60000)) return; pubPollAt=Date.now();
+  let changed=false;
+  for(const k of Object.keys(state.pubReq)){
+    const r=pubReqOf(k); if(!r || !r.id || !r.token || r.ph==='listed' || r.ph==='removed' || (r.ph==='rejected' && !r.appeal)) continue;
+    try{
+      const x=await fetch(api+'?status='+encodeURIComponent(r.id)+'&token='+encodeURIComponent(r.token),{credentials:'omit'});
+      if(x.status===404){ delete state.pubReq[k]; changed=true; continue; }                           // (the service does not know it any more: not "waiting" for ever)
+      const d=await x.json().catch(()=>null); if(!d || d.ok!==true) continue;
+      const nr={...r, ph:String(d.phase||''), why:String((state.lang==='zh' ? d.reason : d.reason_en) || d.reason || ''), appeal:d.can_appeal===true};
+      if(JSON.stringify(nr)!==JSON.stringify(r)){ state.pubReq[k]=nr; changed=true; }
+    }catch(e){ /* the network: asked again later */ }
+  }
+  if(changed){ LS.set('pubReq',state.pubReq); render(); if(typeof upMineSync==='function') upMineSync(); }
+}
+Object.assign(I18N.zh,{stabBook:'上传全文', upTitle:'上传你写的书', upHint:'把全文传上来，审核通过后，读者在“精选读物”里点开就能按章阅读。只收你自己写的作品；可以随时要求下架。', upFileLbl:'文件（TXT 或 Markdown，UTF-8 或 GBK）',
+  upNameLbl:'书名', upAuthorLbl:'作者（笔名也可以）', upSummaryLbl:'简介（一两句话，说说它讲什么）', upRights:'我是作者，同意把这本书公开发布在目录里（可随时要求下架）', upGo:'上传并提交审核',
+  upInfo:(n,c)=>`识别到 ${n} 章，共 ${c>=10000 ? (c/10000).toFixed(1)+' 万' : c} 字`, upSending:(i,n)=>`正在上传第 ${i} / ${n} 章…`, upDone:'已上传，正在审核；通过后会出现在“精选读物”里。', upMine:'我上传过的书',
+  upBad:'这个文件读不出文字，或太短了。', upBig:'全文太长了（最多约 250 万字、800 章）。', appealBtn:'申诉', appealAsk:'说说为什么应该通过（可不写）：', appealSent:'已提交申诉，会重新审核。', upNoStore:'全文托管暂时没有开放。'});
+Object.assign(I18N.en,{stabBook:'Upload a book', upTitle:'Upload a book you wrote', upHint:'Send the whole text; once it is approved, readers open it in the picked reading and read it chapter by chapter. Only your own work; you can ask for it to be taken down at any time.', upFileLbl:'File (TXT or Markdown, UTF-8 or GBK)',
+  upNameLbl:'Title', upAuthorLbl:'Author (a pen name is fine)', upSummaryLbl:'Summary (a sentence or two)', upRights:'I am the author and agree to publish this book in the directory (I can ask for it to be taken down at any time)', upGo:'Upload and submit',
+  upInfo:(n,c)=>`${n} chapters found, ${c} characters`, upSending:(i,n)=>`Uploading chapter ${i} of ${n}…`, upDone:'Uploaded; it is being reviewed and will appear in the picked reading once approved.', upMine:'Books I uploaded',
+  upBad:'No text could be read from this file, or it is too short.', upBig:'Too long (about 2.5 million characters and 800 chapters at most).', appealBtn:'Appeal', appealAsk:'Tell us why it should be accepted (optional):', appealSent:'Appeal sent; it will be reviewed again.', upNoStore:'Hosting full texts is not open yet.'});
+/* What readers wrote (the service: /api/community): the listed ones are put among the items of the directory (a text, a book card, a book with chapters), so that they show where their kind shows and open as the others do. */
+function communityApi(d){
+  const dd=d||state.dirData, sub=String((dd&&dd.submit_api)||''), a=/\/submit\/?$/.test(sub) ? sub.replace(/\/submit\/?$/,'/community') : '';
+  return /^https:\/\//.test(a) || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(a) ? a : '';
+}
+async function loadCommunity(raw){
+  const api=communityApi(raw); if(!api) return null;
+  try{
+    const r=await fetch(api+'?items=1',{credentials:'omit'}); if(!r.ok) return null;
+    const d=await r.json(); return d && d.ok===true && Array.isArray(d.items) && d.items.length ? d : null;
+  }catch(e){ return null; }                                                                              // (the directory is the same without them)
+}
+function mergeCommunity(raw, cm){
+  if(!cm) return;
+  const host=(()=>{ try{ return new URL(communityApi(raw)).host; }catch(e){ return ''; } })(), shelves=Array.isArray(raw.shelves) ? raw.shelves : (raw.shelves=[]), items=Array.isArray(raw.items) ? raw.items : (raw.items=[]);
+  const have=new Set(shelves.map(x=>x && x.id)), ids=new Set(items.map(x=>x && x.id));
+  for(const sh of cm.shelves||[]) if(!have.has(sh.id)) shelves.push({id:sh.id, kind:sh.kind, name:sh.name, home:'', description:'', n:cm.items.length, tags:[], lang:''});
+  for(const i of cm.items) if(!ids.has(i.id)) items.push(i.ch && host ? {...i, ch:{...i.ch, s:host, p:String(i.cid||i.id)+'/'}} : i);      // (the chapters of a book are named after its address and its id: two books never share a cached chapter)
+}
+async function pubAppeal(key){
+  const r=pubReqOf(key), api=communityApi(); if(!r || !r.id || !r.token || !api) return;
+  const note=prompt(t('appealAsk')); if(note===null) return;
+  try{
+    const x=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'appeal', id:r.id, token:r.token, note:String(note).slice(0,300)})}), d=await x.json().catch(()=>({}));
+    if(x.ok && d.ok){ state.pubReq[key]={...r, ph:'appealed', appeal:false}; LS.set('pubReq',state.pubReq); toast(t('appealSent')); render(); upMineSync(); setTimeout(()=>pubPoll(true),4000); }
+    else toast(msgOf(d,x));
+  }catch(e){ toast(t('submitNet')); }
+}
+document.addEventListener('click',e=>{ const b=e.target.closest && e.target.closest('[data-appeal]'); if(!b) return; e.preventDefault(); e.stopPropagation(); pubAppeal(b.dataset.appeal); },true);
+/* A book of an author: the file is cut into chapters in this browser (the headings "第N章 ...", "Chapter N", "# ..."; a text without headings into parts of about 6000 characters) and sent one chapter at a time. */
+const UP_HEAD=/^\s*(第[0-9零〇一二三四五六七八九十百千两]{1,9}[章回节卷集部篇][^\n]{0,40}|(?:Chapter|CHAPTER)\s+[0-9IVXLC]+[^\n]{0,40}|#{1,2}\s+[^\n]{1,60})\s*$/;
+function upSplit(raw){
+  const lines=String(raw).replace(/\r\n?/g,'\n').split('\n'), chs=[]; let cur=null;
+  for(const ln of lines){
+    if(ln.trim().length<=60 && UP_HEAD.test(ln)){ if(cur) chs.push(cur); cur={t:ln.replace(/^\s*#+\s*/,'').trim(), lines:[]}; }
+    else { if(!cur) cur={t:'', lines:[]}; cur.lines.push(ln); }
+  }
+  if(cur) chs.push(cur);
+  let out=chs.map((c,i)=>({t:c.t || (i===0 ? '前言' : '第'+(i+1)+'章'), text:c.lines.join('\n').trim()})).filter(c=>c.text);
+  if(out.length<2){
+    const paras=String(raw).replace(/\r\n?/g,'\n').split('\n').map(x=>x.trim()).filter(Boolean); out=[]; let buf=[], n=0;
+    for(const x of paras){ buf.push(x); n+=x.length; if(n>=6000){ out.push({t:'第'+(out.length+1)+'部分', text:buf.join('\n')}); buf=[]; n=0; } }
+    if(buf.length) out.push({t:'第'+(out.length+1)+'部分', text:buf.join('\n')});
+  }
+  const cutLong=[]; for(const c of out){ if(c.text.length<=100000){ cutLong.push(c); continue; } for(let k=0;k*100000<c.text.length;k++) cutLong.push({t:c.t+(k?'（续'+k+'）':''), text:c.text.slice(k*100000,(k+1)*100000)}); }
+  return cutLong;
+}
+async function upDecode(file){ const buf=await file.arrayBuffer(); try{ return new TextDecoder('utf-8',{fatal:true}).decode(buf); }catch(e){ try{ return new TextDecoder('gb18030').decode(buf); }catch(e2){ return ''; } } }
+let upBook=null;
+function upSync(){ const ok=!!upBook && upBook.chapters.length>0 && $('#upName').value.trim().length>=1 && $('#upSummary').value.replace(/\s+/g,' ').trim().length>=10 && $('#upRights').checked; $('#upGo').disabled=!ok; }
+function upMineSync(){
+  const box=$('#upMine'); if(!box) return; const rows=Object.keys(state.pubReq).filter(k=>k.startsWith('up:')).map(k=>[k,pubReqOf(k)]).filter(([k,r])=>r && r.id).sort((a,b)=>(b[1].at||0)-(a[1].at||0));
+  box.innerHTML=rows.length ? `<p class="sub-hint">${esc(t('upMine'))}</p>`+rows.map(([k,r])=>{ const ph=pubPhaseOf(r), lab=ph==='listed' ? t('badgeInDir') : ph==='rejected' ? t('badgeRefused') : ph==='appealed' ? t('badgeAppealed') : ph==='removed' ? t('badgeRemoved') : ph==='approved' ? t('badgeApproved') : t('badgeAsked');
+    return `<p class="kind-line"><b>${esc(r.title||'')}</b> · ${esc(lab)}${ph==='rejected' && r.why ? ' · '+esc(r.why) : ''}${r.appeal ? ` <button class="link-btn" type="button" data-appeal="${esc(k)}">${esc(t('appealBtn'))}</button>` : ''}</p>`; }).join('') : '';
+}
+function openUpload(){
+  upBook=null; ['#upFile','#upName','#upAuthor','#upTags','#upSummary','#upHp'].forEach(s=>{ $(s).value=''; }); $('#upRights').checked=false; $('#upInfo').textContent=''; $('#upResult').textContent=''; $('#upResult').className='result-line';
+  upMineSync(); upSync(); $('#uploadDlg').showModal(); pubPoll(true);
+}
+async function upRun(){
+  const api=communityApi(), b=upBook; if(!api || !b) return; const res=$('#upResult'); $('#upGo').disabled=true; res.className='result-line'; res.textContent='…';
+  const post=async body=>{ const x=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}), d=await x.json().catch(()=>({})); if(!(x.ok && d.ok)){ const e=new Error(msgOf(d,x)); e.code=d.error; throw e; } return d; };
+  try{
+    const sample=b.chapters[0].text.slice(0,2000), tags=$('#upTags').value.split(/[,，、]/).map(x=>x.trim()).filter(Boolean).slice(0,5);
+    const init=await post({action:'upload_init', title:$('#upName').value.trim(), author:$('#upAuthor').value.trim(), summary:$('#upSummary').value.replace(/\s+/g,' ').trim(), tags, language:/[\u4e00-\u9fff]/.test(sample)?'zh':'en', rights:true, chapters:b.chapters.length, chars:b.chars, website:$('#upHp').value});
+    state.pubReq['up:'+init.id]={at:Date.now(), id:String(init.id), token:String(init.token), title:$('#upName').value.trim(), ph:'pending'}; LS.set('pubReq',state.pubReq);
+    for(let i=0;i<b.chapters.length;i++){ res.textContent=t('upSending',i+1,b.chapters.length); await post({action:'upload_part', id:init.id, token:init.token, index:i, title:b.chapters[i].t, text:b.chapters[i].text}); }
+    await post({action:'upload_complete', id:init.id, token:init.token});
+    res.className='result-line good'; res.textContent=t('upDone'); upMineSync(); toast(t('upDone')); setTimeout(()=>pubPoll(true),3000); setTimeout(()=>pubPoll(true),12000);
+    setTimeout(()=>$('#uploadDlg').close(),1500);
+  }catch(e){ res.className='result-line bad'; res.textContent=e.code==='storage' ? t('upNoStore') : (e.message||t('submitNet')); upSync(); }
+}
+$('#upFile').addEventListener('change',async()=>{
+  const f=$('#upFile').files[0]; upBook=null; $('#upInfo').textContent=''; if(!f){ upSync(); return; }
+  const text=await upDecode(f), chapters=upSplit(text), chars=chapters.reduce((n,c)=>n+c.text.length,0);
+  if(!chapters.length || chars<200){ $('#upInfo').textContent=t('upBad'); $('#upInfo').className='kind-line bad'; upSync(); return; }
+  if(chapters.length>800 || chars>2500000){ $('#upInfo').textContent=t('upBig'); $('#upInfo').className='kind-line bad'; upSync(); return; }
+  upBook={chapters, chars}; $('#upInfo').className='kind-line'; $('#upInfo').textContent=t('upInfo',chapters.length,chars);
+  if(!$('#upName').value) $('#upName').value=f.name.replace(/\.[^.]+$/,'').slice(0,120); upSync();
+});
+['#upName','#upSummary'].forEach(s=>$(s).addEventListener('input',upSync)); $('#upRights').addEventListener('change',upSync);
+$('#upCancel').addEventListener('click',()=>$('#uploadDlg').close()); $('#upGo').addEventListener('click',upRun);
 const submitDlg=$('#submitDlg'), RIGHTS_OPTION='我有权发布这些内容 / I have the right to publish this content';
 function classifyUrl(raw){
   let s=String(raw||'').trim(); if(!s) return null;
@@ -13536,12 +13689,10 @@ const APPLY_TYPES=['article','video','audio','podcast','music','book','news','ot
 const APPLY_CATEGORIES=['hot','tech','study','business','world','entertainment','audio','books','shopping','other'];
 function applyMetaControls(r){
   const type=APPLY_TYPES.includes(r.content_type)?r.content_type:'article', category=APPLY_CATEGORIES.includes(r.category)?r.category:'other';
-  const lang=['zh','en','multi'].includes(r.language)?r.language:'multi', selected=new Set(Array.isArray(r.placements)?r.placements:[]);
+  const lang=['zh','en','multi'].includes(r.language)?r.language:'multi';
   const types=APPLY_TYPES.map(x=>'<option value="'+x+'"'+(x===type?' selected':'')+'>'+esc(t('type_'+x))+'</option>').join('');
   const cats=APPLY_CATEGORIES.map(x=>'<option value="'+x+'"'+(x===category?' selected':'')+'>'+esc(t('cat_'+x))+'</option>').join('');
   const langs=['zh','en','multi'].map(x=>'<option value="'+x+'"'+(x===lang?' selected':'')+'>'+esc(t('lang_'+x))+'</option>').join('');
-  const modules=placementSlugs();
-  const placementHtml=modules.map(x=>{const label=t('module_'+x),pair=SOURCE_PLACEMENT_LABELS[x],fallback=pair?sourceApplyLabel(pair):x;return '<label><input type="checkbox" data-placement="'+esc(x)+'"'+(selected.has(x)?' checked':'')+'><span>'+esc(label&&label!=='module_'+x?label:fallback)+'</span></label>';}).join('');
   const topicHTML=r.what==='url'
     ? '<label for="applyTopics">'+esc(t('applyMetaTopics'))+'</label><input id="applyTopics" type="text" value="'+esc((r.topics||r.tags||[]).join(', '))+'" autocomplete="off"><p class="apply-meta-note">'+esc(t('applyMetaTagsHint'))+'</p>'
     : '<p class="apply-meta-note">'+esc(t('applyMetaTopics')+': '+((r.topics||r.tags||[]).join(', ')||'—'))+' '+esc(t('applyMetaTagsFormHint'))+'</p>';
@@ -13549,18 +13700,23 @@ function applyMetaControls(r){
     +'<div><label for="applyType">'+esc(t('applyMetaType'))+'</label><select id="applyType">'+types+'</select></div>'
     +'<div><label for="applyCategory">'+esc(t('applyMetaCategory'))+'</label><select id="applyCategory">'+cats+'</select></div>'
     +'<div><label for="applyLanguage">'+esc(t('applyMetaLanguage'))+'</label><select id="applyLanguage">'+langs+'</select></div>'
-    +'<div>'+topicHTML+'</div></div><div><label>'+esc(t('applyMetaPlacements'))+'</label><div class="apply-placement-list">'+placementHtml+'</div>'
-    +'<p class="apply-meta-note">'+esc(t('applyMetaPlacementHint'))+'</p></div></section>';
+    +'<div>'+topicHTML+'</div></div></section>';
 }
 function applyMetaPayload(){
   const r=submitCheck||{}, type=$('#applyType'), category=$('#applyCategory'), language=$('#applyLanguage'), topic=$('#applyTopics');
   const topics=r.what==='url'&&topic ? topic.value.split(/[,，、]/).map(x=>x.trim()).filter(Boolean).slice(0,5)
     : submitTab==='post' ? withForm($('#postTags').value,postForm).split(/[,，、]/).map(x=>x.trim()).filter(Boolean).slice(0,5)
     : submitTab==='card' ? withForm($('#cardTags').value,cardForm).split(/[,，、]/).map(x=>x.trim()).filter(Boolean).slice(0,5) : (r.topics||r.tags||[]);
-  const placements=[...document.querySelectorAll('#submitCheck [data-placement]:checked')].map(x=>x.dataset.placement);
   return {content_type:type?type.value:r.content_type||'article',category:category?category.value:r.category||'other',
-          language:language?language.value:r.language||'',topics,placements};
+          language:language?language.value:r.language||'',topics};          // (no sections: the service gives them by the type)
 }
+function submitSectionOf(r, type){                                                                  // where an approved submission shows (the same rule as the service's)
+  if(type==='music') return 'none';
+  if(r.what==='post') return 'articles'; if(r.what==='record') return 'books';
+  if(r.what==='url' && (r.kind==='feed' || r.kind==='repo')) return type==='podcast' || type==='audio' ? 'podcasts' : 'subscriptions';
+  return {video:'watch', book:'books'}[type] || 'articles';
+}
+const submitSectionHTML=sec=>sec==='none' ? `<p class="chk-sec" id="chkSection"><span class="bad">${esc(t('sec_none'))}</span></p>` : `<p class="chk-sec" id="chkSection"><b>${esc(t('chkSection'))}</b> <span>${esc(t('sec_'+sec))}</span></p>`;
 function renderCheck(r){
   const box=$('#submitCheck'), zh=state.lang==='zh', row=(k,v)=>v?`<tr><th>${esc(t(k))}</th><td>${esc(v)}</td></tr>`:'';
   const rows = r.what==='post'
@@ -13573,12 +13729,14 @@ function renderCheck(r){
   const own = feedApi() && r.what!=='post' && r.what!=='record' && r.kind==='feed' && httpUrl(r.source) ? `<p class="chk-sub">${esc(t('chkSubNote'))} <button class="link-btn" type="button" data-sub-this="${esc(r.source)}">${esc(t('chkSubBtn'))}</button></p>` : '';
   box.innerHTML=`<p class="chk-title">${esc(t('chkOk'))}</p><table class="chk">${rows}</table>${latest?`<p class="chk-sub">${esc(t('chkLatest'))}</p><ul class="chk-list">${latest}</ul>`:''}${own}${warn}`;
   box.insertAdjacentHTML('beforeend',applyMetaControls(r));
+  box.insertAdjacentHTML('beforeend',submitSectionHTML(r.section && r.content_type===(($('#applyType')||{}).value||r.content_type) ? r.section : submitSectionOf(r, ($('#applyType')||{}).value || r.content_type)));
   box.hidden=false;
 }
 function subscribeThis(url,lookup=true){ submitDlg.close(); openAdd(null,'sub'); if(url){ $('#fsUrl').value=url; if(lookup) fsFind(); } }          // the "收录" window -> "添加 → 订阅" with the address filled in
 $('#submitToSub').addEventListener('click',()=>{ const c=classifyUrl($('#submitUrl').value); subscribeThis((c && c.url) || $('#submitUrl').value.trim()); });
 $('#submitRsshubToSub').addEventListener('click',()=>{ const url=$('#submitUrl').value.trim(); if(isRsshubSubscriptionAddress(url)) subscribeThis(url,false); });
 $('#submitCheck').addEventListener('click',e=>{ const b=e.target.closest('[data-sub-this]'); if(b) subscribeThis(b.dataset.subThis); });
+$('#submitCheck').addEventListener('change',e=>{ if(e.target.id!=='applyType' || !submitCheck) return; const sec=submitSectionOf(submitCheck, e.target.value), p=$('#chkSection'); if(p) p.outerHTML=submitSectionHTML(sec); updateSubmit(); });          // (the type was changed: the line follows, and a song is not taken)
 const msgOf = (d,r) => (d && (state.lang==='zh' ? d.message : d.message_en || d.message)) || (t('saveFail')+(r&&r.status||''));
 async function runCheck(){
   const api=submitApi(), post=submitTab==='post', card=submitTab==='card'; if(!api) return;
@@ -13622,9 +13780,11 @@ function updateSubmit(){
     k.className = 'kind-line' + ((c && BAD_KINDS.includes(c.key)) || have || (c && c.key==='reader' && !mine) ? ' bad' : '');
     valid = c && c.key==='reader' ? !!(api && mine) : !!(c && !BAD_KINDS.includes(c.key) && !have && (api || submitRepo()));
   }
-  $('#submitGo').disabled = !valid || ((api ? checked : true) && !ticked);
+  const musicChosen=!!api && checked && !!$('#applyType') && $('#applyType').value==='music';          // (songs and play lists are not taken yet: the line says what to send)
+  $('#submitGo').disabled = !valid || musicChosen || ((api ? checked : true) && !ticked);
 }
 function setSubmitTab(tab){
+  if(tab==='book' && submitApi()){ submitDlg.close(); openUpload(); return; }                          // (a whole book is sent chapter by chapter: its own window)
   submitTab = (tab==='post' || tab==='card') && submitApi() ? tab : 'url';
   document.querySelectorAll('[data-stab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.stab===submitTab)));
   $('#paneUrl').hidden=submitTab!=='url'; $('#panePost').hidden=submitTab!=='post'; $('#paneCard').hidden=submitTab!=='card'; setResult(''); resetCheck();
@@ -13691,7 +13851,7 @@ async function sendSubmit(){
     const r=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
     const d=await r.json().catch(()=>({}));
     if(r.ok && d.ok){
-      if(submitFrom){ state.pubReq[submitFrom.id]=Date.now(); LS.set('pubReq',state.pubReq); }       // the card shows "waiting for review" until the directory lists it
+      if(submitFrom){ state.pubReq[submitFrom.id]=d.id && d.token ? {at:Date.now(), id:String(d.id), token:String(d.token), title:String(payload.title||''), ph:'pending'} : Date.now(); LS.set('pubReq',state.pubReq); }       // the card says where it stands: with an id and a token the service is asked (pubPoll); without them (the way through GitHub) it is "waiting" for two weeks
       setResult(''); submitDlg.close(); toast(t('submitDone')); render(); return;
     }
     setResult(msgOf(d,r),'bad');
