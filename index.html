@@ -3473,8 +3473,11 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
   <div class="dlg">
     <div class="dlg-head"><h2 id="upTitle" data-i="upTitle">上传你写的书</h2></div>
     <div class="dlg-body">
-      <p class="sub-hint" data-i="upHint">把全文传上来，审核通过后，读者在“精选读物”里点开就能按章阅读。只收你自己写的作品；可以随时要求下架。</p>
-      <label for="upFile" data-i="upFileLbl">文件（TXT 或 Markdown，UTF-8 或 GBK）</label>
+      <p class="sub-hint" data-i="upHint">把全文传上来，审核通过后，读者在“精选读物”里点开就能按章阅读。可以随时要求下架。</p>
+      <label for="upShelf" data-i="upShelfLbl">从我的书架选一本</label>
+      <select id="upShelf"></select>
+      <p class="sub-tip"><button class="link-btn" type="button" id="upCardOnly" data-i="upCardOnly">只收录书籍卡（不传正文）</button></p>
+      <label for="upFile" data-i="upFileLbl">或选磁盘上的文件（TXT 或 Markdown，UTF-8 或 GBK）</label>
       <input type="file" id="upFile" accept=".txt,.md,.markdown,text/plain,text/markdown">
       <p class="kind-line" id="upInfo" role="status"></p>
       <label for="upName" data-i="upNameLbl">书名</label>
@@ -3486,7 +3489,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
       <label for="upSummary" data-i="upSummaryLbl">简介（一两句话，说说它讲什么）</label>
       <textarea id="upSummary" rows="3" spellcheck="false"></textarea>
       <input type="text" id="upHp" class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <label class="check" style="margin-top:14px !important"><input type="checkbox" id="upRights"><span data-i="upRights">我是作者，同意把这本书公开发布在目录里（可随时要求下架）</span></label>
+      <label class="check" style="margin-top:14px !important"><input type="checkbox" id="upRights"><span data-i="upRights">我有权公开发布这本书，同意把它放进目录（可随时要求下架）</span></label>
       <p class="result-line" id="upResult" role="status"></p>
       <div id="upMine"></div>
     </div>
@@ -3824,7 +3827,7 @@ const I18N = {
     srcDir:(h,d)=>`公共目录数据来自 <b>${h}</b>${d?`，更新于 ${d}`:''}。只记标题、摘要和链接；点开文章在这里读，读不了的页面、视频和仓库去原站`,
     saveToShelf:'收藏到我的书架', savedTip:'已收藏，点击取消', savedToast:t=>`已把《${t}》收藏到“我的书架”（只保存在这个浏览器里）`, unsavedToast:t=>`已取消收藏《${t}》`,
     badgeLink:'收藏的链接', openOriginal:'打开原文', showMore:'显示更多', clearTag:'取消筛选', moreTags:n=>`展开其余 ${n} 个`, visitSite:'访问原站',
-    submit:'收录', submitTitle:'收录一个网址', submitHint:'贴一个网址就够了：博客或网站首页、RSS / Atom 订阅源、文章、视频、GitHub 仓库、Gist 都行。提交后机器人会自动检查并回复，维护者审核通过才会收录（订阅源收录后，它的新文章会每天自动进目录）。目录只记标题、摘要和链接，不保存正文；读者点开文章时，页面会临时去读原文来显示，读不了的才跳到原站。',
+    submit:'收录', submitTitle:'收录一个网址', submitHint:'贴一个网址就够了：博客或网站首页、RSS / Atom 订阅源、文章、视频、GitHub 仓库、Gist 都行。提交后会先自动检查，审核通过才会收录（订阅源收录后，它的新文章会每天自动进目录）。目录只记标题、摘要和链接，不保存正文；读者点开文章时，页面会临时去读原文来显示，读不了的才跳到原站。',
     submitUrl:'网址', submitRights:'我有权发布这些内容（我是作者或所有者，或已获授权）', submitGo:'在 GitHub 上提交', submitNoRepo:'这个目录还没有设置收录入口，暂时不能在线提交。',
     submitNeedGh:'提交会在 GitHub 上新建一个申请，需要有 GitHub 账号。',
     kind_repo:'识别为：GitHub 仓库。会收录其中的 .md / .html / .pdf，之后每天自动更新', kind_folder:'识别为：GitHub 仓库里的一个文件夹，每天自动更新', kind_file:'识别为：GitHub 上的单个文件',
@@ -3856,7 +3859,7 @@ const I18N = {
     shareGot:n=>`收到 ${n} 个分享的文件：选好合集，点保存。`, shareLink:t=>`已存为链接：${t}`,
     badgeAsked:'已提交，等待审核',
     kind_reader: s=>`这是你书架里《${s}》在阅读器里的地址，别人打不开，不是公开网址。点“检查”会改为直接申请这一本。`, kind_readerGone:'这是阅读器里的地址，别人打不开，不是公开网址；而且这一项已经不在你的书架里了。请用书架里卡片上的地球图标申请。',
-    kindListed: s=>`公共目录里已经有这个网址了（${s}），不需要再提交`, checkSlow:'这个网站响应太慢，检查没有完成。稍后再点“检查”试一次。', checkBtn:'检查', checking:'正在检查…', chkOk:'检查结果如下。确认无误后勾选下面的声明并提交，站长审核通过后才会出现在目录里。',
+    kindListed: s=>`公共目录里已经有这个网址了（${s}），不需要再提交`, checkSlow:'这个网站响应太慢，检查没有完成。稍后再点“检查”试一次。', checkBtn:'检查', checking:'正在检查…', chkOk:'检查结果如下。确认无误后勾选下面的声明并提交，审核通过后才会出现在目录里。',
     chkKind:'识别为', chkName:'名称', chkSource:'来源', chkFound:'找到', chkLang:'语言', chkTags:'标签', chkLicense:'许可', chkAbout:'简介', chkTitle:'标题', chkAuthor:'作者', chkPages:'页数', chkToc:'目录', chkTocN:n=>`${n} 条`,
     applyMetaTitle:'内容建议（自动识别，可修改）', applyMetaType:'内容形式', applyMetaCategory:'内容分类', applyMetaLanguage:'内容语言', applyMetaTopics:'主题标签', applyMetaTagsHint:'可填写逗号分隔的标签，最多 5 个。', applyMetaTagsFormHint:'在上方标签框编辑后重新检查。', applyMetaPlacements:'申请进入栏目', applyMetaPlacementHint:'栏目为你的推荐建议，需审核后生效；未选择时由管理员安排。',
     type_article:'文章', type_video:'视频', type_audio:'音频', type_podcast:'播客', type_music:'音乐', type_book:'书籍', type_news:'新闻', type_other:'其他',
@@ -4022,7 +4025,7 @@ const I18N = {
     srcDir:(h,d)=>`Directory data from <b>${h}</b>${d?`, updated ${d}`:''}. Only titles, summaries and links are kept; an article opens here to read, and pages that cannot be read, videos and repositories go to the original site`,
     saveToShelf:'Save to my shelf', savedTip:'Saved; click to remove', savedToast:t=>`Saved “${t}” to My shelf (kept in this browser only)`, unsavedToast:t=>`Removed “${t}” from your saved links`,
     badgeLink:'Saved link', openOriginal:'Open the original', showMore:'Show more', clearTag:'Clear this filter', moreTags:n=>`Show ${n} more`, visitSite:'Visit the site',
-    submit:'Submit', submitTitle:'Submit an address', submitHint:'One address is enough: a blog or site home page, an RSS / Atom feed, an article, a video, a GitHub repository or a gist. A bot checks it and replies; it is listed only after a maintainer approves it (for a feed, its new articles then join the directory every day). The directory keeps only titles, summaries and links, never the text; when a reader opens an article the page reads the original for the moment to show it, and only what cannot be read opens the original site.',
+    submit:'Submit', submitTitle:'Submit an address', submitHint:'One address is enough: a blog or site home page, an RSS / Atom feed, an article, a video, a GitHub repository or a gist. It is checked automatically and listed only after it has been reviewed (for a feed, its new articles then join the directory every day). The directory keeps only titles, summaries and links, never the text; when a reader opens an article the page reads the original for the moment to show it, and only what cannot be read opens the original site.',
     submitUrl:'Address', submitRights:'I have the right to publish this content (I am the author or owner, or I have permission)', submitGo:'Submit on GitHub', submitNoRepo:'This directory has no submission address set up yet.',
     submitNeedGh:'Submitting opens a new request on GitHub and needs a GitHub account.',
     kind_repo:'Recognised: a GitHub repository. Its .md / .html / .pdf files are listed and refreshed every day', kind_folder:'Recognised: a folder of a GitHub repository, refreshed every day', kind_file:'Recognised: a single file on GitHub',
@@ -4044,7 +4047,7 @@ const I18N = {
     publishDone:'Already in the public directory; there is no need to submit it again',
     badgeAsked:'Sent, waiting for review',
     kind_reader: s=>`This is the reader address of “${s}” on your shelf: nobody else can open it, it is not a public address. “Check” will ask for that item itself instead.`, kind_readerGone:'This is a reader address, not a public one, and the item is no longer on your shelf. Use the globe on its card instead.',
-    kindListed: s=>`The public directory has this address already (${s}); there is no need to submit it again`, checkSlow:'This site answers too slowly, so the check did not finish. Try “Check” again a little later.', checkBtn:'Check', checking:'Checking…', chkOk:'This is what the check found. If it is right, tick the declaration below and submit; it appears in the directory once the maintainer approves.',
+    kindListed: s=>`The public directory has this address already (${s}); there is no need to submit it again`, checkSlow:'This site answers too slowly, so the check did not finish. Try “Check” again a little later.', checkBtn:'Check', checking:'Checking…', chkOk:'This is what the check found. If it is right, tick the declaration below and submit; it appears in the directory once it has been reviewed and approved.',
     chkKind:'Recognised as', chkName:'Name', chkSource:'Source', chkFound:'Found', chkLang:'Language', chkTags:'Tags', chkLicense:'License', chkAbout:'About', chkTitle:'Title', chkAuthor:'Author', chkPages:'Pages', chkToc:'Contents', chkTocN:n=>`${n} headings`,
     applyMetaTitle:'Content suggestions (auto-detected; editable)', applyMetaType:'Content type', applyMetaCategory:'Category', applyMetaLanguage:'Language', applyMetaTopics:'Topics', applyMetaTagsHint:'Separate tags with commas (up to 5).', applyMetaTagsFormHint:'Edit in the tags field above, then check again.', applyMetaPlacements:'Request these sections', applyMetaPlacementHint:'These are suggestions for review; an administrator assigns a section if none is selected.',
     type_article:'Article', type_video:'Video', type_audio:'Audio', type_podcast:'Podcast', type_music:'Music', type_book:'Book', type_news:'News', type_other:'Other',
@@ -4678,7 +4681,11 @@ function epWalk(node, ctx, out){                                                
     const rawId=c.getAttribute('id')||(tag==='a'?c.getAttribute('name'):'')||'', sub=rawId ? ctx.subs.get(rawId) : null, hm=/^h([1-6])$/.exec(tag);
     if(sub){ ctx.subs.delete(rawId); if(!hm){ const lv=Math.min(sub.l+1,4); out.push(`<h${lv}>${esc(sub.t)}</h${lv}>`); } }       // (the book's contents name a place in the middle of the file: a heading there)
     const id=rawId ? ` id="e${ctx.n}-${epSafe(rawId)}"` : '', marker=rawId ? `<span${id}></span>` : '';
-    if(tag==='img'){ const alt=clean(c.getAttribute('alt')||''); if(alt.length>=4 && !/^(image|img|cover|图片|插图)\d*$/i.test(alt)){ out.push(marker+`<em>${esc(alt)}</em>`); ctx.text.push(alt); } else if(marker) out.push(marker); continue; }
+    if(tag==='img'){
+      const k=ctx.imgs ? epImgIndex(c,ctx) : -1;                                                           // (sent to the directory with its pictures: a picture is `img:<n>`, the n-th file of the book that was used)
+      if(k>=0){ out.push(marker+`<img src="img:${k}" alt="${esc(clean(c.getAttribute('alt')||'').slice(0,200))}">`); continue; }
+      const alt=clean(c.getAttribute('alt')||''); if(alt.length>=4 && !/^(image|img|cover|图片|插图)\d*$/i.test(alt)){ out.push(marker+`<em>${esc(alt)}</em>`); ctx.text.push(alt); } else if(marker) out.push(marker); continue;
+    }
     if(hm){
       if(!clean(c.textContent)){ if(marker) out.push(marker); continue; }
       const inner=[]; epWalk(c,ctx,inner); const lv=+hm[1]+1; ctx.text.push('\n');
@@ -4694,7 +4701,7 @@ function epWalk(node, ctx, out){                                                
     }
     if(EP_KEEP.has(tag)){
       if(tag==='br' || tag==='hr'){ out.push(`<${tag}${id}>`); ctx.text.push('\n'); continue; }
-      if(tag==='p'){ const tx=clean(c.textContent); if(!tx && !c.querySelector('img[alt]')){ if(marker) out.push(marker); continue; } if(tx.length>=20 && ctx.paras.length<600) ctx.paras.push(tx); }          // (a paragraph that is only a picture is its description)
+      if(tag==='p'){ const tx=clean(c.textContent); if(!tx && !c.querySelector(ctx.imgs ? 'img' : 'img[alt]')){ if(marker) out.push(marker); continue; } if(tx.length>=20 && ctx.paras.length<600) ctx.paras.push(tx); }          // (a paragraph that is only a picture is its description)
       let attrs=id; if(tag==='td' || tag==='th'){ const cs=parseInt(c.getAttribute('colspan'),10), rs=parseInt(c.getAttribute('rowspan'),10); if(cs>1 && cs<50) attrs+=` colspan="${cs}"`; if(rs>1 && rs<50) attrs+=` rowspan="${rs}"`; }
       if(tag==='pre') ctx.pre++;
       const inner=[]; epWalk(c,ctx,inner); if(tag==='pre') ctx.pre--;
@@ -4706,9 +4713,17 @@ function epWalk(node, ctx, out){                                                
     epWalk(c,ctx,out);
   }
 }
+const EP_IMG_MAX=60;
+function epImgIndex(c, ctx){                                                                            // a picture of the book that is in the zip: its number among the pictures used (-1: not one that can be sent)
+  const src=String(c.getAttribute('src')||c.getAttribute('xlink:href')||'').trim(); if(!src || /^[a-z][a-z0-9+.-]*:/i.test(src)) return -1;
+  const path=epPath(ctx.path,src), low=path.toLowerCase(), m=ctx.imgs.map;
+  if(m.has(low)) return m.get(low);
+  if(ctx.imgs.list.length>=EP_IMG_MAX) return -1;
+  ctx.imgs.list.push(path); m.set(low,ctx.imgs.list.length-1); return ctx.imgs.list.length-1;
+}
 function epChapter(src, n, path, book){                                                                // one chapter -> {html: <section id="p3">, text, chars, paras}
   const d=epDoc(src), root=d.body;
-  const ctx={n, path, files:book.files, subs:new Map(book.subsOf.get(path)||[]), text:[], paras:[], chars:0, pre:0};
+  const ctx={n, path, files:book.files, subs:new Map(book.subsOf.get(path)||[]), text:[], paras:[], chars:0, pre:0, imgs:book.imgs||null};
   if(!root) return {html:`<section id="p${n}" data-ch="${n}"></section>`, text:'', chars:0, paras:[]};
   const inner=[]; epWalk(root,ctx,inner); let body=inner.join('');
   const main=book.mainOf.get(path), h=root.querySelector('h1,h2,h3,h4,h5,h6'), ht=h ? clean(h.textContent) : '';
@@ -4747,7 +4762,7 @@ async function epConvert(file, opt){
       else { if(!subsOf.has(path)) subsOf.set(path,new Map()); if(!subsOf.get(path).has(e.frag)) subsOf.get(path).set(e.frag,e); }
       if(outline.length<400) outline.push({t:e.t, l:e.l, p:k});
     }
-    const book={files, mainOf, subsOf}, sections=[], units=[], paras=[]; let chars=0;
+    const book={files, mainOf, subsOf, imgs:opt.images ? {map:new Map(), list:[]} : null}, sections=[], units=[], paras=[]; let chars=0;
     for(let i=0;i<items.length;i++){
       if(Date.now()-t0>EP_MS) return {error:'slow'};
       const b=await zip.read(items[i].path).catch(()=>null);
@@ -4764,7 +4779,7 @@ async function epConvert(file, opt){
     const lang=textStats(full.slice(0,400000)).lang, minutes=Math.max(1,Math.round(cjk/400+words/220));
     const desc=pk.desc ? clean(new DOMParser().parseFromString(pk.desc,'text/html').body.textContent) : '';
     return {ok:true, title:cut(pk.title,120), author:cut(pk.authors.join('、'),120), lang, minutes, summary:cut(desc,220)||pcSummary(paras,lang), keywords:pcKeywords(full,lang,8),
-            toc:outline, units, body, chars, cover:await epCover(zip,pk), chapters:items.length};
+            toc:outline, units, body, chars, cover:opt.images ? '' : await epCover(zip,pk), chapters:items.length, ...(opt.images ? {imgs:book.imgs.list, readImg:p=>zip.read(p)} : {})};
   }catch(e){ return {error:'bad'}; }
 }
 /* what is kept with the file, like pcFields does for a PDF: the readable page, the text of each chapter (the search), the contents, the author, the cover */
@@ -6139,6 +6154,8 @@ h2{font-size:1.45em;padding-top:.6em;border-top:1px solid var(--rule)}
 h3{font-size:1.18em}
 p,ul,ol,blockquote,pre,table{margin:0 0 var(--pg,1.1em)}
 .doc>p:not([class]){text-indent:var(--ind,0);text-align:var(--jus,start)}
+.doc>p:not([class]):has(>img){text-indent:0;text-align:center}
+.doc img{max-width:100%;height:auto}
 a{color:var(--accent)}
 img,video{max-width:100%;height:auto;border-radius:6px}
 blockquote{border-left:3px solid var(--accent);padding:2px 0 2px 16px;color:var(--muted)}
@@ -6174,7 +6191,7 @@ function readCJK(){ const it=itemById(state.readingId), l=String((it&&it.lang)||
 const docVars = () => { const cjk=readCJK(), px=(matchMedia('(max-width:620px)').matches?17:19)*state.rs.fs/100;
   return `--fs:${px.toFixed(1)}px;--lh:${cjk?1.8:1.65};--w:${cjk?'36em':'34em'}${bookIs()?`;--pg:${cjk?'.5em':'.45em'};--ind:${cjk?'2em':'1.5em'};--jus:${cjk?'justify':'start'}`:''}`; };
 const docTheme = () => state.rs.th!=='follow' ? state.rs.th : themeNow()!=='auto' ? themeNow() : '';
-const STRICT = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https: data:; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com"><meta name="referrer" content="no-referrer">`;
+const STRICT = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https: data:${/^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? ' http://127.0.0.1:* http://localhost:*' : ''}; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com"><meta name="referrer" content="no-referrer">`;
 function docShell(title, bodyHTML, meta, strict){                                  // strict: somebody else's text; the document itself allows no script and sends no referrer
   const th = docTheme() ? ` data-theme="${docTheme()}"` : '';
   return `<!DOCTYPE html><html lang="${state.lang==='zh'?'zh-CN':'en'}"${th} style="${docVars()}"><head><meta charset="utf-8">${strict?STRICT:''}<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>${esc(title)}</title><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&display=swap" rel="stylesheet"><style>${DOC_CSS}</style></head><body><article class="doc">${meta?`<p class="doc-meta">${esc(meta)}</p>`:''}${bodyHTML}</article></body></html>`;
@@ -6211,12 +6228,14 @@ const itemById = id => state.items.find(x=>x.id===id) || state.tmp.get(id);
 const hasText = it => it.type==='link' && typeof it.content==='string' && it.content.length>0;
 const isNoread = it => !!(it.noread && Date.now()-(it.noread.at||0) < NOREAD_MS);                // the service said recently that this page is not an article to read
 const canReadHere = it => it.type==='link' && (hasText(it) || (!!feedApi() && !isNoread(it) && !!httpUrl(it.url)));
+const LOCAL_DEV = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);                          // (a page served from this machine may show pictures from a service on this machine too)
+const picOk = src => /^https:\/\//i.test(src||'') || (LOCAL_DEV && /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//i.test(src||''));
 function feedBody(it){
   let html=String(it.content||'');
   if(window.DOMPurify) html=window.DOMPurify.sanitize(html,{FORBID_TAGS:['style','form','input','button','iframe','svg','math'],FORBID_ATTR:['style']});
   const doc=new DOMParser().parseFromString(`<div id="r">${html}</div>`,'text/html'), root=doc.getElementById('r');
   root.querySelectorAll('a[href]').forEach(a=>{ if(httpUrl(a.getAttribute('href'))){ a.setAttribute('target','_blank'); a.setAttribute('rel','noopener noreferrer nofollow'); } else a.removeAttribute('href'); });
-  root.querySelectorAll('img').forEach(im=>{ if(!/^https:\/\//i.test(im.getAttribute('src')||'')) im.remove(); else { im.setAttribute('loading','lazy'); im.setAttribute('referrerpolicy','no-referrer'); } });
+  root.querySelectorAll('img').forEach(im=>{ if(!picOk(im.getAttribute('src'))) im.remove(); else { im.setAttribute('loading','lazy'); im.setAttribute('referrerpolicy','no-referrer'); } });
   root.querySelectorAll('table').forEach(tb=>{ const w=doc.createElement('div'); w.className='tbl'; tb.replaceWith(w); w.appendChild(tb); });
   const u=httpUrl(it.url);
   return `${it.bare?'':`<h1>${esc(it.h1||it.title)}</h1>`}${root.innerHTML}${it.contentCut?`<p class="note">${esc(t('contentCut'))}</p>`:''}${bookEndHTML(it)}${it.lic && licName(it.lic) && u ? `<p class="doc-lic">${esc(t('bookLicLine',licName(it.lic),hostOf(u),it.bkTier?t('bookTier',it.bkTier):''))}</p>` : ''}<p class="doc-src">${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t('readOriginal'))} · ${esc(hostOf(u))}</a>`:''}</p>`;
@@ -13431,6 +13450,7 @@ async function publishItem(id){
   if(!state.dirData) await loadDirectory();
   if(!submitApi()){ toast(t('publishNoApi')); return; }
   const kind=publishKind(it);
+  if((kind==='post' || kind==='card') && shelfBooks().includes(it) && (it.type!=='md' && it.type!=='txt' || (+it.size||0)>60000) && await communityOn()){ openUpload({item:it}); return; }       // a book of the shelf (or a long text): its whole text goes, not only a card
   if(kind==='post') openSubmit({tab:'post', item:it});
   else if(kind==='url') openSubmit({tab:'url', item:it, url:publishAddress(it)});
   else if(kind==='card') openSubmit({tab:'card', item:it});
@@ -13535,7 +13555,23 @@ Object.assign(I18N.en,{stabBook:'Upload a book', upTitle:'Upload a book you wrot
   upNameLbl:'Title', upAuthorLbl:'Author (a pen name is fine)', upSummaryLbl:'Summary (a sentence or two)', upRights:'I am the author and agree to publish this book in the directory (I can ask for it to be taken down at any time)', upGo:'Upload and submit',
   upInfo:(n,c)=>`${n} chapters found, ${c} characters`, upSending:(i,n)=>`Uploading chapter ${i} of ${n}…`, upDone:'Uploaded; it is being reviewed and will appear in the picked reading once approved.', upMine:'Books I uploaded',
   upBad:'No text could be read from this file, or it is too short.', upBig:'Too long (about 2.5 million characters and 800 chapters at most).', appealBtn:'Appeal', appealAsk:'Tell us why it should be accepted (optional):', appealSent:'Appeal sent; it will be reviewed again.', upNoStore:'Hosting full texts is not open yet.'});
+Object.assign(I18N.zh,{upShelfLbl:'从我的书架选一本', upShelfNone:'（不从书架选）', upCardOnly:'只收录书籍卡（不传正文）', upFileLbl:'或选磁盘上的文件（TXT 或 Markdown，UTF-8 或 GBK）',
+  upHint:'把全文传上来（书架里的 EPUB、PDF、HTML、TXT、Markdown 都行，EPUB 的图片会压缩后一起传），审核通过后，读者在“精选读物”里点开就能按章阅读。可以随时要求下架。', upRights:'我有权公开发布这本书，同意把它放进目录（可随时要求下架）',
+  upTitle:'收录全文到公共目录', upReading:'正在读取这本书…', upReadingN:(i,n)=>`正在读取第 ${i} / ${n} 章…`, upInfoImgs:n=>`，图片 ${n} 张`, upImages:(i,n)=>`正在压缩图片 ${i} / ${n}…`, upSendingImg:(i,n)=>`正在上传图片 ${i} / ${n}…`,
+  upNoText:'这本书读不出文字（可能是扫描版），只能收录书籍卡。', upNoFile:'这本书的原文件现在读不到。'});
+Object.assign(I18N.en,{upShelfLbl:'Pick a book from my shelf', upShelfNone:'(not from the shelf)', upCardOnly:'Only the book card (no text)', upFileLbl:'Or a file from this computer (TXT or Markdown, UTF-8 or GBK)',
+  upHint:'Send the whole text (EPUB, PDF, HTML, TXT and Markdown from your shelf; the pictures of an EPUB are made smaller and sent with it); once it is approved, readers open it in the picked reading and read it chapter by chapter. You can ask for it to be taken down at any time.',
+  upRights:'I have the right to publish this book and agree to put it in the directory (I can ask for it to be taken down at any time)',
+  upTitle:'Send the whole text to the directory', upReading:'Reading this book…', upReadingN:(i,n)=>`Reading chapter ${i} of ${n}…`, upInfoImgs:n=>`, ${n} pictures`, upImages:(i,n)=>`Making picture ${i} of ${n} smaller…`, upSendingImg:(i,n)=>`Uploading picture ${i} of ${n}…`,
+  upNoText:'No text could be read from this book (it may be a scan); only the book card can be sent.', upNoFile:'The original file of this book cannot be read now.'});
 /* What readers wrote (the service: /api/community): the listed ones are put among the items of the directory (a text, a book card, a book with chapters), so that they show where their kind shows and open as the others do. */
+let cmOn=null;
+async function communityOn(){                                                                           // does the service keep submissions in its database (and so take whole books)? asked once in five minutes
+  const api=communityApi(); if(!api) return false;
+  if(cmOn && cmOn.api===api && Date.now()-cmOn.at<300000) return cmOn.v;
+  let v=false; try{ const r=await fetch(api,{credentials:'omit'}), d=await r.json(); v=!!(d && d.enabled===true); }catch(e){}
+  cmOn={api, at:Date.now(), v}; return v;
+}
 function communityApi(d){
   const dd=d||state.dirData, sub=String((dd&&dd.submit_api)||''), a=/\/submit\/?$/.test(sub) ? sub.replace(/\/submit\/?$/,'/community') : '';
   return /^https:\/\//.test(a) || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(a) ? a : '';
@@ -13592,29 +13628,135 @@ function mineHTML(prefix, head){
     return `<p class="kind-line"><b>${esc(r.title||'')}</b> · ${esc(lab)}${ph==='rejected' && r.why ? ' · '+esc(r.why) : ''}${r.appeal ? ` <button class="link-btn" type="button" data-appeal="${esc(k)}">${esc(t('appealBtn'))}</button>` : ''}</p>`; }).join('') : '';
 }
 function upMineSync(){ const box=$('#upMine'); if(box) box.innerHTML=mineHTML('up:','upMine'); const sb=$('#submitMine'); if(sb) sb.innerHTML=mineHTML('su:','subMine'); }
-function openUpload(){
-  upBook=null; ['#upFile','#upName','#upAuthor','#upTags','#upSummary','#upHp'].forEach(s=>{ $(s).value=''; }); $('#upRights').checked=false; $('#upInfo').textContent=''; $('#upResult').textContent=''; $('#upResult').className='result-line';
+/* ---- a book of the shelf: its chapters (HTML) and pictures are read here, the pictures are made smaller, and all of it is sent chapter by chapter (the service cleans the HTML again and checks the pictures) ---- */
+const UP_CHAP_TEXT=100000, UP_IMG_BYTES=380000;
+const upTextLen = h => String(h).replace(/<[^>]*>/g,'').length;
+function upCutHtml(t, h){                                                                              // a chapter that is too long is cut at the end of a block into parts of about 60 000 characters
+  if(upTextLen(h)<=UP_CHAP_TEXT) return [{t, h}];
+  const bits=String(h).split(/(<\/(?:p|div|li|blockquote|h[1-6]|pre|table|figure)>)/), out=[]; let buf='', n=0;
+  const put=()=>{ if(buf.trim()) out.push({t:t+(out.length ? '（'+(zhNow()?'续':'cont. ')+out.length+'）' : ''), h:buf}); buf=''; n=0; };
+  for(let i=0;i<bits.length;i++){ buf+=bits[i]; n+=upTextLen(bits[i]); if(i%2===1 && n>=60000) put(); }
+  put(); return out;
+}
+const zhNow = () => state.lang==='zh';
+function upEpChapters(cv){                                                                             // the chapters of an EPUB (the sections of the page that was made), with the names the book's contents give them
+  const parts=String(cv.body||'').split(/(?=<section id="p\d+" data-ch="\d+">)/).filter(s=>s.startsWith('<section')), titles=new Map(), out=[];
+  for(const e of (cv.toc||[])) if(!titles.has(e.p)) titles.set(e.p,e.t);
+  parts.forEach((html,i)=>{
+    const u=(cv.units||[])[i]; if(u!==undefined && !String(u).trim() && !/<img /.test(html)) return;      // (no text and no picture: nothing to send)
+    const m=/<h[2-4][^>]*>([\s\S]*?)<\/h[2-4]>/.exec(html), ht=m ? clean(m[1].replace(/<[^>]+>/g,'')) : '', line=clean(String(u||'').split('\n').find(s=>clean(s).length>=2)||'').slice(0,28);
+    const title=titles.get(i+1)||ht||line||(zhNow()?'第'+(out.length+1)+'章':'Chapter '+(out.length+1));
+    let body=html.replace(/^<section[^>]*>/,'').replace(/<\/section>\s*$/,'');
+    body=body.replace(/^((?:\s*<span[^>]*><\/span>)*)\s*<h[2-4][^>]*>([\s\S]*?)<\/h[2-4]>/,(m,pre,inner)=>clean(inner.replace(/<[^>]+>/g,''))===title ? pre : m);       // (the reader shows the title of the chapter itself: the same heading is not shown twice)
+    out.push(...upCutHtml(title, body));
+  });
+  return out;
+}
+function upPdfChapters(html, toc){                                                                     // the pages of a PDF that was made into a page: a chapter from one level-1 entry of its contents to the next, else every 10 pages
+  const pieces=String(html).split(/(?=<div class="pg" id="p\d+" data-p="\d+">)/).filter(s=>s.trim()), out=[];
+  const pages=pieces.map(s=>{ const m=/^<div class="pg" id="p\d+" data-p="(\d+)">\d*<\/div>/.exec(s); return {p:m ? +m[1] : 0, h:m ? s.slice(m[0].length) : s}; });
+  const ent=(toc||[]).filter(e=>e && e.p>0 && e.t); let marks=ent.filter(e=>(e.l||1)<=1); if(marks.length<2) marks=ent.filter(e=>(e.l||1)<=2);
+  const starts=new Map(); for(const e of marks) if(!starts.has(e.p)) starts.set(e.p,e.t);
+  let cur=null;
+  const flush=()=>{ if(cur && upTextLen(cur.h)>0){ const nm=cur.t || (cur.first===cur.last ? (zhNow()?`第 ${cur.first} 页`:`Page ${cur.first}`) : (zhNow()?`第 ${cur.first}–${cur.last} 页`:`Pages ${cur.first}–${cur.last}`)); out.push(...upCutHtml(nm,cur.h)); } cur=null; };
+  pages.forEach((pg,i)=>{ if(!cur || (starts.size>=2 ? starts.has(pg.p) : i%10===0)){ flush(); cur={t:starts.get(pg.p)||'', first:pg.p, last:pg.p, h:''}; } cur.h+=pg.h; cur.last=pg.p; });
+  flush(); return out;
+}
+function upHtmlChapters(it, raw){                                                                      // an HTML file of the shelf: one chapter; pictures that are inside the file (data addresses) go with it
+  const d=new DOMParser().parseFromString(String(raw||''),'text/html'), imgs=[];
+  d.querySelectorAll('script,style,iframe,object,embed,form,svg,noscript,template,link,meta').forEach(n=>n.remove());
+  d.body.querySelectorAll('img').forEach(im=>{ const m=/^data:(image\/(?:png|jpeg|gif|webp));base64,([A-Za-z0-9+/=\s]+)$/.exec(im.getAttribute('src')||'');
+    if(m && imgs.length<EP_IMG_MAX){ im.setAttribute('src','img:'+imgs.length); imgs.push({read:async()=>{ const bin=atob(m[2].replace(/\s+/g,'')), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return new Blob([u],{type:m[1]}); }}); } else im.remove(); });
+  const title=clean((d.querySelector('title')||{}).textContent||'')||it.title||'';
+  return {chapters:upCutHtml(String(title).slice(0,100)||(zhNow()?'正文':'Text'), d.body.innerHTML), imgs};
+}
+async function shelfBookRead(it, step){                                                                 // -> {chapters:[{t,h}|{t,text}], rich, imgs:[{read}]}; throws an Error with the reason for the person
+  step=step||(()=>{}); const fail=k=>{ throw new Error(t(k)); };
+  if(it.type==='md' || it.type==='txt'){ let text=String(await rawData(it)||''); if(it.type==='md') text=frontMatter(text).body; return {chapters:upSplit(text), rich:false, imgs:[]}; }
+  if(it.type==='epub'){
+    const data=await rawData(it); if(!(data instanceof Blob)) fail('upNoFile');
+    const cv=await epConvert(data,{images:true, onProgress:(i,n)=>step('upReadingN',i,n)}); if(!cv || !cv.ok) fail(epErrorKey(cv && cv.error));
+    return {chapters:upEpChapters(cv), rich:true, imgs:(cv.imgs||[]).map(p=>({read:()=>cv.readImg(p)}))};
+  }
+  if(it.type==='pdf'){
+    let html='', toc=it.toc;
+    if(convAvail(it)){ html=typeof it.convBody==='string' ? it.convBody : await (await fetch('converted/'+encodeURIComponent(it.conv.id)+'/body.html')).text(); }
+    else{ const data=await rawData(it); if(!(data instanceof Blob)) fail('upNoFile'); const cv=await pcConvert(data,{onProgress:(i,n)=>step('pcPage',i,n)}); if(!cv || !cv.ok) fail('upNoText'); html=cv.body; toc=cv.toc; }
+    return {chapters:upPdfChapters(html,toc), rich:true, imgs:[]};
+  }
+  if(it.type==='html'){ const r=upHtmlChapters(it, await rawData(it)); return {chapters:r.chapters, rich:true, imgs:r.imgs}; }
+  fail('upNoText');
+}
+async function upImage(blob){                                                                          // a picture of a book -> a smaller one (the longest side 1280 px, WebP, under 380 KB), or null when it is too small to matter or cannot be made so
+  try{
+    if(!blob || blob.size<1200) return null;
+    const bmp=await createImageBitmap(blob), w=bmp.width, h=bmp.height; if(w<24 || h<24){ bmp.close&&bmp.close(); return null; }
+    let scale=Math.min(1,1280/Math.max(w,h)), q=0.72;
+    for(let tries=0;tries<4;tries++){
+      const cw=Math.max(1,Math.round(w*scale)), ch=Math.max(1,Math.round(h*scale)), cv=document.createElement('canvas'); cv.width=cw; cv.height=ch;
+      const cx=cv.getContext('2d'); cx.drawImage(bmp,0,0,cw,ch);
+      let out=await new Promise(r=>cv.toBlob(r,'image/webp',q));
+      if(!out || out.type!=='image/webp'){ cx.globalCompositeOperation='destination-over'; cx.fillStyle='#fff'; cx.fillRect(0,0,cw,ch); out=await new Promise(r=>cv.toBlob(r,'image/jpeg',q)); }          // (a browser that cannot make WebP: JPEG on white)
+      if(out && out.size<=UP_IMG_BYTES){ bmp.close&&bmp.close(); return out; }
+      scale*=0.75; q=Math.max(0.45,q-0.1);
+    }
+    bmp.close&&bmp.close(); return null;
+  }catch(e){ return null; }
+}
+async function upB64(blob){ const u=new Uint8Array(await blob.arrayBuffer()); let s=''; for(let i=0;i<u.length;i+=0x8000) s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); return btoa(s); }
+const shelfBooks = () => state.items.filter(it=>!isHidden(it) && (it.source==='local'||it.source==='folder'||it.source==='server') && ['epub','pdf','md','txt','html'].includes(it.type));
+let upTok=0;
+async function upFromShelf(it){
+  const my=++upTok, info=$('#upInfo'); upBook=null; upSync(); $('#upFile').value=''; info.className='kind-line'; info.textContent=t('upReading');
+  try{
+    const r=await shelfBookRead(it,(k,i,n)=>{ if(my===upTok) info.textContent=t(k,i,n); });
+    if(my!==upTok) return;
+    const chars=r.chapters.reduce((n,c)=>n+(c.h!==undefined ? upTextLen(c.h) : c.text.length),0);
+    if(!r.chapters.length || chars<200){ info.textContent=t('upBad'); info.className='kind-line bad'; upSync(); return; }
+    if(r.chapters.length>800 || chars>2500000){ info.textContent=t('upBig'); info.className='kind-line bad'; upSync(); return; }
+    upBook={chapters:r.chapters, chars, imgs:r.imgs, rich:r.rich};
+    info.textContent=t('upInfo',r.chapters.length,chars)+(r.imgs.length ? t('upInfoImgs',r.imgs.length) : '');
+    $('#upName').value=String(it.title||'').slice(0,120); $('#upAuthor').value=String(it.author||'').slice(0,40); $('#upTags').value=(it.keywords||[]).slice(0,5).join(', ');
+    const sm=String(it.summary||'').replace(/\s+/g,' ').trim(); $('#upSummary').value = sm.length>=10 ? sm.slice(0,400) : '';
+  }catch(e){ if(my===upTok){ info.textContent=(e && e.message) || t('upBad'); info.className='kind-line bad'; } }
+  upSync();
+}
+function openUpload(opts){
+  opts=opts||{}; upTok++;
+  upBook=null; ['#upFile','#upName','#upAuthor','#upTags','#upSummary','#upHp'].forEach(s=>{ $(s).value=''; }); $('#upRights').checked=false; $('#upInfo').textContent=''; $('#upInfo').className='kind-line'; $('#upResult').textContent=''; $('#upResult').className='result-line';
+  $('#upShelf').innerHTML=`<option value="">${esc(t('upShelfNone'))}</option>`+shelfBooks().map(it=>`<option value="${esc(it.id)}">${esc(it.title||it.filename||'')}</option>`).join('');
   upMineSync(); upSync(); $('#uploadDlg').showModal(); pubPoll(true);       // (upMineSync also draws the list of the submit window)
+  if(opts.item && shelfBooks().includes(opts.item)){ $('#upShelf').value=opts.item.id; upFromShelf(opts.item); }
 }
 async function upRun(){
   const api=communityApi(), b=upBook; if(!api || !b) return; const res=$('#upResult'); $('#upGo').disabled=true; res.className='result-line'; res.textContent='…';
   const post=async body=>{ const x=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}), d=await x.json().catch(()=>({})); if(!(x.ok && d.ok)){ const e=new Error(msgOf(d,x)); e.code=d.error; throw e; } return d; };
   try{
-    const sample=b.chapters[0].text.slice(0,2000), tags=$('#upTags').value.split(/[,，、]/).map(x=>x.trim()).filter(Boolean).slice(0,5);
-    const init=await post({action:'upload_init', title:$('#upName').value.trim(), author:$('#upAuthor').value.trim(), summary:$('#upSummary').value.replace(/\s+/g,' ').trim(), tags, language:/[\u4e00-\u9fff]/.test(sample)?'zh':'en', rights:true, chapters:b.chapters.length, chars:b.chars, website:$('#upHp').value});
+    // the pictures first: each is made smaller here; one that cannot be made so is left out (and its place in the text with it); the rest are numbered again from 0
+    const prep=[], remap=new Map(), imgs=b.imgs||[];
+    for(let i=0;i<imgs.length;i++){ res.textContent=t('upImages',i+1,imgs.length); let blob=null; try{ blob=await imgs[i].read(); }catch(e){} const small=blob ? await upImage(blob) : null; if(small){ remap.set(i,prep.length); prep.push(small); } }
+    const chaps=b.chapters.map(c=>c.h!==undefined ? {t:c.t, h:c.h.replace(/<img src="img:(\d+)"([^>]*)>/g,(m,k,rest)=>remap.has(+k) ? `<img src="img:${remap.get(+k)}"${rest}>` : '')} : c)
+      .filter(c=>c.h!==undefined ? (upTextLen(c.h)>0 || /<img /.test(c.h)) : String(c.text||'').trim());
+    if(!chaps.length){ res.className='result-line bad'; res.textContent=t('upBad'); upSync(); return; }
+    const first=chaps[0], sample=(first.h!==undefined ? first.h.replace(/<[^>]*>/g,'') : first.text).slice(0,2000), tags=$('#upTags').value.split(/[,，、]/).map(x=>x.trim()).filter(Boolean).slice(0,5);
+    const init=await post({action:'upload_init', title:$('#upName').value.trim(), author:$('#upAuthor').value.trim(), summary:$('#upSummary').value.replace(/\s+/g,' ').trim(), tags, language:/[\u4e00-\u9fff]/.test(sample)?'zh':'en', rights:true, chapters:chaps.length, chars:b.chars, website:$('#upHp').value,
+                           ...(b.rich ? {rich:true, images:prep.length} : {})});
     state.pubReq['up:'+init.id]={at:Date.now(), id:String(init.id), token:String(init.token), title:$('#upName').value.trim(), ph:'pending'}; LS.set('pubReq',state.pubReq);
-    for(let i=0;i<b.chapters.length;i++){ res.textContent=t('upSending',i+1,b.chapters.length); await post({action:'upload_part', id:init.id, token:init.token, index:i, title:b.chapters[i].t, text:b.chapters[i].text}); }
+    for(let k=0;k<prep.length;k++){ res.textContent=t('upSendingImg',k+1,prep.length); await post({action:'upload_image', id:init.id, token:init.token, index:k, data:await upB64(prep[k])}); }
+    for(let i=0;i<chaps.length;i++){ res.textContent=t('upSending',i+1,chaps.length); await post({action:'upload_part', id:init.id, token:init.token, index:i, title:chaps[i].t, ...(chaps[i].h!==undefined ? {html:chaps[i].h} : {text:chaps[i].text})}); }
     await post({action:'upload_complete', id:init.id, token:init.token});
     res.className='result-line good'; res.textContent=t('upDone'); upMineSync(); toast(t('upDone')); setTimeout(()=>pubPoll(true),3000); setTimeout(()=>pubPoll(true),12000);
     setTimeout(()=>$('#uploadDlg').close(),1500);
   }catch(e){ res.className='result-line bad'; res.textContent=e.code==='storage' ? t('upNoStore') : (e.message||t('submitNet')); upSync(); }
 }
+$('#upShelf').addEventListener('change',()=>{ const it=shelfBooks().find(x=>x.id===$('#upShelf').value); if(it) upFromShelf(it); else { upTok++; upBook=null; $('#upInfo').textContent=''; upSync(); } });
+$('#upCardOnly').addEventListener('click',()=>{ const it=shelfBooks().find(x=>x.id===$('#upShelf').value)||null; $('#uploadDlg').close(); openSubmit(it ? {tab:'card', item:it} : {tab:'card'}); });
 $('#upFile').addEventListener('change',async()=>{
-  const f=$('#upFile').files[0]; upBook=null; $('#upInfo').textContent=''; if(!f){ upSync(); return; }
+  const f=$('#upFile').files[0]; upBook=null; upTok++; $('#upShelf').value=''; $('#upInfo').textContent=''; $('#upInfo').className='kind-line'; if(!f){ upSync(); return; }
   const text=await upDecode(f), chapters=upSplit(text), chars=chapters.reduce((n,c)=>n+c.text.length,0);
   if(!chapters.length || chars<200){ $('#upInfo').textContent=t('upBad'); $('#upInfo').className='kind-line bad'; upSync(); return; }
   if(chapters.length>800 || chars>2500000){ $('#upInfo').textContent=t('upBig'); $('#upInfo').className='kind-line bad'; upSync(); return; }
-  upBook={chapters, chars}; $('#upInfo').className='kind-line'; $('#upInfo').textContent=t('upInfo',chapters.length,chars);
+  upBook={chapters, chars, imgs:[], rich:false}; $('#upInfo').className='kind-line'; $('#upInfo').textContent=t('upInfo',chapters.length,chars);
   if(!$('#upName').value) $('#upName').value=f.name.replace(/\.[^.]+$/,'').slice(0,120); upSync();
 });
 ['#upName','#upSummary'].forEach(s=>$(s).addEventListener('input',upSync)); $('#upRights').addEventListener('change',upSync);
@@ -13856,7 +13998,7 @@ async function sendSubmit(){
     const d=await r.json().catch(()=>({}));
     if(r.ok && d.ok){
       if(submitFrom){ state.pubReq[submitFrom.id]=d.id && d.token ? {at:Date.now(), id:String(d.id), token:String(d.token), title:String(payload.title||''), ph:'pending'} : Date.now(); LS.set('pubReq',state.pubReq); }       // the card says where it stands: with an id and a token the service is asked (pubPoll); without them (the way through GitHub) it is "waiting" for two weeks
-      else if(d.id && d.token){ state.pubReq['su:'+d.id]={at:Date.now(), id:String(d.id), token:String(d.token), title:String(payload.title||hostOf(payload.url||'')||''), ph:'pending'}; LS.set('pubReq',state.pubReq); setTimeout(()=>pubPoll(true),5000); setTimeout(()=>pubPoll(true),30000); }       // an address or a text typed here: it is listed in the window under "sent by me", with where it stands
+      else if(d.id && d.token){ state.pubReq['su:'+d.id]={at:Date.now(), id:String(d.id), token:String(d.token), title:String(payload.title||(submitCheck&&submitCheck.name)||hostOf(payload.url||'')||''), ph:'pending'}; LS.set('pubReq',state.pubReq); setTimeout(()=>pubPoll(true),5000); setTimeout(()=>pubPoll(true),30000); }       // an address or a text typed here: it is listed in the window under "sent by me", with where it stands
       setResult(''); submitDlg.close(); toast(t('submitDone')); render(); return;
     }
     setResult(msgOf(d,r),'bad');

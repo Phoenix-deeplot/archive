@@ -8,6 +8,7 @@
   drm.epub        encryption.xml with AES: DRM, refused
   fixed.epub      rendition:layout pre-paginated: refused
   pictures.epub   a few words and big pictures: refused as "no text"
+  picbook.epub    three chapters, each with a heading, text and a picture of about 20 KB (a real one, noise: a picture that is made smaller and sent with the book, tests/s_shelf_submit.js)
   huge.epub       more text than one page holds: refused as too long
   broken.epub     not a zip
 """
@@ -115,12 +116,33 @@ def longbook(path):
                  'OEBPS/c1.xhtml': chs[0], 'OEBPS/c2.xhtml': chs[1], 'OEBPS/c3.xhtml': chs[2]})
 
 
+def noisepng(w, h, seed):
+    rnd = random.Random(seed)
+    raw = b''.join(b'\x00' + bytes(rnd.randrange(256) for _ in range(w * 3)) for _ in range(h))
+
+    def chunk(tag, data):
+        c = struct.pack('>I', len(data)) + tag + data
+        return c + struct.pack('>I', zlib.crc32(tag + data) & 0xffffffff)
+    return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(raw)) + chunk(b'IEND', b'')
+
+
+def picbook(path):
+    chs = [xhtml('c%d' % i, '<h2>第%d章 图文</h2><p>%s</p><p><img src="i%d.png" alt="插图%d"/></p><p>%s</p>' % (i, PARA * 3, i, i, PARA)) for i in (1, 2, 3)]
+    manifest = ''.join('<item id="c%d" href="c%d.xhtml" media-type="application/xhtml+xml"/><item id="i%d" href="i%d.png" media-type="image/png"/>' % (i, i, i, i) for i in (1, 2, 3))
+    files = {'META-INF/container.xml': CONTAINER, 'OEBPS/content.opf': opf('3.0', '带图的书', manifest, ''.join('<itemref idref="c%d"/>' % i for i in (1, 2, 3)))}
+    for i in (1, 2, 3):
+        files['OEBPS/c%d.xhtml' % i] = chs[i - 1]
+        files['OEBPS/i%d.png' % i] = noisepng(100, 70, i)
+    build(path, files)
+
+
 def main(out):
     os.makedirs(out, exist_ok=True)
     p = lambda n: os.path.join(out, n)
     longbook(p('long.epub'))
     book2(p('book2.epub'))
     book3(p('book3.epub'))
+    picbook(p('picbook.epub'))
     notoc(p('notoc.epub'))
     simple(p('fontsonly.epub'), '只混淆了字体的书', {'META-INF/encryption.xml': '<encryption xmlns="urn:oasis:names:tc:opendocument:xmlns:container" xmlns:enc="http://www.w3.org/2001/04/xmlenc#"><enc:EncryptedData><enc:EncryptionMethod Algorithm="http://www.idpf.org/2008/embedding"/><enc:CipherData><enc:CipherReference URI="f.otf"/></enc:CipherData></enc:EncryptedData></encryption>'})
     simple(p('drm.epub'), '有版权保护的书', {'META-INF/encryption.xml': '<encryption xmlns="urn:oasis:names:tc:opendocument:xmlns:container" xmlns:enc="http://www.w3.org/2001/04/xmlenc#"><enc:EncryptedData><enc:EncryptionMethod Algorithm="http://www.w3.org/2001/04/xmlenc#aes128-cbc"/><enc:CipherData><enc:CipherReference URI="OEBPS/c1.xhtml"/></enc:CipherData></enc:EncryptedData></encryption>'})
