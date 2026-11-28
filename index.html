@@ -3554,6 +3554,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
       <label class="check" id="rightsRow" style="margin-top:14px !important"><input type="checkbox" id="submitRights"><span id="submitRightsText"></span></label>
       <p class="warn" id="submitWarn" hidden></p>
       <p class="result-line" id="submitResult" role="status"></p>
+      <div id="submitMine"></div>
     </div>
     <div class="dlg-foot">
       <button class="btn" type="button" id="submitCancel" data-i="cancel">取消</button>
@@ -13503,6 +13504,8 @@ $('#subScope').addEventListener('change',e=>{ subIdx=+e.target.value||0; paintSu
    (from its shape, no network) and opens GitHub's submission form with both already filled in. */
 Object.assign(I18N.zh,{badgeApproved:'通过了，正在上架', badgeAppealed:'申诉中', badgeRefused:'没有通过', badgeRemoved:'已下架'});
 Object.assign(I18N.en,{badgeApproved:'Approved, being listed', badgeAppealed:'Appeal in review', badgeRefused:'Not accepted', badgeRemoved:'Taken down'});
+Object.assign(I18N.zh,{subMine:'我提交过的'});
+Object.assign(I18N.en,{subMine:'Sent by me'});
 /* What the page knows of a submission it sent (state.pubReq[item id]): {at, id, token, title, ph, why, appeal}. With an id and a token (the service keeps submissions in a database) the service is asked where it
    stands and ph is pending | approved | listed | rejected | appealed | removed. A number (the time only: the way through GitHub, nobody can tell more) is "waiting" for two weeks, then it is forgotten. */
 const PUB_WAIT_MS=14*86400000;
@@ -13582,14 +13585,16 @@ function upSplit(raw){
 async function upDecode(file){ const buf=await file.arrayBuffer(); try{ return new TextDecoder('utf-8',{fatal:true}).decode(buf); }catch(e){ try{ return new TextDecoder('gb18030').decode(buf); }catch(e2){ return ''; } } }
 let upBook=null;
 function upSync(){ const ok=!!upBook && upBook.chapters.length>0 && $('#upName').value.trim().length>=1 && $('#upSummary').value.replace(/\s+/g,' ').trim().length>=10 && $('#upRights').checked; $('#upGo').disabled=!ok; }
-function upMineSync(){
-  const box=$('#upMine'); if(!box) return; const rows=Object.keys(state.pubReq).filter(k=>k.startsWith('up:')).map(k=>[k,pubReqOf(k)]).filter(([k,r])=>r && r.id).sort((a,b)=>(b[1].at||0)-(a[1].at||0));
-  box.innerHTML=rows.length ? `<p class="sub-hint">${esc(t('upMine'))}</p>`+rows.map(([k,r])=>{ const ph=pubPhaseOf(r), lab=ph==='listed' ? t('badgeInDir') : ph==='rejected' ? t('badgeRefused') : ph==='appealed' ? t('badgeAppealed') : ph==='removed' ? t('badgeRemoved') : ph==='approved' ? t('badgeApproved') : t('badgeAsked');
+/* What I sent and where it stands: the lines of the submissions that have an id (state.pubReq keys that begin with `up:` = a book I uploaded, `su:` = what I sent from the submit window), newest first, with the way to appeal a refusal. */
+function mineHTML(prefix, head){
+  const rows=Object.keys(state.pubReq).filter(k=>k.startsWith(prefix)).map(k=>[k,pubReqOf(k)]).filter(([k,r])=>r && r.id).sort((a,b)=>(b[1].at||0)-(a[1].at||0)).slice(0,6);
+  return rows.length ? `<p class="sub-hint">${esc(t(head))}</p>`+rows.map(([k,r])=>{ const ph=pubPhaseOf(r), lab=ph==='listed' ? t('badgeInDir') : ph==='rejected' ? t('badgeRefused') : ph==='appealed' ? t('badgeAppealed') : ph==='removed' ? t('badgeRemoved') : ph==='approved' ? t('badgeApproved') : t('badgeAsked');
     return `<p class="kind-line"><b>${esc(r.title||'')}</b> · ${esc(lab)}${ph==='rejected' && r.why ? ' · '+esc(r.why) : ''}${r.appeal ? ` <button class="link-btn" type="button" data-appeal="${esc(k)}">${esc(t('appealBtn'))}</button>` : ''}</p>`; }).join('') : '';
 }
+function upMineSync(){ const box=$('#upMine'); if(box) box.innerHTML=mineHTML('up:','upMine'); const sb=$('#submitMine'); if(sb) sb.innerHTML=mineHTML('su:','subMine'); }
 function openUpload(){
   upBook=null; ['#upFile','#upName','#upAuthor','#upTags','#upSummary','#upHp'].forEach(s=>{ $(s).value=''; }); $('#upRights').checked=false; $('#upInfo').textContent=''; $('#upResult').textContent=''; $('#upResult').className='result-line';
-  upMineSync(); upSync(); $('#uploadDlg').showModal(); pubPoll(true);
+  upMineSync(); upSync(); $('#uploadDlg').showModal(); pubPoll(true);       // (upMineSync also draws the list of the submit window)
 }
 async function upRun(){
   const api=communityApi(), b=upBook; if(!api || !b) return; const res=$('#upResult'); $('#upGo').disabled=true; res.className='result-line'; res.textContent='…';
@@ -13819,7 +13824,7 @@ function fillCardFrom(it){
   resetCheck(); setResult(''); updateSubmit();
 }
 function openSubmit(opts){
-  opts=opts||{}; submitFrom=opts.item||null;
+  opts=opts||{}; submitFrom=opts.item||null; upMineSync(); pubPoll();
   $('#submitUrl').value=''; $('#submitRights').checked=false; $('#submitHp').value='';
   ['#postTitle','#postAuthor','#postTags','#postBody','#cardTitle','#cardAuthor','#cardTags','#cardSummary','#cardUrl'].forEach(s=>{ $(s).value=''; }); cardExtra={pages:0, toc:[]};
   cardForm='book'; postForm='post'; syncForms();
@@ -13851,6 +13856,7 @@ async function sendSubmit(){
     const d=await r.json().catch(()=>({}));
     if(r.ok && d.ok){
       if(submitFrom){ state.pubReq[submitFrom.id]=d.id && d.token ? {at:Date.now(), id:String(d.id), token:String(d.token), title:String(payload.title||''), ph:'pending'} : Date.now(); LS.set('pubReq',state.pubReq); }       // the card says where it stands: with an id and a token the service is asked (pubPoll); without them (the way through GitHub) it is "waiting" for two weeks
+      else if(d.id && d.token){ state.pubReq['su:'+d.id]={at:Date.now(), id:String(d.id), token:String(d.token), title:String(payload.title||hostOf(payload.url||'')||''), ph:'pending'}; LS.set('pubReq',state.pubReq); setTimeout(()=>pubPoll(true),5000); setTimeout(()=>pubPoll(true),30000); }       // an address or a text typed here: it is listed in the window under "sent by me", with where it stands
       setResult(''); submitDlg.close(); toast(t('submitDone')); render(); return;
     }
     setResult(msgOf(d,r),'bad');
