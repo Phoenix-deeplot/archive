@@ -7,3 +7,7 @@
 - Windows：Bash 工具会弄乱 `$`、here-doc、引号和中文，写脚本用 Write 工具，再用 PowerShell 5.1 运行（没有 `&&`）。
 - 页面是一个大函数：改完跑重名函数检查和语法检查。
 - 规划文件由 Claude 写、用户确认；任务进度写在规划文件的“进度”部分，各写各的小节。
+
+## 共享项目知识
+
+开始或接续任务时读取 [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md)、[PROJECT_STATUS.md](PROJECT_STATUS.md)、[HANDOFF.md](HANDOFF.md)。与 Codex、Antigravity 共用这些文档；不在本文件复制维护进度。更新方式见 `AGENTS.md` 的“共享知识入口”。
