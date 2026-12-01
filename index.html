@@ -1437,18 +1437,6 @@ body.dir-watch #grid.dir-rows .drow[data-card-kind="video"] .row-thumb{width:132
   #dTabsMode button,.dt-more{min-height:40px}
   .grid:not(.list) .card[data-did] .acts .ext{display:none}
 }
-.dir-fl-btn{position:relative;margin-left:auto;width:var(--tap);height:var(--tap);border:1px solid var(--rule);border-radius:var(--r-pill);color:var(--muted);flex:none}
-.dir-fl-btn.on{color:var(--accent);border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,transparent)}
-.dir-fl-btn.on::after{content:"";position:absolute;top:6px;right:6px;width:6px;height:6px;border-radius:50%;background:var(--accent)}
-.dir-fl-dlg{width:min(480px,calc(100vw - 32px));max-width:none;border-radius:var(--r-lg);border:1px solid var(--rule);padding:0;background:var(--surface);color:var(--ink)}
-.dir-fl-dlg::backdrop{background:rgba(10,14,18,.4)}
-.dir-fl-in{padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:78dvh;overflow:auto}
-.dir-fl-sec{margin:0 0 14px}
-.dir-fl-sec h4{margin:0 0 8px;font-size:12.5px;color:var(--muted);font-weight:600}
-.dir-fl-chips{display:flex;flex-wrap:wrap;gap:6px}
-.dir-fl-chips button{min-height:34px;padding:4px 12px;border:1px solid var(--rule);border-radius:var(--r-pill);background:var(--bg);color:var(--ink);font:inherit;font-size:13px;cursor:pointer}
-.dir-fl-chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
-.dir-fl-foot{display:flex;justify-content:flex-end;gap:8px;padding-top:10px;border-top:1px solid var(--rule)}
 .dir-line{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px 12px;min-height:40px}
 .dir-line .ctl-box{margin-left:auto}
 /* the one row of a page of the public space: what slides sideways is the row of tabs (no drop-down, no folding behind "more"); the tools are icons at the right end (the sort goes round its ways, the toast says which) */
@@ -1467,8 +1455,9 @@ body.in-dir #sort,#langFilter[hidden],#sort[hidden],#sortBtn[hidden],#ctlBox[hid
 .dir-line label{margin:0;font-size:13px;font-weight:700;color:var(--muted)}
 .dir-line select{font:inherit;font-size:14.5px;color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:7px 10px;min-width:0;max-width:100%}
 .dir-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0 2px}
-.dir-tabs button{border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:999px;padding:4px 12px;font:inherit;font-size:13.5px;cursor:pointer;white-space:nowrap}
-.dir-tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dir-tabs button{border:1px solid var(--rule);background:var(--surface);color:var(--ink);border-radius:var(--r-pill);padding:4px 12px;font:inherit;font-size:13.5px;cursor:pointer;white-space:nowrap}
+.dir-tabs button[aria-selected="true"]{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 42%,transparent);font-weight:600}
+.dir-tabs button.dt-mode{border-style:dashed;color:var(--accent);border-color:color-mix(in srgb,var(--accent) 42%,transparent);background:color-mix(in srgb,var(--accent) 6%,transparent);font-weight:600}
 .dir-tabs .n{margin-left:5px;font-size:12px;opacity:.65}
 .dir-tabs .dt-pm{border-style:dashed;color:var(--accent);font-weight:600}
 .form-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 4px}.form-lbl{font-size:13px;color:var(--muted)}
@@ -2287,14 +2276,15 @@ html.ptr{overscroll-behavior-y:contain}
   .hot-mode,.lp-tab,.dir-tabs button{min-height:36px;padding-top:0;padding-bottom:0;padding-inline:14px;font-size:13.5px}
 }
 /* ONE segment on every page and every platform: the pill of 视频 | 图集, the same height, the same type (音乐 | 播客); L1 #dTabsMode uses underline tabs to stay distinct from L2 pill chips */
-.dot-seg{display:inline-flex;align-items:center;gap:2px;border:0!important;border-radius:0!important;background:transparent!important;padding:0!important;box-shadow:none!important}
-.dot-seg a,.dot-seg button{min-height:36px!important;padding:0 10px!important;border:0!important;border-radius:0!important;background:transparent!important;color:var(--muted)!important;font-size:15px!important;font-weight:500!important;text-decoration:none;position:relative;display:inline-flex;align-items:center}
-.dot-seg a[aria-selected="true"],.dot-seg button[aria-pressed="true"]{color:var(--ink)!important;font-weight:700!important;background:transparent!important}
-.dot-ind{display:inline-flex;align-items:center;gap:5px;margin-left:8px;vertical-align:middle}
+.watch-seg{display:flex;justify-content:center;margin:0 0 10px}
+.watch-seg[hidden]{display:none}
+.dot-seg{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;max-width:420px;margin:0 auto;padding:8px 16px 10px;border:1px solid var(--rule)!important;border-radius:var(--r-md)!important;background:var(--surface)!important;box-shadow:none!important}
+.dot-tabs{display:flex;align-items:center;justify-content:center;gap:20px}
+.dot-seg a,.dot-seg button{min-height:30px!important;padding:2px 6px!important;border:0!important;border-radius:0!important;background:transparent!important;color:var(--muted)!important;font-size:15px!important;font-weight:500!important;text-decoration:none;position:relative;display:inline-flex;align-items:center;cursor:pointer}
+.dot-seg a[aria-selected="true"],.dot-seg button[aria-pressed="true"]{color:var(--accent)!important;font-weight:700!important;background:transparent!important}
+.dot-ind{display:flex;align-items:center;justify-content:center;gap:6px}
 .dot-ind i{display:block;width:6px;height:6px;border-radius:var(--r-pill);background:var(--rule);transition:width .2s ease,background .2s ease}
 .dot-ind i.on{width:16px;background:var(--accent)}
-.dot-hint{margin-left:6px;font-size:11.5px;color:var(--muted);opacity:.8;white-space:nowrap}
-@media (min-width:981px){.dot-hint{display:none}}
 #dirBar #dTabsMode{border:0;border-bottom:1px solid var(--rule);border-radius:0;background:transparent;padding:0;gap:4px}
 #dirBar #dTabsMode button{min-height:40px;padding:0 12px 2px;border-radius:0;background:transparent;color:var(--muted);border-bottom:2.5px solid transparent;font-size:14.5px;white-space:nowrap}
 #dirBar #dTabsMode button[aria-pressed="true"]{background:transparent;color:var(--ink);border-bottom-color:var(--accent);font-weight:700}
@@ -2482,8 +2472,8 @@ body.dir-listen .ctl-box,body.dir-hot .ctl-box,body.dir-audio .ctl-box{display:n
   .strip-in::-webkit-scrollbar{display:none}
   body.sh-phone .cats{display:contents}
   body.sh-phone .strip [data-dhot],body.sh-phone .strip [data-dlisten]{display:none!important}
-  body.sh-phone .strip .cat-btn{text-decoration:none;flex:0 0 auto;width:auto;display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:6px 10px;border:0;border-bottom:2.5px solid transparent;border-radius:0;background:transparent;color:var(--muted);font-size:14.5px;text-align:left}
-  body.sh-phone .strip .cat-btn[aria-current="true"],body.sh-phone .strip .cat-btn[aria-expanded="true"]{background:transparent;color:var(--ink);border-bottom-color:var(--accent);font-weight:700}
+  body.sh-phone .strip .cat-btn{text-decoration:none;flex:0 0 auto;width:auto;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 12px;border:1px solid transparent;border-radius:var(--r-pill);background:transparent;color:var(--muted);font-size:14px;text-align:left}
+  body.sh-phone .strip .cat-btn[aria-current="true"],body.sh-phone .strip .cat-btn[aria-expanded="true"]{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
   body.sh-phone .strip .cat-btn.strip-col{border:1px solid var(--rule);border-radius:var(--r-pill);padding:6px 14px;color:var(--ink)}
   body.sh-phone .strip .cat-btn.strip-col[aria-expanded="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
   body.sh-phone .strip .cat-btn .dot,body.sh-phone .strip .cat-sep,body.sh-phone .strip .cat-btn .cicon{display:none}
@@ -3037,12 +3027,10 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
     <div class="dir-bar" id="dirBar" hidden>
       <div class="dir-line">
         <div class="seg" id="dTabsMode" role="group"><button type="button" data-dtabs="topic" aria-pressed="true" data-i="dtTopic">领域</button><button type="button" data-dtabs="plat" aria-pressed="false" data-i="dtPlat">平台</button></div>
-        <button class="ibtn dir-fl-btn" type="button" id="dirFlBtn" hidden data-i-aria="flBtn" title="筛选"><svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16l-6 7v5l-4 2v-7z"/></svg></button>
       </div>
       <div class="dir-tabs" id="dTabs" role="tablist"></div>
       <div class="dir-tabs dir-subs" id="dSubs" role="tablist" hidden></div>
     </div>
-    <dialog class="sheet dir-fl-dlg" id="dirFlDlg" data-i-aria="flBtn"><div class="dir-fl-in" id="dirFlBody"></div></dialog>
     <div class="continue" id="continue" hidden></div>
     <section class="dir-reco" id="dirReco" hidden></section>
     <section class="reco" id="recoPane" hidden></section>
@@ -7941,8 +7929,7 @@ function glSegHTML(on){
   const vTab=`<a href="${PUBLIC_ROUTES.watch}" data-dlanding="watch" role="tab" aria-selected="${on==='watch'}">${esc(state.lang==='en'?'Videos':'视频')}</a>`;
   const gTab=`<a href="${PUBLIC_ROUTES.gallery}" data-dlanding="gallery" role="tab" aria-selected="${on==='gallery'}">${esc(t('glGalleries'))}</a>`;
   const dots=`<span class="dot-ind" aria-hidden="true"><i class="${on==='watch'?'on':''}"></i><i class="${on==='gallery'?'on':''}"></i></span>`;
-  const hint=`<span class="dot-hint">${esc(state.lang==='en'?'Swipe':'滑动切换')}</span>`;
-  return `<div class="gl-seg dot-seg" role="tablist">${vTab}${gTab}${dots}${hint}</div>`;
+  return `<div class="gl-seg dot-seg" role="tablist"><div class="dot-tabs">${vTab}${gTab}</div>${dots}</div>`;
 }
 function glPaint(){
   const root=document.getElementById('glRoot'); if(!root) return;
@@ -10777,7 +10764,7 @@ const clearPick = () => { state.dPick.clear(); saveDirPick(); state.dPickT.clear
 const short7 = s => { const a=[...String(s)]; return a.length>7 ? a.slice(0,6).join('')+'…' : String(s); };      // a long name is cut to 7 characters
 /* The language of the content (all / 中 / EN) is a filter only where there is a lot to filter: the picked books, the picked articles and the whole list. Elsewhere it is not offered and not applied (the interface language already puts its own first). */
 const LF_NEXT = {all:'zh', zh:'en', en:'all'};                                              // (the language button: all (mixed) -> 中 -> EN -> all)
-const langOnPage = () => booksPage() || state.dLanding==='articles' || (!state.dLanding && state.dBrowse && state.dType==='all');
+const langOnPage = () => false;
 const dirLf = () => langOnPage() ? state.lf : 'all';
 function shelfBiLang(){ if(state.lf!=='all') return true; const seen=new Set(); for(const it of scoped()){ if(it.lang==='zh' || it.lang==='en') seen.add(it.lang); if(seen.size>1) return true; } return false; }          // (my shelf: the language button is there when the shelf holds both, or when one is chosen, to let it go)
 const DTABS_MODE_HTML=$('#dTabsMode').innerHTML;                                                  // (栏目 | 平台: the segment of the pages of articles and the whole list; the picked books make it "图书 | 有声书" and give it back)
@@ -10794,29 +10781,30 @@ function renderDirBar(){                                                        
     const tab=bkTab(), ks=bkKinds();
     const btns=[['books','bkTabBooks'],ks.includes('audio')?['audio','bkTabAudio']:null,ks.includes('lists')?['lists','bkTabLists']:null].filter(Boolean);
     const dots=`<span class="dot-ind" aria-hidden="true">${btns.map(([v])=>`<i class="${tab===v?'on':''}"></i>`).join('')}</span>`;
-    const hint=`<span class="dot-hint">${esc(state.lang==='en'?'Swipe':'滑动切换')}</span>`;
-    seg.innerHTML=btns.map(([v,k])=>`<button type="button" data-bktab="${v}" aria-pressed="${tab===v}">${esc(t(k))}</button>`).join('')+dots+hint;
+    seg.innerHTML=`<div class="dot-tabs">${btns.map(([v,k])=>`<button type="button" data-bktab="${v}" aria-pressed="${tab===v}">${esc(t(k))}</button>`).join('')}</div>${dots}`;
     seg.classList.add('dot-seg'); seg.dataset.books='1'; seg.hidden=false;
   } else {
     seg.classList.remove('dot-seg');
     if(seg.dataset.books){ seg.innerHTML=DTABS_MODE_HTML; delete seg.dataset.books; }
-    seg.hidden=bkp || state.dLanding==='watch';
+    seg.hidden=true;
   }
   if(bkp){
-    $('#dirFlBtn').hidden=true;
     const have=new Set(dirList('genre').map(bookGenre));
     $('#dTabs').innerHTML = !state.dList && bkTab()==='books' && (have.size>=2 || state.dGenre) ?`<button type="button" role="tab" data-bgenre="" aria-selected="${!state.dGenre}">${esc(t('all'))}</button>`+BOOK_GENRES.filter(g=>have.has(g) || g===state.dGenre).map(g=>`<button type="button" role="tab" data-bgenre="${g}" aria-selected="${state.dGenre===g}">${esc(t('bgn_'+g))}</button>`).join('') : '';
     $('#dSubs').hidden=true; $('#dSubs').innerHTML='';
     return;
   }
-  seg.hidden=true;
+  if(state.dTab && (state.dTabs==='topic')!==state.dTab.startsWith('col:')) state.dTab='';
   const base=dirList('tab'), counts=new Map();
-  base.forEach(it=>{ dirMeta(it); if(it.col) counts.set(it.col,(counts.get(it.col)||0)+1); });
-  const tabs=DIR_COLS.filter(c=>counts.get(c.id)).map(c=>['col:'+c.id, colName(c.id), counts.get(c.id)]);
-  if(state.dTab && state.dTab.startsWith('col:') && !tabs.some(x=>x[0]===state.dTab)) state.dTab='';
-  $('#dTabs').innerHTML=`<button type="button" role="tab" data-dtab="" aria-selected="${!state.dTab}">${esc(t('dtAll'))}</button>`
-    + tabs.map(([k,l])=>`<button type="button" role="tab" data-dtab="${esc(k)}" title="${esc(l)}" aria-selected="${k===state.dTab}">${esc(l)}</button>`).join('');
-  dirFlSync();
+  base.forEach(it=>{ dirMeta(it); if(state.dTabs==='topic'){ if(it.col) counts.set(it.col,(counts.get(it.col)||0)+1); } else counts.set(it.plat,(counts.get(it.plat)||0)+1); });
+  const tabs = state.dTabs==='topic' ? DIR_COLS.filter(c=>counts.get(c.id)).map(c=>['col:'+c.id, colName(c.id), counts.get(c.id)])
+                                      : platTabs(base, counts);
+  if(state.dTab && !tabs.some(x=>x[0]===state.dTab)) state.dTab='';
+  const modeLbl=state.dTabs==='plat' ? t('dtPlat') : t('dtTopic');
+  $('#dTabs').innerHTML=`<button type="button" class="dt-mode" data-dtabs-toggle title="${esc(t('dtTopic')+' / '+t('dtPlat'))}">${esc(modeLbl)} ⇄</button>`
+    + tabs.map(([k,l])=>`<button type="button" role="tab" data-dtab="${esc(k)}" title="${esc(l)}" aria-selected="${k===state.dTab}">${esc(state.dTabs==='plat' ? short7(l) : l)}</button>`).join('')
+    + (state.dTabs==='plat'?`<button type="button" data-dplatmore hidden></button>`:'');
+  fitDesktopDirTabs();
   renderSubs();
   const on=$('#dTabs [aria-selected="true"]'), row=$('#dTabs'); if(on && row.scrollWidth>row.clientWidth+2) row.scrollLeft=Math.max(0,on.offsetLeft-(row.clientWidth-on.offsetWidth)/2);
 }
@@ -10848,26 +10836,6 @@ function renderSubs(){
   const live=state.dTab.startsWith('plat:') && hotBase() && moduleOn('trending') ? hotOfPlat(state.dTab.slice(5)) : '';
   const html=live ? `<button type="button" class="dt-live" data-hot-go="${esc(live)}">${esc(t('hotLive'))} ›</button>` : '';
   box.innerHTML=html; box.hidden=!html;
-}
-function dirFlSync(){
-  const btn=$('#dirFlBtn'); if(!btn) return;
-  const show=!booksPage() && state.dLanding!=='watch' && state.dLanding!=='gallery';
-  btn.hidden=!show;
-  const sp=state.dSpans.dir||'all', on=state.dTab.startsWith('plat:') || state.lf!=='all' || sp!=='all' || (state.dBrowse && state.dType!=='all' && !state.dLanding);
-  btn.classList.toggle('on',!!on);
-}
-function dirFlRender(){
-  const box=$('#dirFlBody'); if(!box) return;
-  const base=dirList('tab'), counts=new Map(); base.forEach(it=>{ dirMeta(it); counts.set(it.plat,(counts.get(it.plat)||0)+1); });
-  const plats=platTabs(base,counts).slice(0,24), sp=state.dSpans.dir||'all', curPlat=state.dTab.startsWith('plat:') ? state.dTab : '';
-  const zh=state.lang==='zh';
-  const chip=(attr,val,cur,label)=>`<button type="button" ${attr}="${esc(val)}" aria-pressed="${cur===val}">${esc(label)}</button>`;
-  const platSec=`<div class="dir-fl-sec"><h4>${esc(t('dtPlat'))}</h4><div class="dir-fl-chips">${chip('data-fl-plat','',curPlat,t('all'))}${plats.map(([k,l])=>chip('data-fl-plat',k,curPlat,l)).join('')}</div></div>`;
-  const spanSec=`<div class="dir-fl-sec"><h4>${esc(t('spanLabel'))}</h4><div class="dir-fl-chips">${['all','day','week','month'].map(k=>chip('data-fl-span',k,sp,t('span_'+k))).join('')}</div></div>`;
-  const langSec=`<div class="dir-fl-sec"><h4>${esc(t('flLang'))}</h4><div class="dir-fl-chips">${[['all',t('all')],['zh','中文'],['en','English']].map(([k,l])=>chip('data-fl-lang',k,state.lf,l)).join('')}</div></div>`;
-  const typeSec=`<div class="dir-fl-sec"><h4>${esc(zh?'内容形式':'Format')}</h4><div class="dir-fl-chips">${[['all',t('all')],['article',t('ty_article')],['book',t('ty_book')],['video',t('ty_video')],['audio',t('ty_audio')]].map(([k,l])=>chip('data-fl-type',k,state.dType,l)).join('')}</div></div>`;
-  const foot=`<div class="dir-fl-foot"><button class="btn" type="button" data-fl-reset>${esc(zh?'重置':'Reset')}</button><button class="btn primary" type="button" data-fl-close>${esc(zh?'完成':'Done')}</button></div>`;
-  box.innerHTML=platSec+spanSec+langSec+typeSec+foot;
 }
 /* ---- the home page of the directory: not one long list. Owner's picks, "for you" (what this browser has read, saved, followed and liked), the top of every domain / platform mixed, the top 5 of every hot list. */
 /* ---- the composite order ("综合"): the directory's own way of ordering. A thing is worth its heat and its likes (and a pick of the owner, a place on a hot list, the program being followed here) and loses half of it in a
@@ -13178,7 +13146,7 @@ function dirOpenClick(e){                                                       
   return true;
 }
 $('#dTabsMode').addEventListener('click',e=>{ const b=e.target.closest('[data-dtabs]'); if(!b) return; state.dTabs=b.dataset.dtabs; LS.set('dirTabs',state.dTabs); state.dTab=''; state.dSub=''; render(); });
-$('#dTabs').addEventListener('click',e=>{ if(e.target.closest('[data-dplatmore]')){ state.dPlatMore=!state.dPlatMore; render(); return; } const b=e.target.closest('[data-dtab]'); if(!b) return; state.dTab=b.dataset.dtab===state.dTab ? '' : b.dataset.dtab; state.dSub=''; state.dLimit=DIR_PAGE; render(); });          // (the chip that is on, tapped again: back to "全部")
+$('#dTabs').addEventListener('click',e=>{ if(e.target.closest('[data-dtabs-toggle]')){ state.dTabs=state.dTabs==='plat'?'topic':'plat'; LS.set('dirTabs',state.dTabs); state.dTab=''; state.dSub=''; state.dLimit=DIR_PAGE; render(); return; } if(e.target.closest('[data-dplatmore]')){ state.dPlatMore=!state.dPlatMore; render(); return; } const b=e.target.closest('[data-dtab]'); if(!b) return; state.dTab=b.dataset.dtab===state.dTab ? '' : b.dataset.dtab; state.dSub=''; state.dLimit=DIR_PAGE; render(); });          // (the chip that is on, tapped again: back to "全部")
 new MutationObserver(()=>document.body.classList.toggle('vh-text',!!$('#viewSub').textContent.trim())).observe($('#viewSub'),{childList:true,characterData:true,subtree:true});          // (a line under the strip, such as a filter that is on, is shown; an empty one takes no room)
 document.addEventListener('wheel',e=>{ const r=e.target.closest && e.target.closest('#dirBar .dir-tabs'); if(!r || r.scrollWidth<=r.clientWidth+2 || Math.abs(e.deltaX)>Math.abs(e.deltaY)) return; r.scrollLeft+=e.deltaY; e.preventDefault(); },{passive:false});          // (a mouse wheel over the row slides it sideways)
 $('#dSubs').addEventListener('click',e=>{ const g=e.target.closest('[data-hot-go]'); if(g){ dirGoHome(); state.dHot=true; state.hot.want=g.dataset.hotGo; state.hot.view='boards'; state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); return; } const b=e.target.closest('[data-dsub]'); if(!b) return; state.dSub=b.dataset.dsub===state.dSub ? '' : b.dataset.dsub; state.dLimit=DIR_PAGE; render(); });
@@ -13305,7 +13273,6 @@ function dirList(skip){
     if(!bkp && state.dView!=='all' && !(state.dView==='featured' ? !!(sh0 && sh0.featured) : state.dView==='hot' ? heatOf(it)>0 : !!(sh0 && sh0.feed && subs && subs.has(urlKey(sh0.feed))))) return false;
     if(!bkp && skip!=='tab' && state.dTab && !(dirMeta(it) && state.dTab.startsWith('col:') ? it.col===state.dTab.slice(4) : it.plat===state.dTab.slice(5))) return false;
     if(!bkp && skip!=='tab' && skip!=='sub' && state.dSub && state.dTab.startsWith('col:') && !it.topics.includes(state.dSub)) return false;                    // (a domain inside the column)
-    { const sp=state.dSpans.dir||'all'; if(!bkp && sp!=='all' && DIR_SPAN_AGE[sp]){ const a=dirAge(it); if(a!==null && a>DIR_SPAN_AGE[sp]) return false; } }
     if(!tk.length) return true;
     const sh=state.shelfMap.get(it.shelf), hay=(it.title+' '+it.summary+' '+it.tags.join(' ')+' '+(sh?sh.name:'')+' '+t('ty_'+it.type)+' '+it.type
       +' '+it.author+' '+it.toc.join(' ')+' '+(it.pages?it.pages+' '+t('pages',it.pages):'')+' '+(it.lang==='zh'?'zh '+t('langZh'):it.lang==='en'?'en '+t('langEn'):'')).toLowerCase();       // only what the book's doc.json says: title, author, language, pages, contents, summary, keywords
@@ -14598,19 +14565,6 @@ $('#shelfTypeFilters').addEventListener('click',e=>{
 document.querySelectorAll('[data-space]').forEach(b=>b.addEventListener('click',()=>setSpace(b.dataset.space)));
 $('#tabbar [data-hot-nav]').addEventListener('click',()=>publicGo('hot'));
 $('#tabbar [data-listen-nav]').addEventListener('click',()=>publicGo('listen'));
-$('#dirFlBtn').addEventListener('click',()=>{ dirFlRender(); $('#dirFlDlg').showModal(); });
-$('#dirFlDlg').addEventListener('click',e=>{
-  if(e.target===$('#dirFlDlg')){ $('#dirFlDlg').close(); return; }
-  const b=e.target.closest('button'); if(!b) return;
-  const d=b.dataset;
-  if('flClose' in d){ $('#dirFlDlg').close(); return; }
-  if('flReset' in d){ state.dTab=''; state.dSpans.dir='all'; LS.set('dirSpan',state.dSpans); state.lf='all'; LS.set('lf','all'); if(state.dLanding!=='articles') state.dType='all'; dirFlRender(); render(); return; }
-  if('flPlat' in d){ state.dTab=d.flPlat||''; state.dLimit=DIR_PAGE; }
-  else if('flSpan' in d){ state.dSpans.dir=d.flSpan; LS.set('dirSpan',state.dSpans); state.dLimit=DIR_PAGE; }
-  else if('flLang' in d){ state.lf=d.flLang; LS.set('lf',state.lf); state.dLimit=DIR_PAGE; }
-  else if('flType' in d){ state.dType=d.flType; if(d.flType!=='article') state.dLanding=''; state.dBrowse=true; state.dLimit=DIR_PAGE; }
-  dirFlRender(); render();
-});
 { let sx=0, sy=0, skip=false; const m=$('.main');
   m.addEventListener('touchstart',e=>{ if(e.touches.length!==1){ skip=true; return; } skip=!!e.target.closest('.dir-tabs,.bkp-ar,.bkp-slide,.lp-rowwrap,.strip-in,.gl-groups,.cg-tags,input,textarea,select'); sx=e.touches[0].clientX; sy=e.touches[0].clientY; },{passive:true});
   m.addEventListener('touchend',e=>{ if(skip || !e.changedTouches.length) return; const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
