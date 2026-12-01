@@ -535,6 +535,7 @@ body.dir-gallery .ctl-box,body.dir-gallery .dir-line{display:none}
 body.in-dir #viewBtn{display:none}
 .gl-seg a{display:inline-flex;align-items:center;min-height:40px;padding:0 20px;font-size:14.5px;color:var(--muted);text-decoration:none}
 .gl-seg a[aria-selected="true"]{background:var(--ink);color:var(--bg);font-weight:600}
+/* (the old platform pill of 看什么 is gone: the second level is the shared quiet pill below) */
 .gl-foot{margin:22px 0 8px;text-align:center}.gl-foot .link-btn{min-height:40px;border:0;background:none;color:var(--muted);font:inherit;font-size:12.5px;text-decoration:underline;cursor:pointer}
 body.gl-mature #publicAdRail,body.gl-mature .ad-rail{display:none!important}
 .gl-note{margin:2px 0 10px;font-size:13px;line-height:1.5;color:var(--muted)}
@@ -966,9 +967,8 @@ body.dir-listen #sort,body.dir-listen #viewBtn,body.dir-listen #langFilter,body.
 .lp,.lp-songs,.lsm{font-family:var(--sans)}
 .lp-region{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border:1px solid var(--rule);border-radius:999px;background:var(--bg);color:var(--ink);font:inherit;font-size:13.5px;cursor:pointer}
 .lp-region .icon{width:16px;height:16px;color:var(--muted)}
-.lp-tabs{display:flex;gap:6px;margin:0}
-.lp-tab{flex:none;min-height:40px;padding:0 14px;border:1px solid var(--rule);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13.5px;cursor:pointer;white-space:nowrap}
-.lp-tab[aria-selected="true"]{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 42%,transparent);font-weight:600}
+.lp-tabs{display:flex;align-items:center;gap:4px;margin:0;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.lp-tabs::-webkit-scrollbar{display:none}
 .lp-regs{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:8px 0 4px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);padding-right:24px}
 .lp-regs::-webkit-scrollbar{display:none}
 .lp-reg{min-height:36px;padding:0 14px;flex:none;white-space:nowrap;border:1px solid var(--rule);border-radius:999px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
@@ -1152,9 +1152,7 @@ body.reader-focus .rf-pill{display:flex;position:fixed;right:max(12px,env(safe-a
 .hot-mode{min-height:40px;padding:7px 14px;border:1px solid var(--rule);border-radius:999px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
 .hot-mode[aria-selected="true"]{border-color:color-mix(in srgb,var(--accent) 42%,transparent);background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font-weight:600}
 .hot-cat-select{display:none;width:100%;min-height:44px;border:1px solid var(--rule);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;padding:7px 10px}
-.hot-views{display:flex;gap:4px;width:max-content;max-width:100%;padding:3px;margin:0 0 14px;border:1px solid var(--rule);border-radius:var(--r-pill);background:var(--surface)}
-.hot-views button{min-height:36px;padding:5px 16px;border:0;border-radius:var(--r-pill);background:transparent;color:var(--muted);font:inherit;font-size:14px;white-space:nowrap;cursor:pointer}
-.hot-views button[aria-pressed="true"]{background:var(--accent);color:#fff;font-weight:600}
+.hot-views{display:inline-flex;align-items:center;gap:4px;width:max-content;max-width:100%;margin:0 0 14px;padding:0;border:0;background:none}
 .hot-board-list{display:grid;gap:8px;min-width:0}
 .hot-board-card{overflow:hidden;border:1px solid var(--rule);border-radius:12px;background:var(--surface)}
 .hot-board-trigger{display:flex;align-items:center;gap:10px;width:100%;min-height:60px;padding:10px 13px;border:0;background:transparent;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
@@ -1258,8 +1256,7 @@ body.reader-focus .rf-pill{display:flex;position:fixed;right:max(12px,env(safe-a
   .hot-mode{min-height:44px}
   .hot-cols{display:flex;gap:7px;padding:2px 0 9px;margin:0 0 5px;scroll-padding-inline:12px}
   .hot-col{min-height:38px;padding:5px 13px;font-size:13px}
-  .hot-views{position:sticky;top:0;z-index:4;width:100%;display:grid;grid-template-columns:1fr 1fr;padding:4px;background:var(--bg)}
-  .hot-views button{min-height:44px}
+  .hot-views{position:sticky;top:0;z-index:4;padding:4px 0;background:var(--bg)}
   .hot-period{width:100%;justify-content:stretch}
   .hot-period button{flex:1;min-height:38px}
   .hot-events{grid-template-columns:minmax(0,1fr);gap:8px}
@@ -2265,52 +2262,46 @@ html.ptr{overscroll-behavior-y:contain}
   .view-head{padding-top:22px}
 }
 /* ===== one look for the controls under the heading, on every page of the public space (a computer: a finger has its own sizes above) =====
-   the two-way switch (columns | platforms, music | podcasts, today's pick | platform charts) is one switch: 36 px, square-ish corners, 14 px;
-   the row of pills (columns, styles, charts, regions) is one row of pills: 36 px, 13.5 px */
+   the row of pills (columns, styles, charts, regions) is one row of pills: 36 px, 13.5 px; the second level has its own row below */
 @media (min-width:981px){
-  .hot-views{gap:0;padding:0;margin:0 0 12px;border-radius:6px;overflow:hidden}
-  .hot-views button{min-height:36px;padding:4px 14px;border-radius:0;font-weight:400}
-  .hot-views button[aria-pressed="true"]{font-weight:600}
-  .lp-modes button,#dirBar .seg button{min-height:36px;padding:4px 14px;font-size:14px;font-weight:400}
-  .lp-modes button[aria-selected="true"],#dirBar .seg button[aria-pressed="true"]{font-weight:600}
-  .hot-mode,.lp-tab,.dir-tabs button{min-height:36px;padding-top:0;padding-bottom:0;padding-inline:14px;font-size:13.5px}
+  .lp-modes button{min-height:36px;padding:4px 14px;font-size:14px;font-weight:400}
+  .lp-modes button[aria-selected="true"]{font-weight:600}
+  .hot-mode,.dir-tabs button{min-height:36px;padding-top:0;padding-bottom:0;padding-inline:14px;font-size:13.5px}
 }
 /* ONE segment on every page and every platform: the pill of 视频 | 图集, the same height, the same type (音乐 | 播客); L1 #dTabsMode uses underline tabs to stay distinct from L2 pill chips */
 .watch-seg{display:flex;justify-content:center;margin:0 0 8px}
 .watch-seg[hidden]{display:none}
-.dot-seg{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;padding:2px 0 6px;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
-.dot-tabs{display:flex;align-items:center;justify-content:center;gap:24px}
-.dot-seg a,.dot-seg button{min-height:32px!important;padding:2px 4px!important;border:0!important;border-radius:0!important;background:transparent!important;color:var(--muted)!important;font-size:15.5px!important;font-weight:500!important;text-decoration:none;position:relative;display:inline-flex;align-items:center;cursor:pointer}
-.dot-seg a[aria-selected="true"],.dot-seg button[aria-pressed="true"]{color:var(--ink)!important;font-weight:700!important;background:transparent!important}
+.dot-seg{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;padding:2px 0 6px;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.dot-tabs{display:flex;align-items:center;justify-content:center;gap:4px}
 .dot-ind{display:flex;align-items:center;justify-content:center;gap:6px}
 .dot-ind i{display:block;width:6px;height:6px;border-radius:var(--r-pill);background:color-mix(in srgb,var(--ink) 18%,transparent);transition:width .2s ease,background .2s ease}
 .dot-ind i.on{width:16px;background:var(--accent)}
+/* ONE pill for the second level of every page and every theme (今日精选 | 平台热榜, 推荐 | 榜单 | 播客, 视频 | 图集, 书籍 | 有声书 | 书单): the same shape, the same height, and the one that is chosen is the colour of the theme, not black and not a solid block */
+.hot-views button,.lp-tabs .lp-tab,.dot-tabs>a,.dot-tabs>button{display:inline-flex;align-items:center;justify-content:center;flex:none;min-height:34px;padding:0 14px;border:1px solid transparent;border-radius:var(--r-pill)!important;background:transparent;color:var(--muted);font:inherit;font-size:14px;font-weight:500;line-height:1;white-space:nowrap;cursor:pointer;text-decoration:none;box-shadow:none}
+.hot-views button:hover,.lp-tabs .lp-tab:hover,.dot-tabs>a:hover,.dot-tabs>button:hover{background:color-mix(in srgb,var(--ink) 5%,transparent);color:var(--ink)}
+.hot-views button:is([aria-pressed="true"]),.lp-tabs .lp-tab[aria-selected="true"],.dot-tabs>a[aria-selected="true"],.dot-tabs>button[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 13%,transparent);border-color:color-mix(in srgb,var(--accent) 30%,transparent);color:var(--accent);font-weight:600}
+@media (max-width:980px){.hot-views button,.lp-tabs .lp-tab,.dot-tabs>a,.dot-tabs>button{min-height:40px;padding:0 14px}}
 /* the second level of a page, quiet: the dots are the sign that there is another page; on a phone the names stay away until the reader swipes or taps the dots, then a small glass row shows them for a moment (a wide screen always shows the names: nothing is hidden behind a mouse) */
 .l2-quiet{position:relative}
 .l2-quiet.on{overflow:visible!important;z-index:32}
-.lp-bar.l2-quiet{min-height:36px}
+.lp-bar.l2-quiet{min-height:40px}
 @media (max-width:980px){.lp-bar.l2-quiet .l2-dots{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}}
 .l2-quiet.on .l2-dots:hover{background:none!important}
-.l2-quiet .l2-dots{display:inline-flex;align-items:center;justify-content:center;min-height:28px!important;padding:4px 14px!important;border:0!important;border-radius:var(--r-pill)!important;background:none!important;color:var(--muted)!important;font-size:0!important;line-height:0!important;cursor:pointer}
+.l2-quiet .l2-dots{display:inline-flex;align-items:center;justify-content:center;min-height:34px!important;padding:4px 14px!important;border:0!important;border-radius:var(--r-pill)!important;background:none!important;color:var(--muted)!important;font-size:0!important;line-height:0!important;cursor:pointer}
 .l2-quiet .l2-dots:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)!important}
 .l2-quiet .l2-dots .dot-ind{gap:5px}
 @media (min-width:981px){.l2-quiet .l2-dots{display:none}}          /* (a wide screen shows the names of the second level all the time: no dots needed, nothing behind a mouse) */
 @media (max-width:980px){
   .l2-quiet:not(.on)>:is(.dot-tabs,.lp-tabs){display:none}
-  .l2-quiet>:is(.dot-tabs,.lp-tabs){position:absolute;left:50%;top:calc(100% + 4px);transform:translateX(-50%);z-index:31;display:flex;align-items:center;justify-content:center;gap:2px;width:max-content;max-width:calc(100vw - 28px);padding:3px 6px;border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);border-radius:var(--r-pill);background:color-mix(in srgb,var(--surface) 96%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);box-shadow:0 12px 32px rgba(0,0,0,.2);overflow-x:auto;scrollbar-width:none;animation:l2in .14s ease both}
+  .l2-quiet>:is(.dot-tabs,.lp-tabs){position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:31;display:flex;align-items:center;justify-content:center;gap:2px;width:max-content;max-width:calc(100vw - 28px);padding:3px 6px;border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);border-radius:var(--r-pill);background:color-mix(in srgb,var(--surface) 96%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);box-shadow:0 12px 32px rgba(0,0,0,.2);overflow-x:auto;scrollbar-width:none;animation:l2in .14s ease both}
+  .l2-quiet.on .l2-dots{opacity:0!important;pointer-events:none}                                             /* (the names take the place of the dots while they are out, so the row never shows both) */
   .l2-quiet>:is(.dot-tabs,.lp-tabs)::-webkit-scrollbar{display:none}
-  .l2-quiet>:is(.dot-tabs,.lp-tabs) :is(a,button){min-height:36px!important;padding:0 12px!important;border:0!important;border-radius:var(--r-pill)!important;background:transparent!important;color:var(--muted)!important;font-size:14.5px!important;font-weight:500!important;white-space:nowrap}
-  .l2-quiet>:is(.dot-tabs,.lp-tabs) :is(a,button):is([aria-selected="true"],[aria-pressed="true"]){background:color-mix(in srgb,var(--accent) 13%,transparent)!important;color:var(--accent)!important;font-weight:700!important}
+  .l2-quiet>:is(.dot-tabs,.lp-tabs) :is(a,button){min-height:40px!important;padding:0 13px!important;border:1px solid transparent!important;border-radius:var(--r-pill)!important;background:transparent!important;color:var(--muted)!important;font-size:14px!important;font-weight:500!important;white-space:nowrap}
+  .l2-quiet>:is(.dot-tabs,.lp-tabs) :is(a,button):is([aria-selected="true"],[aria-pressed="true"]){background:color-mix(in srgb,var(--accent) 13%,transparent)!important;border-color:color-mix(in srgb,var(--accent) 30%,transparent)!important;color:var(--accent)!important;font-weight:600!important}
   .l2-quiet>:is(.dot-tabs,.lp-tabs) .dt-mode{color:var(--accent)!important}
 }
 @keyframes l2in{from{opacity:0}to{opacity:1}}
 body.dir-watch .main,body.dir-gallery .main,body.dir-books .main{touch-action:pan-y}
-#dirBar #dTabsMode{border:0;border-bottom:1px solid var(--rule);border-radius:0;background:transparent;padding:0;gap:4px}
-#dirBar #dTabsMode button{min-height:40px;padding:0 12px 2px;border-radius:0;background:transparent;color:var(--muted);border-bottom:2.5px solid transparent;font-size:14.5px;white-space:nowrap}
-#dirBar #dTabsMode button[aria-pressed="true"]{background:transparent;color:var(--ink);border-bottom-color:var(--accent);font-weight:700}
-.lp-modes button,.gl-seg a{min-height:40px;padding:0 18px;font-size:14.5px;white-space:nowrap}
-.gl-seg a[aria-selected="true"],.lp-modes button[aria-selected="true"]{font-weight:600}
-body.sh-phone #dirBar #dTabsMode button,body.sh-phone .lp-modes button,body.sh-phone .gl-seg a{padding:0 10px;font-size:14px;min-width:0}
 body.sh-phone .dir-line{flex-wrap:nowrap;gap:3px}body.sh-phone .dir-line .ctl-box{flex-wrap:nowrap;gap:3px;margin-left:auto}
 body.sh-phone .dspans .tbtn{padding:3px 6px;gap:3px;min-height:40px}body.sh-phone .dspans .tbtn .icon{width:15px;height:15px}
 body.sh-phone .lp-bar{flex-wrap:nowrap}body.sh-phone .lp-bar .lp-tabs{flex:1 1 auto}          /* (a phone: 推荐 | 榜单 | 播客 in one row, the focus button at its right) */
@@ -14608,6 +14599,19 @@ function l2Swipe(dir){                                                          
   const i=tabs.findIndex(on); if(i<0) return false;
   const j=i+(dir==='left' ? 1 : -1); if(j<0 || j>=tabs.length) return false;
   tabs[j].click(); setTimeout(l2WakeHere,0); return true;
+}
+{ let raf=0;                                                                                            // (while the page is moving the names come out, and go back to the dots a moment after it stops: the row is where the reader is looking then)
+  addEventListener('scroll',()=>{
+    if(raf) return;
+    raf=requestAnimationFrame(()=>{ raf=0;
+      if(!matchMedia('(max-width:980px)').matches) return;
+      document.querySelectorAll('.l2-quiet').forEach(row=>{
+        if(row.offsetParent===null || !row.querySelector('.l2-dots')) return;
+        const b=row.getBoundingClientRect(); if(b.bottom<=0 || b.top>innerHeight-40) return;
+        l2Wake(row,1100);
+      });
+    });
+  },{passive:true});
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('.l2-dots'); if(!b) return;
