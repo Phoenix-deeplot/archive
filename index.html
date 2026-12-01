@@ -11087,7 +11087,8 @@ function dirIntroHTML(dlg){                                                     
 }
 const recServer={ids:[],requestId:'',version:'',busy:false,base:'',seen:new Set(),observer:null};
 function recEvent(name,card,seconds=0){
-  if(!recServer.requestId||!recServer.base||!card||!card.dataset.did||navigator.doNotTrack==='1'||navigator.globalPrivacyControl===true) return;
+  // Only cards actually selected by this response belong to its strategy.
+  if(!recServer.requestId||!recServer.base||!card||!card.closest('#dirReco .dr-today')||!recServer.ids.includes(card.dataset.did)||navigator.doNotTrack==='1'||navigator.globalPrivacyControl===true) return;
   try{
     let anon=localStorage.getItem('zt_hot_anon'); if(!anon){anon=crypto.randomUUID(); localStorage.setItem('zt_hot_anon',anon);}
     let session=sessionStorage.getItem('zt_hot_session'); if(!session){session=crypto.randomUUID();sessionStorage.setItem('zt_hot_session',session);}
@@ -11100,18 +11101,25 @@ function recEvent(name,card,seconds=0){
 }
 function recObserve(){
   if(recServer.observer) recServer.observer.disconnect();
-  if(!recServer.requestId||!('IntersectionObserver' in window)) return;
+  if(!recServer.requestId||!recServer.ids.length||!('IntersectionObserver' in window)) return;
+  const timers=new WeakMap();
   recServer.observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
     const card=entry.target, key=card.dataset.did;
-    if(entry.intersectionRatio<.5||recServer.seen.has(key)) return;
-    setTimeout(()=>{if(card.isConnected&&document.visibilityState==='visible'&&card.getBoundingClientRect().top<innerHeight&&!recServer.seen.has(key)){
-      recServer.seen.add(key); recEvent('impression',card);
-    }},1000);
+    if(entry.intersectionRatio<.5){clearTimeout(timers.get(card));timers.delete(card);return;}
+    if(recServer.seen.has(key)||timers.has(card)) return;
+    timers.set(card,setTimeout(()=>{
+      timers.delete(card);
+      const box=card.getBoundingClientRect();
+      const visible=Math.max(0,Math.min(box.right,innerWidth)-Math.max(box.left,0))*Math.max(0,Math.min(box.bottom,innerHeight)-Math.max(box.top,0));
+      if(card.isConnected&&document.visibilityState==='visible'&&visible>=box.width*box.height*.5&&!recServer.seen.has(key)){
+        recServer.seen.add(key); recEvent('impression',card);
+      }
+    },1000));
   }),{threshold:[.5]});
-  document.querySelectorAll('#dirReco .card[data-did]').forEach(card=>recServer.observer.observe(card));
+  document.querySelectorAll('#dirReco .dr-today .card[data-did]').forEach(card=>recServer.observer.observe(card));
 }
 document.addEventListener('click',e=>{
-  const card=e.target.closest('#dirReco .card[data-did]'); if(!card) return;
+  const card=e.target.closest('#dirReco .dr-today .card[data-did]'); if(!card) return;
   if(e.target.closest('[data-d="save"]')) return;
   recEvent(e.target.closest('[data-d="dislike"]')?'dislike':'click',card);
 },true);
