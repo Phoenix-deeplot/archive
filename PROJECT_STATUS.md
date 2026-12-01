@@ -8,7 +8,7 @@
 - 业务任务顺序已定：先修 bug，再检查设计缺陷，最后新增优化功能。
 - [业务修复规划](docs/work/2026-11-30-reader-submission-fixes.md) 已获用户确认，准备建立独立分支实施；不推送、不部署，合并另等用户明确要求。
 - 本轮文档接入记录：[2026-11-30-context-sync.md](docs/work/2026-11-30-context-sync.md)。
-- 12-01：Antigravity 的 `agy/ui-tokens`（UI 令牌与多级 tab 改版）在 5 个提交后停在「二级 tab 默认隐藏」这条反馈；DeepSeek Harness 按用户「PC 端不能只靠鼠标提示」补了静默圆点 + 唤醒胶囊，提交 `3786d8d`，未合并、未推送。见 [规划](docs/work/2026-12-01-ui-tokens.md)。
+- 12-01：Antigravity 的 `agy/ui-tokens`（UI 令牌与多级 tab 改版）在 5 个提交后停在「二级 tab 默认隐藏」这条反馈；DeepSeek Harness 按用户「PC 端不能只靠鼠标提示」补了静默圆点 + 唤醒胶囊，并统一了二级 tab 的颜色尺寸；用户 12-01 17:05 确认后把 9 个提交快进合并进本地 `master`（`3ed8ff4`），未推送、未部署。见 [规划](docs/work/2026-12-01-ui-tokens.md)。
 
 ## 已核实的主线与分支
 
