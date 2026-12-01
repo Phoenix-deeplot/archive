@@ -2285,6 +2285,25 @@ html.ptr{overscroll-behavior-y:contain}
 .dot-ind{display:flex;align-items:center;justify-content:center;gap:6px}
 .dot-ind i{display:block;width:6px;height:6px;border-radius:var(--r-pill);background:color-mix(in srgb,var(--ink) 18%,transparent);transition:width .2s ease,background .2s ease}
 .dot-ind i.on{width:16px;background:var(--accent)}
+/* the second level of a page, quiet: the dots are the sign that there is another page; on a phone the names stay away until the reader swipes or taps the dots, then a small glass row shows them for a moment (a wide screen always shows the names: nothing is hidden behind a mouse) */
+.l2-quiet{position:relative}
+.l2-quiet.on{overflow:visible!important;z-index:32}
+.lp-bar.l2-quiet{min-height:36px}
+@media (max-width:980px){.lp-bar.l2-quiet .l2-dots{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}}
+.l2-quiet.on .l2-dots:hover{background:none!important}
+.l2-quiet .l2-dots{display:inline-flex;align-items:center;justify-content:center;min-height:28px!important;padding:4px 14px!important;border:0!important;border-radius:var(--r-pill)!important;background:none!important;color:var(--muted)!important;font-size:0!important;line-height:0!important;cursor:pointer}
+.l2-quiet .l2-dots:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)!important}
+.l2-quiet .l2-dots .dot-ind{gap:5px}
+@media (min-width:981px){.l2-quiet .l2-dots{display:none}}          /* (a wide screen shows the names of the second level all the time: no dots needed, nothing behind a mouse) */
+@media (max-width:980px){
+  .l2-quiet:not(.on)>:is(.dot-tabs,.lp-tabs){display:none}
+  .l2-quiet>:is(.dot-tabs,.lp-tabs){position:absolute;left:50%;top:calc(100% + 4px);transform:translateX(-50%);z-index:31;display:flex;align-items:center;justify-content:center;gap:2px;width:max-content;max-width:calc(100vw - 28px);padding:3px 6px;border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);border-radius:var(--r-pill);background:color-mix(in srgb,var(--surface) 96%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);box-shadow:0 12px 32px rgba(0,0,0,.2);overflow-x:auto;scrollbar-width:none;animation:l2in .14s ease both}
+  .l2-quiet>:is(.dot-tabs,.lp-tabs)::-webkit-scrollbar{display:none}
+  .l2-quiet>:is(.dot-tabs,.lp-tabs) :is(a,button){min-height:36px!important;padding:0 12px!important;border:0!important;border-radius:var(--r-pill)!important;background:transparent!important;color:var(--muted)!important;font-size:14.5px!important;font-weight:500!important;white-space:nowrap}
+  .l2-quiet>:is(.dot-tabs,.lp-tabs) :is(a,button):is([aria-selected="true"],[aria-pressed="true"]){background:color-mix(in srgb,var(--accent) 13%,transparent)!important;color:var(--accent)!important;font-weight:700!important}
+  .l2-quiet>:is(.dot-tabs,.lp-tabs) .dt-mode{color:var(--accent)!important}
+}
+@keyframes l2in{from{opacity:0}to{opacity:1}}
 body.dir-watch .main,body.dir-gallery .main,body.dir-books .main{touch-action:pan-y}
 #dirBar #dTabsMode{border:0;border-bottom:1px solid var(--rule);border-radius:0;background:transparent;padding:0;gap:4px}
 #dirBar #dTabsMode button{min-height:40px;padding:0 12px 2px;border-radius:0;background:transparent;color:var(--muted);border-bottom:2.5px solid transparent;font-size:14.5px;white-space:nowrap}
@@ -3722,7 +3741,7 @@ const I18N = {
     plSleepOff:'不定时', plSleepMin:n=>`${n} 分钟`, plSleepEnd:'本集结束', plSleepSet:m=>m<0?'本集结束后停止':`${m} 分钟后停止`, plSleepDone:'到时间了，已暂停。', plEmpty:'列表是空的。点节目里每一集上的“加入播放列表”。',
     plFail:'这一集在站内放不了（网站不让外部播放，或地址不是 https）。', plOpenOrig:'打开原站', plPlayThis:'播放这一集', plPrev:'上一集（听了 5 秒以上先回到开头）', plNextEp:'下一集', plRateTip:'倍速（点一下换一档）', plVolume:'音量', plNotes:'节目说明全文', recoListen:'试听', recoListenTip:'试听最新一集（不用订阅）', recoListenFail:m=>`试听不了：${m}`,
     introNext:'下一步 ›', dirDiscover:'发现', exploreTitle:'继续探索', exploreAll:'全部来源 · 平台 · 标签 ›', exploreSide:'全部来源 · 平台 · 标签', homeSide:'发现',
-    lsTitle:'今日听什么', lsNote:'每天换一批。标着“站内播放”和“30 秒试听”的会在页面底部的播放条里一首接一首放（试听是平台公开的片段，想听全曲点 ↗ 去平台）；其余用平台自己的播放器，在窗口里放。', lsStream:'站内播放', lsPreview:'30 秒试听', lsSkip:x=>`《${x}》放不了，已跳到下一首`, lsEmbed:'平台播放器', lsList:'歌单', lsGlobal:'需海外网络', lsGlobalShort:'海外', lsSide:'今日听什么', lpIntro:'每天换一批歌和播客。能直接放的都在页面底部的播放条里放，一首接一首。', lpTop:'推荐发现', lpMoreLists:n=>`更多榜单和歌单（${n}）▾`, lpFewer:'收起 ▴', lpStyles:'风格', lpShows:'节目', lpAllShows:'全部节目', lpPod:'播客', lpPodSub:'每个节目的最新一集；点上面的节目看它的全部。', lpDirShows:'目录里的节目', lpMode_music:'音乐', lpMode_podcast:'播客', lpCats:'分类', lpSortChart:'榜单序', lpSort_new:'最新', lpSort_artistP:'节目', lpMoreItems:(a,b)=>`加载更多（${a} / ${b}）`, focusBtn:'专注', lsSub:'每日新歌/节目，喜欢不重样', hotSub:'全球最新内容，第一时间了解', lpRank:n=>`第 ${n} 名`, lsPreviewS:'试听', lpMoreN:n=>`更多（${n}）▾`, lpLess:'收起 ▴', lpViewRows:'切换为列表', lpViewCards:'切换为卡片', tbDiscover:'发现世界', tbPlus:'添加', plusFiles:'添加文件', plusSub:'订阅一个网站', plusNote:'写笔记', plusSubmit:'收录到公共目录', plusCancel:'取消', flBtn:'筛选', flSort:'排序', flLang:'内容语言', flView:'显示', flTag:'标签', sideHide:'收起左侧栏', sideShow:'展开左侧栏', colChip:'合集', colClear:'取消合集', focusTitle:'专注模式', focusOpen:'全屏只留图案和声音', focusExit:'退出专注', focusRead:'专注阅读', focusReadTip:'专注阅读：收起所有按钮，只留正文，边读边听', focusReadGo:'收起所有按钮，只留正文，边读边听', focusMusic:'音乐', focusPodcast:'播客', focusTime0:'不限时', focusTimeL:s=>`剩 ${s}`, focusPatL:n=>`图案：${n}`, focusPat_breath:'呼吸', focusPat_aurora:'极光', focusPat_dark:'暗', focusNone:'现在没有可以连续播放的整首歌或整集节目（30 秒试听不算）。', focusDone:'时间到，已暂停。起来活动一下吧。', lpEps:n=>`${n} 集`, lpCount:n=>`${n} 首`, lpPlayAll:'播放全部', lpSort:'排序', lpSortRank:'推荐序', lpSortNew:'最新', lpSort_dur:'时长', lpSort_title:'歌名 / 标题', lpSort_artist:'艺人 / 节目', lpKind:(k,ty)=>ty==='podcast' ? ({chart:'播客榜', list:'节目', style:'分类', daily:'每日推荐'}[k]||'') : ({daily:'每日推荐', chart:'榜单', list:'歌单', style:'风格'}[k]||''), lpEnter:'进入 ›', lpLoading:'正在读取……', lpErr:'这个榜单现在读不到，请稍后再试。', lsGlobalNote:'这一组来自 YouTube / Spotify，需要能访问它们的网络（中国大陆通常打不开）。', lsPod:'播客新集', lsPodSub:'每个节目的最新一集，每天换一批节目。', lsPlayX:x=>`播放：${x}`, lsSrc:x=>`去 ${x} 的页面`,
+    lsTitle:'今日听什么', lsNote:'每天换一批。标着“站内播放”和“30 秒试听”的会在页面底部的播放条里一首接一首放（试听是平台公开的片段，想听全曲点 ↗ 去平台）；其余用平台自己的播放器，在窗口里放。', lsStream:'站内播放', lsPreview:'30 秒试听', lsSkip:x=>`《${x}》放不了，已跳到下一首`, lsEmbed:'平台播放器', lsList:'歌单', lsGlobal:'需海外网络', lsGlobalShort:'海外', lsSide:'今日听什么', lpIntro:'每天换一批歌和播客。能直接放的都在页面底部的播放条里放，一首接一首。', lpTop:'推荐发现', lpMoreLists:n=>`更多榜单和歌单（${n}）▾`, lpFewer:'收起 ▴', lpStyles:'风格', lpShows:'节目', lpAllShows:'全部节目', lpPod:'播客', lpPodSub:'每个节目的最新一集；点上面的节目看它的全部。', lpDirShows:'目录里的节目', lpMode_music:'音乐', lpMode_podcast:'播客', lpCats:'分类', lpSortChart:'榜单序', lpSort_new:'最新', lpSort_artistP:'节目', lpMoreItems:(a,b)=>`加载更多（${a} / ${b}）`, focusBtn:'专注', lsSub:'每日新歌/节目，喜欢不重样', hotSub:'全球最新内容，第一时间了解', lpRank:n=>`第 ${n} 名`, lsPreviewS:'试听', lpMoreN:n=>`更多（${n}）▾`, lpLess:'收起 ▴', lpViewRows:'切换为列表', lpViewCards:'切换为卡片', tbDiscover:'发现世界', l2Switch:'切换（左右滑动也可以）', tbPlus:'添加', plusFiles:'添加文件', plusSub:'订阅一个网站', plusNote:'写笔记', plusSubmit:'收录到公共目录', plusCancel:'取消', flBtn:'筛选', flSort:'排序', flLang:'内容语言', flView:'显示', flTag:'标签', sideHide:'收起左侧栏', sideShow:'展开左侧栏', colChip:'合集', colClear:'取消合集', focusTitle:'专注模式', focusOpen:'全屏只留图案和声音', focusExit:'退出专注', focusRead:'专注阅读', focusReadTip:'专注阅读：收起所有按钮，只留正文，边读边听', focusReadGo:'收起所有按钮，只留正文，边读边听', focusMusic:'音乐', focusPodcast:'播客', focusTime0:'不限时', focusTimeL:s=>`剩 ${s}`, focusPatL:n=>`图案：${n}`, focusPat_breath:'呼吸', focusPat_aurora:'极光', focusPat_dark:'暗', focusNone:'现在没有可以连续播放的整首歌或整集节目（30 秒试听不算）。', focusDone:'时间到，已暂停。起来活动一下吧。', lpEps:n=>`${n} 集`, lpCount:n=>`${n} 首`, lpPlayAll:'播放全部', lpSort:'排序', lpSortRank:'推荐序', lpSortNew:'最新', lpSort_dur:'时长', lpSort_title:'歌名 / 标题', lpSort_artist:'艺人 / 节目', lpKind:(k,ty)=>ty==='podcast' ? ({chart:'播客榜', list:'节目', style:'分类', daily:'每日推荐'}[k]||'') : ({daily:'每日推荐', chart:'榜单', list:'歌单', style:'风格'}[k]||''), lpEnter:'进入 ›', lpLoading:'正在读取……', lpErr:'这个榜单现在读不到，请稍后再试。', lsGlobalNote:'这一组来自 YouTube / Spotify，需要能访问它们的网络（中国大陆通常打不开）。', lsPod:'播客新集', lsPodSub:'每个节目的最新一集，每天换一批节目。', lsPlayX:x=>`播放：${x}`, lsSrc:x=>`去 ${x} 的页面`,
     hotSide:'热榜', hotTitle:'热榜', hotIntro:'各平台此刻最热的内容。这里只列标题、热度和链接：点开是平台自己的页面，能在站内读的就在站内读。', hotLoading:'正在读取榜单…', hotErr:'榜单服务现在连不上，请稍后再试。', hotListErr:m=>`这个榜单现在读不到：${m}`, hotEmpty:'这个榜单现在是空的。',
     hotAgo:m=>m<1?'刚刚更新':m<60?`${m} 分钟前更新`:`${Math.round(m/60)} 小时前更新`, hotVia:s=>`数据来自 ${s}`, hotNewest:'按时间排列，最新在前', hotFollow:'订阅这个榜单', hotFollowed:'已订阅', hotRefresh:'刷新', hotHome:'打开平台 ↗', hotTalk:'讨论', hotFollowTip:'订阅后，上榜的新内容会像文章一样出现在你的书架里', hotLive:'看实时热榜', hotRegion:'地区', hotRegionAuto:n=>n?`自动（${n}）`:'自动',
     relTitle:'相关报道', relLoading:'正在找相关报道…', relNone:'暂时没有找到相关报道。', relFail:'相关报道现在读不到。', embedOrig:s=>`去 ${s} 看原页面`, embedDone:'关闭', epTitle:'最新几集', epPlay:'播放这一集', epNone:'这个节目现在读不到可以播放的节目。',
@@ -3921,7 +3940,7 @@ const I18N = {
     plSleepOff:'Off', plSleepMin:n=>`${n} min`, plSleepEnd:'End of this episode', plSleepSet:m=>m<0?'It stops when this episode ends':`It stops in ${m} minutes`, plSleepDone:'Time is up: paused.', plEmpty:'The list is empty. Use “Add to the play list” on an episode.',
     plFail:'This episode cannot be played here (the site does not allow it, or the address is not https).', plOpenOrig:'Open the original', plPlayThis:'Play this episode', plPrev:'Previous (back to the start first when more than 5 s in)', plNextEp:'Next episode', plRateTip:'Speed (tap for the next step)', plVolume:'Volume', plNotes:'Full show notes', recoListen:'Listen', recoListenTip:'Listen to the newest episode (no need to subscribe)', recoListenFail:m=>`Cannot play it: ${m}`,
     introNext:'Next ›', dirDiscover:'Discover', exploreTitle:'Keep exploring', exploreAll:'All sources · platforms · tags ›', exploreSide:'All sources · platforms · tags', homeSide:'Discover',
-    lsTitle:'What to listen to today', lsNote:'A new set every day. What says “Plays here” or “30-second preview” plays one after the other in the bar at the foot of the page (a preview is the piece the platform publishes; the ↗ goes to the full song there); the rest opens in the platform’s own player, in a window.', lsStream:'Plays here', lsPreview:'30-second preview', lsSkip:x=>`“${x}” cannot be played; on to the next one`, lsEmbed:'Platform player', lsList:'Play list', lsGlobal:'Needs a connection outside China', lsGlobalShort:'Global', lsSide:'What to listen to', lpIntro:'A new set of songs and podcasts every day. What can be played here plays in the bar at the foot of the page, one after the other.', lpTop:'Discover', lpMoreLists:n=>`More charts and play lists (${n}) ▾`, lpFewer:'Show fewer ▴', lpStyles:'Styles', lpShows:'Shows', lpAllShows:'All shows', lpPod:'Podcasts', lpPodSub:'The newest episode of each show; pick a show above for all of its episodes.', lpDirShows:'Shows of the directory', lpMode_music:'Music', lpMode_podcast:'Podcasts', lpCats:'Categories', lpSortChart:'Chart order', lpSort_new:'Newest', lpSort_artistP:'Show', lpMoreItems:(a,b)=>`Load more (${a} / ${b})`, focusBtn:'Focus', lsSub:'New songs and shows every day, never the same twice', hotSub:'The latest from around the world, as it happens', lpRank:n=>`#${n}`, lsPreviewS:'Preview', lpMoreN:n=>`More (${n}) ▾`, lpLess:'Less ▴', lpViewRows:'Switch to list', lpViewCards:'Switch to cards', tbDiscover:'Explore', tbPlus:'Add', plusFiles:'Add a file', plusSub:'Follow a site', plusNote:'Write a note', plusSubmit:'Submit to the directory', plusCancel:'Cancel', flBtn:'Filter', flSort:'Sort', flLang:'Language of the content', flView:'View', flTag:'Tags', sideHide:'Hide the side list', sideShow:'Show the side list', colChip:'Collections', colClear:'Show all collections', focusTitle:'Focus mode', focusOpen:'Full screen: just a pattern and the sound', focusExit:'Leave focus', focusRead:'Focus reading', focusReadTip:'Focus reading: hide every button, keep the text, listen while you read', focusReadGo:'Hide every button, keep the text, listen while you read', focusMusic:'Music', focusPodcast:'Podcasts', focusTime0:'No timer', focusTimeL:s=>`${s} left`, focusPatL:n=>`Pattern: ${n}`, focusPat_breath:'Breath', focusPat_aurora:'Aurora', focusPat_dark:'Dark', focusNone:'There is no whole song or episode to play right now (30-second previews do not count).', focusDone:'Time is up: paused. Stand up and stretch.', lpEps:n=>`${n} episodes`, lpCount:n=>`${n} songs`, lpPlayAll:'Play all', lpSort:'Sort', lpSortRank:'Recommended', lpSortNew:'Newest', lpSort_dur:'Length', lpSort_title:'Title', lpSort_artist:'Artist / show', lpKind:(k,ty)=>ty==='podcast' ? ({chart:'Podcast chart', list:'Shows', style:'Category', daily:'Daily picks'}[k]||'') : ({daily:'Daily picks', chart:'Chart', list:'Play list', style:'Style'}[k]||''), lpEnter:'Open ›', lpLoading:'Loading…', lpErr:'This list cannot be read right now. Please try again later.', lsGlobalNote:'This group comes from YouTube / Spotify, which need a network that can reach them (usually not possible in mainland China).', lsPod:'New podcast episodes', lsPodSub:'The newest episode of each show; a different set of shows every day.', lsPlayX:x=>`Play: ${x}`, lsSrc:x=>`Go to the page on ${x}`,
+    lsTitle:'What to listen to today', lsNote:'A new set every day. What says “Plays here” or “30-second preview” plays one after the other in the bar at the foot of the page (a preview is the piece the platform publishes; the ↗ goes to the full song there); the rest opens in the platform’s own player, in a window.', lsStream:'Plays here', lsPreview:'30-second preview', lsSkip:x=>`“${x}” cannot be played; on to the next one`, lsEmbed:'Platform player', lsList:'Play list', lsGlobal:'Needs a connection outside China', lsGlobalShort:'Global', lsSide:'What to listen to', lpIntro:'A new set of songs and podcasts every day. What can be played here plays in the bar at the foot of the page, one after the other.', lpTop:'Discover', lpMoreLists:n=>`More charts and play lists (${n}) ▾`, lpFewer:'Show fewer ▴', lpStyles:'Styles', lpShows:'Shows', lpAllShows:'All shows', lpPod:'Podcasts', lpPodSub:'The newest episode of each show; pick a show above for all of its episodes.', lpDirShows:'Shows of the directory', lpMode_music:'Music', lpMode_podcast:'Podcasts', lpCats:'Categories', lpSortChart:'Chart order', lpSort_new:'Newest', lpSort_artistP:'Show', lpMoreItems:(a,b)=>`Load more (${a} / ${b})`, focusBtn:'Focus', lsSub:'New songs and shows every day, never the same twice', hotSub:'The latest from around the world, as it happens', lpRank:n=>`#${n}`, lsPreviewS:'Preview', lpMoreN:n=>`More (${n}) ▾`, lpLess:'Less ▴', lpViewRows:'Switch to list', lpViewCards:'Switch to cards', tbDiscover:'Explore', l2Switch:'Switch (a sideways swipe works too)', tbPlus:'Add', plusFiles:'Add a file', plusSub:'Follow a site', plusNote:'Write a note', plusSubmit:'Submit to the directory', plusCancel:'Cancel', flBtn:'Filter', flSort:'Sort', flLang:'Language of the content', flView:'View', flTag:'Tags', sideHide:'Hide the side list', sideShow:'Show the side list', colChip:'Collections', colClear:'Show all collections', focusTitle:'Focus mode', focusOpen:'Full screen: just a pattern and the sound', focusExit:'Leave focus', focusRead:'Focus reading', focusReadTip:'Focus reading: hide every button, keep the text, listen while you read', focusReadGo:'Hide every button, keep the text, listen while you read', focusMusic:'Music', focusPodcast:'Podcasts', focusTime0:'No timer', focusTimeL:s=>`${s} left`, focusPatL:n=>`Pattern: ${n}`, focusPat_breath:'Breath', focusPat_aurora:'Aurora', focusPat_dark:'Dark', focusNone:'There is no whole song or episode to play right now (30-second previews do not count).', focusDone:'Time is up: paused. Stand up and stretch.', lpEps:n=>`${n} episodes`, lpCount:n=>`${n} songs`, lpPlayAll:'Play all', lpSort:'Sort', lpSortRank:'Recommended', lpSortNew:'Newest', lpSort_dur:'Length', lpSort_title:'Title', lpSort_artist:'Artist / show', lpKind:(k,ty)=>ty==='podcast' ? ({chart:'Podcast chart', list:'Shows', style:'Category', daily:'Daily picks'}[k]||'') : ({daily:'Daily picks', chart:'Chart', list:'Play list', style:'Style'}[k]||''), lpEnter:'Open ›', lpLoading:'Loading…', lpErr:'This list cannot be read right now. Please try again later.', lsGlobalNote:'This group comes from YouTube / Spotify, which need a network that can reach them (usually not possible in mainland China).', lsPod:'New podcast episodes', lsPodSub:'The newest episode of each show; a different set of shows every day.', lsPlayX:x=>`Play: ${x}`, lsSrc:x=>`Go to the page on ${x}`,
     hotSide:'Hot lists', hotTitle:'Hot lists', hotIntro:'What is hottest on each platform right now. Only titles, heat and links are listed here: a click opens the platform’s own page, or reads it here where that works.', hotLoading:'Loading the list…', hotErr:'The hot-list service cannot be reached right now. Please try again later.', hotListErr:m=>`This list cannot be read right now: ${m}`, hotEmpty:'This list is empty right now.',
     hotAgo:m=>m<1?'Updated just now':m<60?`Updated ${m} min ago`:`Updated ${Math.round(m/60)} h ago`, hotVia:s=>`Data from ${s}`, hotNewest:'Newest first', hotFollow:'Subscribe to this list', hotFollowed:'Subscribed', hotRefresh:'Refresh', hotHome:'Open the platform ↗', hotTalk:'Discuss', hotFollowTip:'Subscribe, and what comes onto the list shows up on your shelf like articles', hotLive:'Live hot list', hotRegion:'Country', hotRegionAuto:n=>n?`Automatic (${n})`:'Automatic',
     relTitle:'Related news', relLoading:'Looking for related news…', relNone:'No related news found for now.', relFail:'The related news cannot be read right now.', embedOrig:s=>`See the original on ${s}`, embedDone:'Close', epTitle:'Latest episodes', epPlay:'Play this episode', epNone:'No episode of this show can be played right now.',
@@ -4297,17 +4316,9 @@ function toast(msg, actLabel, fn){
   document.addEventListener('contextmenu',e=>{ if(held || (e.target.closest && e.target.closest(SEL) && matchMedia('(pointer:coarse)').matches)) e.preventDefault(); });
   addEventListener('scroll',hide,{passive:true});
 })();
-/* a phone: a swipe across the page changes the segment of the page (视频 | 图集, 音乐 | 播客, 图书 | 有声书, 栏目 | 平台) as a tap on it does; it does not count when it starts in a row that slides itself (the strip, the chips, the bars), in a window or in the viewer */
-(function(){
-  let sx=0, sy=0, st=0, skip=true;
-  const slides=el=>{ for(let n=el; n && n!==document.body; n=n.parentElement){ const o=getComputedStyle(n).overflowX; if((o==='auto' || o==='scroll') && n.scrollWidth>n.clientWidth+2) return true; } return false; };
-  const SEGS=[['.watch-seg .gl-seg a[role="tab"]','aria-selected'], ['.lp-modes button[role="tab"]','aria-selected'], ['#dTabsMode:not([hidden]) button','aria-pressed']];
-  document.addEventListener('touchstart',e=>{ const p=e.touches[0]; sx=p.clientX; sy=p.clientY; st=Date.now(); skip=e.touches.length>1 || !document.body.classList.contains('sh-phone') || !!(e.target.closest && (e.target.closest('dialog[open],#reader:not([hidden]),#glView') || slides(e.target))); },{passive:true});
-  document.addEventListener('touchend',e=>{
-    if(skip) return; const p=e.changedTouches[0], dx=p.clientX-sx, dy=p.clientY-sy; if(Date.now()-st>700 || Math.abs(dx)<70 || Math.abs(dx)<Math.abs(dy)*2) return;
-    for(const [sel,attr] of SEGS){ const bs=[...document.querySelectorAll(sel)].filter(b=>b.offsetParent!==null); if(bs.length<2) continue; const i=bs.findIndex(b=>b.getAttribute(attr)==='true'); if(i<0) continue; const j=i+(dx<0 ? 1 : -1); if(j>=0 && j<bs.length) bs[j].click(); return; }
-  },{passive:true});
-})();
+/* a phone: a swipe changes the second level of the page when it has more than one name (视频 | 图集, 书籍 | 书单, 推荐 | 榜单 | 播客), and moves along the strip of the sections otherwise; the one dispatcher is the swipe of watchSwipe (see l2Swipe), so that one gesture is not taken by two of them */
+
+/* ================= metadata extraction (browser side) ================= */
 
 /* ================= metadata extraction (browser side) ================= */
 const clean = s => String(s||'').replace(/\s+/g,' ').trim();
@@ -6968,6 +6979,7 @@ watchSwipe(document,(dir,st)=>{                                                 
   if(!$('#reader').hidden){ if(dir==='right' && !$('#rTocPanel').hidden && matchMedia('(max-width:620px)').matches) closePanels(); return; }          // in the reader: a swipe to the right sends the contents panel back
   if(!matchMedia('(max-width:980px)').matches || document.querySelector('dialog[open]')) return;
   if(document.body.classList.contains('dir-listen') && !document.body.classList.contains('drawer')){ if(lpSwOn() && st.tg.closest && st.tg.closest('.lp-forrows .ls-row')) return; lpStep(dir==='left' ? 1 : -1); return; }          // (a swipe that begins on a song of the songs for you likes it or says "not this one": it does not change the tab)          // (on the listening page a swipe changes the list, as in a feed; the left list opens with its button)
+  if(l2Swipe(dir)) return;                                                                                                     // (the second level of the page: a swipe changes it first, where it has more than one name; the strip of the sections is left alone then)
   if(document.body.classList.contains('sh-phone') && !document.body.classList.contains('drawer')){ shStep(dir==='left' ? 1 : -1); return; }          // (the new shell: a swipe moves along the strip of sections)
   const open=document.body.classList.contains('drawer');
   if(dir==='right' && !open) document.body.classList.add('drawer');
@@ -7935,7 +7947,7 @@ function glSegHTML(on){
   const vTab=`<a href="${PUBLIC_ROUTES.watch}" data-dlanding="watch" role="tab" aria-selected="${on==='watch'}">${esc(state.lang==='en'?'Videos':'视频')}</a>`;
   const gTab=`<a href="${PUBLIC_ROUTES.gallery}" data-dlanding="gallery" role="tab" aria-selected="${on==='gallery'}">${esc(t('glGalleries'))}</a>`;
   const dots=`<span class="dot-ind" aria-hidden="true"><i class="${on==='watch'?'on':''}"></i><i class="${on==='gallery'?'on':''}"></i></span>`;
-  return `<div class="gl-seg dot-seg" role="tablist"><div class="dot-tabs">${vTab}${gTab}</div>${dots}</div>`;
+  return `<div class="gl-seg dot-seg l2-quiet" role="tablist"><div class="dot-tabs">${vTab}${gTab}</div><button class="l2-dots" type="button" aria-expanded="false" aria-label="${esc(t('l2Switch'))}">${dots}</button></div>`;
 }
 function glPaint(){
   const root=document.getElementById('glRoot'); if(!root) return;
@@ -10787,10 +10799,10 @@ function renderDirBar(){                                                        
     const tab=bkTab(), ks=bkKinds();
     const btns=[['books','bkTabBooks'],ks.includes('audio')?['audio','bkTabAudio']:null,ks.includes('lists')?['lists','bkTabLists']:null].filter(Boolean);
     const dots=`<span class="dot-ind" aria-hidden="true">${btns.map(([v])=>`<i class="${tab===v?'on':''}"></i>`).join('')}</span>`;
-    seg.innerHTML=`<div class="dot-tabs">${btns.map(([v,k])=>`<button type="button" data-bktab="${v}" aria-pressed="${tab===v}">${esc(t(k))}</button>`).join('')}</div>${dots}`;
-    seg.classList.add('dot-seg'); seg.dataset.books='1'; seg.hidden=false; seg.parentElement.hidden=false;
+    seg.innerHTML=`<div class="dot-tabs">${btns.map(([v,k])=>`<button type="button" data-bktab="${v}" aria-pressed="${tab===v}">${esc(t(k))}</button>`).join('')}</div><button class="l2-dots" type="button" aria-expanded="false" aria-label="${esc(t('l2Switch'))}">${dots}</button>`;
+    seg.classList.add('dot-seg','l2-quiet'); seg.dataset.books='1'; seg.hidden=false; seg.parentElement.hidden=false;
   } else {
-    seg.classList.remove('dot-seg');
+    seg.classList.remove('dot-seg','l2-quiet','on');
     if(seg.dataset.books){ seg.innerHTML=DTABS_MODE_HTML; delete seg.dataset.books; }
     seg.hidden=true; seg.parentElement.hidden=true;
   }
@@ -12233,7 +12245,7 @@ function psMark(x){                                                             
   return {cls:((cont ? 'ls-cont ' : '')+(done ? 'ls-done' : pct ? 'ls-part' : '')).trim(), pct, done, cont,
     badge:cont ? `<em class="ls-pv ls-cont-b">${esc(t('psContB'))}</em>` : '', note:done ? '✓ '+esc(t('psDoneB')) : pct ? esc(t('psPct',pct)) : ''};          // (the badge is before the title: a long title is cut at its end, the badge stays)
 }
-function lpPodBar(modes, ctl){ return `<div class="lp-bar">${modes}${ctl}</div>`; }
+function lpPodBar(modes, ctl, dots){ return `<div class="lp-bar${dots?' l2-quiet':''}">${modes}${dots||''}${ctl}</div>`; }
 function lpPodRecordHTML(){                                                                            // the record at the right of the column of lists
   const items=psHistItems(), now=plPlaying() && pl.i>=0 ? pl.q[pl.i] : '';
   return `<section class="lp-songs lp-hist"><header class="lp-songs-h"><h3>${esc(t('psHistT'))}</h3><span class="lp-acts">${items.length ? `<button class="btn dr-act" type="button" data-ps-histclear>${esc(t('psHistClear'))}</button>` : ''}</span></header>`
@@ -12259,10 +12271,18 @@ function lpListsHTML(){                                                         
   return `<section class="lp-songs"><header class="lp-songs-h"><button class="plp-ic lp-back" type="button" data-lp-back aria-label="${esc(t('lpBack'))}">${LP_BACK}</button><h3>${esc(t('lpMyLists'))}</h3><span class="lp-acts"><button class="btn dr-act" type="button" data-lp-newlist>${esc(t('lpListNewBtn'))}</button></span></header>`
     + (ls.length ? `<ol class="ls-rows lp-rows">${ls.map(l=>`<li class="ls-row nonum"><button class="ls-main" type="button" data-lp-my="my:l:${esc(l.id)}"><span class="ls-cv"><span>${esc(Array.from(l.name)[0]||'♪')}</span></span><span class="ls-tx"><b class="ls-t">${esc(l.name)}</b><span class="ls-m">${esc(t('lsmListN',l.songs.length))}</span></span></button></li>`).join('')}</ol>` : `<p class="hot-state">${esc(t('lpNoLists'))}</p>`) + `</section>`;
 }
+function lpTabKeys(all){
+  return (all.some(g=>g.type!=='podcast') ? LP_TABS : []).concat(all.some(g=>g.type==='podcast') ? ['pod'] : []);
+}
 function lpTabsHTML(all, pod){                                                                       // the second level of 听什么: 推荐 | 榜单 | 播客 (ONE row; a tab only when it has something); the podcast tab is the podcast side
-  const L=state.lp, hasPod=all.some(g=>g.type==='podcast'), hasMusic=all.some(g=>g.type!=='podcast'), ks=(hasMusic ? LP_TABS : []).concat(hasPod ? ['pod'] : []);
+  const L=state.lp, ks=lpTabKeys(all);
   if(ks.length<2) return '';
   return `<nav class="lp-tabs" role="tablist" aria-label="${esc(t('lsTitle'))}">${ks.map(k=>`<button class="lp-tab" type="button" role="tab" aria-selected="${k==='pod' ? pod : !pod && k===L.tab}" ${k==='pod' ? 'data-lp-tab="pod" data-lp-mode="podcast"' : `data-lp-tab="${k}"`}>${esc(t('lpTab_'+k))}</button>`).join('')}</nav>`;
+}
+function lpTabsDots(all, pod){                                                                       // (the dots of the same row: what says there is another page when the names are out of the way)
+  const ks=lpTabKeys(all); if(ks.length<2) return '';
+  const cur=Math.max(0,ks.indexOf(pod ? 'pod' : state.lp.tab));
+  return `<button class="l2-dots" type="button" aria-expanded="false" aria-label="${esc(t('l2Switch'))}"><span class="dot-ind" aria-hidden="true">${ks.map((k,i)=>`<i class="${i===cur?'on':''}"></i>`).join('')}</span></button>`;
 }
 const lpAudBtn=()=>`<button class="ibtn lp-aud" type="button" data-lp-focus-open title="${esc(t('lpFocusT'))}" aria-label="${esc(t('lpFocusT'))}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.3A8 8 0 0 1 9.7 4a8 8 0 1 0 10.3 10.3z"/><path d="M17.2 3.2v3.2M15.6 4.8h3.2"/></svg><span>${esc(t('lpFocusS'))}</span></button>`;          // (the focus mode, at the right end of the row of the tabs on the music tabs and on the podcast tab: the quiet page with the sound under it)
 function lpMusicHTML(all){
@@ -12270,8 +12290,8 @@ function lpMusicHTML(all){
   if(L.v2 && L.search) return `<div class="lp lp-sp">${lpSearchHTML()}</div>`;
   const detail=L.open && L.tab!=='chart' ? (L.g==='my:lists' ? lpListsHTML() : lpSongsHTML(L.g, all)) : '';
   const body=L.tab==='chart' ? lpChartHTML(all) : L.open ? (L.home && lpSnapPool().length>0 ? lpDetailHTML(all, detail) : detail) : lpRecHTML(all);
-  const audB=lpAudBtn();
-  return `<div class="lp"><div class="lp-bar">${tabs}${audB}</div>${body}</div>`;
+  const audB=lpAudBtn(), dots=lpTabsDots(all,false);
+  return `<div class="lp"><div class="lp-bar${dots?' l2-quiet':''}">${tabs}${dots}${audB}</div>${body}</div>`;
 }
 const LP_PGRP=['top','story','chart','dir','cat'];
 const lpPodGroupOf=g=>g.id==='pod' ? 'dir' : g.id==='pod-hot' ? 'top' : /^st-/.test(g.id) ? 'story' : g.kind==='style' ? 'cat' : 'chart';
@@ -12286,11 +12306,11 @@ function lpHTML(){
   if(L.v2 && L.search && !L.ps) return `<div class="lp lp-sp">${lpSearchHTML()}</div>`;          // (the search page, on the music side and on the podcast side; the page of a show that was opened from it is in front of it)
   if(!lpPodMode()) return lpMusicHTML(all);
   const cur=lpSel();
-  const modes=lpTabsHTML(all,true), ctl=lpAudBtn();          // (no sort and no cards / rows button: the episodes are rows in the order of the list, the focus button is the music side's)
-  if(L.ps) return `<div class="lp">${lpPodBar(modes,ctl)}${lpShowHTML()}</div>`;          // (a show: its episodes, in place of the lists)
+  const modes=lpTabsHTML(all,true), ctl=lpAudBtn(), dots=lpTabsDots(all,true);          // (no sort and no cards / rows button: the episodes are rows in the order of the list, the focus button is the music side's)
+  if(L.ps) return `<div class="lp">${lpPodBar(modes,ctl,dots)}${lpShowHTML()}</div>`;          // (a show: its episodes, in place of the lists)
   const shows=cur==='pod' && P ? `<nav class="lp-shows" aria-label="${esc(t('lpShows'))}"><button class="dr-chip" type="button" data-lp-show="" aria-pressed="${!L.show}">${esc(t('lpAllShows'))}</button>`
     + P.shows.map(s=>`<button class="dr-chip" type="button" data-lp-show="${esc(s.id)}" aria-pressed="${L.show===s.id}" title="${esc(s.name)}">${esc(cut(s.name,18))}<span class="n">${s.n}</span></button>`).join('') + `</nav>` : '';
-  return `<div class="lp">${lpPodBar(modes,ctl)}<div class="lp-dt">${lpPodSideHTML(cur, L.hist)}<div class="lp-dt-main">${L.hist ? lpPodRecordHTML() : shows+lpSongsHTML(cur, all)}</div></div></div>`;          // (the same two panes as the music side: the lists at the left (a strip on a phone), the episodes of the one that is on at the right)
+  return `<div class="lp">${lpPodBar(modes,ctl,dots)}<div class="lp-dt">${lpPodSideHTML(cur, L.hist)}<div class="lp-dt-main">${L.hist ? lpPodRecordHTML() : shows+lpSongsHTML(cur, all)}</div></div></div>`;          // (the same two panes as the music side: the lists at the left (a strip on a phone), the episodes of the one that is on at the right)
 }
 function lsCur(){                                                                                    // the list of the small block on the discovery page: the daily picks and two charts of the reader's language, a podcast chart
   const L=state.lp, gs=L.idx ? L.idx.groups : [], mus=gs.filter(g=>g.type!=='podcast' && (g.kind==='daily' || g.kind==='chart')).slice(0,3).map(g=>g.id), pc=gs.find(g=>g.type==='podcast' && g.kind==='chart');
@@ -14571,20 +14591,35 @@ $('#shelfTypeFilters').addEventListener('click',e=>{
 document.querySelectorAll('[data-space]').forEach(b=>b.addEventListener('click',()=>setSpace(b.dataset.space)));
 $('#tabbar [data-hot-nav]').addEventListener('click',()=>publicGo('hot'));
 $('#tabbar [data-listen-nav]').addEventListener('click',()=>publicGo('listen'));
-{ let sx=0, sy=0, skip=false; const m=$('.main');
-  m.addEventListener('touchstart',e=>{ if(e.touches.length!==1){ skip=true; return; } skip=!!e.target.closest('.dir-tabs,.bkp-ar,.bkp-slide,.lp-rowwrap,.strip-in,.gl-groups,.cg-tags,input,textarea,select'); sx=e.touches[0].clientX; sy=e.touches[0].clientY; },{passive:true});
-  m.addEventListener('touchend',e=>{ if(skip || !e.changedTouches.length) return; const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
-    if(Math.abs(dx)<42 || Math.abs(dx)<Math.abs(dy)*1.2) return; const dir=dx<0 ? 1 : -1;
-    if((state.dLanding==='watch' || state.dLanding==='gallery') && state.gl.idx){
-      if(dir>0 && state.dLanding==='watch') publicGo('gallery');
-      else if(dir<0 && state.dLanding==='gallery') publicGo('watch');
-    } else if(booksPage() && bkKinds().length>=2 && !state.dList){
-      const ks=bkKinds(), ord=['books',...(ks.includes('audio')?['audio']:[]),...(ks.includes('lists')?['lists']:[])];
-      const i=ord.indexOf(bkTab()), next=ord[i+dir];
-      const btn=next && $(`#dTabsMode [data-bktab="${next}"]`); if(btn) btn.click();
-    }
-  },{passive:true});
+/* the second level, quiet: the dots are the sign of the other page; on a phone a swipe or a tap on them brings the names out for a moment, then they go away again (a wide screen shows the names all the time, so nothing is hidden behind a mouse) */
+function l2Wake(row, hold){
+  if(!row) return; clearTimeout(row._l2t);
+  row.classList.add('on');
+  const b=row.querySelector('.l2-dots'); if(b) b.setAttribute('aria-expanded','true');
+  row._l2t=setTimeout(()=>{ row.classList.remove('on'); const x=row.querySelector('.l2-dots'); if(x) x.setAttribute('aria-expanded','false'); }, hold||1800);
 }
+function l2WakeHere(){ document.querySelectorAll('.l2-quiet').forEach(row=>{ if(row.offsetParent) l2Wake(row); }); }
+function l2Swipe(dir){                                                                                   // (one gesture, one owner: the second level of the page takes the swipe when it has another name to give, the strip of the sections gets it otherwise)
+  const row=[...document.querySelectorAll('.l2-quiet')].find(r=>r.offsetParent!==null && r.querySelector('.l2-dots'));
+  if(!row) return false;
+  const tabs=[...row.querySelectorAll(':scope > .dot-tabs > *, :scope > .lp-tabs > *')];
+  if(tabs.length<2) return false;
+  const on=b=>b.getAttribute('aria-selected')==='true' || b.getAttribute('aria-pressed')==='true';
+  const i=tabs.findIndex(on); if(i<0) return false;
+  const j=i+(dir==='left' ? 1 : -1); if(j<0 || j>=tabs.length) return false;
+  tabs[j].click(); setTimeout(l2WakeHere,0); return true;
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('.l2-dots'); if(!b) return;
+  const row=b.closest('.l2-quiet'); if(!row) return;
+  if(row.classList.contains('on')){ clearTimeout(row._l2t); row.classList.remove('on'); b.setAttribute('aria-expanded','false'); return; }
+  l2Wake(row);
+},true);
+document.addEventListener('click',e=>{                                                                   // (a name chosen: the row goes away at once, the page it opens is the one that shows)
+  const t=e.target.closest('.l2-quiet > .dot-tabs > *, .l2-quiet > .lp-tabs > *'); if(!t) return;
+  const row=t.closest('.l2-quiet'); if(!row) return; clearTimeout(row._l2t); row.classList.remove('on');
+  const d=row.querySelector('.l2-dots'); if(d) d.setAttribute('aria-expanded','false');
+},true);
 const spanClick=e=>{                                                      // a time tab (beside the heading, or in the row of "what to watch"): the page shows that window
   const sp=e.target.closest('[data-dspan]'); if(!sp) return false;
   if(sp.closest('[aria-disabled="true"]')) return true;
