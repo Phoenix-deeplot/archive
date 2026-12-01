@@ -1,5 +1,10 @@
 # 知树阅读：跨 agent 交接
 
+## 2026-12-01 · Codex · 推荐首页第一阶段
+
+- 前后台分支均为 `codex/recommendation-v1`；接口约定、改动、定向验证与未覆盖范围见 [主题记录](docs/work/2026-12-01-recommendation-v1.md)。本地预览 `http://127.0.0.1:8926/`。
+- 未合并、未推送、未部署。运营目录到真实数据库的推荐查询及迁移仍需在线下数据库验收；有效阅读和播放事件待后续接入。
+
 公共进度只维护在 [PROJECT_STATUS.md](PROJECT_STATUS.md)，稳定结构见 [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md)，规则见 [AGENTS.md](AGENTS.md)。本文件追加交接证据，不复制完整聊天或密钥。
 
 ## 2026-11-30 · Codex · 接续 Claude 并接入共享知识

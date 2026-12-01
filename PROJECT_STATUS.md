@@ -1,5 +1,11 @@
 # 知树阅读：公共进度与问题状态
 
+## 2026-12-01 推荐首页第一阶段（Codex 分支）
+
+- 前后台 `codex/recommendation-v1` 已修改公共目录推荐接口、首页顺序和独立推荐事件入口；本地假数据预览在 `http://127.0.0.1:8926/`。
+- 服务端 14 项定向测试、前台 3 项浏览器检查通过；真实 PostgreSQL、线上迁移与推荐效果未验证。未合并、未推送、未部署。
+- 当前使用运营目录索引，已发布社区投稿只有进入该索引后才会参与；有效阅读/播放事件尚未接入。详见 [主题记录](docs/work/2026-12-01-recommendation-v1.md)。
+
 最后核对：2026-11-30（Asia/Shanghai），Codex。覆盖 my-archive 与 shelf-directory。本文是公共状态的唯一维护位置；后台 [PROJECT_STATUS.md](../shelf-directory/PROJECT_STATUS.md) 仅引用本文。
 
 ## 当前任务与授权

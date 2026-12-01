@@ -10436,7 +10436,7 @@ const AD_RAIL_MEDIA='(min-width: 1900px)';
 const adRailWide = () => window.matchMedia(AD_RAIL_MEDIA).matches;
 const opsApiForDirectory = d => {
   const submit=String((d&&d.submit_api)||'');
-  return /^https:\/\//.test(submit) && /\/api\/submit\/?$/.test(submit) ? submit.replace(/\/api\/submit\/?$/,'/api/ops') : '';
+  return (/^https:\/\//.test(submit)||(/^http:\/\/127\.0\.0\.1:\d+\//.test(submit)&&location.hostname==='127.0.0.1')) && /\/api\/submit\/?$/.test(submit) ? submit.replace(/\/api\/submit\/?$/,'/api/ops') : '';
 };
 async function loadPublicOps(d){
   const api=opsApiForDirectory(d); if(!api) return null;
@@ -11085,14 +11085,61 @@ function dirIntroHTML(dlg){                                                     
     + (cols.length ? `<p class="dr-note">${esc(t('introPick'))}</p><div class="dr-pickcols">${cols.map(c=>`<button class="dr-chip" type="button" data-dr-col="${esc(c.id)}" aria-pressed="${sel.has(c.id)}">${esc(colName(c.id))}</button>`).join('')}</div>` : '')
     + (dlg ? '' : `<div class="dr-introgo"><button class="btn primary dr-act" type="button" data-dr-intro-go${sel.size?'':' disabled'}>${esc(t('introGo'))}</button><button class="link-btn" type="button" data-dr-intro-skip>${esc(t('introSkip'))}</button></div>`) + `</section>`;
 }
+const recServer={ids:[],requestId:'',version:'',busy:false,base:'',seen:new Set(),observer:null};
+function recEvent(name,card,seconds=0){
+  if(!recServer.requestId||!recServer.base||!card||!card.dataset.did||navigator.doNotTrack==='1'||navigator.globalPrivacyControl===true) return;
+  try{
+    let anon=localStorage.getItem('zt_hot_anon'); if(!anon){anon=crypto.randomUUID(); localStorage.setItem('zt_hot_anon',anon);}
+    let session=sessionStorage.getItem('zt_hot_session'); if(!session){session=crypto.randomUUID();sessionStorage.setItem('zt_hot_session',session);}
+    const cards=[...document.querySelectorAll('#dirReco .card[data-did]')], position=cards.indexOf(card)+1;
+    if(position<1) return;
+    const event={event_id:crypto.randomUUID(),event_name:name,occurred_at:new Date().toISOString(),request_id:recServer.requestId,
+      strategy_version:recServer.version,anon_id:anon,session_id:session,content_key:'dir:'+card.dataset.did,position,active_seconds:seconds};
+    fetch(recServer.base,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({events:[event]}),credentials:'omit',keepalive:true}).catch(()=>{});
+  }catch(e){}
+}
+function recObserve(){
+  if(recServer.observer) recServer.observer.disconnect();
+  if(!recServer.requestId||!('IntersectionObserver' in window)) return;
+  recServer.observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+    const card=entry.target, key=card.dataset.did;
+    if(entry.intersectionRatio<.5||recServer.seen.has(key)) return;
+    setTimeout(()=>{if(card.isConnected&&document.visibilityState==='visible'&&card.getBoundingClientRect().top<innerHeight&&!recServer.seen.has(key)){
+      recServer.seen.add(key); recEvent('impression',card);
+    }},1000);
+  }),{threshold:[.5]});
+  document.querySelectorAll('#dirReco .card[data-did]').forEach(card=>recServer.observer.observe(card));
+}
+document.addEventListener('click',e=>{
+  const card=e.target.closest('#dirReco .card[data-did]'); if(!card) return;
+  if(e.target.closest('[data-d="save"]')) return;
+  recEvent(e.target.closest('[data-d="dislike"]')?'dislike':'click',card);
+},true);
+async function loadHomeRecommendations(){
+  const base=state.dirData&&opsApiForDirectory(state.dirData); if(!base||recServer.busy) return;
+  recServer.busy=true;
+  try{
+    recServer.base=base.replace(/\/api\/ops$/,'/api/recommend');
+    const response=await fetch(recServer.base+'?module=featured&limit=40',{cache:'no-store',credentials:'omit'});
+    if(!response.ok) return;
+    const data=await response.json(); if(!data||!data.ok||!Array.isArray(data.items)) return;
+    recServer.ids=data.items.map(x=>String(x.content_key||'').replace(/^dir:/,''));
+    recServer.requestId=String(data.request_id||''); recServer.version=String(data.strategy_version||'');
+    recServer.seen.clear();
+    if(dirOn()&&dirIsHome()) renderDir();
+  }catch(e){ /* The existing directory recommendation stays visible. */ }
+  finally{recServer.busy=false;}
+}
 function dirHomeHTML(){
   glHomeSync();                                                                                  // (three galleries on this page, when there are galleries)
   const saved=new Set(state.items.filter(x=>x.type==='link').map(x=>x.id)), rows=false, k=dirCols();          // (cards: the public space has no cards / rows button, the content decides)
   const sec=(cls,title,note,body,more)=> body ? `<section class="dr-sec ${cls}"><h2>${esc(title)}${more||''}</h2>${note?`<p class="dr-note">${note}</p>`:''}${body}</section>` : '';
   const items=dirList(), recItems=items.filter(canRecommend), p=dirProfile(), pers=p.n>=3 && moduleOn('personalized'), v=visitInfo(); // a reader with next to nothing read gets the same page as everybody
   const featuredItems=moduleCandidates(recItems,'featured'), selectedItems=moduleCandidates(recItems,'selected',pers?p:null), personalizedItems=moduleCandidates(recItems,'personalized',p), featuredScore=it=>moduleScore(it,'featured'), selectedScore=it=>moduleScore(it,'selected',pers?p:null);
+  const serverOrder=new Map(recServer.ids.map((id,i)=>[id,i]));
+  if(serverOrder.size){ const priority=it=>serverOrder.has(it.id)?serverOrder.get(it.id):1e6; featuredItems.sort((a,b)=>priority(a)-priority(b)); selectedItems.sort((a,b)=>priority(a)-priority(b)); }
   const ticked=state.dTabs==='topic' ? DIR_COLS.filter(c=>state.dPickT.has(c.id)) : [];
-  const order=dirTodayOrder(featuredItems, featuredScore, today()+'|'+(state.heat?1:0)+'|'+(pers?1:0)+'|'+featuredItems.length+'|'+[...state.dPickT].sort().join()), by=new Map(featuredItems.map(i=>[i.id,i])), top=[], seen=new Set();
+  const order=serverOrder.size?featuredItems.map(i=>i.id):dirTodayOrder(featuredItems, featuredScore, today()+'|'+(state.heat?1:0)+'|'+(pers?1:0)+'|'+featuredItems.length+'|'+[...state.dPickT].sort().join()), by=new Map(featuredItems.map(i=>[i.id,i])), top=[], seen=new Set();
   for(const id of order){                                                                         // today's three: one of each program, not read, not disliked
     const it=by.get(id); if(!it || state.vote[id]===-1 || state.dirRead[id] || seen.has(it.shelf)) continue;
     seen.add(it.shelf); top.push(it); if(top.length>=Math.min(3,moduleLimit('featured',3))) break;
@@ -11119,7 +11166,7 @@ function dirHomeHTML(){
       return sec('dr-col', colName(c.id), '', list.length ? grid(list,'dr-mix') : '', `<button class="btn dr-act more" type="button" data-dr-colmore="${esc(c.id)}">${esc(t('colMore'))}</button>`);
     }).join('');
   } else if(moduleOn('selected')) {
-    const N=Math.min(12,moduleLimit('selected',6)), pool=mixTop(dirGroups(selectedScore,above,selectedItems),5,30,0), start=pool.length>N ? (state.mixSeed*N)%pool.length : 0; let picks=[];
+    const N=Math.min(12,moduleLimit('selected',6)), pool=serverOrder.size?selectedItems.filter(it=>!above.has(it.id)):mixTop(dirGroups(selectedScore,above,selectedItems),5,30,0), start=serverOrder.size?0:pool.length>N ? (state.mixSeed*N)%pool.length : 0; let picks=[];
     for(let i=0;i<Math.min(N,pool.length);i++) picks.push(pool[(start+i)%pool.length]);
     picks=whole(moduleCap(picks,'selected',N)); picks.forEach(i=>above.add(i.id));
     const note=pers ? `<button class="btn dr-act" type="button" data-dr-clear>${esc(t('drForYouClear'))}</button>` : '';
@@ -13221,7 +13268,7 @@ async function loadDirectory(force){
   state.dirBusy=false; updNoteSync();
   if(redraw) render(); if(dlg.open && !$('#addSubPane').hidden) renderStarter();
   if(state.dirData && dirOn()){ const h=loadHeat(force); if(force) await h; }                           // (asked on purpose: the heat is looked at again too, and waited for)
-  recoSync(); pubPoll();
+  recoSync(); pubPoll(); if(state.dirData) loadHomeRecommendations();
 }
 /* look at the public space again now (a pull down, coming back after a while): what is unchanged is not drawn again. -> true when the network answered */
 async function dirRefresh(){
@@ -13389,7 +13436,7 @@ function renderDir(){
     : curatedPicks;
   const moreTitle=state.dLanding==='articles' ? (state.lang==='zh'?'更多文章':'More articles') : (state.lang==='zh'?'更多视频':'More videos');
   const reco=discover ? dirHomeHTML() : bkp ? dirBooksHeadHTML() : landingHome ? dirLandingHTML(picks)+(picks.length && list.length>picks.length ? `<h2 class="dr-all">${esc(moreTitle)}</h2>` : '') : '';                       // one recommendation section above the unchanged article/video cards
-  $('#dirReco').innerHTML=reco; $('#dirReco').hidden=!reco; $('#dirBar').hidden=discover || state.dLanding==='watch'; if(bkp) requestAnimationFrame(lpArrowSync);
+  $('#dirReco').innerHTML=reco; $('#dirReco').hidden=!reco; $('#dirBar').hidden=discover || state.dLanding==='watch'; if(bkp) requestAnimationFrame(lpArrowSync); if(discover) requestAnimationFrame(recObserve);
   const rowsView=false;                                                                                  // (cards on every page of the public space: the type of the content decides, there is no cards / rows button)
   grid.className='grid '+(rowsView?'dir-rows':'dcards');                                              // the button: cards in a tidy grid of three columns at most (the default) or light rows, on the home page too
   if(discover) list=list.filter(it=>!state.dirAbove.has(it.id));                                          // (what the page shows above is not shown again below)
@@ -13422,6 +13469,7 @@ async function toggleSaveLink(did){
                  category:it.type==='tool'?'tools':'notes', image:it.image, from:sh?sh.name:'', added:Math.floor(Date.now()/1000), ...(it.audio?{audio:it.audio}:{})};
       const read=state.tmp.get('tmp:'+did); if(read && read.content){ rec.content=read.content; if(read.contentCut) rec.contentCut=true; }        // saved after reading: the text comes along
       await idb.put(rec); state.items.push({...rec, source:'local'}); toast(t('savedToast',cut(it.title,24))); statSend('save','item',did); fbNudgeSoon();
+      recEvent('save',document.querySelector('#dirReco .card[data-did="'+CSS.escape(did)+'"]'));
     }
     render();
   }catch(e){ toast(t('saveFail')+e.message); }

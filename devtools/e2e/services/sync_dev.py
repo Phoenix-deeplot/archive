@@ -428,6 +428,21 @@ PORT = int(sys.argv[1]) if len(sys.argv) > 1 else 8840
 class H(BaseHTTPRequestHandler):
     def route(self, method):
         p = urlsplit(self.path)
+        if p.path == '/api/recommend' and method == 'OPTIONS':
+            self.send_response(204); self.cors(); self.end_headers(); return
+        if p.path == '/api/recommend' and method == 'POST':
+            raw = self.rfile.read(int(self.headers.get('Content-Length') or 0))
+            try: events = json.loads(raw).get('events', [])
+            except (ValueError, AttributeError): events = []
+            ANALYTICS['events'].extend(events)
+            return self.reply(200, {'ok': True, 'accepted': len(events)})
+        if p.path == '/api/recommend' and method == 'GET':
+            # Deliberately reverse the fixture: the preview proves the page uses API order.
+            fixture = os.path.join(os.path.dirname(__file__), '..', 'fixtures', 'directory.base.json')
+            with open(fixture, encoding='utf-8') as source:
+                items = json.load(source).get('items', [])
+            return self.reply(200, {'ok': True, 'items': [{'content_key': 'dir:' + str(it['id'])} for it in reversed(items[:40])],
+                                    'next_cursor': None, 'request_id': '00000000-0000-4000-8000-000000000001', 'strategy_version': 'featured-v1-demo'})
         if p.path == '/api/analytics/config' and method == 'GET':
             if not ANALYTICS['enabled']:
                 return self.reply(200, {'ok': True, 'experiment': {'id': 'hot-layout-v1', 'status': 'off', 'allocation': {}, 'variants': []}})
