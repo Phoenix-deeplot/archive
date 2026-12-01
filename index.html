@@ -968,7 +968,7 @@ body.dir-listen #sort,body.dir-listen #viewBtn,body.dir-listen #langFilter,body.
 .lp-region .icon{width:16px;height:16px;color:var(--muted)}
 .lp-tabs{display:flex;gap:6px;margin:0}
 .lp-tab{flex:none;min-height:40px;padding:0 14px;border:1px solid var(--rule);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:13.5px;cursor:pointer;white-space:nowrap}
-.lp-tab[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:500}
+.lp-tab[aria-selected="true"]{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 42%,transparent);font-weight:600}
 .lp-regs{display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:8px 0 4px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);padding-right:24px}
 .lp-regs::-webkit-scrollbar{display:none}
 .lp-reg{min-height:36px;padding:0 14px;flex:none;white-space:nowrap;border:1px solid var(--rule);border-radius:999px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
@@ -1150,11 +1150,11 @@ body.reader-focus .rf-pill{display:flex;position:fixed;right:max(12px,env(safe-a
 .hot-updated{flex:0 0 auto;color:var(--muted);font-size:12.5px}
 .hot-modebar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
 .hot-mode{min-height:40px;padding:7px 14px;border:1px solid var(--rule);border-radius:999px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
-.hot-mode[aria-selected="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg);font-weight:650}
+.hot-mode[aria-selected="true"]{border-color:color-mix(in srgb,var(--accent) 42%,transparent);background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font-weight:600}
 .hot-cat-select{display:none;width:100%;min-height:44px;border:1px solid var(--rule);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;padding:7px 10px}
-.hot-views{display:flex;gap:3px;width:max-content;max-width:100%;padding:4px;margin:0 0 14px;border:1px solid var(--rule);border-radius:12px;background:var(--surface)}
-.hot-views button{min-height:40px;padding:7px 15px;border:0;border-radius:9px;background:transparent;color:var(--muted);font:inherit;font-size:14px;white-space:nowrap;cursor:pointer}
-.hot-views button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:650}
+.hot-views{display:flex;gap:4px;width:max-content;max-width:100%;padding:3px;margin:0 0 14px;border:1px solid var(--rule);border-radius:var(--r-pill);background:var(--surface)}
+.hot-views button{min-height:36px;padding:5px 16px;border:0;border-radius:var(--r-pill);background:transparent;color:var(--muted);font:inherit;font-size:14px;white-space:nowrap;cursor:pointer}
+.hot-views button[aria-pressed="true"]{background:var(--accent);color:#fff;font-weight:600}
 .hot-board-list{display:grid;gap:8px;min-width:0}
 .hot-board-card{overflow:hidden;border:1px solid var(--rule);border-radius:12px;background:var(--surface)}
 .hot-board-trigger{display:flex;align-items:center;gap:10px;width:100%;min-height:60px;padding:10px 13px;border:0;background:transparent;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
@@ -2276,15 +2276,16 @@ html.ptr{overscroll-behavior-y:contain}
   .hot-mode,.lp-tab,.dir-tabs button{min-height:36px;padding-top:0;padding-bottom:0;padding-inline:14px;font-size:13.5px}
 }
 /* ONE segment on every page and every platform: the pill of 视频 | 图集, the same height, the same type (音乐 | 播客); L1 #dTabsMode uses underline tabs to stay distinct from L2 pill chips */
-.watch-seg{display:flex;justify-content:center;margin:0 0 10px}
+.watch-seg{display:flex;justify-content:center;margin:0 0 8px}
 .watch-seg[hidden]{display:none}
-.dot-seg{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;max-width:420px;margin:0 auto;padding:8px 16px 10px;border:1px solid var(--rule)!important;border-radius:var(--r-md)!important;background:var(--surface)!important;box-shadow:none!important}
-.dot-tabs{display:flex;align-items:center;justify-content:center;gap:20px}
-.dot-seg a,.dot-seg button{min-height:30px!important;padding:2px 6px!important;border:0!important;border-radius:0!important;background:transparent!important;color:var(--muted)!important;font-size:15px!important;font-weight:500!important;text-decoration:none;position:relative;display:inline-flex;align-items:center;cursor:pointer}
-.dot-seg a[aria-selected="true"],.dot-seg button[aria-pressed="true"]{color:var(--accent)!important;font-weight:700!important;background:transparent!important}
+.dot-seg{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;width:100%;padding:2px 0 6px;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.dot-tabs{display:flex;align-items:center;justify-content:center;gap:24px}
+.dot-seg a,.dot-seg button{min-height:32px!important;padding:2px 4px!important;border:0!important;border-radius:0!important;background:transparent!important;color:var(--muted)!important;font-size:15.5px!important;font-weight:500!important;text-decoration:none;position:relative;display:inline-flex;align-items:center;cursor:pointer}
+.dot-seg a[aria-selected="true"],.dot-seg button[aria-pressed="true"]{color:var(--ink)!important;font-weight:700!important;background:transparent!important}
 .dot-ind{display:flex;align-items:center;justify-content:center;gap:6px}
-.dot-ind i{display:block;width:6px;height:6px;border-radius:var(--r-pill);background:var(--rule);transition:width .2s ease,background .2s ease}
+.dot-ind i{display:block;width:6px;height:6px;border-radius:var(--r-pill);background:color-mix(in srgb,var(--ink) 18%,transparent);transition:width .2s ease,background .2s ease}
 .dot-ind i.on{width:16px;background:var(--accent)}
+body.dir-watch .main,body.dir-gallery .main,body.dir-books .main{touch-action:pan-y}
 #dirBar #dTabsMode{border:0;border-bottom:1px solid var(--rule);border-radius:0;background:transparent;padding:0;gap:4px}
 #dirBar #dTabsMode button{min-height:40px;padding:0 12px 2px;border-radius:0;background:transparent;color:var(--muted);border-bottom:2.5px solid transparent;font-size:14.5px;white-space:nowrap}
 #dirBar #dTabsMode button[aria-pressed="true"]{background:transparent;color:var(--ink);border-bottom-color:var(--accent);font-weight:700}
@@ -2433,7 +2434,7 @@ body.dir-listen .ctl-box,body.dir-hot .ctl-box,body.dir-audio .ctl-box{display:n
   #topTabs .cats::-webkit-scrollbar{display:none}
   #topTabs .cat-btn{flex:0 0 auto;width:auto;display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:4px 14px;border:1px solid var(--rule);border-radius:999px;background:var(--bg);color:var(--ink);font-size:14px;text-decoration:none;white-space:nowrap;box-shadow:none}
   #topTabs .cat-btn:hover{background:var(--surface)}
-  #topTabs .cat-btn[aria-current="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:500;box-shadow:none}
+  #topTabs .cat-btn[aria-current="true"]{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600;box-shadow:none}
   #topTabs .cat-btn .dot,#topTabs .cat-btn .n,#topTabs .cat-btn[data-dtype]{display:none}          /* (six sections: no dots, no counts, and not the other types nor "all") */
   body.shell2 .view-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;min-height:76px;box-sizing:border-box}          /* (76 px: the height of the heading with the controls of my shelf in it: the list under it does not jump when the section changes) */
   body.shell2 .vh-ctl{display:block;padding-bottom:6px}
@@ -2473,7 +2474,7 @@ body.dir-listen .ctl-box,body.dir-hot .ctl-box,body.dir-audio .ctl-box{display:n
   body.sh-phone .cats{display:contents}
   body.sh-phone .strip [data-dhot],body.sh-phone .strip [data-dlisten]{display:none!important}
   body.sh-phone .strip .cat-btn{text-decoration:none;flex:0 0 auto;width:auto;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 12px;border:1px solid transparent;border-radius:var(--r-pill);background:transparent;color:var(--muted);font-size:14px;text-align:left}
-  body.sh-phone .strip .cat-btn[aria-current="true"],body.sh-phone .strip .cat-btn[aria-expanded="true"]{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600}
+  body.sh-phone .strip .cat-btn[aria-current="true"],body.sh-phone .strip .cat-btn[aria-expanded="true"]{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:600;box-shadow:none}
   body.sh-phone .strip .cat-btn.strip-col{border:1px solid var(--rule);border-radius:var(--r-pill);padding:6px 14px;color:var(--ink)}
   body.sh-phone .strip .cat-btn.strip-col[aria-expanded="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
   body.sh-phone .strip .cat-btn .dot,body.sh-phone .strip .cat-sep,body.sh-phone .strip .cat-btn .cicon{display:none}
@@ -2525,6 +2526,10 @@ body.dir-listen .ctl-box,body.dir-hot .ctl-box,body.dir-audio .ctl-box{display:n
   body.sh-phone.reading .pl-mini{bottom:calc(14px + env(safe-area-inset-bottom,0px))}
   body.sh-phone .toast{bottom:calc(var(--tb) + 16px)}
   body.sh-phone.has-player .toast{bottom:calc(var(--pl-h) + var(--tb) + 16px)}
+  .install-ban{position:fixed;left:12px;right:12px;bottom:calc(var(--tb) + 10px);z-index:24;display:flex;align-items:center;gap:8px;padding:8px 10px 8px 14px;border:1px solid var(--rule);border-radius:var(--r-md);background:var(--surface);box-shadow:0 8px 24px rgba(0,0,0,.14);font-size:13.5px}
+  .install-ban[hidden]{display:none}
+  .install-ban span{flex:1;min-width:0;color:var(--ink);font-weight:500}
+  body.sh-phone.has-player .install-ban{bottom:calc(var(--pl-h) + var(--tb) + 10px)}
   body.sh-phone .side{z-index:40;height:100dvh}
   body.sh-phone .side-foot{margin-top:0;border-top:0;gap:12px}
   body.sh-phone .side-foot .btn{min-height:44px}
@@ -3219,6 +3224,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
     <div class="dlg-foot"><a class="btn" id="bookOrig" target="_blank" rel="noopener noreferrer" data-i="bookOrig">打开原站</a><button class="btn" type="button" id="bookClose" data-i="close">关闭</button><button class="btn primary" type="button" id="bookStart"></button></div>
   </div>
 </dialog>
+<div class="install-ban" id="installBanner" hidden><span data-i="installApp">安装到主屏幕</span><button class="btn primary" type="button" id="installGo" data-i="installApp">安装到主屏幕</button><button class="ibtn" type="button" id="installNo" aria-label="Close"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
 <nav class="tabbar" id="tabbar" aria-label="Main">
   <button type="button" data-space="dir" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg><span data-i="tbDiscover">发现世界</span></button>
   <button type="button" data-hot-nav aria-pressed="false"><svg class="icon" viewBox="0 0 24 24"><path d="M12 21c4.1 0 7-2.8 7-6.4 0-2.6-1.5-4.6-4.3-6.4.2 2-1 3.1-2.1 3.7.1-3.8-1.8-6.7-5.2-8.9.3 3.4-.4 5.3-1.6 7.1C4.7 12 5 13.1 5 14.7 5 18.4 7.8 21 12 21Z"/><path d="M12 18.5c1.7 0 2.9-1.1 2.9-2.6 0-1.1-.6-1.9-1.8-2.7-.1 1.1-.6 1.6-1.3 2-.3-1.4-1-2.2-2-2.9-.1 1.3-.7 2.1-.7 3.5 0 1.6 1.1 2.7 2.9 2.7Z"/></svg><span data-i="hotSide">热榜</span></button>
@@ -10782,11 +10788,11 @@ function renderDirBar(){                                                        
     const btns=[['books','bkTabBooks'],ks.includes('audio')?['audio','bkTabAudio']:null,ks.includes('lists')?['lists','bkTabLists']:null].filter(Boolean);
     const dots=`<span class="dot-ind" aria-hidden="true">${btns.map(([v])=>`<i class="${tab===v?'on':''}"></i>`).join('')}</span>`;
     seg.innerHTML=`<div class="dot-tabs">${btns.map(([v,k])=>`<button type="button" data-bktab="${v}" aria-pressed="${tab===v}">${esc(t(k))}</button>`).join('')}</div>${dots}`;
-    seg.classList.add('dot-seg'); seg.dataset.books='1'; seg.hidden=false;
+    seg.classList.add('dot-seg'); seg.dataset.books='1'; seg.hidden=false; seg.parentElement.hidden=false;
   } else {
     seg.classList.remove('dot-seg');
     if(seg.dataset.books){ seg.innerHTML=DTABS_MODE_HTML; delete seg.dataset.books; }
-    seg.hidden=true;
+    seg.hidden=true; seg.parentElement.hidden=true;
   }
   if(bkp){
     const have=new Set(dirList('genre').map(bookGenre));
@@ -14568,7 +14574,7 @@ $('#tabbar [data-listen-nav]').addEventListener('click',()=>publicGo('listen'));
 { let sx=0, sy=0, skip=false; const m=$('.main');
   m.addEventListener('touchstart',e=>{ if(e.touches.length!==1){ skip=true; return; } skip=!!e.target.closest('.dir-tabs,.bkp-ar,.bkp-slide,.lp-rowwrap,.strip-in,.gl-groups,.cg-tags,input,textarea,select'); sx=e.touches[0].clientX; sy=e.touches[0].clientY; },{passive:true});
   m.addEventListener('touchend',e=>{ if(skip || !e.changedTouches.length) return; const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy;
-    if(Math.abs(dx)<56 || Math.abs(dx)<Math.abs(dy)*1.5) return; const dir=dx<0 ? 1 : -1;
+    if(Math.abs(dx)<42 || Math.abs(dx)<Math.abs(dy)*1.2) return; const dir=dx<0 ? 1 : -1;
     if((state.dLanding==='watch' || state.dLanding==='gallery') && state.gl.idx){
       if(dir>0 && state.dLanding==='watch') publicGo('gallery');
       else if(dir<0 && state.dLanding==='gallery') publicGo('watch');
@@ -14938,13 +14944,19 @@ document.addEventListener('visibilitychange',()=>{
 })();
 let installEv=null;
 const isIos=/iphone|ipad|ipod/i.test(navigator.userAgent), isMobDev=SH_PHONE.matches || /android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent), standalone=(window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone===true;
-const syncInstall=()=>{ $('#installBtn').hidden = !isMobDev || standalone || !(installEv || isIos); };
+const syncInstall=()=>{
+  const showMob=isMobDev && !standalone && (installEv || isIos);
+  $('#installBtn').hidden=!showMob;
+  $('#installBanner').hidden=!showMob || !!LS.get('installDismissed',false);
+};
 window.addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); installEv=e; syncInstall(); });
 window.addEventListener('appinstalled',()=>{ installEv=null; syncInstall(); });
 $('#installBtn').addEventListener('click',async()=>{
   if(installEv){ installEv.prompt(); try{ await installEv.userChoice; }catch(e){} installEv=null; syncInstall(); }
   else toast(t('installHint'));                                                                             // iOS has no install prompt: say where the button is
 });
+$('#installGo').addEventListener('click',()=>$('#installBtn').click());
+$('#installNo').addEventListener('click',()=>{ LS.set('installDismissed',true); syncInstall(); });
 syncInstall();
 
 /* ================= shared to this app (Android, installed): the files and the address another app sent ================= */
