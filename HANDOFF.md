@@ -1,5 +1,11 @@
 # 知树阅读：跨 agent 交接
 
+## 2026-12-01 · Codex · 推荐分支评审
+
+- 两仓库 `codex/recommendation-v1` 已合入各自最新 `master`。后端修复目录源默认候选资格与 GET 响应共享缓存；前台只把服务端实际排到首页的卡片归因于 `featured-v1`，曝光需持续可见 1 秒，精选栏保留原有本地排序。
+- 后端 `tests.test_recommendation tests.test_api_router tests.test_opsapi` 30 项通过；前台语法、重复函数、定向浏览器 4 项通过。最新静态目录核算 1,244 条符合候选规则，但本地数据库运营表为空，未执行同步和迁移。
+- 当前仍是时间排序基线，没有线上 A/B 或有效阅读/播放事件，不能声称提升。主目录 `master` 存在用户未提交改动，尚未合回主线；未推送、未部署。
+
 ## 2026-12-01 · Codex · 推荐首页第一阶段
 
 - 前后台分支均为 `codex/recommendation-v1`；接口约定、改动、定向验证与未覆盖范围见 [主题记录](docs/work/2026-12-01-recommendation-v1.md)。本地预览 `http://127.0.0.1:8926/`。

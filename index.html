@@ -11174,7 +11174,7 @@ function dirHomeHTML(){
   const items=dirList(), recItems=items.filter(canRecommend), p=dirProfile(), pers=p.n>=3 && moduleOn('personalized'), v=visitInfo(); // a reader with next to nothing read gets the same page as everybody
   const featuredItems=moduleCandidates(recItems,'featured'), selectedItems=moduleCandidates(recItems,'selected',pers?p:null), personalizedItems=moduleCandidates(recItems,'personalized',p), featuredScore=it=>moduleScore(it,'featured'), selectedScore=it=>moduleScore(it,'selected',pers?p:null);
   const serverOrder=new Map(recServer.ids.map((id,i)=>[id,i]));
-  if(serverOrder.size){ const priority=it=>serverOrder.has(it.id)?serverOrder.get(it.id):1e6; featuredItems.sort((a,b)=>priority(a)-priority(b)); selectedItems.sort((a,b)=>priority(a)-priority(b)); }
+  if(serverOrder.size){ const priority=it=>serverOrder.has(it.id)?serverOrder.get(it.id):1e6; featuredItems.sort((a,b)=>priority(a)-priority(b)); }
   const ticked=state.dTabs==='topic' ? DIR_COLS.filter(c=>state.dPickT.has(c.id)) : [];
   const order=serverOrder.size?featuredItems.map(i=>i.id):dirTodayOrder(featuredItems, featuredScore, today()+'|'+(state.heat?1:0)+'|'+(pers?1:0)+'|'+featuredItems.length+'|'+[...state.dPickT].sort().join()), by=new Map(featuredItems.map(i=>[i.id,i])), top=[], seen=new Set();
   for(const id of order){                                                                         // today's three: one of each program, not read, not disliked
@@ -11203,7 +11203,7 @@ function dirHomeHTML(){
       return sec('dr-col', colName(c.id), '', list.length ? grid(list,'dr-mix') : '', `<button class="btn dr-act more" type="button" data-dr-colmore="${esc(c.id)}">${esc(t('colMore'))}</button>`);
     }).join('');
   } else if(moduleOn('selected')) {
-    const N=Math.min(12,moduleLimit('selected',6)), pool=serverOrder.size?selectedItems.filter(it=>!above.has(it.id)):mixTop(dirGroups(selectedScore,above,selectedItems),5,30,0), start=serverOrder.size?0:pool.length>N ? (state.mixSeed*N)%pool.length : 0; let picks=[];
+    const N=Math.min(12,moduleLimit('selected',6)), pool=mixTop(dirGroups(selectedScore,above,selectedItems),5,30,0), start=pool.length>N ? (state.mixSeed*N)%pool.length : 0; let picks=[];
     for(let i=0;i<Math.min(N,pool.length);i++) picks.push(pool[(start+i)%pool.length]);
     picks=whole(moduleCap(picks,'selected',N)); picks.forEach(i=>above.add(i.id));
     const note=pers ? `<button class="btn dr-act" type="button" data-dr-clear>${esc(t('drForYouClear'))}</button>` : '';

@@ -3,8 +3,9 @@
 ## 2026-12-01 推荐首页第一阶段（Codex 分支）
 
 - 前后台 `codex/recommendation-v1` 已修改公共目录推荐接口、首页顺序和独立推荐事件入口；本地假数据预览在 `http://127.0.0.1:8926/`。
-- 服务端 14 项定向测试、前台 3 项浏览器检查通过；真实 PostgreSQL、线上迁移与推荐效果未验证。未合并、未推送、未部署。
-- 当前使用运营目录索引，已发布社区投稿只有进入该索引后才会参与；有效阅读/播放事件尚未接入。详见 [主题记录](docs/work/2026-12-01-recommendation-v1.md)。
+- 已连接本地 PostgreSQL 并实测接口 HTTP 200；所连接实例的 `ops.programs` 和 `ops.content_items` 均为 0，故尚无真实内容返回。迁移与目录同步未执行，线上效果未验证。
+- 评审修复了订阅源默认不入候选池、回退卡片误归因、共享缓存复用 request_id 等问题。服务端定向 30 项、前台定向浏览器 4 项通过；两个分支均已合入当时最新 `master`，尚未合回主线、推送或部署。
+- 本版是发布时间基线，前台保留本机兴趣与热度排序；尚无向量排序、A/B 对照及有效阅读/播放事件，不能量化效果提升。详见 [主题记录](docs/work/2026-12-01-recommendation-v1.md)。
 
 最后核对：2026-11-30（Asia/Shanghai），Codex。覆盖 my-archive 与 shelf-directory。本文是公共状态的唯一维护位置；后台 [PROJECT_STATUS.md](../shelf-directory/PROJECT_STATUS.md) 仅引用本文。
 
