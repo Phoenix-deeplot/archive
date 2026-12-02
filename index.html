@@ -2060,6 +2060,10 @@ button.au:hover,button.au:focus-visible{text-decoration:underline;text-underline
 .bkp-head>*+*{margin-top:16px}
 .bkp-b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;font-size:12px;line-height:1.45;color:var(--muted)}
 .bkp-full .bkp-list{align-items:center}
+.bk-readbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px}
+.bk-readbar .chip{cursor:pointer;min-height:34px;padding:4px 14px;font-size:13.5px;color:var(--ink)}
+.bk-readbar .chip[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 13%,transparent);border-color:color-mix(in srgb,var(--accent) 38%,transparent);color:var(--accent);font-weight:600}
+.bk-readbar .chip em{color:inherit;opacity:.6;font-size:12px}
 .bkp-full .bkp-row{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (max-width:900px){.bkp-full .bkp-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){.bkp-full .bkp-row{grid-template-columns:1fr}}
@@ -4190,6 +4194,8 @@ const $ = s => document.querySelector(s);
 Object.assign(I18N.zh,{themeTop:'主题', thLabel:'主题', thClassic:'经典', thCloud:'云红', setTitle:'设置', viewIsCards:'卡片', viewIsList:'列表'});
 Object.assign(I18N.en,{themeTop:'Theme', thLabel:'Theme', thClassic:'Classic', thCloud:'Cloud red', setTitle:'Settings', viewIsCards:'Cards', viewIsList:'List'});
 Object.assign(I18N.zh,{plWhy2:'网络连不上它的服务器', plWhy3:'声音文件有问题', plWhy4:'浏览器不接受：格式不支持，或网站不让外部播放'});
+Object.assign(I18N.zh,{bkReadAll:'全部', bkReadOn:'可站内读', bkReadCat:'仅目录', bkGoDouban:'去豆瓣'});
+Object.assign(I18N.en,{bkReadAll:'All', bkReadOn:'Read here', bkReadCat:'Catalogue only', bkGoDouban:'Open on Douban'});
 Object.assign(I18N.en,{plWhy2:'the network cannot reach its server', plWhy3:'the sound file is broken', plWhy4:'the browser does not accept it: a format it cannot play, or the site does not let other sites play it'});
 Object.assign(I18N.zh,{qAll:'全站', qMusic:'音乐', qPodcast:'播客', qBooks:'书籍', qAudio:'有声书', qArticles:'文章', qVideo:'视频', qHot:'热榜', qMine:'书架', qp_all:'搜索全站：标题、摘要、关键词', qp_music:'搜索音乐：歌名、歌手', qp_podcast:'搜索播客：节目名', qp_books:'搜索精选图书', qp_audiobooks:'搜索有声书', qp_articles:'搜索精选文章', qp_video:'搜索视频', qp_hot:'搜索热榜里的条目', qp_mine:'搜索我的书架：标题、摘要、关键词', qWide:'在全站搜 ›', qWideQ:q=>`在全站搜“${q}” ›`, hotQNone:q=>`热榜里没有“${q}”`, lpSearchFor:'搜索音乐', lpSearchForPod:'搜索播客', lsSrcPv:'（试听）', lpArtistPlay:'播放全部', lpArtistSave:'存为歌单', lpArtistSaved:(n,c)=>`已存为歌单“${n}”（${c} 首）`, lpArtistTop:'热门歌曲', lpArtistLists:'相关歌单', lpArtistLoading:'正在读取这位歌手的歌……', lpArtistErr:'现在读不到这位歌手的歌，下面是搜到的歌曲', lpPlBack:'返回', lpPlLoading:'正在读取歌单……', lpPlErr:'这张歌单现在读不到', lpPlN:n=>`${n} 首`, psNone:q=>`没有找到和“${q}”有关的播客`, psErr:'现在搜不了播客', psSearching:'正在搜索播客……', psListen:'试听', psSub:'订阅', psN:n=>`${n} 期`, psHint:'输入节目名，例如“日谈”。', psSubbed:n=>`已订阅“${n}”`});
 Object.assign(I18N.en,{qAll:'Whole site', qMusic:'Music', qPodcast:'Podcasts', qBooks:'Books', qAudio:'Audiobooks', qArticles:'Articles', qVideo:'Videos', qHot:'Hot lists', qMine:'My shelf', qp_all:'Search the whole site: titles, summaries, keywords', qp_music:'Search music: songs, artists', qp_podcast:'Search podcasts: show names', qp_books:'Search the picked books', qp_audiobooks:'Search audiobooks', qp_articles:'Search the picked articles', qp_video:'Search videos', qp_hot:'Search the entries of the hot lists', qp_mine:'Search my shelf: titles, summaries, keywords', qWide:'Search the whole site ›', qWideQ:q=>`Search the whole site for “${q}” ›`, hotQNone:q=>`Nothing in the hot lists for “${q}”`, lpSearchFor:'Searching music', lpSearchForPod:'Searching podcasts', lsSrcPv:' (preview)', lpArtistPlay:'Play all', lpArtistSave:'Save as a play list', lpArtistSaved:(n,c)=>`Saved as the play list “${n}” (${c} songs)`, lpArtistTop:'Top songs', lpArtistLists:'Related play lists', lpArtistLoading:'Reading the songs of this artist…', lpArtistErr:'The songs of this artist cannot be read right now; here is what the search found', lpPlBack:'Back', lpPlLoading:'Reading the play list…', lpPlErr:'This play list cannot be read right now', lpPlN:n=>`${n} songs`, psNone:q=>`No podcast found for “${q}”`, psErr:'Podcasts cannot be searched right now', psSearching:'Searching podcasts…', psListen:'Listen', psSub:'Subscribe', psN:n=>`${n} episodes`, psHint:'Type the name of a show, such as “Daily”.', psSubbed:n=>`Subscribed to “${n}”`});
@@ -6541,7 +6547,8 @@ function bookCoverInner(it){                                                    
   return `<span class="bk-book ${size}" style="--bb:${ink};--bf:${bg};--bm:${mid}"><span class="bk-k">${esc(kick)}</span><span class="bk-t">${esc(it.title)}</span>${it.author?`<span class="bk-a">${esc(it.author)}</span>`:''}</span>`;
 }
 const bookCanRead = it => !!feedApi() && !!httpUrl(it.url) && (!!bookChs(it) || (it.type==='book' && it.readable===true)); // only show an in-site reading action for a verified chapter list or an explicitly readable page
-function bookGoHTML(it){                                                                           // "试读" (the first chapter) or "继续阅读" (where the reader was): straight into the book, no window
+function bookGoHTML(it){                                                                           // "试读" (the first chapter) or "继续阅读" (where the reader was); a catalogue card goes to the source instead
+  if(it.catalog) return `<a class="bk-go" href="${esc(it.url)}" target="_blank" rel="nofollow noopener noreferrer" title="${esc(t('bkGoDouban'))}">${esc(t('bkGoDouban'))}</a>`;
   if(!bookCanRead(it)) return '';
   const lbl=t(bookStarted(bookPlace(it.id)) ? 'bkContinueBtn' : 'bkTrialBtn');
   return `<button class="bk-go" type="button" data-bk-go="${esc(it.id)}" title="${esc(lbl)}">${esc(lbl)}</button>`;
@@ -6597,6 +6604,12 @@ function dirBooksHeadHTML(){                                                    
   if(cur) return `<div class="bkp-head"><button class="link-btn bkp-back" type="button" data-blist="">${esc(t(tab==='lists' ? 'bkBackLists' : 'bkBackReading'))}</button></div>`;
   const filtered=!!(state.dGenre || state.dAuthor || tokens().length);
   let html='';
+  if(!state.dList && !state.dAuthor){                                                                  // the books that can be read in the page, and the ones that are only a card (a catalogue entry)
+    const books=state.dirData.items.filter(i=>isPickedBook(i));
+    const on=books.filter(i=>bookChs(i)||i.readable===true).length, cat=books.filter(i=>i.catalog).length;
+    const opt=[['', t('bkReadAll'), books.length], ['read', t('bkReadOn'), on], ['catalog', t('bkReadCat'), cat]];
+    html+=`<div class="bk-readbar" role="group" aria-label="${esc(t('bkReadAll'))}">${opt.map(([v,l,n])=>`<button class="chip" type="button" data-bkread="${v}" aria-pressed="${(state.dRead||'')===v}"><b>${esc(l)}</b><em>${n}</em></button>`).join('')}</div>`;
+  }
   if(lists.length && !filtered && tab==='lists') html+=`<section class="bkp-lists bkp-full" aria-label="${esc(t('bkLists'))}"><div class="bkp-row">${lists.map(l=>bkListCard(l,bm,true)).join('')}</div></section>`;
   else if(!filtered && tab==='') {
     if(lists.length) html+=`<section class="bkp-lists" aria-label="${esc(t('bkLists'))}"><h2 class="bkp-h"><span>${esc(t('bkLists'))}</span>${rowAllHTML('data-bktab="lists"', t('bkLists'))}</h2><div class="lp-rowwrap">${lpArrow(-1)}<div class="bkp-row bkp-slide">${lists.map(l=>bkListCard(l,bm,false)).join('')}</div>${lpArrow(1)}</div></section>`;          // (all the lists in one row that slides, on every side)
@@ -6606,7 +6619,7 @@ function dirBooksHeadHTML(){                                                    
   return html ? `<div class="bkp-head">${html}</div>` : '';
 }
 document.addEventListener('click',e=>{                                                              // a tab, a list, a genre, an author, an audiobook of 全部 (the name of an author on a card of any page opens this page on him)
-  const b=e.target.closest && e.target.closest('[data-bktab],[data-bk-ab],[data-bgenre],[data-blist],[data-bauthor]'); if(!b) return;
+  const b=e.target.closest && e.target.closest('[data-bktab],[data-bk-ab],[data-bgenre],[data-blist],[data-bauthor],[data-bkread]'); if(!b) return;
   e.preventDefault(); e.stopPropagation();
   const d=b.dataset, off=!booksPage();
   if(off){ history.pushState({publicRoute:'books'},'',PUBLIC_ROUTES.books); publicRouteApply('books'); }
@@ -6614,6 +6627,7 @@ document.addEventListener('click',e=>{                                          
   else if('bkAb' in d){ state.dBk=''; state.dGenre='audio'; state.dList=''; state.dAuthor=''; state.ab.open=d.bkAb; }
   else if('bgenre' in d){ state.dGenre = state.dGenre===d.bgenre ? '' : d.bgenre; state.dBk='books'; state.dList=''; }          // (a genre chip lets go when tapped again)
   else if('blist' in d){ state.dList=d.blist; state.dGenre=''; state.dAuthor=''; if(off) state.dBk='lists'; }
+  else if('bkread' in d){ state.dRead=d.bkread||''; state.dLimit=DIR_PAGE; }
   else { state.dAuthor=d.bauthor; state.dList=''; state.dGenre=''; state.dBk='books'; }
   state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); document.body.classList.remove('drawer');
 },true);
@@ -7817,7 +7831,7 @@ const glName = s => state.lang==='en' ? s.en : s.zh;
    standard picture only, never the high-definition one. Without a relay, or when it does not answer, the picture's own address is used. */
 const GL_RELAY=['th.wallhaven.cc','konachan.net','www.artic.edu'], GL_HD_RELAY=['www.artic.edu'];          // (GL_HD_RELAY: the high-definition picture of these is itself a derived width of the museum's picture (1686 px), so the relay may carry it; the originals of the others never go through it)
 function imgApi(){ const d=state.dirData||{}, s=String(d.submit_api||''), a=typeof d.img_api==='string' ? d.img_api : (/\/submit\/?$/.test(s) ? s.replace(/\/submit\/?$/,'/img') : ''); return /^https:\/\//.test(a) || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(a) ? a : ''; }
-function glImg(u){ try{ const api=imgApi(); return api && GL_RELAY.includes(new URL(u).hostname) ? api+'?u='+encodeURIComponent(u) : u; }catch(e){ return u; } }
+function glImg(u){ try{ const api=imgApi(), h=new URL(u).hostname; return api && (GL_RELAY.includes(h)||/^img\d\.doubanio\.com$/.test(h)) ? api+'?u='+encodeURIComponent(u) : u; }catch(e){ return u; } }
 const GL_SIZED=['w.wallhaven.cc'], GL_STD_W=1280;                                                       // (the originals of these hosts are made smaller by the relay of the service: wallhaven has nothing between its 432-pixel thumbnail and the original, so this is the "standard picture" of the viewer)
 function glSized(x){ try{ const api=imgApi(); return api && x.hd && x.hd!==x.mid && GL_SIZED.includes(new URL(x.hd).hostname) ? api+'?u='+encodeURIComponent(x.hd)+'&w='+GL_STD_W : ''; }catch(e){ return ''; } }
 function glStd(x){ return glSized(x) || glImg(x.mid); }                                                   // (what the viewer shows first, what is preloaded and what is downloaded; the high-definition original is never asked for through the relay)
@@ -11021,7 +11035,7 @@ function dirXCoverHTML(it, rec){                                                
   const typeBadge=['video','audio','tool'].includes(kind)?`<span class="ftype">${esc(t('ty_'+kind))}</span>`:'';
   const tail=`${picked ? bookProgHTML(it) : whyHTML(it,rec)}${typeBadge}${kind==='video'||kind==='audio'?dirPlayMark():''}</a>`;
   const fill=(cls,style,inner)=>open.replace('%CLS%',cls).replace('%STYLE%',style)+inner+tail;
-  if(it.image) return fill('', '', `<img src="${esc(it.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-fb="x">`);
+  if(it.image) return fill('', '', `<img src="${esc(it.catalog ? glImg(it.image) : it.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-fb="x">`);
   if(book) return fill(' bk', `--tb:${bg}`, bookCoverInner(it));
   if(kind==='pdf') return fill(' pdf-cover', `--tb:${bg}`, pdfCoverHTML(it));
   if(kind==='web') return fill(' web-cover', `--tb:${bg};--tm:${mid};--ti:${ink}`, webPreviewHTML(it,q||dirSummary(it),false));
@@ -13342,6 +13356,8 @@ function dirList(skip){
       if(bkIds && !bkIds.has(it.id)) return false;
       if(skip!=='genre' && state.dGenre && bookGenre(it)!==state.dGenre) return false;
       if(state.dAuthor && it.author!==state.dAuthor) return false;
+      if(state.dRead==='read' && !(bookChs(it) || it.readable===true)) return false;                   // (what can be read in the page against what is only a catalogue card)
+      if(state.dRead==='catalog' && !it.catalog) return false;
     }
     if(skip!=='shelf' && state.dShelf && it.shelf!==state.dShelf) return false;
     if(!bkp && skip!=='pick' && !state.dShelf && pickOn() && !state.dPick.has(it.shelf)) return false;                  // (the programs ticked in the panel; a program chosen on its own wins)
@@ -13368,7 +13384,7 @@ function interleaveDays(list){                                                  
   return out;
 }
 const dirIsHome=()=>!tokens().length && !state.dShelf && state.dType==='all' && state.dView==='all' && !state.dTab && dirLf()==='all' && !pickOn();          // no filter, no search
-function dirGoHome(){ state.dHot=false; state.dListen=false; state.dLanding=''; state.dGenre=''; state.dBk=''; state.dList=''; state.dAuthor=''; state.dTab=''; state.dSub=''; state.dType='all'; state.dView='all'; state.lf='all'; state.q=''; $('#q').value=''; state.dShelf=''; state.dBrowse=false; }
+function dirGoHome(){ state.dHot=false; state.dListen=false; state.dLanding=''; state.dGenre=''; state.dBk=''; state.dList=''; state.dAuthor=''; state.dTab=''; state.dSub=''; state.dType='all'; state.dView='all'; state.lf='all'; state.q=''; $('#q').value=''; state.dShelf=''; state.dBrowse=false; state.dRead=''; }
 function dirLandingHTML(items){
   if(state.dLanding==='watch') glIndex();
   if(!items.length || !['articles','watch'].includes(state.dLanding)) return '';
