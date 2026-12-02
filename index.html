@@ -2003,12 +2003,14 @@ body.reader-focus .rbook{display:none}
 .xmeta .rd{color:var(--accent)}
 /* the picked books (a licence in the entry): a cover drawn like a book when there is no picture, the author under the title, three lines of the summary, a button to read */
 .xcover.bk{display:flex;align-items:center;justify-content:center;background:var(--tb)}
-.bk-book{--bb:#24365C;--bf:#E4E9F2;--bm:#8FA3C7;position:relative;display:flex;flex-direction:column;justify-content:space-between;height:86%;aspect-ratio:3/4;container-type:inline-size;padding:9% 9% 8% 15%;border-radius:3px 7px 7px 3px;background:var(--bb);color:var(--bf);box-shadow:0 8px 18px rgba(0,0,0,.28),inset 3px 0 0 rgba(255,255,255,.16),inset 7px 0 6px -4px rgba(0,0,0,.4);overflow:hidden;text-align:left}
-.bk-book::before{content:"";position:absolute;left:8%;top:0;bottom:0;width:1px;background:rgba(255,255,255,.22)}
-.bk-book::after{content:"";position:absolute;inset:5% 5% 5% 11%;border:1px solid var(--bm);opacity:.5;border-radius:2px;pointer-events:none}
-.bk-t{position:relative;z-index:1;font-family:var(--serif);font-weight:900;line-height:1.28;letter-spacing:.03em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden;overflow-wrap:anywhere}
-.bk-book.s1 .bk-t{font-size:max(12px,34cqw)}.bk-book.s2 .bk-t{font-size:max(11px,25cqw)}.bk-book.s3 .bk-t{font-size:max(10px,19cqw)}.bk-book.s4 .bk-t{font-size:max(8px,14.5cqw)}
-.bk-a{position:relative;z-index:1;font-size:max(9px,11cqw);line-height:1.3;opacity:.85;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+/* a picked book, drawn as a book: a paper-coloured face, a coloured spine, the title in the serif of the site, the author at the foot; the colour of the book stays its own, the shape is the same for all */
+.bk-book{--bb:#24365C;--bf:#E4E9F2;--bm:#8FA3C7;position:relative;display:flex;flex-direction:column;height:86%;aspect-ratio:3/4;container-type:inline-size;padding:10% 9% 9% 17%;border-radius:3px 6px 6px 3px;background:linear-gradient(168deg,color-mix(in srgb,var(--bf) 82%,#fff) 0%,var(--bf) 62%,color-mix(in srgb,var(--bf) 92%,var(--bm)) 100%);color:var(--bb);box-shadow:0 10px 22px rgba(0,0,0,.18),0 1px 2px rgba(0,0,0,.14),inset 0 0 0 1px color-mix(in srgb,var(--bb) 12%,transparent);overflow:hidden;text-align:left}
+.bk-book::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7%;background:linear-gradient(90deg,color-mix(in srgb,var(--bb) 86%,#000) 0%,var(--bb) 58%,color-mix(in srgb,var(--bb) 72%,#fff) 100%);box-shadow:inset -1px 0 2px rgba(0,0,0,.22)}
+.bk-book::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;background:radial-gradient(120% 80% at 100% 0%,color-mix(in srgb,var(--bm) 35%,transparent) 0%,transparent 62%),repeating-linear-gradient(0deg,rgba(0,0,0,.03) 0 1px,transparent 1px 3px)}
+.bk-k{position:relative;z-index:1;font:600 8px/1 var(--mono);letter-spacing:.14em;color:color-mix(in srgb,var(--bb) 52%,transparent);text-transform:uppercase}
+.bk-t{position:relative;z-index:1;margin:auto 0;font-family:var(--serif);font-weight:700;line-height:1.34;letter-spacing:.05em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden;overflow-wrap:anywhere}
+.bk-book.s1 .bk-t{font-size:max(13px,32cqw)}.bk-book.s2 .bk-t{font-size:max(12px,24cqw)}.bk-book.s3 .bk-t{font-size:max(11px,18cqw)}.bk-book.s4 .bk-t{font-size:max(9px,13.5cqw)}
+.bk-a{position:relative;z-index:1;font-size:max(9px,10.5cqw);line-height:1.3;letter-spacing:.05em;opacity:.7;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .xcard.bkcard .sum{-webkit-line-clamp:3}
 .xcard.bkcard .xmeta .au{display:none}
 .xmeta .tag.byreader{padding:0 8px;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-weight:600}
@@ -6532,9 +6534,11 @@ async function bookPrefetch(it){                                                
 }
 const isPickedBook = it => !!it && it.type==='book' && !!it.license;
 const isReaderBook = it => !!it && it.type==='book' && !it.license && ['post','link'].includes((state.shelfMap.get(it.shelf)||{}).kind);          // (a book that a reader sent: a card with its details, or a link to its page; shown with the picked ones, after them, marked)                                // a book of the picked list (it has a licence): the card of such a book is its own
-function bookCoverInner(it){                                                                       // a book drawn as a book: its colour, the title big (the size by its length), the author at the foot
+function bookCoverInner(it){                                                                       // a book drawn as a book: a paper face, a coloured spine, the title in the serif of the site, the author at the foot
   const [bg,mid,ink]=coverLook(it).pal, n=[...String(it.title||'')].length, size=n<=4?'s1':n<=8?'s2':n<=14?'s3':'s4';
-  return `<span class="bk-book ${size}" style="--bb:${ink};--bf:${bg};--bm:${mid}"><span class="bk-t">${esc(it.title)}</span>${it.author?`<span class="bk-a">${esc(it.author)}</span>`:''}</span>`;
+  const lic=it.license==='public-domain'?'公版':String(it.license||'').startsWith('cc')?'CC':'免费';
+  const kick=(it.lang==='en'?'EN':'中文')+' · '+lic;
+  return `<span class="bk-book ${size}" style="--bb:${ink};--bf:${bg};--bm:${mid}"><span class="bk-k">${esc(kick)}</span><span class="bk-t">${esc(it.title)}</span>${it.author?`<span class="bk-a">${esc(it.author)}</span>`:''}</span>`;
 }
 const bookCanRead = it => !!feedApi() && !!httpUrl(it.url) && (!!bookChs(it) || (it.type==='book' && it.readable===true)); // only show an in-site reading action for a verified chapter list or an explicitly readable page
 function bookGoHTML(it){                                                                           // "试读" (the first chapter) or "继续阅读" (where the reader was): straight into the book, no window
@@ -15161,7 +15165,7 @@ async function authFetch(payload){const a=authApi();if(!a)throw new Error(authT(
 async function authInit(){
   const preview=authPreviewRoleFromUrl();
   if(preview){authPreviewSet(preview);return;}
-  accountAuth.preview=false;accountAuth.previewRole='';accountAuth.ready=false;accountAuth.configured=false;accountAuth.emailConfigured=false;accountAuth.user=null;
+  accountAuth.preview=false;accountAuth.previewRole='';accountAuth.ready=false;accountAuth.configured=true;accountAuth.emailConfigured=false;accountAuth.user=null;
   const a=authApi();
   if(!a){accountAuth.ready=true;authProfileRender();return;}
   try{
