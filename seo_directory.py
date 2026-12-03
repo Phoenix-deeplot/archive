@@ -36,6 +36,7 @@ SECTION_TITLE = {'picks/articles': '精选文章', 'watch': '看什么', 'listen
 MAX_PER_SECTION = 200                      # links near a section page: enough for a crawler, not a second listing
 MAX_CHAPTERS = 300
 SKIP = re.compile(r'promo code|coupon code|% off|\bdiscount code\b|coupon', re.I)              # thin affiliate pages: not given a page of their own (a spam-policy risk, nothing to read)
+STUB = re.compile(r'^第\s*\d+\s*名')                                                    # a hot-list placeholder: rebuilt every day, nothing to read
 CSS = (
     'body{margin:0;background:#FBFAF7;color:#1F262C;font:16px/1.75 Georgia,"Noto Serif SC",serif}'
     'main{max-width:46rem;margin:0 auto;padding:2.2rem 1.2rem 4rem}'
@@ -139,6 +140,12 @@ def _page(it, base, brand, shelf=None):
     if it.get('image'):
         head.append('<meta property="og:image" content="%s">' % esc(it['image']))
     head.append('<script type="application/ld+json">%s</script>' % json.dumps(_ld(it, url, base, brand), ensure_ascii=False).replace('</', '<\\/'))
+    if base:                                                                                  # 首页 / 栏目 / 这一条: what a result shows above the link
+        crumbs = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+            {'@type': 'ListItem', 'position': 1, 'name': brand, 'item': base + '/'},
+            {'@type': 'ListItem', 'position': 2, 'name': SECTION_TITLE.get(rel, zh), 'item': base + '/' + rel + '/'},
+            {'@type': 'ListItem', 'position': 3, 'name': title, 'item': url}]}
+        head.append('<script type="application/ld+json">%s</script>' % json.dumps(crumbs, ensure_ascii=False).replace('</', '<\\/'))
     head.append('<style>%s</style>' % CSS)
 
     byline = ['<span>%s</span>' % zh]
@@ -214,7 +221,7 @@ def write(out, base, brand, directory):
     for it in directory.get('items') or []:
         if not isinstance(it, dict) or it.get('type') not in TYPES or not _clean(it.get('title'), 10):
             continue
-        if it.get('type') == 'article' and SKIP.search(_clean(it.get('title'), 200)):
+        if it.get('type') == 'article' and (SKIP.search(_clean(it.get('title'), 200)) or STUB.match(_clean(it.get('summary'), 40))):
             continue
         sid = _sid(it)
         if len(sid) < 4:
@@ -237,7 +244,7 @@ def write(out, base, brand, directory):
                 f.write(html)
         url = '%s/c/%s.html' % (base, sid) if base else '/c/%s.html' % sid
         rows.append({'url': url, 'title': _clean(it['title'], 120), 'date': str(it.get('date') or ''), 'rel': rel})
-        sections.setdefault(rel, []).append(('%s' % _clean(it['title'], 120), url))
+        sections.setdefault(rel, []).append({'title': _clean(it['title'], 120), 'url': url, 'date': str(it.get('date') or ''), 'summary': _clean(it.get('summary'), 160)})
     hub = _hub(rows, base, brand)
     hub_path = os.path.join(folder, 'index.html')
     try:
@@ -248,5 +255,5 @@ def write(out, base, brand, directory):
         with open(hub_path, 'w', encoding='utf-8', newline='\n') as f:
             f.write(hub)
     for rel in sections:
-        sections[rel].sort(key=lambda x: x[0])
+        sections[rel].sort(key=lambda x: x['title'])
     return rows, sections

@@ -778,15 +778,23 @@ def _public_section_page(home, rel, title, desc, indexable, base, brand, items=N
         page_data = {'@context': 'https://schema.org', '@type': page_type, 'name': title, 'description': desc, 'url': url,
                      'inLanguage': 'zh-CN', 'isPartOf': {'@type': 'WebSite', 'name': brand, 'url': base + '/'}}
         head.append('<script type="application/ld+json">%s</script>' % json.dumps(page_data, ensure_ascii=False).replace('</', '<\\/'))
+        crumbs = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+            {'@type': 'ListItem', 'position': 1, 'name': brand, 'item': base + '/'},
+            {'@type': 'ListItem', 'position': 2, 'name': title, 'item': url}]}
+        head.append('<script type="application/ld+json">%s</script>' % json.dumps(crumbs, ensure_ascii=False).replace('</', '<\\/'))
     page = _inject(page, 'head', '\n'.join(head))
 
     links = ''.join('<li><a href="/%s/">%s</a></li>' % (p, esc(n, quote=False)) for p, _, n, _, indexed in PUBLIC_SECTIONS if indexed)
-    more = ''
+    more, latest = '', ''
     if items:                                                                                  # the items of this section, each with a page of its own
         more = '<h2>%s（%d）</h2><ul>%s</ul><p><a href="/c/">查看全部条目</a></p>' % (
-            esc(title, quote=False), len(items), ''.join('<li><a href="%s">%s</a></li>' % (esc(u), esc(t, quote=False)) for t, u in items[:200]))
+            esc(title, quote=False), len(items), ''.join('<li><a href="%s">%s</a></li>' % (esc(x['url']), esc(x['title'], quote=False)) for x in items[:200]))
+        rows = sorted(items, key=lambda x: (x.get('date') or ''), reverse=True)[:30]            # a real list in the page itself, not only in <noscript>
+        latest = ('<details class="seo-latest" data-seo="latest"><summary>本栏目最近更新（%d 条）</summary><ul>%s</ul>'
+                  '<p><a href="/c/">查看全部条目</a></p></details>') % (
+            len(items), ''.join('<li><a href="%s">%s</a></li>' % (esc(x['url']), esc(x['title'], quote=False)) for x in rows))
     fallback = '<noscript><main><h1>%s</h1><p>%s</p>%s<nav aria-label="公共栏目"><ul>%s</ul></nav><p><a href="/all.html">浏览全部公开内容</a> · <a href="/">%s</a></p></main></noscript>' % (esc(title, quote=False), esc(desc, quote=False), more, links, esc(brand, quote=False))
-    page = _inject(page, 'body', fallback)
+    page = _inject(page, 'body', fallback + latest)
     page = page.replace('<h1 id="viewTitle">全部</h1>', '<h1 id="viewTitle">%s</h1>' % esc(title, quote=False), 1)
     page = page.replace('<p id="viewSub"></p>', '<p id="viewSub">%s</p>' % esc(desc, quote=False), 1)
     return page
@@ -1342,6 +1350,11 @@ def publish(items, base, root, library, front_matter, write_manifest, out_name='
             body.append('<li><a href="%s">%s</a>%s</li>' % (esc(_quote(public(it))), esc(it['title'], quote=False),
                                                            ' — ' + esc(it['summary'], quote=False) if it.get('summary') else ''))
         body += ['</ul>', '<p>%s</p>' % LEGAL_LINKS.replace('href="/', 'href="'), '</noscript>']
+        if dir_rows:                                                                   # what is new, in the page itself: the app needs JavaScript, a crawler may not run it
+            newest_items = sorted([r for r in dir_rows if r.get('date')], key=lambda r: r['date'], reverse=True)[:10]
+            body.append('<details class="seo-latest" data-seo="latest"><summary>最新内容</summary><ul>%s</ul>'
+                        '<p><a href="/c/">全部条目</a></p></details>' % ''.join(
+                            '<li><a href="%s">%s</a></li>' % (esc(r['url']), esc(r['title'], quote=False)) for r in newest_items))
         home = _inject(_inject(index, 'head', '\n'.join(head)), 'body', '\n'.join(body))
         _write_if_changed(index_path, home)
 
