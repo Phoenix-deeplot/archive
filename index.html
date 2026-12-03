@@ -2060,13 +2060,15 @@ button.au:hover,button.au:focus-visible{text-decoration:underline;text-underline
 .bkp-head>*+*{margin-top:16px}
 .bkp-b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;font-size:12px;line-height:1.45;color:var(--muted)}
 .bkp-full .bkp-list{align-items:center}
-/* one control for the picked books: the icon and the name of the order; a tap turns it (默认 → 站内读 → 热度) */
-.bk-flt{position:absolute;right:0;top:0;z-index:4;display:inline-flex;align-items:center;gap:5px;width:auto;min-width:36px;height:36px;padding:0 10px;border:1px solid var(--rule);background:var(--surface);border-radius:var(--r-sm);color:var(--muted)}
+/* one control for the picked books: the icon and the name of the order, no frame; a tap turns it (默认 → 站内读 → 热度) */
+.bk-flt{position:absolute;right:0;top:0;z-index:4;display:inline-flex;align-items:center;gap:5px;width:auto;min-width:0;height:36px;padding:0 2px;border:0;background:none;border-radius:4px;color:var(--muted)}
 .bk-flt[hidden]{display:none}
+.bk-flt:hover{background:none;color:var(--ink)}
+.bk-flt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .bk-flt .icon{width:18px;height:18px;flex:none}
 .bk-flt .bk-flt-l{flex:none;font-size:12.5px;font-weight:600;letter-spacing:.02em;white-space:nowrap}
-.bk-flt.read,.bk-flt.hot{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,transparent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
-@media (max-width:980px){.bk-flt{height:40px;padding:0 12px}.bk-flt .bk-flt-l{font-size:13px}}
+.bk-flt.read,.bk-flt.hot{color:var(--accent)}
+@media (max-width:980px){.bk-flt{height:40px;padding:0 2px}.bk-flt .bk-flt-l{font-size:13px}}
 .bkp-full .bkp-row{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (max-width:900px){.bkp-full .bkp-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){.bkp-full .bkp-row{grid-template-columns:1fr}}
@@ -3054,7 +3056,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
       </div>
       <div class="dir-tabs" id="dTabs" role="tablist"></div>
       <div class="dir-tabs dir-subs" id="dSubs" role="tablist" hidden></div>
-      <button class="ibtn bk-flt" id="bkFltBtn" type="button" hidden aria-label="默认"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2.4" fill="var(--surface, #fff)"/><circle cx="15" cy="12" r="2.4" fill="var(--surface, #fff)"/><circle cx="8" cy="17" r="2.4" fill="var(--surface, #fff)"/></svg><span class="bk-flt-l">默认</span></button>
+      <button class="ibtn bk-flt" id="bkFltBtn" type="button" hidden aria-label="默认"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h3.2M12.8 7h7.2M4 12h6.4M16.8 12h3.2M4 17h1.6M10.6 17h9.4"/><circle cx="9.5" cy="7" r="2.1" fill="currentColor" stroke="none"/><circle cx="14.6" cy="12" r="2.1" fill="currentColor" stroke="none"/><circle cx="8" cy="17" r="2.1" fill="currentColor" stroke="none"/></svg><span class="bk-flt-l">默认</span></button>
     </div>
     <div class="continue" id="continue" hidden></div>
     <section class="dir-reco" id="dirReco" hidden></section>
