@@ -36,28 +36,32 @@ const ok = (name, condition, extra) => {
   await J(`document.querySelector('[data-dhot]').click()`);
   const entered = await waitFor(`document.querySelector('#dirReco [data-hot-view="mix"]')`);
   if (entered) await J(`document.querySelector('#dirReco [data-hot-view="mix"]').click()`);
-  const shown = await waitFor(`document.querySelectorAll('#dirReco .hot-focus-details .hot-event-detail').length>=2`);
-  const collapsed = shown && await J(`![...document.querySelectorAll('#dirReco .hot-focus-details .hot-event-toggle')].some(x=>x.getAttribute('aria-expanded')==='true')`);
-  ok('today focus shows collapsed event details', shown && collapsed, { entered, shown, collapsed });
+  const shown = await waitFor(`document.querySelectorAll('#dirReco .hot-focus-card[data-hot-event-open]').length>=2`);
+  const prompt = shown && await J(`document.querySelector('#dirReco .hot-focus-card')?.innerText||''`);
+  ok('today focus tells readers to open the event timeline', shown && /查看事件脉络/.test(prompt), { entered, shown, prompt });
 
   if (shown) {
-    const point = await J(`(()=>{const r=document.querySelector('#dirReco .hot-focus-details .hot-event-toggle').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()`);
+    const point = await J(`(()=>{const r=document.querySelector('#dirReco .hot-focus-card[data-hot-event-open]').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()`);
     await c.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: point.x, y: point.y });
     await c.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: point.x, y: point.y, button: 'left', clickCount: 1 });
     await c.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: point.x, y: point.y, button: 'left', clickCount: 1 });
     await sleep(120);
   }
-  const detail = await J(`(()=>{const d=document.querySelector('#dirReco .hot-focus-details .hot-event-detail'),b=d?.querySelector('.hot-event-toggle'),p=d?.querySelector('.hot-event-panel');return {open:b?.getAttribute('aria-expanded')==='true'&&!p.hidden,stateOpen:state.hot.eventOpen[b?.dataset.hotEventToggle],nodes:p?.querySelectorAll('.hot-event-timeline li').length||0,text:p?.innerText||'',citations:p?.querySelectorAll('.hot-event-analysis a').length||0,market:p?.querySelector('.hot-event-market-item')?.innerText||''}})()`);
-  ok('timeline labels reports, political updates, and market observations', detail.open && detail.nodes >= 3 && /外交措施/.test(detail.text) && /同期观测/.test(detail.text), {open:detail.open,stateOpen:detail.stateOpen,nodes:detail.nodes});
-  ok('evidence text states its sample size and avoids raw status codes', /近期展示样本 2 条/.test(detail.text) && /多标题来源，未核实/.test(detail.text) && !/multiple_sources_unverified/.test(detail.text));
-  ok('market values distinguish observed and abnormal returns', /1\.50%/.test(detail.market) && /观测/.test(detail.market) && /异常/.test(detail.market), detail.market);
-  ok('AI finding links to its cited source', /AI 分析候选/.test(detail.text) && detail.citations >= 1, detail);
+  const opened = await waitFor(`document.querySelector('#dirReco .hot-event-page .hot-event-timeline li')`);
+  const detail = await J(`(()=>{const p=document.querySelector('#dirReco .hot-event-page'),a=p?.querySelector('.hot-event-page-analysis');return {opened:!!p,title:p?.querySelector('h2')?.textContent||'',nodes:p?.querySelectorAll('.hot-event-timeline li').length||0,text:p?.innerText||'',citations:p?.querySelectorAll('.hot-event-page-sources a').length||0,market:p?.querySelector('.hot-event-market-item')?.innerText||'',forecasts:a?.querySelectorAll('.hot-event-forecast').length||0}})()`);
+  ok('clicking a focus item opens its event timeline page', opened && detail.opened && /伊以局势/.test(detail.title) && detail.nodes >= 2 && /外交措施/.test(detail.text), detail);
+  ok('timeline keeps key content and hides noisy evidence labels', /2026\/12\/03/.test(detail.text) && !/近期展示样本|标题簇|multiple_sources_unverified|reportedTime/.test(detail.text));
+  ok('market values distinguish observed and abnormal returns', /1\.50%/.test(detail.market) && /观测/.test(detail.market), detail.market);
+  ok('AI forecast appears with source links', /AI 研判与可能走向/.test(detail.text) && /未来一周/.test(detail.text) && detail.forecasts >= 1 && detail.citations >= 2, detail);
   await c.shot(require('../paths').SHOTS + '/hot_event_intelligence.png');
 
   await c.mobile(390, 844, 2);
   await sleep(250);
-  const mobile = await J(`({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,details:document.querySelectorAll('#dirReco .hot-focus-details .hot-event-detail').length,summary:document.querySelector('#dirReco .hot-focus-details .hot-event-toggle')?.textContent||''})`);
-  ok('mobile event details fit the viewport and remain expandable', mobile.width === mobile.scroll && mobile.details >= 2 && /事件脉络与分析/.test(mobile.summary), mobile);
+  const mobile = await J(`({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,page:!!document.querySelector('#dirReco .hot-event-page'),items:document.querySelectorAll('#dirReco .hot-event-timeline li').length})`);
+  ok('mobile event timeline fits the viewport', mobile.width === mobile.scroll && mobile.page && mobile.items >= 2, mobile);
+  await J(`document.querySelector('#dirReco [data-hot-event-back]')?.click()`);
+  const returned = await waitFor(`document.querySelector('#dirReco .hot-focus-grid')`);
+  ok('timeline back action returns to today focus', returned);
   c.close();
   console.log(`${pass} passed, ${fail} failed`);
   process.exitCode = fail ? 1 : 0;

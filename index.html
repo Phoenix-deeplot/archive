@@ -1197,13 +1197,34 @@ body.reader-focus .rf-pill{display:flex;position:fixed;right:max(12px,env(safe-a
 .hot-focus-head p{margin:3px 0 0;color:var(--muted);font-size:12px}
 .hot-focus-head button{border:0;background:none;color:var(--accent);font:inherit;font-size:12px;cursor:pointer}
 .hot-focus-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.hot-focus-card{display:block;min-width:0;padding:12px 13px;border:1px solid var(--rule);border-radius:12px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 8%,var(--surface)),var(--surface) 72%);color:var(--ink);text-decoration:none}
+.hot-focus-card{display:block;width:100%;min-width:0;padding:12px 13px;border:1px solid var(--rule);border-radius:12px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 8%,var(--surface)),var(--surface) 72%);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .hot-focus-card:hover{border-color:var(--accent);transform:translateY(-1px)}
 .hot-focus-card .hot-event-category{margin-bottom:7px}
 .hot-focus-rank{display:inline-flex;margin-right:6px;color:#b67a22;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
 .hot-focus-card strong{display:-webkit-box;overflow:hidden;font:700 15px/1.4 var(--serif);-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .hot-focus-card p{display:-webkit-box;overflow:hidden;margin:5px 0 7px;color:var(--muted);font-size:12px;line-height:1.45;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .hot-focus-meta{color:var(--muted);font-size:11px}
+.hot-focus-open{display:block;margin-top:7px;color:var(--accent);font-size:12px;font-weight:650}
+.hot-event-page{max-width:900px;margin:0 auto;padding:2px 0 24px}
+.hot-event-back{display:inline-flex;align-items:center;gap:6px;margin:0 0 14px;padding:7px 0;border:0;background:none;color:var(--accent);font:600 13px/1.4 var(--sans);cursor:pointer}
+.hot-event-page-head{margin-bottom:18px}
+.hot-event-page-head h2{margin:7px 0 5px;font:700 clamp(23px,3vw,32px)/1.25 var(--serif);color:var(--ink)}
+.hot-event-page-meta{color:var(--muted);font-size:12px}
+.hot-event-page h3{margin:22px 0 10px;font:700 17px/1.35 var(--serif);color:var(--ink)}
+.hot-event-page .hot-event-timeline{margin-top:0}
+.hot-event-page .hot-event-timeline li{margin-bottom:18px;padding-left:13px}
+.hot-event-page .hot-event-timeline time{font-size:11px}
+.hot-event-page .hot-event-timeline .hot-event-kind{display:inline-flex;margin:4px 0 2px;color:var(--accent);font-size:11px;font-weight:650}
+.hot-event-page .hot-event-timeline strong{font-size:14px}
+.hot-event-page .hot-event-timeline p{font-size:13px}
+.hot-event-page .hot-event-page-sources{margin-top:6px}
+.hot-event-forecast-list{display:grid;gap:9px}
+.hot-event-forecast{padding:12px 14px;border:1px solid var(--rule);border-radius:12px;background:var(--surface)}
+.hot-event-forecast-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:6px;color:var(--muted);font-size:11px}
+.hot-event-forecast strong{display:block;color:var(--ink);font-size:14px;line-height:1.5}
+.hot-event-forecast p{margin:5px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
+.hot-event-forecast .hot-event-page-sources{font-size:11px}
+.hot-event-forecast-disclaimer{margin:7px 0;color:var(--muted);font-size:11px}
 .hot-focus[data-layout="compact"] .hot-focus-grid{display:flex;overflow-x:auto;gap:8px;padding:1px 0 6px;scroll-snap-type:x mandatory;scrollbar-width:thin}
 .hot-focus[data-layout="compact"] .hot-focus-card{flex:0 0 min(31%,300px);min-height:0;scroll-snap-align:start;padding:10px 12px}
 .hot-focus[data-layout="compact"] .hot-focus-card p{display:none}
@@ -7257,6 +7278,7 @@ window.addEventListener('popstate',e=>{
   if(pl.backing){ pl.backing=false; clearTimeout(pl.backT); if(pl.openAfter!==null){ const p=pl.openAfter; pl.openAfter=null; plOpenFull(p); } return; }
   if(plDlg.open){ pl.hist1=false; plDlg.close(); return; }
   if(NE.open){ neClose(true); return; }
+  if(state.hot && (state.hot.openEventId || (e.state && e.state.hotEvent))){ state.hot.openEventId=String(e.state&&e.state.hotEvent||''); paintHot(); window.scrollTo({top:0}); return; }
   if(e.state && e.state.read){ openReader(e.state.read,false); return; }
   const leavingReader=!$('#reader').hidden || !!readerBackPending; readerBackPending=0;
   closeReader(true);
@@ -13011,6 +13033,7 @@ if(!window.__hotAnalyticsListeners){ window.__hotAnalyticsListeners=true; docume
 const hotKey = p => p.id+'|'+state.hot.period+(p.regions?'|'+state.hot.region:'');                    // cache each period and country independently
 const hotFeed = (p,region,period='day') => hotBase()+'/api/hot?p='+encodeURIComponent(p.id)+(p.regions && region ? '&region='+encodeURIComponent(region) : '')+(period==='week'?'&period=week':'');
 const hotCountry = c => { try{ return new Intl.DisplayNames([state.lang==='zh'?'zh-Hans':'en'],{type:'region'}).of(c) || c; }catch(e){ return c; } };
+state.hot.openEventId='';
 const paintHot = () => { $('#dirReco').innerHTML=hotHTML(); hotAnalyticsObserve(); if(hotShown()) hotAnalyticsConfig(); };
 const hotActiveColumns = () => { const h=state.hot, cols=h.idx&&Array.isArray(h.idx.columns)?h.idx.columns:[], plats=h.idx&&Array.isArray(h.idx.platforms)?h.idx.platforms:[]; return cols.filter(c=>c.enabled!==false&&plats.some(p=>p.col===c.id)); };
 function hotCur(){                                                                                 // the column and the platform that are chosen (the first ones when what was remembered is gone)
@@ -13164,6 +13187,34 @@ function hotEventRelation(value){const x=String(value||'context');return x==='su
 function hotEventSourcesHTML(sources){return (Array.isArray(sources)?sources:[]).map(s=>{const url=httpUrl(s&&s.url),label=String((s&& (s.label||s.title))||'');if(!url||!label)return '';return `<a href="${esc(url)}" target="_blank" rel="nofollow ugc noopener noreferrer">${esc(label)}</a>`;}).filter(Boolean).join(' · ');}
 function hotEventMarketHTML(ev){const rows=Array.isArray(ev.market)?ev.market:[];if(!rows.length)return `<p class="hot-event-disclaimer">${esc(hotIntelCopy('marketMissing'))}</p>`;return `<div class="hot-event-market"><strong>${esc(hotIntelCopy('market'))}</strong><p class="hot-event-disclaimer">${esc(hotIntelCopy('marketReady'))}</p>${rows.map(m=>{if(m.status!=='available')return `<div class="hot-event-market-item">${esc(m.asset||'')} · ${esc(hotIntelCopy('notAvailable'))} (${esc(m.status||'')})</div>`;const pct=v=>v===null||v===undefined?'—':`${(Number(v)*100).toFixed(2)}%`;return `<div class="hot-event-market-item"><strong>${esc(m.asset||'')}</strong> · ${esc(m.window_start||'')} – ${esc(m.window_end||'')}<br>${esc(hotIntelCopy('observedReturn'))} ${esc(pct(m.observed_return))} · ${esc(hotIntelCopy('expectedReturn'))} ${esc(pct(m.expected_return))} · ${esc(hotIntelCopy('abnormalReturn'))} ${esc(pct(m.abnormal_return))}${m.benchmark?` · ${esc(m.benchmark)}`:''}<br><small>${esc(m.source||'')} · ${esc(m.details&&m.details.method||'')}</small></div>`;}).join('')}</div>`;}
 function hotEventDetailsHTML(ev){const timeline=Array.isArray(ev.timeline)?ev.timeline:[],evidence=ev.evidence||{},sourcesById=new Map(),sampleSize=Math.max(0,Number(evidence.sample_size)||0);timeline.forEach(p=>(Array.isArray(p.sources)?p.sources:[]).forEach(s=>{if(s&&s.source_id)sourcesById.set(Number(s.source_id),s);}));const evidenceHtml=`<div class="hot-event-evidence"><strong>${esc(hotIntelCopy('evidence'))}</strong>: ${esc(HOT_EVENT_INTEL_COPY[state.lang==='en'?'en':'zh'].sourceDomains(Number(evidence.source_domain_count)||0))} · ${esc(HOT_EVENT_INTEL_COPY[state.lang==='en'?'en':'zh'].headlineClusters(Number(evidence.headline_cluster_count)||0))}${evidence.official_source_candidates?` · ${esc(HOT_EVENT_INTEL_COPY[state.lang==='en'?'en':'zh'].officialCandidates(Number(evidence.official_source_candidates)))}`:''}<p class="hot-event-disclaimer">${esc(hotIntelCopy('sourceCaveat'))}</p></div>`;const nodes=timeline.map(p=>{const at=hotEventStamp(p.at),basis=hotEventTimeBasis(p.time_basis),links=hotEventSourcesHTML(p.sources),status=p.kind==='market_observation'?hotIntelCopy('observed'):p.kind==='analysis'?hotIntelCopy('ai'):hotIntelCopy('notVerified');return `<li>${at?`<time>${esc(at)}</time>`:''}${basis?`<small>${esc(basis)}</small>`:''}<small>${esc(hotEventKind(p.kind))} · ${esc(status)}</small>${p.actor?`<small>${esc(hotIntelCopy('actor'))}: ${esc(p.actor)}</small>`:''}<strong>${esc(p.title||'')}</strong>${p.summary?`<p>${esc(p.kind==="political_action"?hotEventActionState(p.summary):p.summary)}</p>`:''}${p.evidence_status?`<small>${esc(hotIntelCopy('claimEvidence'))}: ${esc(hotClaimEvidenceLabel(p.evidence_status))}</small>`:''}${links?`<p>${links}</p>`:''}</li>`;}).join('');const a=ev.analysis||{},findings=Array.isArray(a.findings)?a.findings:[],analysisStatus=a.status==='stale'?hotIntelCopy('analysisStale'):a.status==='ready'?'':hotIntelCopy('noAnalysis'),key=String(ev.id||ev.title||'event'),open=!!(state.hot.eventOpen&&state.hot.eventOpen[key]);const sampleHtml=sampleSize?(state.lang==="en"?` · Sample of ${sampleSize} recent reports`:` · 近期展示样本 ${sampleSize} 条`):"";const analysisHtml=`<div class="hot-event-analysis"><strong>${esc(hotIntelCopy('ai'))}</strong>${analysisStatus?`<p>${esc(analysisStatus)}</p>`:''}${findings.map(f=>{const refs=(Array.isArray(f.source_ids)?f.source_ids:[]).map(id=>sourcesById.get(Number(id))).filter(Boolean),links=hotEventSourcesHTML(refs.map(s=>({...s,url:s.url,label:s.label||s.title})));return `<p>${esc(f.text||'')}${links?`<br>${links}`:''}</p>`;}).join('')}</div>`;return `<div class="hot-event-detail"><button class="hot-event-toggle" type="button" aria-expanded="${open}" data-hot-event-toggle="${esc(key)}">${esc(hotIntelCopy('details'))}</button><div class="hot-event-panel"${open?'':' hidden'}>${evidenceHtml}${sampleHtml}${nodes?`<ol class="hot-event-timeline">${nodes}</ol>`:''}${hotEventMarketHTML(ev)}${analysisHtml}</div></div>`;}
+const HOT_EVENT_PAGE_COPY={
+  zh:{open:'查看事件脉络',back:'返回今日焦点',timeline:'关键进展',empty:'暂无可展示的关键进展。',political:'行动进展',research:'研究进展',analysis:'AI 研判与可能走向',pending:'AI 预测尚未生成。',stale:'来源有更新，现有预测需要重新分析。',forecastNote:'以下为模型情景推演，不代表事实或确定结果。',more:'较可能',plausible:'可能',less:'可能性较低',basis:'判断依据',watch:'后续观察',market:'同期市场观测',loading:'正在读取事件脉络…'},
+  en:{open:'View event timeline',back:'Back to today’s focus',timeline:'Key developments',empty:'No key developments are available yet.',political:'Action update',research:'Research update',analysis:'AI outlook',pending:'No AI forecast yet.',stale:'Sources changed; this forecast needs a new analysis.',forecastNote:'These are model-generated scenarios, not verified facts or certain outcomes.',more:'More likely',plausible:'Plausible',less:'Less likely',basis:'Why',watch:'Watch next',market:'Market observations',loading:'Loading event timeline…'}
+};
+function hotEventPageCopy(key){const d=HOT_EVENT_PAGE_COPY[state.lang==='en'?'en':'zh'];return d[key]||key;}
+function hotEventTimelinePageHTML(ev){
+  const back=`<button class="hot-event-back" type="button" data-hot-event-back>‹ ${esc(hotEventPageCopy('back'))}</button>`;
+  if(!ev) return `<section class="hot-event-page">${back}<p class="hot-state">${esc(hotEventPageCopy('loading'))}</p></section>`;
+  const timeline=Array.isArray(ev.timeline)?ev.timeline:[],sourceMap=new Map();
+  timeline.forEach(point=>(Array.isArray(point.sources)?point.sources:[]).forEach(source=>{if(source&&source.source_id)sourceMap.set(Number(source.source_id),source);}));
+  const points=timeline.filter(point=>point.kind!=='analysis'&&point.kind!=='market_observation').slice().sort((a,b)=>{
+    const stamp=value=>{const n=Number(value);return Number.isFinite(n)&&n>0?n<100000000000?n*1000:n:Date.parse(String(value||''))||0;};return stamp(a.at)-stamp(b.at);
+  });
+  const nodes=points.map(point=>{
+    const at=hotEventStamp(point.at),kind=point.kind==='political_action'?hotEventPageCopy('political'):point.kind==='research'?hotEventPageCopy('research'):'',
+      summary=String(point.summary||''),stateOnly=['unknown','statement','proposed','approved','signed','effective','implemented','corrected'].includes(summary),
+      body=point.kind!=='political_action'&&summary&&!stateOnly?summary:'',action=stateOnly&&summary!=='unknown'?hotEventActionState(summary):'',links=hotEventSourcesHTML(point.sources);
+    return `<li>${at?`<time>${esc(at)}</time>`:''}${kind?`<span class="hot-event-kind">${esc(kind)}</span>`:''}${point.actor?`<p>${esc(point.actor)}</p>`:''}<strong>${esc(point.title||'')}</strong>${action?`<p>${esc(action)}</p>`:''}${body?`<p>${esc(body)}</p>`:''}${links?`<p class="hot-event-page-sources">${links}</p>`:''}</li>`;
+  }).join('');
+  const analysis=ev.analysis||{},findings=Array.isArray(analysis.findings)?analysis.findings:[],predictions=Array.isArray(analysis.predictions)?analysis.predictions:[];
+  const cited=ids=>hotEventSourcesHTML((Array.isArray(ids)?ids:[]).map(id=>sourceMap.get(Number(id))).filter(Boolean));
+  const likelihood=value=>value==='more_likely'?hotEventPageCopy('more'):value==='less_likely'?hotEventPageCopy('less'):hotEventPageCopy('plausible');
+  const forecasts=predictions.map(item=>`<article class="hot-event-forecast"><div class="hot-event-forecast-top"><span>${esc(item.horizon||'')}</span><span>${esc(likelihood(item.likelihood))}</span>${item.asset?`<span>${esc(item.asset)}</span>`:''}</div><strong>${esc(item.outcome||'')}</strong>${item.basis?`<p>${esc(hotEventPageCopy('basis'))}：${esc(item.basis)}</p>`:''}${item.watch?`<p>${esc(hotEventPageCopy('watch'))}：${esc(item.watch)}</p>`:''}${cited(item.source_ids)?`<p class="hot-event-page-sources">${cited(item.source_ids)}</p>`:''}</article>`).join('');
+  const analysisStatus=analysis.status==='stale'?hotEventPageCopy('stale'):analysis.status==='ready'?'':hotEventPageCopy('pending');
+  const availableMarket=(Array.isArray(ev.market)?ev.market:[]).some(item=>item.status==='available');
+  const update=hotEventStamp(ev.last_updated);
+  return `<section class="hot-event-page">${back}<header class="hot-event-page-head"><span class="hot-event-category">${esc(hotEventCategory(ev.category))}</span><h2>${esc(ev.title||'')}</h2><div class="hot-event-page-meta">${esc(hotUi('eventSources',Math.max(0,Number(ev.source_count)||0)))}${update?' · '+esc(update):''}</div></header><h3>${esc(hotEventPageCopy('timeline'))}</h3>${nodes?`<ol class="hot-event-timeline">${nodes}</ol>`:`<p class="hot-state">${esc(hotEventPageCopy('empty'))}</p>`}<section class="hot-event-page-analysis"><h3>${esc(hotEventPageCopy('analysis'))}</h3>${analysisStatus?`<p class="hot-event-disclaimer">${esc(analysisStatus)}</p>`:''}${findings.map(item=>`<article class="hot-event-forecast"><strong>${esc(item.text||'')}</strong>${cited(item.source_ids)?`<p class="hot-event-page-sources">${cited(item.source_ids)}</p>`:''}</article>`).join('')}${forecasts?`<p class="hot-event-forecast-disclaimer">${esc(hotEventPageCopy('forecastNote'))}</p><div class="hot-event-forecast-list">${forecasts}</div>`:''}${availableMarket?`<h3>${esc(hotEventPageCopy('market'))}</h3>${hotEventMarketHTML(ev)}`:''}</section></section>`;
+}
 function hotEventsHTML(){
   const h=state.hot;
   if(h.eventsBusy&&!h.events.length) return `<p class="hot-state" aria-live="polite">${esc(hotUi('eventLoading'))}</p>`;
@@ -13199,9 +13250,21 @@ function hotMixHTML(){
   const status=h.mixBusy?(rows.length?hotUi('loading'):''):failed&&rows.length?hotUi('partial'):'';
   return `<section class="hot-mixed" aria-live="polite" aria-busy="${!!h.mixBusy}">${status?`<p class="hot-mix-status">${esc(status)}</p>`:''}${content}</section>`;
 }
+function hotFocusPageHTML(){
+  const events=state.hot.events.slice(0,3),cards=events.map((ev,i)=>{
+    const item=Array.isArray(ev.items)?ev.items[0]||{}:{},title=String(ev.title||item.title||''),excerpt=String(item.excerpt||item.summary||item.note||''),
+      count=Math.max(0,Number(ev.source_count)||((Array.isArray(ev.items)&&ev.items.length)||0)),updated=hotEventTime(ev.last_updated),id=String(ev.id||''),
+      key=hotAnalyticsKey('event:'+String(ev.id||hashStr(title).toString(36)));
+    if(!title)return '';
+    return `<button class="hot-focus-card" type="button" data-hot-event-open="${esc(id)}" data-analytics-key="${esc(key)}" aria-label="${esc(title+' · '+hotEventPageCopy('open'))}"><span class="hot-focus-rank">${i+1}</span><span class="hot-event-category">${esc(hotEventCategory(ev.category))}</span><strong>${esc(title)}</strong>${excerpt?`<p>${esc(excerpt)}</p>`:''}<span class="hot-focus-meta">${esc(hotUi('eventSources',count))}${updated?' · '+esc(updated):''}</span><span class="hot-focus-open">${esc(hotEventPageCopy('open'))} →</span></button>`;
+  }).join('');
+  const empty=state.hot.eventsBusy&&!events.length?hotUi('eventLoading'):state.hot.eventsErr&&!events.length?state.hot.eventsErr:hotUi('eventEmpty');
+  return `<section class="hot-focus" aria-label="${esc(hotUi('focus'))}"><header class="hot-focus-head"><div><h3>${esc(hotUi('focus'))}</h3></div></header>${cards?`<div class="hot-focus-grid">${cards}</div>`:`<p class="hot-state">${esc(empty)}${state.hot.eventsErr?` <button class="btn" type="button" data-hot-events-retry>${esc(hotUi('eventRetry'))}</button>`:''}</p>`}</section>`;
+}
 function hotHTML(){
   const view=state.hot.view==='boards'?'boards':'mix';
-  return `<div class="hot"><div class="hot-views" role="group" aria-label="${esc(t('hotTitle'))}"><button type="button" data-hot-view="mix" aria-pressed="${view==='mix'}">${esc(hotUi('todayPicks'))}</button><button type="button" data-hot-view="boards" aria-pressed="${view==='boards'}">${esc(hotUi('platformBoards'))}</button></div>${view==='boards'?hotBoardsHTML():`${hotFocusHTML()}${hotMixHTML()}`}</div>`;
+  if(state.hot.openEventId){ const event=state.hot.events.find(item=>String(item.id||'')===state.hot.openEventId); return `<div class="hot">${hotEventTimelinePageHTML(event)}</div>`; }
+  return `<div class="hot"><div class="hot-views" role="group" aria-label="${esc(t('hotTitle'))}"><button type="button" data-hot-view="mix" aria-pressed="${view==='mix'}">${esc(hotUi('todayPicks'))}</button><button type="button" data-hot-view="boards" aria-pressed="${view==='boards'}">${esc(hotUi('platformBoards'))}</button></div>${view==='boards'?hotBoardsHTML():`${hotFocusPageHTML()}${hotMixHTML()}`}</div>`;
 }
 function hotSetView(view){
   if(view!=='mix'&&view!=='boards') return;
@@ -13222,6 +13285,8 @@ function hotSave(){ LS.set('hotSel',state.hot.sel); }
 function hotShow(focus){ paintHot(); hotEnsure(); if(focus){ const el=document.querySelector(focus); if(el) el.focus({preventScroll:true}); } }
 function hotClick(e){                                                                              // everything inside the hot-list page; true when it was one of its own
   hotAnalyticsClick(e);
+  const eventOpen=e.target.closest('[data-hot-event-open]'); if(eventOpen){ const id=String(eventOpen.dataset.hotEventOpen||''); if(id){ state.hot.openEventId=id; history.pushState({...history.state,hotEvent:id},'','#hot-event/'+encodeURIComponent(id)); paintHot(); window.scrollTo({top:0}); } return true; }
+  if(e.target.closest('[data-hot-event-back]')){ if(state.hot.openEventId && history.state && history.state.hotEvent===state.hot.openEventId) history.back(); else { state.hot.openEventId=''; paintHot(); window.scrollTo({top:0}); } return true; }
   const mode=e.target.closest('[data-hot-view]'); if(mode){ hotSetView(mode.dataset.hotView); return true; }
   if(e.target.closest('[data-hot-mix-retry]')){ hotMixEnsure(true); return true; }
   const mixA=e.target.closest('a[data-hot-mix-i]'); if(mixA){ const x=state.hot.mixRows[+mixA.dataset.hotMixI]; if(x) hotOpenItem(e,x.row,x.platform); return true; }

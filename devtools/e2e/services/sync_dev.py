@@ -784,7 +784,14 @@ class H(BaseHTTPRequestHandler):
                     {'id': 'analysis:iran-israel:1', 'at': now - 40, 'time_basis': 'analysis_created_at', 'kind': 'analysis', 'status': 'analysis', 'actor': 'AI', 'title': '报道显示外交措施仍处于早期阶段。', 'summary': '', 'sources': [{'source_id': 101, 'url': 'https://example.org/world/iran-israel', 'label': 'Example World Desk', 'relation': 'context'}]}],
                  'claims': [{'id': 1, 'text': '有关方面宣布新的外交措施', 'kind': 'political_action', 'actor': '相关政府', 'action_state': 'statement', 'occurred_at': now - 100, 'time_basis': 'source_reported', 'evidence_status': 'multiple_sources_unverified', 'sources': []}],
                  'market': [{'asset': 'WTI spot', 'event_date': '2026-12-02', 'source': 'EIA', 'benchmark': '', 'window_start': '2026-12-01', 'window_end': '2026-12-03', 'observed_return': 0.021, 'expected_return': 0.006, 'abnormal_return': 0.015, 'z_score': 1.2, 'status': 'available', 'details': {'method': 'historical_mean', 'unit': 'USD/barrel'}, 'updated_at': now - 50}],
-                 'analysis': {'status': 'ready', 'findings': [{'text': '报道显示外交措施仍处于早期阶段。', 'source_ids': [101, 102]}], 'source_hash': 'demo', 'model': 'demo', 'updated_at': now - 40}},
+                 'analysis': {'status': 'ready', 'findings': [{'text': '报道显示外交措施仍处于早期阶段。', 'source_ids': [101, 102]}],
+                    'predictions': [{'outcome': '若外交渠道持续推进，未来一周紧张态势可能维持但仍有反复。', 'horizon': '未来一周',
+                        'kind': 'political_action', 'likelihood': 'plausible', 'basis': '两条来源均描述局势仍在发展。',
+                        'watch': '后续官方声明与实际措施', 'source_ids': [101, 102]},
+                        {'outcome': '若局势继续升级，WTI 短期波动可能增大；现有数据不能说明由该事件导致。', 'horizon': '未来一周',
+                        'kind': 'market', 'likelihood': 'plausible', 'asset': 'WTI spot', 'basis': '事件窗口观测到 WTI 异常变动。',
+                        'watch': '后续 WTI 日价和官方事件进展', 'source_ids': [101, 102]}],
+                    'source_hash': 'demo', 'model': 'DeepSeek demo', 'updated_at': now - 40}},
                 {'id': 'ai-news', 'title': 'AI 模型与产品更新' if lang != 'en' else 'New AI model and product updates', 'category': 'ai', 'last_updated': now - 300, 'source_count': 2, 'trend': 'steady', 'items': [
                     {'title': '模型能力与产品发布动态', 'url': 'https://example.org/technology/ai-update', 'source': 'Example Tech', 'published_at': now - 360, 'excerpt': '官方发布与行业报道持续跟进。'}]}
             ]
