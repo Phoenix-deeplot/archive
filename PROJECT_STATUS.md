@@ -22,6 +22,7 @@
 - [业务修复规划](docs/work/2026-11-30-reader-submission-fixes.md) 已获用户确认，准备建立独立分支实施；不推送、不部署，合并另等用户明确要求。
 - 本轮文档接入记录：[2026-11-30-context-sync.md](docs/work/2026-11-30-context-sync.md)。
 - 12-01：Antigravity 的 `agy/ui-tokens`（UI 令牌与多级 tab 改版）在 5 个提交后停在「二级 tab 默认隐藏」这条反馈；DeepSeek Harness 按用户「PC 端不能只靠鼠标提示」补了静默圆点 + 唤醒胶囊，并统一了二级 tab 的颜色尺寸；用户 12-01 17:05 确认后把 9 个提交快进合并进本地 `master`（`3ed8ff4`），未推送、未部署。见 [规划](docs/work/2026-12-01-ui-tokens.md)。
+- 12-03：精选书籍扩展——维基文库新增 26 本中文公版（1610 章，标题转简体并清洗）、豆瓣五类目录书 96 本（`catalog: true`，只跳豆瓣）、书单 16 → 21 个；页面加了 默认/可站内读/热度 的单按钮切换，公版封面重做，豆瓣封面走图片中转。`my-archive` 与 `shelf-directory` 都在 master，`agy/ui-tokens` 已全部并入；未推送、未部署。详见 [HANDOFF](HANDOFF.md)。
 
 ## 已核实的主线与分支
 
