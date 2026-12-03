@@ -1,5 +1,13 @@
 # 知树阅读：跨 agent 交接
 
+## 2026-12-03 · Codex · 热点事件智能分析实现
+
+- 主题规划与接口约定：[热点事件证据与影响分析](docs/work/2026-12-03-hot-event-intelligence.md)。前后台各在自己的 `codex/recommendation-v1` worktree。
+- 前台 `index.html` 增加可展开事件详情：按时间显示来源报道、政治/科研进展、行情观测与 AI 引用；证据标签注明样本大小，市场结果注明不代表因果。`devtools/e2e/tests/s_hotintel.js` 的桌面/移动验收 6 项通过，截图 `devtools/e2e/shots/hot_event_intelligence.png` 使用合成数据。
+- 后端增加迁移 019、`/api/hot/events/analyze` 和 `/api/hot/events/market-refresh`；引用 ID 校验、来源哈希缓存、每日预算、数据库 advisory lock、EIA/Alpha Vantage 日频适配和 market-model/historical-mean 事件窗计算均在服务端实现。保留旧 `items[]` 与迁移未应用时的兼容读取。
+- 定向测试 `tests.test_hot_intelligence tests.test_hot_market tests.test_hot_events tests.test_api_router` 共 39 项通过；Python 编译与前台语法、重名函数、差异检查通过。
+- 迁移 019 未应用，市场凭证/资产映射未提供；无真实行情或真实 AI 模型输出的线上验收。未合并、未推送、未部署。接手后先核对两个 worktree 与主题记录，不要把 E2E 截图当生产数据。
+
 ## 2026-12-01 · Codex · 推荐分支评审
 
 - 两仓库 `codex/recommendation-v1` 已合入各自最新 `master`。后端修复目录源默认候选资格与 GET 响应共享缓存；前台只把服务端实际排到首页的卡片归因于 `featured-v1`，曝光需持续可见 1 秒，精选栏保留原有本地排序。

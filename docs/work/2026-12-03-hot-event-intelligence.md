@@ -17,7 +17,7 @@
 GET /api/hot/events 保留已有字段并可选增加：
 
 - timeline[]: {id, at, time_basis, kind, status, actor, title, summary, sources[]}。类型包括 report、political_action、research、market_observation、analysis；非报道节点须有引用来源。报道/模型提取一律标记 reported，除非经人工审核改状态。
-- evidence: 来源域名数、相似标题簇数、可解释标签。标题簇只是重复报道去重启发式，不叫独立证据或可信概率。
+- evidence: 来源域名数、规范化相同标题簇数、可解释标签。标题簇按规范化后的完全相同标题计算，只是重复报道去重启发式，不叫独立证据或可信概率。
 - claims[]: {id, text, kind, actor, action_state, occurred_at, evidence_status, sources[]}；AI 抽取候选，不得单凭模型确认事实。
 - market[]: {asset, benchmark, unit, window, observed_return, expected_return, abnormal_return, status, source, updated_at}；不充分时返回不可计算原因。
 - analysis: {status, findings:[{text, source_ids}], source_hash, updated_at}。每条判断都有可解析来源；缓存按输入哈希。
@@ -40,3 +40,13 @@ GET /api/hot/events 保留已有字段并可选增加：
 4. 市场计算用固定示例序列可复核；缺少价格/事件日期/基准时不显示 0 或虚构结果。
 5. 前台语法、重复函数、diff 检查通过；后端定向检查通过；本地预览核对桌面/移动详情。
 6. 迁移不应用生产数据库；不合并、不推送、不部署。
+
+## 实施结果（2026-12-03）
+
+- 本地实现已完成：时间轴展示来源报道、政治/科研主张、行情观测和带引用 AI 分析；主张仍明确标作报道候选。来源域与标题簇只展示为证据线索，并显示样本范围，不提供未经校准的可信度百分比。
+- 服务端新增迁移 019、受保护的分析/行情刷新接口、EIA 及 Alpha Vantage 适配器；AI 与行情刷新使用数据库 advisory lock 避免并发重复调用，分析还具备来源哈希缓存和每日上限。
+- 前台事件详情可展开，提供中英文来源/时间/状态提示、市场窗口统计、免责声明及 AI 引用链接；移动端展示和桌面点击已用浏览器验收。
+- 后端验证：`tests.test_hot_intelligence`、`tests.test_hot_market`、`tests.test_hot_events`、`tests.test_api_router` 共 39 项通过；变更 Python 模块 `py_compile` 通过。
+- 前台验证：`devtools/e2e/tests/s_hotintel.js` 的 6 项浏览器断言通过；`dup_funcs.py` 无重复函数（1,026 个函数），`syntax_check.py` 与 `git diff --check` 通过。截图：`devtools/e2e/shots/hot_event_intelligence.png`（本地合成数据，不是线上内容）。
+- 数据库迁移尚未在任何线上实例执行；当前未配置行情密钥和事件—资产映射，因此没有真实股价/油价数据。AI 分析也需要部署端设置独立密钥及现有 `REVIEW_*` 配置。迁移和密钥完成前，新接口返回明确的迁移/配置状态，旧热点数据仍可读。
+- 前后台修改留在各自 `codex/recommendation-v1` worktree；不合并、不推送、不部署。实际提交号和交接记录在两个仓库各自 HANDOFF 中。
