@@ -48,13 +48,21 @@ GET /api/hot/events 保留已有字段并可选增加：
 - 前台事件详情可展开，提供中英文来源/时间/状态提示、市场窗口统计、免责声明及 AI 引用链接；移动端展示和桌面点击已用浏览器验收。
 - 后端验证：`tests.test_hot_intelligence`、`tests.test_hot_market`、`tests.test_hot_events`、`tests.test_api_router` 共 39 项通过；变更 Python 模块 `py_compile` 通过。
 - 前台验证：`devtools/e2e/tests/s_hotintel.js` 的 6 项浏览器断言通过；`dup_funcs.py` 无重复函数（1,026 个函数），`syntax_check.py` 与 `git diff --check` 通过。截图：`devtools/e2e/shots/hot_event_intelligence.png`（本地合成数据，不是线上内容）。
-- 数据库迁移尚未在任何线上实例执行；当前未配置行情密钥和事件—资产映射，因此没有真实股价/油价数据。AI 分析也需要部署端设置独立密钥及现有 `REVIEW_*` 配置。迁移和密钥完成前，新接口返回明确的迁移/配置状态，旧热点数据仍可读。
+- 初次实现时数据库迁移未在线核验。2026-12-03 后续只读生产 GET 两个事件均返回 `analysis.status=not_generated`；后端实现仅在 `intelligence_ready`（迁移表可用）时返回该状态，因此生产迁移已就绪，但没有 AI 分析记录。定时触发代码尚未成功推送，部署端是否已运行 cron 需在 Vercel 日志确认。当前没有真实股价/油价数据。
 - 前台代码提交 `445ed99`，后端代码提交 `98fcf50e`；均留在各自 `codex/recommendation-v1` worktree。不合并、不推送、不部署。
 
 ## 2026-12-03 后续：独立脉络页与 DeepSeek 预测
 
 - 今日焦点条目改为明确的“查看事件脉络”按钮，点击后进入独立页面；时间线精简为关键时间、进展、相关参与方和报道来源，移除样本统计、内部时间依据与原始状态提示。
 - 前台为预测展示情景、时间范围、定性可能性、判断依据、后续观察项和有效来源链接。后端优先读 `DEEPSEEK_API_KEY`，模型最多输出 3 条条件预测；不输出数字概率或目标价，市场预测只允许使用已配置且有观测值的资产。
-- 生产页面读取分析结果，不会由访客页面触发模型。生成仍由受保护 `POST /api/hot/events/analyze` 执行，要求 `HOT_ANALYSIS_SECRET`；按输入哈希缓存并受每日预算限制。迁移 019 尚未应用，因此目前不能把本地预览当作真实生产预测。
+- 生产页面读取分析结果，不会由访客页面触发模型。生成仍由受保护 `POST /api/hot/events/analyze` 执行，要求 `HOT_ANALYSIS_SECRET`；按输入哈希缓存并受每日预算限制。后续只读生产 GET 返回 `not_generated`，按服务端状态分支说明迁移表已就绪，但缓存还未生成。
 - 验收：后端 `tests.test_hot_intelligence`、`tests.test_hot_market`、`tests.test_hot_events`、`tests.test_api_router`、`tests.test_community_review` 共 63 项通过；前台 `s_hotintel.js` 7 项通过；页面语法通过，1,031 个函数无重名；本地合并后复验通过。
 - 预览截图 `devtools/e2e/shots/hot_event_intelligence.png` 为合成数据。前台本地 `master` 为 `454a892`，后端本地 `master` 为 `1fc481f6`。未推送、未部署；用户反馈生产环境已有 DeepSeek key，本轮未访问该环境，也未调用真实模型。
+
+## 2026-12-03 后续：移动端事件页返回操作
+
+- 事件详情“返回今日焦点”改为移动端至少 46px 高的主题按钮，带圆形返回图标、按压状态与触控优化；窄屏从屏幕左缘向右滑动也会返回详情前页面，仅在事件详情页、起点位于左侧 72px 内且位移满足阈值时触发。
+- `devtools/e2e/tests/s_hotintel.js` 增加右滑返回验收，并输出手机视口截图 `devtools/e2e/shots/hot_event_intelligence_mobile.png`。
+- E2E：热点智能详情相关 9 项通过（事件入口、内容、预测、移动宽度、按钮返回、右滑返回、推荐过滤）。
+- 生产只读探测：`GET /api/hot/events?lang=zh&limit=5` 返回 2 个事件，二者 `analysis.status=not_generated`，均无 finding/prediction。按后端 `intelligence_ready` 分支，这证明迁移所需表存在；公开 GET 不能判断 cron 是否运行或模型调用错误。未触发模型请求。
+- 推送尝试被网络阻断：GitHub SSH 提示 host key verification failed，HTTPS 也未完成 TLS 握手；代码仍是本地 worktree 状态，未部署。

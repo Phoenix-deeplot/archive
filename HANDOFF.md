@@ -1,5 +1,11 @@
 # 知树阅读：跨 agent 交接
 
+## 2026-12-03 · Codex · 移动端事件页返回操作
+
+- 在事件脉络详情页将“返回今日焦点”优化为移动端大触控按钮，并添加左缘右滑返回；E2E `s_hotintel.js` 9 项通过，手机截图为 `devtools/e2e/shots/hot_event_intelligence_mobile.png`。
+- 生产 `GET /api/hot/events?lang=zh&limit=5` 返回 2 个事件，均 `analysis.status=not_generated` 且无预测。公开接口只能证明缓存分析还没有，无法证明 cron 是否运行或 DeepSeek 请求是否报错；需要部署日志确认。
+- 代码尚未推送。GitHub SSH host key 验证失败，HTTPS TLS 握手也失败；尚无 Vercel 部署证据。
+
 ## 2026-12-03 · Codex · 热榜推荐过滤与 AI 自动触发
 
 - 用户指出热榜推荐仍有微信读书、书籍和音乐，点击价值低。`hotMixSources()` 在候选源选择前排除相应平台及 Google Trends，新闻/播客自动递补；“平台热榜”入口保留。前台提交 `7ba231f`，本地 E2E 8/8，语法和重名函数检查通过。

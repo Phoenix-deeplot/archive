@@ -1206,7 +1206,9 @@ body.reader-focus .rf-pill{display:flex;position:fixed;right:max(12px,env(safe-a
 .hot-focus-meta{color:var(--muted);font-size:11px}
 .hot-focus-open{display:block;margin-top:7px;color:var(--accent);font-size:12px;font-weight:650}
 .hot-event-page{max-width:900px;margin:0 auto;padding:2px 0 24px}
-.hot-event-back{display:inline-flex;align-items:center;gap:6px;margin:0 0 14px;padding:7px 0;border:0;background:none;color:var(--accent);font:600 13px/1.4 var(--sans);cursor:pointer}
+.hot-event-back{display:inline-flex;align-items:center;gap:8px;min-height:40px;margin:0 0 14px;padding:5px 10px 5px 6px;border:1px solid transparent;border-radius:999px;background:transparent;color:var(--accent);font:600 13px/1.4 var(--sans);cursor:pointer;touch-action:manipulation;transition:background .16s ease,border-color .16s ease,transform .16s ease}
+.hot-event-back:hover{border-color:var(--rule);background:var(--surface)}
+.hot-event-back-icon{display:grid;width:28px;height:28px;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--accent) 12%,var(--surface));font-size:18px;line-height:1}
 .hot-event-page-head{margin-bottom:18px}
 .hot-event-page-head h2{margin:7px 0 5px;font:700 clamp(23px,3vw,32px)/1.25 var(--serif);color:var(--ink)}
 .hot-event-page-meta{color:var(--muted);font-size:12px}
@@ -1225,6 +1227,7 @@ body.reader-focus .rf-pill{display:flex;position:fixed;right:max(12px,env(safe-a
 .hot-event-forecast p{margin:5px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
 .hot-event-forecast .hot-event-page-sources{font-size:11px}
 .hot-event-forecast-disclaimer{margin:7px 0;color:var(--muted);font-size:11px}
+@media(max-width:700px){.hot-event-back{min-height:46px;margin:0 0 12px;padding:6px 14px 6px 7px;border-color:var(--rule);background:var(--surface);box-shadow:0 2px 8px rgba(20,36,32,.07);font-size:14px}.hot-event-back:active{transform:scale(.98);background:color-mix(in srgb,var(--accent) 7%,var(--surface))}.hot-event-back-icon{width:32px;height:32px}}
 .hot-focus[data-layout="compact"] .hot-focus-grid{display:flex;overflow-x:auto;gap:8px;padding:1px 0 6px;scroll-snap-type:x mandatory;scrollbar-width:thin}
 .hot-focus[data-layout="compact"] .hot-focus-card{flex:0 0 min(31%,300px);min-height:0;scroll-snap-align:start;padding:10px 12px}
 .hot-focus[data-layout="compact"] .hot-focus-card p{display:none}
@@ -13176,7 +13179,7 @@ const HOT_EVENT_PAGE_COPY={
 };
 function hotEventPageCopy(key){const d=HOT_EVENT_PAGE_COPY[state.lang==='en'?'en':'zh'];return d[key]||key;}
 function hotEventTimelinePageHTML(ev){
-  const back=`<button class="hot-event-back" type="button" data-hot-event-back>‹ ${esc(hotEventPageCopy('back'))}</button>`;
+  const back=`<button class="hot-event-back" type="button" data-hot-event-back aria-label="${esc(hotEventPageCopy('back'))}"><span class="hot-event-back-icon" aria-hidden="true">←</span><span>${esc(hotEventPageCopy('back'))}</span></button>`;
   if(!ev) return `<section class="hot-event-page">${back}<p class="hot-state">${esc(hotEventPageCopy('loading'))}</p></section>`;
   const timeline=Array.isArray(ev.timeline)?ev.timeline:[],sourceMap=new Map();
   timeline.forEach(point=>(Array.isArray(point.sources)?point.sources:[]).forEach(source=>{if(source&&source.source_id)sourceMap.set(Number(source.source_id),source);}));
@@ -13211,6 +13214,20 @@ function hotEventsHTML(){
   }).join('');
   return `<section class="hot-events" aria-live="polite" aria-busy="${!!h.eventsBusy}">${cards}</section>${h.eventsErr?`<p class="hot-feedback">${esc(h.eventsErr)}</p>`:''}`;
 }
+function hotEventGoBack(){
+  if(state.hot.openEventId&&history.state&&history.state.hotEvent===state.hot.openEventId) history.back();
+  else { state.hot.openEventId=''; paintHot(); window.scrollTo({top:0}); }
+}
+let hotEventSwipeStart=null;
+document.addEventListener('touchstart',e=>{
+  const t=e.touches&&e.touches[0];
+  hotEventSwipeStart=state.hot.openEventId&&t&&e.target.closest('#dirReco .hot-event-page')&&t.clientX<=72?{x:t.clientX,y:t.clientY}:null;
+},{passive:true});
+document.addEventListener('touchend',e=>{
+  const start=hotEventSwipeStart; hotEventSwipeStart=null;
+  const t=e.changedTouches&&e.changedTouches[0];
+  if(start&&t&&t.clientX-start.x>=64&&Math.abs(t.clientY-start.y)<=60) hotEventGoBack();
+},{passive:true});
 function hotFocusHTML(){
   const events=state.hot.events.slice(0,3), cards=events.map((ev,i)=>{ const it=Array.isArray(ev.items)?ev.items[0]||{}:{}, url=httpUrl(it.url||it.source_url||ev.url), title=String(ev.title||it.title||''), excerpt=String(it.excerpt||it.summary||it.note||''), count=Math.max(0,Number(ev.source_count)||((Array.isArray(ev.items)&&ev.items.length)||0)), updated=hotEventTime(ev.last_updated), key=hotAnalyticsKey('event:'+String(ev.id||hashStr(title).toString(36))); if(!title) return ''; return `<a class="hot-focus-card" data-analytics-key="${esc(key)}" href="${esc(url||'#')}" ${url?'target="_blank" rel="nofollow ugc noopener noreferrer"':'data-hot-events-retry'}><span class="hot-focus-rank">${i+1}</span><span class="hot-event-category">${esc(hotEventCategory(ev.category))}</span><strong>${esc(title)}</strong>${excerpt?`<p>${esc(excerpt)}</p>`:''}<span class="hot-focus-meta">${esc(hotUi('eventSources',count))}${updated?' · '+esc(updated):''}</span></a>`; }).join('');
   const stateHtml=state.hot.eventsBusy&&!events.length?`<p class="hot-state">${esc(hotUi('eventLoading'))}</p>`:state.hot.eventsErr&&!events.length?`<p class="hot-state">${esc(state.hot.eventsErr)} <button class="btn" type="button" data-hot-events-retry>${esc(hotUi('eventRetry'))}</button></p>`:!events.length?`<p class="hot-state">${esc(hotUi('eventEmpty'))}</p>`:'';
@@ -13269,7 +13286,7 @@ function hotShow(focus){ paintHot(); hotEnsure(); if(focus){ const el=document.q
 function hotClick(e){                                                                              // everything inside the hot-list page; true when it was one of its own
   hotAnalyticsClick(e);
   const eventOpen=e.target.closest('[data-hot-event-open]'); if(eventOpen){ const id=String(eventOpen.dataset.hotEventOpen||''); if(id){ state.hot.openEventId=id; history.pushState({...history.state,hotEvent:id},'','#hot-event/'+encodeURIComponent(id)); paintHot(); window.scrollTo({top:0}); } return true; }
-  if(e.target.closest('[data-hot-event-back]')){ if(state.hot.openEventId && history.state && history.state.hotEvent===state.hot.openEventId) history.back(); else { state.hot.openEventId=''; paintHot(); window.scrollTo({top:0}); } return true; }
+  if(e.target.closest('[data-hot-event-back]')){ hotEventGoBack(); return true; }
   const mode=e.target.closest('[data-hot-view]'); if(mode){ hotSetView(mode.dataset.hotView); return true; }
   if(e.target.closest('[data-hot-mix-retry]')){ hotMixEnsure(true); return true; }
   const mixA=e.target.closest('a[data-hot-mix-i]'); if(mixA){ const x=state.hot.mixRows[+mixA.dataset.hotMixI]; if(x) hotOpenItem(e,x.row,x.platform); return true; }

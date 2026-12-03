@@ -11,7 +11,13 @@
 - 今日焦点卡片现在明确提示“查看事件脉络”，点击进入独立详情页；时间线只保留进展、时间、相关参与方和来源链接，预测显示判断区间、依据、后续观察项及引用。
 - 后端读取 `DEEPSEEK_API_KEY`，生成最多 3 条定性、有来源引用的条件预测；市场预测只接受已配置且有观测数据的资产。未接入访客 GET，生成通过受保护的 `POST /api/hot/events/analyze` 执行。
 - 前台与后端 `codex/recommendation-v1` 已分别快进合并到本地 `master`（前台 `454a892`，后端 `1fc481f6`）；未推送、未部署。前台浏览器验收 7 项通过，后端 63 项通过，页面语法和重名检查通过。截图使用本地合成数据，见 [主题记录](docs/work/2026-12-03-hot-event-intelligence.md)。
-- 迁移 019 尚未对目标数据库应用；本地未发起真实 DeepSeek 请求。用户反馈生产环境已添加 DeepSeek key，未读取或核验生产环境；真实预测需在迁移后调用受保护分析接口。行情仍需事件—资产映射和供应商配置。
+- 初次实现时迁移状态未核验。2026-12-03 后续只读生产 GET 返回的两个事件均为 `analysis.status=not_generated`；根据后端状态分支，这证明迁移表可用，但 AI 分析缓存尚为空。用户反馈生产环境已添加 DeepSeek key；尚无 cron 执行日志或 DeepSeek 错误证据。行情仍需事件—资产映射和供应商配置。
+
+## 2026-12-03 移动端返回交互与生产 AI 状态
+
+- 事件详情的“返回今日焦点”已调整为便于拇指操作的主题按钮；移动端从左缘右滑可返回。E2E `s_hotintel.js` 9 项通过，包含右滑返回；手机预览图见 [移动端截图](devtools/e2e/shots/hot_event_intelligence_mobile.png)。
+- 生产只读 GET `/api/hot/events?lang=zh&limit=5` 返回 2 个事件，均 `analysis.status=not_generated`，没有分析或预测；按后端状态分支，迁移表已就绪。该接口无法判断 cron 是否已部署/运行，也未发起模型调用。
+- 推送尝试因 GitHub SSH host key 与 HTTPS TLS 连接失败未成功；前后端部署状态未改变。需要恢复 GitHub 连接后才能触发 Vercel 部署。
 
 ## 2026-12-01 推荐首页第一阶段（Codex 分支）
 

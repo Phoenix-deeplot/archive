@@ -56,9 +56,17 @@ const ok = (name, condition, extra) => {
   await sleep(250);
   const mobile = await J(`({width:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth,page:!!document.querySelector('#dirReco .hot-event-page'),items:document.querySelectorAll('#dirReco .hot-event-timeline li').length})`);
   ok('mobile event timeline fits the viewport', mobile.width === mobile.scroll && mobile.page && mobile.items >= 2, mobile);
+  await c.shot(require('../paths').SHOTS + '/hot_event_intelligence_mobile.png');
   await J(`document.querySelector('#dirReco [data-hot-event-back]')?.click()`);
   const returned = await waitFor(`document.querySelector('#dirReco .hot-focus-grid')`);
   ok('timeline back action returns to today focus', returned);
+  await J(`document.querySelector('#dirReco .hot-focus-card[data-hot-event-open]')?.click()`);
+  await waitFor(`document.querySelector('#dirReco .hot-event-page')`);
+  await c.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:24,y:360}]});
+  await c.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:112,y:364}]});
+  await c.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  const swipeBack=await waitFor(`document.querySelector('#dirReco .hot-focus-grid')`);
+  ok('right-edge swipe returns from timeline to focus',swipeBack);
   const recommended = await J(`(()=>{const h=state.hot,platforms=[{id:'weread_rising',col:'learning'},{id:'gutenberg',col:'learning'},{id:'bbc',col:'learning'},{id:'qqmusic',col:'media'},{id:'apple_pod_cn',col:'media'},{id:'gtrends',col:'world'},{id:'guardian',col:'world'}];h.idx={columns:[{id:'learning'},{id:'media'},{id:'world'}],platforms};h.data=new Map(platforms.map(p=>[p.id+'|'+h.period,{state:'ok',rows:[{title:p.id,url:'https://example.org/'+p.id}],at:Date.now()/1000,t:Date.now()}]));h.mixRows=[];render();return [...document.querySelectorAll('#dirReco .hot-mix-link')].map(a=>a.textContent.trim());})()`);
   ok('recommendations skip book, music and Google Trends lists while filling with news and podcasts', recommended.length===3 && ['bbc','apple_pod_cn','guardian'].every(x=>recommended.includes(x)), recommended);
   c.close();
