@@ -1,5 +1,10 @@
 # 知树阅读：跨 agent 交接
 
+## 2026-12-03 · Codex · 生产统一路由故障与 AI 未生成
+
+- `/api/analytics/config` 的 Vercel 日志显示 `Handler` 缺少 `_send`。本地代码比对确认：统一 router 直接以主 Handler 作为 endpoint `do_*` 的 `self`，未绑定 endpoint helpers；因此 analytics config/events、legado、recommend helpers 和热点 `_run` 都有风险。
+- 已在后端 `codex/hot-analysis-auto` worktree 的 `api/router.py` 添加缺失 helper 的实例绑定。热点 Cron 路由依赖 `_run`，这是 AI 分析不触发的一条可复现代码路径；修复尚未推送和部署，线上状态尚未验证。
+
 ## 2026-12-03 · Codex · 移动端事件页返回操作
 
 - 在事件脉络详情页将“返回今日焦点”优化为移动端大触控按钮，并添加左缘右滑返回；E2E `s_hotintel.js` 9 项通过，手机截图为 `devtools/e2e/shots/hot_event_intelligence_mobile.png`。

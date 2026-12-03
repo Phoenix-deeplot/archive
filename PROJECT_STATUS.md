@@ -19,6 +19,11 @@
 - 生产只读 GET `/api/hot/events?lang=zh&limit=5` 返回 2 个事件，均 `analysis.status=not_generated`，没有分析或预测；按后端状态分支，迁移表已就绪。该接口无法判断 cron 是否已部署/运行，也未发起模型调用。
 - 推送尝试因 GitHub SSH host key 与 HTTPS TLS 连接失败未成功；前后端部署状态未改变。需要恢复 GitHub 连接后才能触发 Vercel 部署。
 
+## 2026-12-03 统一 API 路由故障（后端本地修复）
+
+- 生产 `/api/analytics/config` 日志显示 `Handler` 缺少 endpoint 的 `_send`。已定位为统一 router 直接用主 Handler 调 endpoint `do_*`，没有绑定 endpoint 自有辅助方法；同一问题也会让热点 Cron 刷新处理器缺少 `_run`，导致刷新/AI 分析无法启动。
+- 后端在 `codex/hot-analysis-auto` 本地分支修复为分发前绑定 endpoint helper；需要部署后才能消除线上报错并验证 AI 生成。当前尚未推送/部署；GitHub SSH host key 与 HTTPS TLS 连接仍失败。
+
 ## 2026-12-01 推荐首页第一阶段（Codex 分支）
 
 - 前后台 `codex/recommendation-v1` 已修改公共目录推荐接口、首页顺序和独立推荐事件入口；本地假数据预览在 `http://127.0.0.1:8926/`。
