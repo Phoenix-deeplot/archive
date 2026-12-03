@@ -43,6 +43,13 @@
 - 验证范围：文档链接、规则单一来源、Git 差异、知识文件不进入前台静态发布、后台内部记录不放进公开 docs，以及已有业务文件指纹不变。实际结果记入 [文档接入记录](docs/work/2026-11-30-context-sync.md)。
 - 下一步：让新会话读取 AGENTS.md → PROJECT_CONTEXT.md → PROJECT_STATUS.md → HANDOFF.md；已有会话需要重新读取。业务开发先按既有确认流程推进修复规划，优先调查 BUG-01 和复现 BUG-05。
 
+## 2026-12-03 · DeepSeek Harness · SEO：目录条目独立页面与收录
+
+- 问题（线上 `books.zhitree.cn` 实测）：所有路由返回同一个 1.6 MB 应用外壳，HTML 里只有约 2 千字导航，条目（文章/音频/视频/书籍）由 `adminbook.zhitree.cn/directory.json` 在浏览器里取；8 个栏目页几乎同构；`/picks/books/` 当时是 `noindex, follow`；sitemap 只有 20 个地址。Googlebot UA 取到 200、robots.txt 允许、meta robots 正常，所以不是被挡，而是「已抓取、未编入索引」的典型：没有可索引的正文、页面重复。
+- 改动（`seo.py` + 新增 `seo_directory.py`）：构建时读取公共目录，给每个条目写 `/c/<id>.html`（独立 title、description、canonical、JSON-LD，正文含简介、作者、来源节目、日期、标签、书的章节目录），写 `/c/` 总目录，栏目页的 `<noscript>` 列出本栏目条目（最多 200 条），`/picks/books/` 改为可索引，描述里带条目数。实测生成 1226 个条目页、sitemap 1248 个地址；构建校验通过。
+- 内容风险（不是被挡的原因，但会影响收录质量）：目录里有 22 条优惠码/联盟类文章（已不生成独立页）、168 条只有「第 N 名 · 浏览…」的榜单占位、197 条没有简介；另外 `library/books/` 里还有 z-library 的 PDF（`政治的人生-王沪宁-z-library…pdf`）会随站点发布，robots 只挡了另一个，建议移除或挡掉。
+- 未部署：这次只在本机构建验证（临时 `dist_seo/` 已删除），线上仍是旧版本。
+
 ## 2026-12-03 · DeepSeek Harness · 精选书籍：书源、豆瓣目录书、封面与筛选
 
 - 仓库与分支：`my-archive`、`shelf-directory` 都在 **master**；`agy/ui-tokens` 已全部并入 master（`master..agy/ui-tokens` 为 0），没有待合并分支。
