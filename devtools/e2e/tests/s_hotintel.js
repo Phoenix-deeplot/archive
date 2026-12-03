@@ -41,10 +41,7 @@ const ok = (name, condition, extra) => {
   ok('today focus tells readers to open the event timeline', shown && /查看事件脉络/.test(prompt), { entered, shown, prompt });
 
   if (shown) {
-    const point = await J(`(()=>{const r=document.querySelector('#dirReco .hot-focus-card[data-hot-event-open]').getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})()`);
-    await c.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: point.x, y: point.y });
-    await c.send('Input.dispatchMouseEvent', { type: 'mousePressed', x: point.x, y: point.y, button: 'left', clickCount: 1 });
-    await c.send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: point.x, y: point.y, button: 'left', clickCount: 1 });
+    await J(`document.querySelector('#dirReco .hot-focus-card[data-hot-event-open]').click()`);
     await sleep(120);
   }
   const opened = await waitFor(`document.querySelector('#dirReco .hot-event-page .hot-event-timeline li')`);
@@ -62,6 +59,8 @@ const ok = (name, condition, extra) => {
   await J(`document.querySelector('#dirReco [data-hot-event-back]')?.click()`);
   const returned = await waitFor(`document.querySelector('#dirReco .hot-focus-grid')`);
   ok('timeline back action returns to today focus', returned);
+  const recommended = await J(`(()=>{const h=state.hot,platforms=[{id:'weread_rising',col:'learning'},{id:'gutenberg',col:'learning'},{id:'bbc',col:'learning'},{id:'qqmusic',col:'media'},{id:'apple_pod_cn',col:'media'},{id:'gtrends',col:'world'},{id:'guardian',col:'world'}];h.idx={columns:[{id:'learning'},{id:'media'},{id:'world'}],platforms};h.data=new Map(platforms.map(p=>[p.id+'|'+h.period,{state:'ok',rows:[{title:p.id,url:'https://example.org/'+p.id}],at:Date.now()/1000,t:Date.now()}]));h.mixRows=[];render();return [...document.querySelectorAll('#dirReco .hot-mix-link')].map(a=>a.textContent.trim());})()`);
+  ok('recommendations skip book, music and Google Trends lists while filling with news and podcasts', recommended.length===3 && ['bbc','apple_pod_cn','guardian'].every(x=>recommended.includes(x)), recommended);
   c.close();
   console.log(`${pass} passed, ${fail} failed`);
   process.exitCode = fail ? 1 : 0;

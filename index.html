@@ -13025,11 +13025,12 @@ function hotCur(){                                                              
   const want=h.sel.p && typeof h.sel.p==='object' ? h.sel.p[col.id] : '';
   return {col, plats, cur:plats.find(p=>p.id===want) || plats[0]};
 }
+const HOT_MIX_EXCLUDED=new Set(['weread_rising','weread_novel','qidian','qidian_f','zongheng','tuishujun','openlibrary','gutenberg','netease','qqmusic','apple_music_us','gtrends']);
 function hotMixSources(){
   const idx=state.hot.idx; if(!idx || !Array.isArray(idx.platforms)) return [];
-  const out=[];
-  (idx.columns||[]).forEach(c=>idx.platforms.filter(p=>p.col===c.id).slice(0,HOT_MIX_PER_COLUMN).forEach(p=>out.push(p)));
-  return (out.length?out:idx.platforms).slice(0,12);
+  const eligible=idx.platforms.filter(p=>!HOT_MIX_EXCLUDED.has(p.id)),out=[];
+  (idx.columns||[]).forEach(c=>eligible.filter(p=>p.col===c.id).slice(0,HOT_MIX_PER_COLUMN).forEach(p=>out.push(p)));
+  return (out.length?out:eligible).slice(0,12);
 }
 function hotMixBuild(){
   const h=state.hot, sources=hotMixSources(), rows=[], seenUrl=new Set(), seenTitle=new Set(), cols=h.idx&&h.idx.columns||[];
