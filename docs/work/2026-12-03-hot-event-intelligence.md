@@ -49,4 +49,4 @@ GET /api/hot/events 保留已有字段并可选增加：
 - 后端验证：`tests.test_hot_intelligence`、`tests.test_hot_market`、`tests.test_hot_events`、`tests.test_api_router` 共 39 项通过；变更 Python 模块 `py_compile` 通过。
 - 前台验证：`devtools/e2e/tests/s_hotintel.js` 的 6 项浏览器断言通过；`dup_funcs.py` 无重复函数（1,026 个函数），`syntax_check.py` 与 `git diff --check` 通过。截图：`devtools/e2e/shots/hot_event_intelligence.png`（本地合成数据，不是线上内容）。
 - 数据库迁移尚未在任何线上实例执行；当前未配置行情密钥和事件—资产映射，因此没有真实股价/油价数据。AI 分析也需要部署端设置独立密钥及现有 `REVIEW_*` 配置。迁移和密钥完成前，新接口返回明确的迁移/配置状态，旧热点数据仍可读。
-- 前后台修改留在各自 `codex/recommendation-v1` worktree；不合并、不推送、不部署。实际提交号和交接记录在两个仓库各自 HANDOFF 中。
+- 前台代码提交 `445ed99`，后端代码提交 `98fcf50e`；均留在各自 `codex/recommendation-v1` worktree。不合并、不推送、不部署。

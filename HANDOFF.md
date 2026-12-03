@@ -7,6 +7,7 @@
 - 后端增加迁移 019、`/api/hot/events/analyze` 和 `/api/hot/events/market-refresh`；引用 ID 校验、来源哈希缓存、每日预算、数据库 advisory lock、EIA/Alpha Vantage 日频适配和 market-model/historical-mean 事件窗计算均在服务端实现。保留旧 `items[]` 与迁移未应用时的兼容读取。
 - 定向测试 `tests.test_hot_intelligence tests.test_hot_market tests.test_hot_events tests.test_api_router` 共 39 项通过；Python 编译与前台语法、重名函数、差异检查通过。
 - 迁移 019 未应用，市场凭证/资产映射未提供；无真实行情或真实 AI 模型输出的线上验收。未合并、未推送、未部署。接手后先核对两个 worktree 与主题记录，不要把 E2E 截图当生产数据。
+- 代码提交：前台 `445ed99`，后端 `98fcf50e`；各自提交在对应 worktree 的 `codex/recommendation-v1`。
 
 ## 2026-12-01 · Codex · 推荐分支评审
 
