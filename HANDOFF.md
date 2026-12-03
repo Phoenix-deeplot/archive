@@ -1,5 +1,13 @@
 # 知树阅读：跨 agent 交接
 
+## 2026-12-03 · Codex · 今日焦点事件脉络页与 DeepSeek 预测
+
+- 用户要求今日焦点卡片可进入独立事件时间线、精简标签，并增加 DeepSeek 预测。前台实现“查看事件脉络”入口与独立 hash 页面，去掉样本计数、内部时间依据和原始状态提示；保留关键进展、来源及 AI 预测的时间范围、定性可能性、依据、观察项和引用。
+- 后端优先使用 `DEEPSEEK_API_KEY`，默认走 DeepSeek OpenAI-compatible API；预测要求有效来源 ID，限制为至多 3 条定性情景，不输出数字概率/目标价。已实现的行情预测必须匹配配置资产及可用观测。
+- 两仓库主题分支已合并到本地 `master`：前台 `454a892`、后端 `1fc481f6`。本地预览 `http://127.0.0.1:8920/hot/` 使用合成数据；截图 `devtools/e2e/shots/hot_event_intelligence.png`。前台浏览器验收 7/7，语法与函数重名检查通过；后端定向测试 63/63。
+- 迁移 019 未在目标数据库执行；用户表示生产环境已有 DeepSeek key，但本轮未读取生产环境或发起真实模型请求。AI 由受保护 `POST /api/hot/events/analyze` 触发，需部署环境配置 `HOT_ANALYSIS_SECRET` 并在迁移后调用；公开 GET 不会触发模型。
+- 前台主目录的用户改动 `AGENTS.md`、`GEMINI.md`、`converted/ft.json`、`manifest.js`、`manifest.json` 经哈希核对未变；未跟踪 `docs/ARCHITECTURE.md`、`docs/LESSONS.md` 保留。未推送、未部署。
+
 ## 2026-12-03 · Codex · 热点事件智能分析实现
 
 - 主题规划与接口约定：[热点事件证据与影响分析](docs/work/2026-12-03-hot-event-intelligence.md)。前后台各在自己的 `codex/recommendation-v1` worktree。

@@ -1,6 +1,6 @@
 # 热点事件证据与影响分析（2026-12-03）
 
-状态：Codex 在两个 codex/recommendation-v1 worktree 实施；不合并、不推送、不部署。
+状态：前后台实现已验收并快进合并到各自本地 `master`；未推送、未部署。合并提交：前台 `454a892`，后端 `1fc481f6`。
 
 ## 目标
 
@@ -50,3 +50,11 @@ GET /api/hot/events 保留已有字段并可选增加：
 - 前台验证：`devtools/e2e/tests/s_hotintel.js` 的 6 项浏览器断言通过；`dup_funcs.py` 无重复函数（1,026 个函数），`syntax_check.py` 与 `git diff --check` 通过。截图：`devtools/e2e/shots/hot_event_intelligence.png`（本地合成数据，不是线上内容）。
 - 数据库迁移尚未在任何线上实例执行；当前未配置行情密钥和事件—资产映射，因此没有真实股价/油价数据。AI 分析也需要部署端设置独立密钥及现有 `REVIEW_*` 配置。迁移和密钥完成前，新接口返回明确的迁移/配置状态，旧热点数据仍可读。
 - 前台代码提交 `445ed99`，后端代码提交 `98fcf50e`；均留在各自 `codex/recommendation-v1` worktree。不合并、不推送、不部署。
+
+## 2026-12-03 后续：独立脉络页与 DeepSeek 预测
+
+- 今日焦点条目改为明确的“查看事件脉络”按钮，点击后进入独立页面；时间线精简为关键时间、进展、相关参与方和报道来源，移除样本统计、内部时间依据与原始状态提示。
+- 前台为预测展示情景、时间范围、定性可能性、判断依据、后续观察项和有效来源链接。后端优先读 `DEEPSEEK_API_KEY`，模型最多输出 3 条条件预测；不输出数字概率或目标价，市场预测只允许使用已配置且有观测值的资产。
+- 生产页面读取分析结果，不会由访客页面触发模型。生成仍由受保护 `POST /api/hot/events/analyze` 执行，要求 `HOT_ANALYSIS_SECRET`；按输入哈希缓存并受每日预算限制。迁移 019 尚未应用，因此目前不能把本地预览当作真实生产预测。
+- 验收：后端 `tests.test_hot_intelligence`、`tests.test_hot_market`、`tests.test_hot_events`、`tests.test_api_router`、`tests.test_community_review` 共 63 项通过；前台 `s_hotintel.js` 7 项通过；页面语法通过，1,031 个函数无重名；本地合并后复验通过。
+- 预览截图 `devtools/e2e/shots/hot_event_intelligence.png` 为合成数据。前台本地 `master` 为 `454a892`，后端本地 `master` 为 `1fc481f6`。未推送、未部署；用户反馈生产环境已有 DeepSeek key，本轮未访问该环境，也未调用真实模型。
