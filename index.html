@@ -2060,25 +2060,13 @@ button.au:hover,button.au:focus-visible{text-decoration:underline;text-underline
 .bkp-head>*+*{margin-top:16px}
 .bkp-b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;font-size:12px;line-height:1.45;color:var(--muted)}
 .bkp-full .bkp-list{align-items:center}
-/* one icon for the sort and the filter of the picked books: a small popover on a computer, a sheet from the bottom on a phone (no extra row, no nested menus) */
-.bk-flt{position:absolute;right:0;top:0;z-index:4;width:36px;height:36px;border:1px solid var(--rule);background:var(--surface);border-radius:var(--r-sm)}
+/* one control for the picked books: the icon and the name of the order; a tap turns it (默认 → 站内读 → 热度) */
+.bk-flt{position:absolute;right:0;top:0;z-index:4;display:inline-flex;align-items:center;gap:5px;width:auto;min-width:36px;height:36px;padding:0 10px;border:1px solid var(--rule);background:var(--surface);border-radius:var(--r-sm);color:var(--muted)}
 .bk-flt[hidden]{display:none}
-.bk-flt[aria-expanded="true"],.bk-flt.on{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,transparent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
-.bk-flt .icon{width:19px;height:19px}
-@media (max-width:980px){.bk-flt{width:40px;height:40px}}
-#bkMenuBk{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.18)}
-#bkMenuBk[hidden]{display:none}
-.bk-menu{position:fixed;z-index:71;width:296px;padding:12px 14px;border:1px solid var(--rule);border-radius:14px;background:var(--surface);box-shadow:0 18px 44px rgba(0,0,0,.18)}
-.bk-menu h4{margin:0 0 6px;font-size:11.5px;font-weight:600;letter-spacing:.05em;color:var(--muted)}
-.bk-menu .row{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
-.bk-menu .row:last-child{margin:0}
-.bk-menu .row button{min-height:34px;padding:0 13px;border:1px solid var(--rule);border-radius:999px;background:var(--bg);color:var(--ink);font:inherit;font-size:13.5px;cursor:pointer}
-.bk-menu .row button[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 13%,transparent);border-color:color-mix(in srgb,var(--accent) 38%,transparent);color:var(--accent);font-weight:600}
-.bk-menu .row button em{margin-left:5px;font-style:normal;font-size:12px;opacity:.6}
-@media (max-width:980px){
-  .bk-menu{left:8px;right:8px;bottom:8px;width:auto;max-height:70vh;overflow:auto;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));border-radius:18px}
-  .bk-menu .row button{min-height:44px;padding:0 16px;font-size:14px}
-}
+.bk-flt .icon{width:18px;height:18px;flex:none}
+.bk-flt .bk-flt-l{flex:none;font-size:12.5px;font-weight:600;letter-spacing:.02em;white-space:nowrap}
+.bk-flt.read,.bk-flt.hot{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,transparent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+@media (max-width:980px){.bk-flt{height:40px;padding:0 12px}.bk-flt .bk-flt-l{font-size:13px}}
 .bkp-full .bkp-row{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (max-width:900px){.bkp-full .bkp-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){.bkp-full .bkp-row{grid-template-columns:1fr}}
@@ -3066,7 +3054,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
       </div>
       <div class="dir-tabs" id="dTabs" role="tablist"></div>
       <div class="dir-tabs dir-subs" id="dSubs" role="tablist" hidden></div>
-      <button class="ibtn bk-flt" id="bkFltBtn" type="button" hidden aria-expanded="false" title="筛选与排序" aria-label="筛选与排序"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2.4" fill="var(--surface, #fff)"/><circle cx="15" cy="12" r="2.4" fill="var(--surface, #fff)"/><circle cx="8" cy="17" r="2.4" fill="var(--surface, #fff)"/></svg></button>
+      <button class="ibtn bk-flt" id="bkFltBtn" type="button" hidden aria-label="默认"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2.4" fill="var(--surface, #fff)"/><circle cx="15" cy="12" r="2.4" fill="var(--surface, #fff)"/><circle cx="8" cy="17" r="2.4" fill="var(--surface, #fff)"/></svg><span class="bk-flt-l">默认</span></button>
     </div>
     <div class="continue" id="continue" hidden></div>
     <section class="dir-reco" id="dirReco" hidden></section>
@@ -4210,8 +4198,8 @@ const $ = s => document.querySelector(s);
 Object.assign(I18N.zh,{themeTop:'主题', thLabel:'主题', thClassic:'经典', thCloud:'云红', setTitle:'设置', viewIsCards:'卡片', viewIsList:'列表'});
 Object.assign(I18N.en,{themeTop:'Theme', thLabel:'Theme', thClassic:'Classic', thCloud:'Cloud red', setTitle:'Settings', viewIsCards:'Cards', viewIsList:'List'});
 Object.assign(I18N.zh,{plWhy2:'网络连不上它的服务器', plWhy3:'声音文件有问题', plWhy4:'浏览器不接受：格式不支持，或网站不让外部播放'});
-Object.assign(I18N.zh,{bkReadAll:'全部', bkReadOn:'可站内读', bkReadCat:'仅目录', bkGoDouban:'去豆瓣', bkShow:'显示', bkSort:'排序', bkSortDefault:'默认', bkSortRating:'评分', bkSortTitle:'书名', bkFilter:'筛选与排序'});
-Object.assign(I18N.en,{bkReadAll:'All', bkReadOn:'Read here', bkReadCat:'Catalogue only', bkGoDouban:'Open on Douban', bkShow:'Show', bkSort:'Sort', bkSortDefault:'Default', bkSortRating:'Rating', bkSortTitle:'Title', bkFilter:'Filter and sort'});
+Object.assign(I18N.zh,{bkReadAll:'全部', bkReadOn:'可站内读', bkReadCat:'仅目录', bkGoDouban:'去豆瓣', bkShow:'显示', bkSort:'排序', bkSortDefault:'默认', bkSortRating:'评分', bkSortTitle:'书名', bkFilter:'筛选与排序', bkHot:'热度', bkCycleHint:'点一下切换：默认 → 站内读 → 热度', bkModeToast:x=>`已切换到：${x}`});
+Object.assign(I18N.en,{bkReadAll:'All', bkReadOn:'Read here', bkReadCat:'Catalogue only', bkGoDouban:'Open on Douban', bkShow:'Show', bkSort:'Sort', bkSortDefault:'Default', bkSortRating:'Rating', bkSortTitle:'Title', bkFilter:'Filter and sort', bkHot:'Popular', bkCycleHint:'Tap to switch: default → read here → popular', bkModeToast:x=>`Showing: ${x}`});
 Object.assign(I18N.en,{plWhy2:'the network cannot reach its server', plWhy3:'the sound file is broken', plWhy4:'the browser does not accept it: a format it cannot play, or the site does not let other sites play it'});
 Object.assign(I18N.zh,{qAll:'全站', qMusic:'音乐', qPodcast:'播客', qBooks:'书籍', qAudio:'有声书', qArticles:'文章', qVideo:'视频', qHot:'热榜', qMine:'书架', qp_all:'搜索全站：标题、摘要、关键词', qp_music:'搜索音乐：歌名、歌手', qp_podcast:'搜索播客：节目名', qp_books:'搜索精选图书', qp_audiobooks:'搜索有声书', qp_articles:'搜索精选文章', qp_video:'搜索视频', qp_hot:'搜索热榜里的条目', qp_mine:'搜索我的书架：标题、摘要、关键词', qWide:'在全站搜 ›', qWideQ:q=>`在全站搜“${q}” ›`, hotQNone:q=>`热榜里没有“${q}”`, lpSearchFor:'搜索音乐', lpSearchForPod:'搜索播客', lsSrcPv:'（试听）', lpArtistPlay:'播放全部', lpArtistSave:'存为歌单', lpArtistSaved:(n,c)=>`已存为歌单“${n}”（${c} 首）`, lpArtistTop:'热门歌曲', lpArtistLists:'相关歌单', lpArtistLoading:'正在读取这位歌手的歌……', lpArtistErr:'现在读不到这位歌手的歌，下面是搜到的歌曲', lpPlBack:'返回', lpPlLoading:'正在读取歌单……', lpPlErr:'这张歌单现在读不到', lpPlN:n=>`${n} 首`, psNone:q=>`没有找到和“${q}”有关的播客`, psErr:'现在搜不了播客', psSearching:'正在搜索播客……', psListen:'试听', psSub:'订阅', psN:n=>`${n} 期`, psHint:'输入节目名，例如“日谈”。', psSubbed:n=>`已订阅“${n}”`});
 Object.assign(I18N.en,{qAll:'Whole site', qMusic:'Music', qPodcast:'Podcasts', qBooks:'Books', qAudio:'Audiobooks', qArticles:'Articles', qVideo:'Videos', qHot:'Hot lists', qMine:'My shelf', qp_all:'Search the whole site: titles, summaries, keywords', qp_music:'Search music: songs, artists', qp_podcast:'Search podcasts: show names', qp_books:'Search the picked books', qp_audiobooks:'Search audiobooks', qp_articles:'Search the picked articles', qp_video:'Search videos', qp_hot:'Search the entries of the hot lists', qp_mine:'Search my shelf: titles, summaries, keywords', qWide:'Search the whole site ›', qWideQ:q=>`Search the whole site for “${q}” ›`, hotQNone:q=>`Nothing in the hot lists for “${q}”`, lpSearchFor:'Searching music', lpSearchForPod:'Searching podcasts', lsSrcPv:' (preview)', lpArtistPlay:'Play all', lpArtistSave:'Save as a play list', lpArtistSaved:(n,c)=>`Saved as the play list “${n}” (${c} songs)`, lpArtistTop:'Top songs', lpArtistLists:'Related play lists', lpArtistLoading:'Reading the songs of this artist…', lpArtistErr:'The songs of this artist cannot be read right now; here is what the search found', lpPlBack:'Back', lpPlLoading:'Reading the play list…', lpPlErr:'This play list cannot be read right now', lpPlN:n=>`${n} songs`, psNone:q=>`No podcast found for “${q}”`, psErr:'Podcasts cannot be searched right now', psSearching:'Searching podcasts…', psListen:'Listen', psSub:'Subscribe', psN:n=>`${n} episodes`, psHint:'Type the name of a show, such as “Daily”.', psSubbed:n=>`Subscribed to “${n}”`});
@@ -6628,31 +6616,23 @@ function dirBooksHeadHTML(){                                                    
   if(state.dAuthor) html+=`<p class="bkp-au"><button class="chip" type="button" data-bauthor="" title="${esc(t('clearTag'))}"><b>${esc(t('bkAuthorChip')+state.dAuthor)}</b><em>✕</em></button></p>`;
   return html ? `<div class="bkp-head">${html}</div>` : '';
 }
-/* ONE icon for the sort and the filter of the picked books: a small popover on a computer, a sheet from the bottom on a phone; one level, no nested menus */
-function bkMenuHTML(){
-  const books=state.dirData.items.filter(i=>isPickedBook(i));
-  const on=books.filter(i=>bookChs(i)||i.readable===true).length, cat=books.filter(i=>i.catalog).length;
-  const rd=[['',t('bkReadAll'),books.length],['read',t('bkReadOn'),on],['catalog',t('bkReadCat'),cat]];
-  const so=[['',t('bkSortDefault'),0],['rating',t('bkSortRating'),0],['title',t('bkSortTitle'),0]];
-  const row=(attr,arr,cur)=>`<div class="row">${arr.map(([v,l,n])=>`<button type="button" data-${attr}="${v}" aria-pressed="${cur===v}">${esc(l)}${n?`<em>${n}</em>`:''}</button>`).join('')}</div>`;
-  return `<h4>${esc(t('bkShow'))}</h4>${row('bkread',rd,state.dRead||'')}<h4>${esc(t('bkSort'))}</h4>${row('bksort',so,state.dSort||'')}`;
+/* ONE control for the picked books: 默认 (everything, the default order) → 站内读 (only what opens here) → 热度 (the most rated first); a tap turns it */
+const BK_MODES=['','read','hot'];
+const bkModeLabel=m=>m==='read'?t('bkReadOn'):m==='hot'?t('bkHot'):t('bkSortDefault');
+function bkModePaint(){
+  const b=$('#bkFltBtn'); if(!b) return;
+  const m=state.bkMode||'';
+  b.classList.toggle('read',m==='read'); b.classList.toggle('hot',m==='hot');
+  b.setAttribute('aria-label',bkModeLabel(m));
+  const s=b.querySelector('.bk-flt-l'); if(s) s.textContent=bkModeLabel(m);
 }
-function bkMenuOpen(open){
-  let bk=$('#bkMenuBk'); if(!bk){ bk=document.createElement('div'); bk.id='bkMenuBk'; bk.hidden=true; document.body.appendChild(bk); bk.addEventListener('click',()=>bkMenuOpen(false)); }
-  let m=$('#bkMenu'); if(!m){ m=document.createElement('div'); m.id='bkMenu'; m.className='bk-menu'; m.setAttribute('role','dialog'); document.body.appendChild(m); }
-  if(!open){ bk.hidden=true; m.hidden=true; const b=$('#bkFltBtn'); if(b) b.setAttribute('aria-expanded','false'); return; }
-  m.innerHTML=bkMenuHTML(); bk.hidden=false; m.hidden=false;
-  const btn=$('#bkFltBtn'); btn.setAttribute('aria-expanded','true');
-  if(matchMedia('(max-width:980px)').matches){ m.style.left=''; m.style.right=''; m.style.top=''; m.style.bottom=''; }
-  else{ const r=btn.getBoundingClientRect(); m.style.left=Math.max(8,Math.min(innerWidth-304,r.right-296))+'px'; m.style.top=(r.bottom+8)+'px'; m.style.right='auto'; m.style.bottom='auto'; }
-}
-$('#bkFltBtn').addEventListener('click',e=>{ e.stopPropagation(); bkMenuOpen($('#bkFltBtn').getAttribute('aria-expanded')!=='true'); });
-document.addEventListener('click',e=>{
-  const b=e.target.closest && e.target.closest('[data-bkread],[data-bksort]'); if(!b) return;
-  if('bkread' in b.dataset) state.dRead=b.dataset.bkread||''; else state.dSort=b.dataset.bksort||'';
-  state.dLimit=DIR_PAGE; bkMenuOpen(false); render();
+$('#bkFltBtn').addEventListener('click',e=>{
+  e.stopPropagation();
+  const i=BK_MODES.indexOf(state.bkMode||'');
+  state.bkMode=BK_MODES[(i+1)%BK_MODES.length];
+  state.dLimit=DIR_PAGE; render(); bkModePaint();
+  toast(t('bkModeToast', bkModeLabel(state.bkMode||'')));
 });
-document.addEventListener('keydown',e=>{ if(e.key==='Escape') bkMenuOpen(false); });
 document.addEventListener('click',e=>{                                                              // a tab, a list, a genre, an author, an audiobook of 全部 (the name of an author on a card of any page opens this page on him)
   const b=e.target.closest && e.target.closest('[data-bktab],[data-bk-ab],[data-bgenre],[data-blist],[data-bauthor]'); if(!b) return;
   e.preventDefault(); e.stopPropagation();
@@ -10837,7 +10817,7 @@ function renderDirBar(){                                                        
   }
   $('#dirBar').hidden=false;
   const bkp=booksPage(), seg=$('#dTabsMode');
-  { const flt=$('#bkFltBtn'); if(flt){ flt.hidden=!bkp || !!state.dList; flt.title=t('bkFilter'); flt.setAttribute('aria-label',t('bkFilter')); flt.classList.toggle('on',!!(state.dRead||state.dSort)); if(flt.hidden) bkMenuOpen(false); } }
+  { const flt=$('#bkFltBtn'); if(flt){ flt.hidden=!bkp || !!state.dList; if(!flt.hidden) bkModePaint(); } }
   if(bkp) abEnsure();                                                                              // (the service is asked once whether it has audiobooks: the switch "图书 | 有声书" comes with the answer)
   if(bkp && bkKinds().length>=2){                                                                  // the picked reading: dot-swipe segment 书籍 | 有声书 | 书单
     const tab=bkTab(), ks=bkKinds();
@@ -13391,8 +13371,7 @@ function dirList(skip){
       if(bkIds && !bkIds.has(it.id)) return false;
       if(skip!=='genre' && state.dGenre && bookGenre(it)!==state.dGenre) return false;
       if(state.dAuthor && it.author!==state.dAuthor) return false;
-      if(state.dRead==='read' && !(bookChs(it) || it.readable===true)) return false;                   // (what can be read in the page against what is only a catalogue card)
-      if(state.dRead==='catalog' && !it.catalog) return false;
+      if(state.bkMode==='read' && !(bookChs(it) || it.readable===true)) return false;                   // (what can be read in the page against what is only a catalogue card)
     }
     if(skip!=='shelf' && state.dShelf && it.shelf!==state.dShelf) return false;
     if(!bkp && skip!=='pick' && !state.dShelf && pickOn() && !state.dPick.has(it.shelf)) return false;                  // (the programs ticked in the panel; a program chosen on its own wins)
@@ -13419,7 +13398,7 @@ function interleaveDays(list){                                                  
   return out;
 }
 const dirIsHome=()=>!tokens().length && !state.dShelf && state.dType==='all' && state.dView==='all' && !state.dTab && dirLf()==='all' && !pickOn();          // no filter, no search
-function dirGoHome(){ state.dHot=false; state.dListen=false; state.dLanding=''; state.dGenre=''; state.dBk=''; state.dList=''; state.dAuthor=''; state.dTab=''; state.dSub=''; state.dType='all'; state.dView='all'; state.lf='all'; state.q=''; $('#q').value=''; state.dShelf=''; state.dBrowse=false; state.dRead=''; state.dSort=''; }
+function dirGoHome(){ state.dHot=false; state.dListen=false; state.dLanding=''; state.dGenre=''; state.dBk=''; state.dList=''; state.dAuthor=''; state.dTab=''; state.dSub=''; state.dType='all'; state.dView='all'; state.lf='all'; state.q=''; $('#q').value=''; state.dShelf=''; state.dBrowse=false; state.bkMode=''; }
 function dirLandingHTML(items){
   if(state.dLanding==='watch') glIndex();
   if(!items.length || !['articles','watch'].includes(state.dLanding)) return '';
@@ -13499,10 +13478,9 @@ function renderDir(){
   else if(key==='read') list.sort((a,b)=>(state.dirRead[b.id]||0)-(state.dirRead[a.id]||0) || byDate(a,b));                 // what was opened here last comes first
   else if(key==='heat' && heatAvailable()) list.sort((a,b)=>heatOf(b)-heatOf(a) || byDate(a,b));
   else if(key==='mix' && !bkp && !tk.length) list=dirMixOrder(list);
-  else if(bkp){                                                                                       // (books have no dates: the page's language first, then what is read most, then the title; or what the reader asked for)
+  else if(bkp){                                                                                       // (books have no dates: the page's language first, then what is read most, then the title; or the order the reader turned on)
     const byT=(a,b)=>a.title.localeCompare(b.title,state.lang==='zh'?'zh-Hans-CN':'en');
-    if(state.dSort==='rating') list.sort((a,b)=>(b.rating||0)-(a.rating||0) || byT(a,b));
-    else if(state.dSort==='title') list.sort(byT);
+    if(state.bkMode==='hot') list.sort((a,b)=>(b.votes||0)-(a.votes||0) || (b.rating||0)-(a.rating||0) || heatOf(b)-heatOf(a) || byT(a,b));
     else list.sort((a,b)=>Number(isReaderBook(a))-Number(isReaderBook(b)) || (b.lang===state.lang)-(a.lang===state.lang) || heatOf(b)-heatOf(a) || byT(a,b));
   }
   else list=interleaveDays(list.sort(byDate));
