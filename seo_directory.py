@@ -80,6 +80,14 @@ def _sid(it):
     return re.sub(r'[^a-z0-9]', '', str(it.get('id') or ''))[:24]
 
 
+def _pid(shelf):
+    return 'p-' + re.sub(r'[^a-z0-9]', '', str((shelf or {}).get('id') or ''))[:24]
+
+
+def _program_url(base, shelf):
+    return ('%s/c/%s.html' % (base, _pid(shelf))) if base else ('/c/%s.html' % _pid(shelf))
+
+
 def _host(url):
     try:
         return urllib.parse.urlsplit(str(url)).netloc.replace('www.', '')
@@ -116,7 +124,7 @@ def _ld(it, url, base, brand):
     return ld
 
 
-def _page(it, base, brand, shelf=None):
+def _page(it, base, brand, shelf=None, related=()):
     sid, kind = _sid(it), it.get('type')
     zh, en, rel = TYPES.get(kind, ('内容', 'Item', ''))
     title = _clean(it.get('title'), 120) or sid
@@ -166,7 +174,9 @@ def _page(it, base, brand, shelf=None):
             esc(title, quote=False), ('是「%s」的' % esc(where)) if where else '是', zh,
             '可以在知树阅读的「%s」里打开' % esc(SECTION_TITLE.get(rel, zh), quote=False)))
     if where and summary:
-        body.append('<p class="meta">来自：%s</p>' % esc(where))
+        body.append('<p class="meta">来自：<a href="%s">%s</a></p>' % (esc(_program_url(base, shelf)), esc(where)))
+    if related:                                                                               # the other episodes / books of the same programme: a way on for a reader and for a crawler
+        body.append('<h2>同节目</h2><ul>%s</ul>' % ''.join('<li><a href="%s">%s</a></li>' % (esc(u), esc(t, quote=False)) for t, u in related))
     about = _clean((shelf or {}).get('description'), 500)
     if about and (summary or kind in ('audio', 'video')):                                      # the programme or channel this episode or video belongs to
         body.append('<h2>关于这档节目</h2><p>%s</p>' % esc(about, quote=False))
@@ -215,9 +225,52 @@ def _hub(rows, base, brand):
     return '<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n%s\n</head>\n<body>\n%s\n</body>\n</html>\n' % ('\n'.join(head), '\n'.join(body))
 
 
+def _program_page(shelf, its, base, brand):
+    name = _clean(shelf.get('name'), 120) or _pid(shelf)
+    zh = TYPES.get(its[0].get('type'), ('内容', 'Item', ''))[0] if its else '内容'
+    rel = TYPES.get(its[0].get('type'), ('内容', 'Item', ''))[2] if its else 'listen'
+    url = _program_url(base, shelf)
+    about = _clean(shelf.get('description'), 600)
+    desc = _clean(about, 150) or '「%s」的 %d 期%s，按时间列出，每一期都能单独查看。' % (name, len(its), zh)
+    title = '%s · %s · %s' % (name, zh, brand)
+    head = ['<meta charset="utf-8">', '<meta name="viewport" content="width=device-width, initial-scale=1">',
+            '<title>%s</title>' % esc(title, quote=False), '<meta name="description" content="%s">' % esc(desc),
+            '<meta name="robots" content="index, follow, max-image-preview:large">',
+            '<meta property="og:title" content="%s">' % esc(title)]
+    if base:
+        head += ['<link rel="canonical" href="%s">' % esc(url), '<meta property="og:url" content="%s">' % esc(url),
+                 '<meta property="og:site_name" content="%s">' % esc(brand, quote=False)]
+    ld = {'@context': 'https://schema.org', '@type': 'CollectionPage', 'name': name, 'description': desc, 'url': url,
+          'inLanguage': 'zh-CN', 'isPartOf': {'@type': 'WebSite', 'name': brand, 'url': base + '/'},
+          'mainEntity': {'@type': 'ItemList', 'numberOfItems': len(its), 'itemListElement': [
+              {'@type': 'ListItem', 'position': n, 'url': x['url'], 'name': x['title']} for n, x in enumerate(its[:100], 1)]}}
+    head.append('<script type="application/ld+json">%s</script>' % json.dumps(ld, ensure_ascii=False).replace('</', '<\\/'))
+    if base:
+        crumbs = {'@context': 'https://schema.org', '@type': 'BreadcrumbList', 'itemListElement': [
+            {'@type': 'ListItem', 'position': 1, 'name': brand, 'item': base + '/'},
+            {'@type': 'ListItem', 'position': 2, 'name': SECTION_TITLE.get(rel, zh), 'item': base + '/' + rel + '/'},
+            {'@type': 'ListItem', 'position': 3, 'name': name, 'item': url}]}
+        head.append('<script type="application/ld+json">%s</script>' % json.dumps(crumbs, ensure_ascii=False).replace('</', '<\\/'))
+    head.append('<style>%s</style>' % CSS)
+    body = ['<main>', '<p class="meta"><a href="/">%s</a> / <a href="/%s/">%s</a> / %s</p>' % (
+        esc(brand, quote=False), rel, esc(SECTION_TITLE.get(rel, zh), quote=False), esc(zh, quote=False)),
+            '<h1>%s</h1>' % esc(name, quote=False),
+            '<p class="meta">%d 期 · 每期都可以单独打开</p>' % len(its)]
+    if about:
+        body.append('<p class="summary">%s</p>' % esc(about, quote=False))
+    body.append('<h2>全部期数（%d）</h2><ol class="chapters">%s</ol>' % (len(its), ''.join(
+        '<li><a href="%s">%s</a>%s</li>' % (esc(x['url']), esc(x['title'], quote=False),
+                                           (' <span class="meta">%s</span>' % esc(x['date'])) if x.get('date') else '') for x in its)))
+    body.append('<p><a class="open" href="/%s/">在知树阅读打开</a></p>' % rel)
+    body.append('<p class="foot"><a href="/c/">全部条目</a> · <a href="/">%s</a></p>' % esc(brand, quote=False))
+    body.append('</main>')
+    return '<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n%s\n</head>\n<body>\n%s\n</body>\n</html>\n' % ('\n'.join(head), '\n'.join(body))
+
+
 def write(out, base, brand, directory):
-    """Write c/<id>.html for every item and c/index.html; return (sitemap rows, links per section)."""
-    items = []
+    """Write c/<id>.html for every item, c/p-<programme>.html for each programme, c/index.html; return (sitemap rows, links per section)."""
+    shelves = {str(s.get('id')): s for s in (directory.get('shelves') or []) if isinstance(s, dict) and s.get('id')}
+    picked = []
     for it in directory.get('items') or []:
         if not isinstance(it, dict) or it.get('type') not in TYPES or not _clean(it.get('title'), 10):
             continue
@@ -226,15 +279,41 @@ def write(out, base, brand, directory):
         sid = _sid(it)
         if len(sid) < 4:
             continue
-        items.append(it)
-    rows, sections = [], {}
-    shelves = {str(s.get('id')): s for s in (directory.get('shelves') or []) if isinstance(s, dict) and s.get('id')}
+        picked.append(it)
     folder = os.path.join(out, 'c')
     os.makedirs(folder, exist_ok=True)
-    for it in items:
+
+    by_shelf = {}
+    for it in picked:
+        by_shelf.setdefault(str(it.get('shelf') or ''), []).append(it)
+
+    rows, sections, programmes = [], {}, {}
+    for key, its in by_shelf.items():
+        shelf = shelves.get(key)
+        if not shelf or len(its) < 2 or key.startswith('hot-'):
+            continue
+        its = sorted(its, key=lambda x: (str(x.get('date') or ''), _clean(x.get('title'), 120)), reverse=True)
+        url = _program_url(base, shelf)
+        page = _program_page(shelf, its, base, brand)
+        path = os.path.join(folder, _pid(shelf) + '.html')
+        try:
+            old = open(path, encoding='utf-8').read()
+        except OSError:
+            old = None
+        if old != page:
+            with open(path, 'w', encoding='utf-8', newline='\n') as f:
+                f.write(page)
+        programmes[key] = {'url': url, 'name': _clean(shelf.get('name'), 120), 'date': str(its[0].get('date') or '')}
+        rows.append({'url': url, 'title': _clean(shelf.get('name'), 120), 'date': str(its[0].get('date') or ''), 'rel': TYPES[its[0]['type']][2]})
+
+    for it in picked:
         sid, rel = _sid(it), TYPES[it['type']][2]
+        shelf = shelves.get(str(it.get('shelf') or ''))
+        url = '%s/c/%s.html' % (base, sid) if base else '/c/%s.html' % sid
+        others = [x for x in by_shelf.get(str(it.get('shelf') or ''), []) if _sid(x) != sid][:5]
+        related = [(_clean(x.get('title'), 120), '%s/c/%s.html' % (base, _sid(x)) if base else '/c/%s.html' % _sid(x)) for x in others]
         path = os.path.join(folder, sid + '.html')
-        html = _page(it, base, brand, shelves.get(str(it.get('shelf') or '')))
+        html = _page(it, base, brand, shelf, related)
         try:
             old = open(path, encoding='utf-8').read()
         except OSError:
@@ -242,9 +321,9 @@ def write(out, base, brand, directory):
         if old != html:
             with open(path, 'w', encoding='utf-8', newline='\n') as f:
                 f.write(html)
-        url = '%s/c/%s.html' % (base, sid) if base else '/c/%s.html' % sid
         rows.append({'url': url, 'title': _clean(it['title'], 120), 'date': str(it.get('date') or ''), 'rel': rel})
         sections.setdefault(rel, []).append({'title': _clean(it['title'], 120), 'url': url, 'date': str(it.get('date') or ''), 'summary': _clean(it.get('summary'), 160)})
+
     hub = _hub(rows, base, brand)
     hub_path = os.path.join(folder, 'index.html')
     try:
