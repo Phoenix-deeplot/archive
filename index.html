@@ -2023,12 +2023,14 @@ body.reader-focus .rbook{display:none}
 .xmeta .rd{color:var(--accent)}
 /* the picked books (a licence in the entry): a cover drawn like a book when there is no picture, the author under the title, three lines of the summary, a button to read */
 .xcover.bk{display:flex;align-items:center;justify-content:center;background:var(--tb)}
-.bk-book{--bb:#24365C;--bf:#E4E9F2;--bm:#8FA3C7;position:relative;display:flex;flex-direction:column;justify-content:space-between;height:86%;aspect-ratio:3/4;container-type:inline-size;padding:9% 9% 8% 15%;border-radius:3px 7px 7px 3px;background:var(--bb);color:var(--bf);box-shadow:0 8px 18px rgba(0,0,0,.28),inset 3px 0 0 rgba(255,255,255,.16),inset 7px 0 6px -4px rgba(0,0,0,.4);overflow:hidden;text-align:left}
-.bk-book::before{content:"";position:absolute;left:8%;top:0;bottom:0;width:1px;background:rgba(255,255,255,.22)}
-.bk-book::after{content:"";position:absolute;inset:5% 5% 5% 11%;border:1px solid var(--bm);opacity:.5;border-radius:2px;pointer-events:none}
-.bk-t{position:relative;z-index:1;font-family:var(--serif);font-weight:900;line-height:1.28;letter-spacing:.03em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden;overflow-wrap:anywhere}
-.bk-book.s1 .bk-t{font-size:max(12px,34cqw)}.bk-book.s2 .bk-t{font-size:max(11px,25cqw)}.bk-book.s3 .bk-t{font-size:max(10px,19cqw)}.bk-book.s4 .bk-t{font-size:max(8px,14.5cqw)}
-.bk-a{position:relative;z-index:1;font-size:max(9px,11cqw);line-height:1.3;opacity:.85;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+/* a picked book, drawn as a book: a paper-coloured face, a coloured spine, the title in the serif of the site, the author at the foot; the colour of the book stays its own, the shape is the same for all */
+.bk-book{--bb:#24365C;--bf:#E4E9F2;--bm:#8FA3C7;position:relative;display:flex;flex-direction:column;height:86%;aspect-ratio:3/4;container-type:inline-size;padding:10% 9% 9% 17%;border-radius:3px 6px 6px 3px;background:linear-gradient(168deg,color-mix(in srgb,var(--bf) 82%,#fff) 0%,var(--bf) 62%,color-mix(in srgb,var(--bf) 92%,var(--bm)) 100%);color:var(--bb);box-shadow:0 10px 22px rgba(0,0,0,.18),0 1px 2px rgba(0,0,0,.14),inset 0 0 0 1px color-mix(in srgb,var(--bb) 12%,transparent);overflow:hidden;text-align:left}
+.bk-book::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7%;background:linear-gradient(90deg,color-mix(in srgb,var(--bb) 86%,#000) 0%,var(--bb) 58%,color-mix(in srgb,var(--bb) 72%,#fff) 100%);box-shadow:inset -1px 0 2px rgba(0,0,0,.22)}
+.bk-book::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;background:radial-gradient(120% 80% at 100% 0%,color-mix(in srgb,var(--bm) 35%,transparent) 0%,transparent 62%),repeating-linear-gradient(0deg,rgba(0,0,0,.03) 0 1px,transparent 1px 3px)}
+.bk-k{position:relative;z-index:1;font:600 8px/1 var(--mono);letter-spacing:.14em;color:color-mix(in srgb,var(--bb) 52%,transparent);text-transform:uppercase}
+.bk-t{position:relative;z-index:1;margin:auto 0;font-family:var(--serif);font-weight:700;line-height:1.34;letter-spacing:.05em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden;overflow-wrap:anywhere}
+.bk-book.s1 .bk-t{font-size:max(13px,32cqw)}.bk-book.s2 .bk-t{font-size:max(12px,24cqw)}.bk-book.s3 .bk-t{font-size:max(11px,18cqw)}.bk-book.s4 .bk-t{font-size:max(9px,13.5cqw)}
+.bk-a{position:relative;z-index:1;font-size:max(9px,10.5cqw);line-height:1.3;letter-spacing:.05em;opacity:.7;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .xcard.bkcard .sum{-webkit-line-clamp:3}
 .xcard.bkcard .xmeta .au{display:none}
 .xmeta .tag.byreader{padding:0 8px;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-weight:600}
@@ -2078,6 +2080,25 @@ button.au:hover,button.au:focus-visible{text-decoration:underline;text-underline
 .bkp-head>*+*{margin-top:16px}
 .bkp-b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;font-size:12px;line-height:1.45;color:var(--muted)}
 .bkp-full .bkp-list{align-items:center}
+/* one icon for the sort and the filter of the picked books: a small popover on a computer, a sheet from the bottom on a phone (no extra row, no nested menus) */
+.bk-flt{position:absolute;right:0;top:0;z-index:4;width:36px;height:36px;border:1px solid var(--rule);background:var(--surface);border-radius:var(--r-sm)}
+.bk-flt[hidden]{display:none}
+.bk-flt[aria-expanded="true"],.bk-flt.on{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 40%,transparent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+.bk-flt .icon{width:19px;height:19px}
+@media (max-width:980px){.bk-flt{width:40px;height:40px}}
+#bkMenuBk{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.18)}
+#bkMenuBk[hidden]{display:none}
+.bk-menu{position:fixed;z-index:71;width:296px;padding:12px 14px;border:1px solid var(--rule);border-radius:14px;background:var(--surface);box-shadow:0 18px 44px rgba(0,0,0,.18)}
+.bk-menu h4{margin:0 0 6px;font-size:11.5px;font-weight:600;letter-spacing:.05em;color:var(--muted)}
+.bk-menu .row{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.bk-menu .row:last-child{margin:0}
+.bk-menu .row button{min-height:34px;padding:0 13px;border:1px solid var(--rule);border-radius:999px;background:var(--bg);color:var(--ink);font:inherit;font-size:13.5px;cursor:pointer}
+.bk-menu .row button[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 13%,transparent);border-color:color-mix(in srgb,var(--accent) 38%,transparent);color:var(--accent);font-weight:600}
+.bk-menu .row button em{margin-left:5px;font-style:normal;font-size:12px;opacity:.6}
+@media (max-width:980px){
+  .bk-menu{left:8px;right:8px;bottom:8px;width:auto;max-height:70vh;overflow:auto;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));border-radius:18px}
+  .bk-menu .row button{min-height:44px;padding:0 16px;font-size:14px}
+}
 .bkp-full .bkp-row{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (max-width:900px){.bkp-full .bkp-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){.bkp-full .bkp-row{grid-template-columns:1fr}}
@@ -3065,6 +3086,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
       </div>
       <div class="dir-tabs" id="dTabs" role="tablist"></div>
       <div class="dir-tabs dir-subs" id="dSubs" role="tablist" hidden></div>
+      <button class="ibtn bk-flt" id="bkFltBtn" type="button" hidden aria-expanded="false" title="筛选与排序" aria-label="筛选与排序"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2.4" fill="var(--surface, #fff)"/><circle cx="15" cy="12" r="2.4" fill="var(--surface, #fff)"/><circle cx="8" cy="17" r="2.4" fill="var(--surface, #fff)"/></svg></button>
     </div>
     <div class="continue" id="continue" hidden></div>
     <section class="dir-reco" id="dirReco" hidden></section>
@@ -4208,13 +4230,15 @@ const $ = s => document.querySelector(s);
 Object.assign(I18N.zh,{themeTop:'主题', thLabel:'主题', thClassic:'经典', thCloud:'云红', setTitle:'设置', viewIsCards:'卡片', viewIsList:'列表'});
 Object.assign(I18N.en,{themeTop:'Theme', thLabel:'Theme', thClassic:'Classic', thCloud:'Cloud red', setTitle:'Settings', viewIsCards:'Cards', viewIsList:'List'});
 Object.assign(I18N.zh,{plWhy2:'网络连不上它的服务器', plWhy3:'声音文件有问题', plWhy4:'浏览器不接受：格式不支持，或网站不让外部播放'});
+Object.assign(I18N.zh,{bkReadAll:'全部', bkReadOn:'可站内读', bkReadCat:'仅目录', bkGoDouban:'去豆瓣', bkShow:'显示', bkSort:'排序', bkSortDefault:'默认', bkSortRating:'评分', bkSortTitle:'书名', bkFilter:'筛选与排序'});
+Object.assign(I18N.en,{bkReadAll:'All', bkReadOn:'Read here', bkReadCat:'Catalogue only', bkGoDouban:'Open on Douban', bkShow:'Show', bkSort:'Sort', bkSortDefault:'Default', bkSortRating:'Rating', bkSortTitle:'Title', bkFilter:'Filter and sort'});
 Object.assign(I18N.en,{plWhy2:'the network cannot reach its server', plWhy3:'the sound file is broken', plWhy4:'the browser does not accept it: a format it cannot play, or the site does not let other sites play it'});
 Object.assign(I18N.zh,{qAll:'全站', qMusic:'音乐', qPodcast:'播客', qBooks:'书籍', qAudio:'有声书', qArticles:'文章', qVideo:'视频', qHot:'热榜', qMine:'书架', qp_all:'搜索全站：标题、摘要、关键词', qp_music:'搜索音乐：歌名、歌手', qp_podcast:'搜索播客：节目名', qp_books:'搜索精选图书', qp_audiobooks:'搜索有声书', qp_articles:'搜索精选文章', qp_video:'搜索视频', qp_hot:'搜索热榜里的条目', qp_mine:'搜索我的书架：标题、摘要、关键词', qWide:'在全站搜 ›', qWideQ:q=>`在全站搜“${q}” ›`, hotQNone:q=>`热榜里没有“${q}”`, lpSearchFor:'搜索音乐', lpSearchForPod:'搜索播客', lsSrcPv:'（试听）', lpArtistPlay:'播放全部', lpArtistSave:'存为歌单', lpArtistSaved:(n,c)=>`已存为歌单“${n}”（${c} 首）`, lpArtistTop:'热门歌曲', lpArtistLists:'相关歌单', lpArtistLoading:'正在读取这位歌手的歌……', lpArtistErr:'现在读不到这位歌手的歌，下面是搜到的歌曲', lpPlBack:'返回', lpPlLoading:'正在读取歌单……', lpPlErr:'这张歌单现在读不到', lpPlN:n=>`${n} 首`, psNone:q=>`没有找到和“${q}”有关的播客`, psErr:'现在搜不了播客', psSearching:'正在搜索播客……', psListen:'试听', psSub:'订阅', psN:n=>`${n} 期`, psHint:'输入节目名，例如“日谈”。', psSubbed:n=>`已订阅“${n}”`});
 Object.assign(I18N.en,{qAll:'Whole site', qMusic:'Music', qPodcast:'Podcasts', qBooks:'Books', qAudio:'Audiobooks', qArticles:'Articles', qVideo:'Videos', qHot:'Hot lists', qMine:'My shelf', qp_all:'Search the whole site: titles, summaries, keywords', qp_music:'Search music: songs, artists', qp_podcast:'Search podcasts: show names', qp_books:'Search the picked books', qp_audiobooks:'Search audiobooks', qp_articles:'Search the picked articles', qp_video:'Search videos', qp_hot:'Search the entries of the hot lists', qp_mine:'Search my shelf: titles, summaries, keywords', qWide:'Search the whole site ›', qWideQ:q=>`Search the whole site for “${q}” ›`, hotQNone:q=>`Nothing in the hot lists for “${q}”`, lpSearchFor:'Searching music', lpSearchForPod:'Searching podcasts', lsSrcPv:' (preview)', lpArtistPlay:'Play all', lpArtistSave:'Save as a play list', lpArtistSaved:(n,c)=>`Saved as the play list “${n}” (${c} songs)`, lpArtistTop:'Top songs', lpArtistLists:'Related play lists', lpArtistLoading:'Reading the songs of this artist…', lpArtistErr:'The songs of this artist cannot be read right now; here is what the search found', lpPlBack:'Back', lpPlLoading:'Reading the play list…', lpPlErr:'This play list cannot be read right now', lpPlN:n=>`${n} songs`, psNone:q=>`No podcast found for “${q}”`, psErr:'Podcasts cannot be searched right now', psSearching:'Searching podcasts…', psListen:'Listen', psSub:'Subscribe', psN:n=>`${n} episodes`, psHint:'Type the name of a show, such as “Daily”.', psSubbed:n=>`Subscribed to “${n}”`});
 Object.assign(I18N.zh,{bookLicLine:(l,h,from)=>`授权：${l} · 来源：${h}${from?` · 这一章来自：${from}`:''}`, bookTier:x=>({local:'这个浏览器里的副本', hot:'服务器上的副本', durable:'服务器上的副本', source:'刚从原站读取', feed:'刚从原站读取'})[x]||'', bookChN:n=>`${n} 章`, bookStart:'从头开始读', bookOrig:'打开原站', bookChapters:'章节', bookLic:'授权', bookNote:'点一章就在这里读；阅读页顶上的“上一篇 / 下一篇”翻章，字号和颜色在“Aa”里调。',
-  'lic_public-domain':'公有领域', lic_cc0:'CC0', 'lic_cc-by':'CC BY', 'lic_cc-by-sa':'CC BY-SA', 'lic_cc-by-nc':'CC BY-NC', 'lic_cc-by-nc-sa':'CC BY-NC-SA', 'lic_free-to-read':'免费阅读'});
+  'lic_public-domain':'公有领域', lic_cc0:'CC0', 'lic_cc-by':'CC BY', 'lic_cc-by-sa':'CC BY-SA', 'lic_cc-by-nc':'CC BY-NC', 'lic_cc-by-nc-sa':'CC BY-NC-SA', 'lic_free-to-read':'免费阅读', lic_catalog:'豆瓣书目', bkVotes:n=>`${n} 人评价`});
 Object.assign(I18N.en,{bookLicLine:(l,h,from)=>`Licence: ${l} · From ${h}${from?` · This chapter came from: ${from}`:''}`, bookTier:x=>({local:'a copy kept in this browser', hot:'the copy on the server', durable:'the copy on the server', source:'the original page, just now', feed:'the original page, just now'})[x]||'', bookChN:n=>n===1?'1 chapter':`${n} chapters`, bookStart:'Start reading', bookOrig:'Open the original', bookChapters:'Chapters', bookLic:'Licence', bookNote:'Tap a chapter to read it here; “Previous / Next” at the top of the reader turns the chapters, and the text size and colours are under “Aa”.',
-  'lic_public-domain':'Public domain', lic_cc0:'CC0', 'lic_cc-by':'CC BY', 'lic_cc-by-sa':'CC BY-SA', 'lic_cc-by-nc':'CC BY-NC', 'lic_cc-by-nc-sa':'CC BY-NC-SA', 'lic_free-to-read':'Free to read'});
+  'lic_public-domain':'Public domain', lic_cc0:'CC0', 'lic_cc-by':'CC BY', 'lic_cc-by-sa':'CC BY-SA', 'lic_cc-by-nc':'CC BY-NC', 'lic_cc-by-nc-sa':'CC BY-NC-SA', 'lic_free-to-read':'Free to read', lic_catalog:'Douban catalogue', bkVotes:n=>`${n} ratings`});
 Object.assign(I18N.zh,{trBtn:'翻译', trTip:'翻译这一页（文字会发到翻译服务）', trCycle:'点一下切换：双语 → 译文 → 原文', trBoth:'双语', trOnly:'译文', trOrig:'原文', trBusy:(a,b)=>`翻译中 ${a}/${b}`, trNone:'这一页没有可以翻译的文字', trSame:'这一页已经是你界面的语言了', trCut:'文章很长，只翻译了前 3 万字', trFailed:m=>`翻译没有成功：${m}`,
   trGo:'翻译这一页（双语对照）', trAskTitle:'翻译这一页？', trAsk:'点“翻译”，这一页的文字会发送到翻译服务（DeepL 或阿里云）去翻译；不会发送你是谁，服务端也不保存原文。译文只存在这个浏览器里。', trYes:'翻译', trNo:'取消'});
 Object.assign(I18N.en,{trBtn:'Translate', trTip:'Translate this page (its text goes to a translation service)', trCycle:'Click to switch: both → translation → original', trBoth:'Both', trOnly:'Translation', trOrig:'Original', trBusy:(a,b)=>`Translating ${a}/${b}`, trNone:'There is no text to translate on this page', trSame:'This page is in the language of your interface already', trCut:'A long article: only the first 30,000 characters were translated', trFailed:m=>`The translation did not work: ${m}`,
@@ -6491,7 +6515,7 @@ function openDirReader(did, push){                                              
 /* ===== the picked books of the directory ("精选图书"): a book with chapters (ch = {s: site, p: prefix, n: [names]}; chapter i is https://<s>/wiki/<p><n[i]>) opens in a window with its chapters.
    A chapter is read in the reader like any article (nothing is kept unless the book is saved); the reader's previous / next walk the chapters of that book, closing the reader brings the window back,
    and this browser remembers the chapter you got to. A book without chapters is read in the reader (it is one page) or opened on its own site, as any other item of the directory. ===== */
-const LIC_NAMES=new Set(['public-domain','cc0','cc-by','cc-by-sa','cc-by-nc','cc-by-nc-sa','free-to-read']);
+const LIC_NAMES=new Set(['public-domain','cc0','cc-by','cc-by-sa','cc-by-nc','cc-by-nc-sa','free-to-read','catalog']);
 const licName = l => LIC_NAMES.has(l) ? t('lic_'+l) : '';
 const bookChs = d => d && d.type==='book' && d.ch && typeof d.ch.s==='string' && Array.isArray(d.ch.n) && d.ch.n.length ? d.ch : null;
 const chName = n => String(n).replace(/第0+(?=\d)/,'第');                                    // (第001回 is read as 第1回)
@@ -6552,12 +6576,15 @@ async function bookPrefetch(it){                                                
 }
 const isPickedBook = it => !!it && it.type==='book' && !!it.license;
 const isReaderBook = it => !!it && it.type==='book' && !it.license && ['post','link'].includes((state.shelfMap.get(it.shelf)||{}).kind);          // (a book that a reader sent: a card with its details, or a link to its page; shown with the picked ones, after them, marked)                                // a book of the picked list (it has a licence): the card of such a book is its own
-function bookCoverInner(it){                                                                       // a book drawn as a book: its colour, the title big (the size by its length), the author at the foot
+function bookCoverInner(it){                                                                       // a book drawn as a book: a paper face, a coloured spine, the title in the serif of the site, the author at the foot
   const [bg,mid,ink]=coverLook(it).pal, n=[...String(it.title||'')].length, size=n<=4?'s1':n<=8?'s2':n<=14?'s3':'s4';
-  return `<span class="bk-book ${size}" style="--bb:${ink};--bf:${bg};--bm:${mid}"><span class="bk-t">${esc(it.title)}</span>${it.author?`<span class="bk-a">${esc(it.author)}</span>`:''}</span>`;
+  const lic=it.license==='catalog'?'豆瓣':it.license==='public-domain'?'公版':String(it.license||'').startsWith('cc')?'CC':'免费';
+  const kick=(it.lang==='en'?'EN':'中文')+' · '+lic;
+  return `<span class="bk-book ${size}" style="--bb:${ink};--bf:${bg};--bm:${mid}"><span class="bk-k">${esc(kick)}</span><span class="bk-t">${esc(it.title)}</span>${it.author?`<span class="bk-a">${esc(it.author)}</span>`:''}</span>`;
 }
 const bookCanRead = it => !!feedApi() && !!httpUrl(it.url) && (!!bookChs(it) || (it.type==='book' && it.readable===true)); // only show an in-site reading action for a verified chapter list or an explicitly readable page
-function bookGoHTML(it){                                                                           // "试读" (the first chapter) or "继续阅读" (where the reader was): straight into the book, no window
+function bookGoHTML(it){                                                                           // "试读" (the first chapter) or "继续阅读" (where the reader was); a catalogue card goes to the source instead
+  if(it.catalog) return `<a class="bk-go" href="${esc(it.url)}" target="_blank" rel="nofollow noopener noreferrer" title="${esc(t('bkGoDouban'))}">${esc(t('bkGoDouban'))}</a>`;
   if(!bookCanRead(it)) return '';
   const lbl=t(bookStarted(bookPlace(it.id)) ? 'bkContinueBtn' : 'bkTrialBtn');
   return `<button class="bk-go" type="button" data-bk-go="${esc(it.id)}" title="${esc(lbl)}">${esc(lbl)}</button>`;
@@ -6574,7 +6601,7 @@ function bookProgHTML(it){                                                      
   const ch=bookChs(it); if(!ch || !bookStarted(bookPlace(it.id))) return '';
   return `<span class="bk-prog" style="--p:${bookOverall(it.id,ch)}%" aria-hidden="true"></span>`;
 }
-const BOOK_SRC=[[/(^|\.)wikisource\.org$/,'维基文库','Wikisource'],[/(^|\.)gutenberg\.org$/,'古腾堡计划','Project Gutenberg'],[/(^|\.)standardebooks\.org$/,'Standard Ebooks','Standard Ebooks'],[/(^|\.)archive\.org$/,'互联网档案馆','Internet Archive']];
+const BOOK_SRC=[[/(^|\.)wikisource\.org$/,'维基文库','Wikisource'],[/(^|\.)gutenberg\.org$/,'古腾堡计划','Project Gutenberg'],[/(^|\.)standardebooks\.org$/,'Standard Ebooks','Standard Ebooks'],[/(^|\.)archive\.org$/,'互联网档案馆','Internet Archive'],[/(^|\.)douban\.com$/,'豆瓣读书','Douban Books']];
 const bookSource = it => { const h=hostOf(it.url), m=BOOK_SRC.find(r=>r[0].test(h)); return m ? m[state.lang==='zh'?1:2] : h; };          // where the book is read: the name of a known site, else its address
 /* The page of the picked books ("精选图书"): no filter bar and no update line; it has a genre (one row of small tabs), the book lists (themed, by hand, each book with a line on why) and an author.
    state.dGenre / state.dList / state.dAuthor are not kept: the page opens on all the books. The genre comes from the book (it.genre) or from its tags. */
@@ -6621,6 +6648,31 @@ function dirBooksHeadHTML(){                                                    
   if(state.dAuthor) html+=`<p class="bkp-au"><button class="chip" type="button" data-bauthor="" title="${esc(t('clearTag'))}"><b>${esc(t('bkAuthorChip')+state.dAuthor)}</b><em>✕</em></button></p>`;
   return html ? `<div class="bkp-head">${html}</div>` : '';
 }
+/* ONE icon for the sort and the filter of the picked books: a small popover on a computer, a sheet from the bottom on a phone; one level, no nested menus */
+function bkMenuHTML(){
+  const books=state.dirData.items.filter(i=>isPickedBook(i));
+  const on=books.filter(i=>bookChs(i)||i.readable===true).length, cat=books.filter(i=>i.catalog).length;
+  const rd=[['',t('bkReadAll'),books.length],['read',t('bkReadOn'),on],['catalog',t('bkReadCat'),cat]];
+  const so=[['',t('bkSortDefault'),0],['rating',t('bkSortRating'),0],['title',t('bkSortTitle'),0]];
+  const row=(attr,arr,cur)=>`<div class="row">${arr.map(([v,l,n])=>`<button type="button" data-${attr}="${v}" aria-pressed="${cur===v}">${esc(l)}${n?`<em>${n}</em>`:''}</button>`).join('')}</div>`;
+  return `<h4>${esc(t('bkShow'))}</h4>${row('bkread',rd,state.dRead||'')}<h4>${esc(t('bkSort'))}</h4>${row('bksort',so,state.dSort||'')}`;
+}
+function bkMenuOpen(open){
+  let bk=$('#bkMenuBk'); if(!bk){ bk=document.createElement('div'); bk.id='bkMenuBk'; bk.hidden=true; document.body.appendChild(bk); bk.addEventListener('click',()=>bkMenuOpen(false)); }
+  let m=$('#bkMenu'); if(!m){ m=document.createElement('div'); m.id='bkMenu'; m.className='bk-menu'; m.setAttribute('role','dialog'); document.body.appendChild(m); }
+  if(!open){ bk.hidden=true; m.hidden=true; const b=$('#bkFltBtn'); if(b) b.setAttribute('aria-expanded','false'); return; }
+  m.innerHTML=bkMenuHTML(); bk.hidden=false; m.hidden=false;
+  const btn=$('#bkFltBtn'); btn.setAttribute('aria-expanded','true');
+  if(matchMedia('(max-width:980px)').matches){ m.style.left=''; m.style.right=''; m.style.top=''; m.style.bottom=''; }
+  else{ const r=btn.getBoundingClientRect(); m.style.left=Math.max(8,Math.min(innerWidth-304,r.right-296))+'px'; m.style.top=(r.bottom+8)+'px'; m.style.right='auto'; m.style.bottom='auto'; }
+}
+$('#bkFltBtn').addEventListener('click',e=>{ e.stopPropagation(); bkMenuOpen($('#bkFltBtn').getAttribute('aria-expanded')!=='true'); });
+document.addEventListener('click',e=>{
+  const b=e.target.closest && e.target.closest('[data-bkread],[data-bksort]'); if(!b) return;
+  if('bkread' in b.dataset) state.dRead=b.dataset.bkread||''; else state.dSort=b.dataset.bksort||'';
+  state.dLimit=DIR_PAGE; bkMenuOpen(false); render();
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') bkMenuOpen(false); });
 document.addEventListener('click',e=>{                                                              // a tab, a list, a genre, an author, an audiobook of 全部 (the name of an author on a card of any page opens this page on him)
   const b=e.target.closest && e.target.closest('[data-bktab],[data-bk-ab],[data-bgenre],[data-blist],[data-bauthor]'); if(!b) return;
   e.preventDefault(); e.stopPropagation();
@@ -7833,7 +7885,7 @@ const glName = s => state.lang==='en' ? s.en : s.zh;
    standard picture only, never the high-definition one. Without a relay, or when it does not answer, the picture's own address is used. */
 const GL_RELAY=['th.wallhaven.cc','konachan.net','www.artic.edu'], GL_HD_RELAY=['www.artic.edu'];          // (GL_HD_RELAY: the high-definition picture of these is itself a derived width of the museum's picture (1686 px), so the relay may carry it; the originals of the others never go through it)
 function imgApi(){ const d=state.dirData||{}, s=String(d.submit_api||''), a=typeof d.img_api==='string' ? d.img_api : (/\/submit\/?$/.test(s) ? s.replace(/\/submit\/?$/,'/img') : ''); return /^https:\/\//.test(a) || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(a) ? a : ''; }
-function glImg(u){ try{ const api=imgApi(); return api && GL_RELAY.includes(new URL(u).hostname) ? api+'?u='+encodeURIComponent(u) : u; }catch(e){ return u; } }
+function glImg(u){ try{ const api=imgApi(), h=new URL(u).hostname; return api && (GL_RELAY.includes(h)||/^img\d\.doubanio\.com$/.test(h)) ? api+'?u='+encodeURIComponent(u) : u; }catch(e){ return u; } }
 const GL_SIZED=['w.wallhaven.cc'], GL_STD_W=1280;                                                       // (the originals of these hosts are made smaller by the relay of the service: wallhaven has nothing between its 432-pixel thumbnail and the original, so this is the "standard picture" of the viewer)
 function glSized(x){ try{ const api=imgApi(); return api && x.hd && x.hd!==x.mid && GL_SIZED.includes(new URL(x.hd).hostname) ? api+'?u='+encodeURIComponent(x.hd)+'&w='+GL_STD_W : ''; }catch(e){ return ''; } }
 function glStd(x){ return glSized(x) || glImg(x.mid); }                                                   // (what the viewer shows first, what is preloaded and what is downloaded; the high-definition original is never asked for through the relay)
@@ -10805,6 +10857,7 @@ function renderDirBar(){                                                        
   }
   $('#dirBar').hidden=false;
   const bkp=booksPage(), seg=$('#dTabsMode');
+  { const flt=$('#bkFltBtn'); if(flt){ flt.hidden=!bkp || !!state.dList; flt.title=t('bkFilter'); flt.setAttribute('aria-label',t('bkFilter')); flt.classList.toggle('on',!!(state.dRead||state.dSort)); if(flt.hidden) bkMenuOpen(false); } }
   if(bkp) abEnsure();                                                                              // (the service is asked once whether it has audiobooks: the switch "图书 | 有声书" comes with the answer)
   if(bkp && bkKinds().length>=2){                                                                  // the picked reading: dot-swipe segment 书籍 | 有声书 | 书单
     const tab=bkTab(), ks=bkKinds();
@@ -10997,7 +11050,8 @@ function dirMetaLine(it, sh){
   if(isReaderBook(it)){ const lm=dirLangMark(it), day=dirDay(it); return `<span class="tag byreader">${esc(t('bkReader'))}</span>`+(lm ? `<span class="lm">${esc(lm)}</span>` : '')+(day ? `<span>${esc(day)}</span>` : ''); }          // (a reader's book: said so, and when; the author is under the title)
   if(isPickedBook(it)){                                                                           // a picked book: its language, author, where it is read, the chapters and where this reader is (no type, no shelf, no licence: those are in the reader)
     const lg=it.lang==='zh' ? t('langZh') : it.lang==='en' ? t('langEn') : '', src=bookSource(it), ch=bookChs(it);
-    return (lg ? `<span class="lm">${esc(lg)}</span>` : '') + (it.author ? `<button class="au" type="button" data-bauthor="${esc(it.author)}">${esc(it.author)}</button>` : '') + (src ? `<span>${esc(src)}</span>` : '') + (ch ? `<span>${esc(t('bookChN',ch.n.length))}</span>${bookReadAt(it)}` : '');
+    const rate=it.catalog && !state.dList ? (Number(it.rating)>0 ? `<span class="lm">★${esc(it.rating)}</span>` : '') + (it.votes ? `<span>${esc(t('bkVotes',Number(it.votes).toLocaleString('zh-CN')))}</span>` : '') : '';
+    return (lg ? `<span class="lm">${esc(lg)}</span>` : '') + (it.author ? `<button class="au" type="button" data-bauthor="${esc(it.author)}">${esc(it.author)}</button>` : '') + (src ? `<span>${esc(src)}</span>` : '') + rate + (ch ? `<span>${esc(t('bookChN',ch.n.length))}</span>${bookReadAt(it)}` : '');
   }
   const lm=dirLangMark(it), day=dirDay(it), tn=(dirIsNew(it) ? `<span class="newtag">${esc(t('newTag'))}</span>` : '') + (it.type!=='article' ? `<span class="tag ${TYPE_COLOR[it.type]}">${esc(t('ty_'+it.type))}</span>` : '');
   return tn + srcMark(it) + (sh ? `<button class="shelf-link" type="button" data-dshelf="${esc(sh.id)}" title="${esc(sh.name)}">${esc(sh.name)}</button>` : `<span>${esc(hostOf(it.url))}</span>`) + (lm ? `<span class="lm">${esc(lm)}</span>` : '') + (it.author ? `<span class="au">${esc(it.author)}</span>` : '') + (it.pages ? `<span>${esc(t('pages',it.pages))}</span>` : '') + (bookChs(it) ? `<span>${esc(t('bookChN',it.ch.n.length))}</span>${bookReadAt(it)}` : '') + (licName(it.license) ? `<span class="lic" title="${esc(t('bookLic'))}">${esc(licName(it.license))}</span>` : '') + (day ? `<span>${esc(day)}</span>` : '');
@@ -11036,7 +11090,7 @@ function dirXCoverHTML(it, rec){                                                
   const typeBadge=['video','audio','tool'].includes(kind)?`<span class="ftype">${esc(t('ty_'+kind))}</span>`:'';
   const tail=`${picked ? bookProgHTML(it) : whyHTML(it,rec)}${typeBadge}${kind==='video'||kind==='audio'?dirPlayMark():''}</a>`;
   const fill=(cls,style,inner)=>open.replace('%CLS%',cls).replace('%STYLE%',style)+inner+tail;
-  if(it.image) return fill('', '', `<img src="${esc(it.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-fb="x">`);
+  if(it.image) return fill('', '', `<img src="${esc(it.catalog ? glImg(it.image) : it.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-fb="x">`);
   if(book) return fill(' bk', `--tb:${bg}`, bookCoverInner(it));
   if(kind==='pdf') return fill(' pdf-cover', `--tb:${bg}`, pdfCoverHTML(it));
   if(kind==='web') return fill(' web-cover', `--tb:${bg};--tm:${mid};--ti:${ink}`, webPreviewHTML(it,q||dirSummary(it),false));
@@ -13300,7 +13354,7 @@ function dirBuild(d,opsRaw){                                                    
   /* A book that cannot be read in the site (no chapters, not a readable page) is not listed (850fe80) ... except a card that a reader submitted and the maintainer approved: it lives on the "community" shelf
      (kind "post": the reader's posts and book cards), has only a title, an author and a summary, and its page is the hosted card. Without this it was approved and listed in the directory, and never seen. */
   const cardShelves=new Set((Array.isArray(d.shelves)?d.shelves:[]).filter(s=>s && s.kind==='post').map(s=>String(s.id)));
-  d.items=d.items.filter(i=>i && typeof i==='object' && i.id && httpUrl(i.url) && (i.type!=='book' || cardShelves.has(String(i.shelf)) || (i.readable===true || (i.ch && typeof i.ch.s==='string' && Array.isArray(i.ch.n) && i.ch.n.length>0)))).map(i=>({...i, id:String(i.id), title:String(i.title||i.url), summary:String(i.summary||''), url:httpUrl(i.url), readable:i.readable===true,
+  d.items=d.items.filter(i=>i && typeof i==='object' && i.id && httpUrl(i.url) && (i.type!=='book' || cardShelves.has(String(i.shelf)) || (i.catalog===true || i.readable===true || (i.ch && typeof i.ch.s==='string' && Array.isArray(i.ch.n) && i.ch.n.length>0)))).map(i=>({...i, id:String(i.id), title:String(i.title||i.url), summary:String(i.summary||''), url:httpUrl(i.url), readable:i.readable===true,
     image:String(i.image||'').startsWith('https://')?String(i.image):'', date:String(i.date||''), lang:String(i.lang||''), shelf:String(i.shelf||''),
     type:DIR_TYPES.includes(i.type)?i.type:'article', tags:Array.isArray(i.tags)?i.tags.map(String):[], audio:feedAudio(i),
     author:String(i.author||'').slice(0,60), pages:Math.max(0,Math.min(99999,Math.floor(+i.pages)||0)), toc:Array.isArray(i.toc)?i.toc.slice(0,40).map(x=>String(x).slice(0,80)):[]}));          // (what a book's own doc.json says)
@@ -13311,7 +13365,7 @@ function dirBuild(d,opsRaw){                                                    
   applyPublicOps(d,opsRaw);
   const bt=o => o && typeof o==='object' ? {zh:String(o.zh||o.en||'').slice(0,120), en:String(o.en||o.zh||'').slice(0,120)} : {zh:'',en:''};
   { const ids=new Set(d.items.map(i=>i.id));          // the book lists: the books they name that the directory has (a list with fewer than two is not shown)
-    d.booklists=(Array.isArray(d.booklists)?d.booklists:[]).filter(l=>l && /^[a-z0-9-]{1,41}$/.test(String(l.id||''))).slice(0,12).map(l=>({id:String(l.id), name:bt(l.name), blurb:bt(l.blurb),
+    d.booklists=(Array.isArray(d.booklists)?d.booklists:[]).filter(l=>l && /^[a-z0-9-]{1,41}$/.test(String(l.id||''))).slice(0,24).map(l=>({id:String(l.id), name:bt(l.name), blurb:bt(l.blurb),
       books:(Array.isArray(l.books)?l.books:[]).filter(b=>b && ids.has(String(b.id))).slice(0,60).map(b=>({id:String(b.id), why:bt(b.why)}))})).filter(l=>l.name.zh && l.books.length>=2); }
   d.book_sources=(Array.isArray(d.book_sources)?d.book_sources:[]).filter(s=>s && /^[a-z0-9-]{1,41}$/.test(String(s.id||'')) && ['catalog','reading-source','feed'].includes(s.kind)).slice(0,20).map(s=>({id:String(s.id),name:bt(s.name),summary:bt(s.summary),url:httpUrl(s.url),feed:httpUrl(s.feed),kind:s.kind,frequency:['weekly','periodic','ongoing'].includes(s.frequency)?s.frequency:'periodic'})).filter(s=>s.name.zh && s.url.startsWith('https://') && (s.kind!=='feed'||s.feed.startsWith('https://')));
   state.shelfMap=new Map(d.shelves.map(s=>[s.id,s]));
@@ -13369,6 +13423,8 @@ function dirList(skip){
       if(bkIds && !bkIds.has(it.id)) return false;
       if(skip!=='genre' && state.dGenre && bookGenre(it)!==state.dGenre) return false;
       if(state.dAuthor && it.author!==state.dAuthor) return false;
+      if(state.dRead==='read' && !(bookChs(it) || it.readable===true)) return false;                   // (what can be read in the page against what is only a catalogue card)
+      if(state.dRead==='catalog' && !it.catalog) return false;
     }
     if(skip!=='shelf' && state.dShelf && it.shelf!==state.dShelf) return false;
     if(!bkp && skip!=='pick' && !state.dShelf && pickOn() && !state.dPick.has(it.shelf)) return false;                  // (the programs ticked in the panel; a program chosen on its own wins)
@@ -13395,7 +13451,7 @@ function interleaveDays(list){                                                  
   return out;
 }
 const dirIsHome=()=>!tokens().length && !state.dShelf && state.dType==='all' && state.dView==='all' && !state.dTab && dirLf()==='all' && !pickOn();          // no filter, no search
-function dirGoHome(){ state.dHot=false; state.dListen=false; state.dLanding=''; state.dGenre=''; state.dBk=''; state.dList=''; state.dAuthor=''; state.dTab=''; state.dSub=''; state.dType='all'; state.dView='all'; state.lf='all'; state.q=''; $('#q').value=''; state.dShelf=''; state.dBrowse=false; }
+function dirGoHome(){ state.dHot=false; state.dListen=false; state.dLanding=''; state.dGenre=''; state.dBk=''; state.dList=''; state.dAuthor=''; state.dTab=''; state.dSub=''; state.dType='all'; state.dView='all'; state.lf='all'; state.q=''; $('#q').value=''; state.dShelf=''; state.dBrowse=false; state.dRead=''; state.dSort=''; }
 function dirLandingHTML(items){
   if(state.dLanding==='watch') glIndex();
   if(!items.length || !['articles','watch'].includes(state.dLanding)) return '';
@@ -13475,7 +13531,12 @@ function renderDir(){
   else if(key==='read') list.sort((a,b)=>(state.dirRead[b.id]||0)-(state.dirRead[a.id]||0) || byDate(a,b));                 // what was opened here last comes first
   else if(key==='heat' && heatAvailable()) list.sort((a,b)=>heatOf(b)-heatOf(a) || byDate(a,b));
   else if(key==='mix' && !bkp && !tk.length) list=dirMixOrder(list);
-  else if(bkp) list.sort((a,b)=>Number(isReaderBook(a))-Number(isReaderBook(b)) || (b.lang===state.lang)-(a.lang===state.lang) || heatOf(b)-heatOf(a) || a.title.localeCompare(b.title,state.lang==='zh'?'zh-Hans-CN':'en'));          // (books have no dates: the page's language first, then what is read most, then the title)
+  else if(bkp){                                                                                       // (books have no dates: the page's language first, then what is read most, then the title; or what the reader asked for)
+    const byT=(a,b)=>a.title.localeCompare(b.title,state.lang==='zh'?'zh-Hans-CN':'en');
+    if(state.dSort==='rating') list.sort((a,b)=>(b.rating||0)-(a.rating||0) || byT(a,b));
+    else if(state.dSort==='title') list.sort(byT);
+    else list.sort((a,b)=>Number(isReaderBook(a))-Number(isReaderBook(b)) || (b.lang===state.lang)-(a.lang===state.lang) || heatOf(b)-heatOf(a) || byT(a,b));
+  }
   else list=interleaveDays(list.sort(byDate));
   if(!bkp && !tk.length) list=dirLangFirst(list);                                                      // (the page's own language first, the other one after: nothing is hidden; a tag on a card does that)
   const bkNotes = curList ? new Map(curList.books.map(b=>[b.id,bkText(b.why)])) : null;
@@ -15193,7 +15254,7 @@ async function authFetch(payload){const a=authApi();if(!a)throw new Error(authT(
 async function authInit(){
   const preview=authPreviewRoleFromUrl();
   if(preview){authPreviewSet(preview);return;}
-  accountAuth.preview=false;accountAuth.previewRole='';accountAuth.ready=false;accountAuth.configured=false;accountAuth.emailConfigured=false;accountAuth.user=null;
+  accountAuth.preview=false;accountAuth.previewRole='';accountAuth.ready=false;accountAuth.configured=true;accountAuth.emailConfigured=false;accountAuth.user=null;
   const a=authApi();
   if(!a){accountAuth.ready=true;authProfileRender();return;}
   try{
