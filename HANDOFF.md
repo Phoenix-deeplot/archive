@@ -1,5 +1,10 @@
 # 知树阅读：跨 agent 交接
 
+## 2026-12-04 · Codex · 热点 AI 失败状态显示
+
+- 手动刷新返回 HTTP 200 后，生产 GET 仍显示两个事件 `analysis.status=error`、`invalid_model_output`，没有任何 AI 内容。HTTP 200 是外层刷新成功，不是事件分析成功。
+- `index.html` 已将事件详情的失败状态单独显示为“AI 分析暂时失败”，与“尚未生成”区分。相应后端改进 JSON 提取和安全错误分类，待部署。
+
 ## 2026-12-03 · Codex · 生产统一路由故障与 AI 未生成
 
 - `/api/analytics/config` 的 Vercel 日志显示 `Handler` 缺少 `_send`。本地代码比对确认：统一 router 直接以主 Handler 作为 endpoint `do_*` 的 `self`，未绑定 endpoint helpers；因此 analytics config/events、legado、recommend helpers 和热点 `_run` 都有风险。

@@ -24,6 +24,11 @@
 - 生产 `/api/analytics/config` 日志显示 `Handler` 缺少 endpoint 的 `_send`。已定位为统一 router 直接用主 Handler 调 endpoint `do_*`，没有绑定 endpoint 自有辅助方法；同一问题也会让热点 Cron 刷新处理器缺少 `_run`，导致刷新/AI 分析无法启动。
 - 后端在 `codex/hot-analysis-auto` 本地分支修复为分发前绑定 endpoint helper；需要部署后才能消除线上报错并验证 AI 生成。当前尚未推送/部署；GitHub SSH host key 与 HTTPS TLS 连接仍失败。
 
+## 2026-12-04 热点 AI 触发成功但模型输出无效
+
+- 用户手动触发刷新后 HTTP 200；生产事件 API 实际返回两个事件均 `analysis.status=error`、`error_code=invalid_model_output`，无 findings/predictions。更新时间约北京时间 09:17，证明任务触发过，但模型响应未被解析成合规的引用分析。
+- 后端分支已改为容忍 JSON 前后说明文字并输出具体的安全解析错误码；前台事件详情在 `error` 状态显示明确失败提示。修复尚未推送/部署，不能视为线上已修好。
+
 ## 2026-12-01 推荐首页第一阶段（Codex 分支）
 
 - 前后台 `codex/recommendation-v1` 已修改公共目录推荐接口、首页顺序和独立推荐事件入口；本地假数据预览在 `http://127.0.0.1:8926/`。
