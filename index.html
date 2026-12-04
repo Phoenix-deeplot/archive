@@ -327,9 +327,9 @@ body.in-dir .view-head p:empty{display:none}
   .ad-rail .adsbygoogle{display:block;min-height:120px}
   body.reading .ad-rail{display:none}
 }
-.infeed-ad{min-height:200px;padding:12px;overflow:visible;box-shadow:none}
+.infeed-ad{grid-column:1/-1;min-height:0;padding:12px;overflow:visible;box-shadow:none}
 .infeed-ad-label{margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--muted);text-transform:uppercase}
-.infeed-ad .adsbygoogle{display:block;width:100%;flex:1}
+.infeed-ad [id^="container-012a701f"]{width:100%;min-width:0}
 .card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-md);overflow:hidden;transition:border-color .15s ease,transform .15s ease}
 .card:hover{border-color:var(--muted)}
 .card.flash{animation:flash 1.2s ease}
@@ -2609,8 +2609,6 @@ body.dir-listen .ctl-box,body.dir-hot .ctl-box,body.dir-audio .ctl-box{display:n
   .sheet-in .sheet-x{justify-content:center;color:var(--muted)}
 }
 </style>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9444360386337348"
-     crossorigin="anonymous"></script>
 <style id="account-center-style">
 #accountDlg.account-dlg{width:min(1060px,calc(100vw - 32px));max-width:none;max-height:min(92dvh,920px);border-radius:18px;box-shadow:0 24px 80px rgba(0,0,0,.24)}
 #accountDlg .acc-shell{display:flex;flex-direction:column;max-height:min(92dvh,920px);overflow:hidden;background:var(--bg)}
@@ -10614,20 +10612,27 @@ const adSetting = slug => state.dirOps && state.dirOps.ads.get(slug);
 const adOn = slug => { const a=adSetting(slug); return !a || (a.enabled && deviceAllowed(a.device)); };
 function renderPublicAd(){
   const rail=$('#publicAdRail');
-  const show=dirOn() && !!state.dirData && adRailWide() && adOn('public-sidebar');
-  rail.hidden=!show;
-  if(!show || rail.dataset.loaded) return;
-  rail.innerHTML=`<p class="ad-rail-label">广告 · Sponsored</p><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-9444360386337348" data-ad-slot="9068089158" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
-  requestAnimationFrame(()=>{
-    try{ (window.adsbygoogle=window.adsbygoogle||[]).push({}); rail.dataset.loaded='1'; }catch(e){ console.warn('Ad slot could not be initialised.',e); }
-  });
+  rail.hidden=true;
 }
-const infeedAdHTML = () => `<article class="card infeed-ad" aria-label="Advertisement"><p class="infeed-ad-label">广告 · Sponsored</p><ins class="adsbygoogle" style="display:block" data-ad-format="fluid" data-ad-layout-key="-6t+ed+2i-1n-4w" data-ad-client="ca-pub-9444360386337348" data-ad-slot="1844290970"></ins></article>`;
-function initInfeedAds(root){
-  requestAnimationFrame(()=>root.querySelectorAll('.infeed-ad .adsbygoogle').forEach(ad=>{
-    if(ad.dataset.loaded) return;
-    try{ (window.adsbygoogle=window.adsbygoogle||[]).push({}); ad.dataset.loaded='1'; }catch(e){ console.warn('In-feed ad could not be initialised.',e); }
-  }));
+const NATIVE_AD_ID='container-012a701f32132650ab79df60b0950c2c';
+let nativeAdCard=null, nativeAdScript=null, nativeAdFailed=false;
+function initInfeedAds(root,after){
+  if(nativeAdFailed || !root.children.length) return;
+  if(!nativeAdCard){
+    nativeAdCard=document.createElement('article');
+    nativeAdCard.className='card infeed-ad';
+    nativeAdCard.setAttribute('aria-label','Advertisement');
+    nativeAdCard.innerHTML=`<p class="infeed-ad-label">广告 · Sponsored</p><div id="${NATIVE_AD_ID}"></div>`;
+  }
+  root.children[Math.min(after,root.children.length)-1].after(nativeAdCard);
+  if(nativeAdScript) return;
+  nativeAdScript=document.createElement('script');
+  nativeAdScript.async=true;
+  nativeAdScript.fetchPriority='high';
+  nativeAdScript.dataset.cfasync='false';
+  nativeAdScript.onerror=()=>{ nativeAdFailed=true; nativeAdCard.remove(); console.warn('Native ad script could not be loaded.'); };
+  nativeAdScript.src='https://bauval.org/21/012a701f32132650ab79df60b0950c2c';
+  document.body.appendChild(nativeAdScript);
 }
 let lastAdRailWide=adRailWide();
 addEventListener('resize',()=>{ const wide=adRailWide(); if(wide!==lastAdRailWide){ lastAdRailWide=wide; render(); } else renderPublicAd(); });
@@ -13645,16 +13650,17 @@ function renderDir(){
   const onlyLists=bkp && !curList && bkTab()==='lists';                                               // (the tab 书单: the lists are the page, no books under them)
   if(onlyLists) list=[];
   const latestVisible=!discover || moduleOn('latest'), shown=latestVisible ? list.slice(0, discover && state.dLimit===DIR_PAGE ? moduleLimit('latest',HOME_PAGE) : state.dLimit) : [], rows=rowsView;
-  const infeed=!adRailWide() && adOn('public-infeed-mobile'), infeedAfter=(adSetting('public-infeed-mobile')||{}).after||8;
-  const flat=shown.flatMap((it,i)=>{
+  const infeed=adOn('public-infeed-mobile'), infeedAfter=(adSetting('public-infeed-mobile')||{}).after||8;
+  const flat=shown.map((it,i)=>{
     const note=bkNotes ? bkNotes.get(it.id) : '', card=rows ? dirRowHTML(it,tk,saved,false,note) : dirCardHTML(it,tk,saved,false,note);
-    return infeed && (i+1)%infeedAfter===0 && i+1<shown.length ? [card,infeedAdHTML()] : [card];
+    return card;
   });
   state.dirColsUsed=rows ? 0 : dirCols();
   if(rows) grid.style.removeProperty('--cols'); else grid.style.setProperty('--cols',state.dirColsUsed);
+  if(nativeAdCard && grid.contains(nativeAdCard)) $('#publicAdRail').appendChild(nativeAdCard);
   grid.innerHTML = flat.join('');
   if($('#reader').hidden) state.visible=dirReaderOrder();                                           // freeze the reading order while the reader is open, even if its cards redraw
-  if(infeed) initInfeedAds(grid);
+  if(infeed && shown.length>infeedAfter) initInfeedAds(grid,infeedAfter);
   more.hidden = !latestVisible || list.length<=shown.length; $('#moreBtn').textContent = t('showMore')+` (${shown.length} / ${list.length})`;
   if(list.length || picks.length || onlyLists) empty.hidden=true;
   else { empty.hidden=false; empty.innerHTML = state.dLanding==='books' ? (state.lang==='zh'?'公共目录还没有可推荐的图书，待审核书目上线后会在这里展示。':'There are no reviewed books in the public directory yet.') : d.items.length ? t('emptySearch',esc(state.q.trim()||'…')) : t('dirEmpty'); }
