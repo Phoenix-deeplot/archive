@@ -2,10 +2,10 @@
 
 ## 2026-12-04 · Codex · Adsterra Native Banner 本地预览
 
-- 工作分支 `codex/adsterra-preview`，规划和验收记录见 [2026-12-04-adsterra-native-preview.md](docs/work/2026-12-04-adsterra-native-preview.md)。只修改前台代码与交接文档；未合并、未推送、未部署。
+- 工作分支 `codex/adsterra-preview`，规划和验收记录见 [2026-12-04-adsterra-native-preview.md](docs/work/2026-12-04-adsterra-native-preview.md)。只修改前台代码与交接文档；2026-12-05 用户要求先合并到本地 master 供线上测试，未推送、未部署。
 - 用户确认一个网站只有一个 Native Banner 单元，`4:1` 是该单元的布局选项；提供的最新 GET CODE 与先前脚本地址、容器 ID 相同。本分支只创建一个容器、加载一次脚本，并把广告放在内容流整行。脚本加载失败时移除空卡片。
 - `syntax_check.py`、`dup_funcs.py`、SEO 构建通过。真实广告未显示：在完整页面及仅含原始代码的本地测试页上均未填充；Chrome `script.onerror`，本机 HTTP 请求脚本返回 Cloudflare 403。不能据此确定是域名限制、IP、代理还是平台规则。此前同一脚本在另一网络状态曾跳至诱导“允许”的页面，因此也仍需无异常跳转验证。
-- 下一步：解决脚本加载错误后，在桌面与手机宽度查看真实广告、确认单次加载和安全跳转；通过后按用户授权合并到本地 `master`。
+- 下一步：按用户 2026-12-05 指令先合并到本地 `master`；上线后在桌面与手机宽度查看真实广告、确认单次加载和安全跳转。AdSense 页头验证脚本保留，原广告位由 Adsterra 替换。
 
 ## 2026-12-04 · Codex · 热点 AI 失败状态显示
 

@@ -1,9 +1,9 @@
 # 知树阅读：公共进度与问题状态
 
-## 2026-12-04 Adsterra Native Banner 本地接入（未合并）
+## 2026-12-04 Adsterra Native Banner 本地接入（2026-12-05 用户要求合并）
 
 - 前台 `codex/adsterra-preview` 已改为单一广告容器、脚本只加载一次、内容流整行展示；脚本加载失败时不留空卡片。语法、重名函数和构建检查通过。
-- 真广告验收未通过：Chrome 与内置浏览器的最小原始代码页均为空，Chrome `script.onerror`，本机 HTTP 请求脚本返回 Cloudflare 403。原因尚未定位到域名、IP、代理或平台规则之一。按用户“显示正常再合并”的门槛，尚未合并、推送或部署。详见 [本轮记录](docs/work/2026-12-04-adsterra-native-preview.md)。
+- 真广告验收未通过：Chrome 与内置浏览器的最小原始代码页均为空，Chrome `script.onerror`，本机 HTTP 请求脚本返回 Cloudflare 403。原因尚未定位到域名、IP、代理或平台规则之一。2026-12-05 用户改为要求先合并到本地 master 供后续线上测试；未推送或部署。详见 [本轮记录](docs/work/2026-12-04-adsterra-native-preview.md)。
 
 ## 2026-12-03 热榜推荐内容过滤与 AI 自动分析（已本地合并）
 
