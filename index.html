@@ -334,6 +334,8 @@ body.in-dir .view-head p:empty{display:none}
 .infeed-ad-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .infeed-ad-label{margin:0;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--muted);text-transform:uppercase}
 .infeed-ad .ad-frame.ad-native{width:100%;height:200px}
+.infeed-ad [id^="container-012a701f"]{width:100%;min-width:0;max-width:100%}
+.infeed-ad.infeed-wide{grid-column:1 / -1;flex-direction:row;align-items:center;justify-content:center;gap:10px;min-height:76px;padding:10px 14px}
 .infeed-ad.infeed-book{border-top:3px solid var(--c-books)}
 .infeed-ad.infeed-video{border-top:3px solid var(--c-featured)}
 .infeed-ad.infeed-booklist,.infeed-ad.infeed-audiobook{grid-column:1 / -1;min-height:84px;align-items:center;justify-content:center;padding:10px 14px}
@@ -10665,39 +10667,51 @@ const ADSTERRA_UNITS={
   '468x60':{key:'128e558a4a5bc04648123b2d3a9973f5',w:468,h:60,src:'https://bauval.org/22/128e558a4a5bc04648123b2d3a9973f5'},
   'native':{key:'012a701f32132650ab79df60b0950c2c',src:'https://bauval.org/21/012a701f32132650ab79df60b0950c2c'}
 };
-let adFrameSeq=0;
+const NATIVE_AD_ID='container-012a701f32132650ab79df60b0950c2c';
+let nativeAdEl=null, nativeAdScript=null, nativeAdFailed=false;
+function mountDirectNative(host){
+  if(!host) return;
+  if(nativeAdFailed){ const card=host.closest('.infeed-ad'); if(card) card.remove(); return; }
+  if(!nativeAdEl){
+    nativeAdEl=document.createElement('div');
+    nativeAdEl.id=NATIVE_AD_ID;
+  }
+  host.replaceChildren(nativeAdEl);
+  if(nativeAdScript) return;
+  nativeAdScript=document.createElement('script');
+  nativeAdScript.async=true;
+  nativeAdScript.fetchPriority='high';
+  nativeAdScript.dataset.cfasync='false';
+  nativeAdScript.onerror=()=>{
+    nativeAdFailed=true;
+    const card=nativeAdEl && nativeAdEl.closest('.infeed-ad');
+    if(nativeAdEl) nativeAdEl.remove();
+    if(card) card.remove();
+    console.warn('Native ad script could not be loaded.');
+  };
+  nativeAdScript.src=ADSTERRA_UNITS.native.src;
+  document.body.appendChild(nativeAdScript);
+}
 function adBannerDoc(kind){
   const u=ADSTERRA_UNITS[kind]; if(!u) return '';
-  return `<!DOCTYPE html><html><body style="margin:0;padding:0;overflow:hidden;background:transparent;display:flex;justify-content:center"><script>atOptions=${JSON.stringify({key:u.key,format:'iframe',height:u.h,width:u.w,params:{}})}<'+'/script><script data-cfasync="false" src="${u.src}"><'+'/script></body></html>`;
-}
-function adNativeDoc(adId){
-  const u=ADSTERRA_UNITS.native, cs=getComputedStyle(document.documentElement);
-  const ink=cs.getPropertyValue('--ink').trim()||'#1A2229', muted=cs.getPropertyValue('--muted').trim()||'#5A6670', accent=cs.getPropertyValue('--accent').trim()||'#1F7A6D';
-  return `<!DOCTYPE html><html><head><style>html,body{margin:0;padding:0;background:transparent;color:${ink};font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;overflow:hidden}a{color:${ink}}#container-${u.key}{width:100%}*{box-sizing:border-box}</style></head><body><script async fetchpriority="high" data-cfasync="false" src="${u.src}"><'+'/script><div id="container-${u.key}" style="--ink:${ink};--muted:${muted};--accent:${accent}"></div><script>(function(){var id=${JSON.stringify(adId)},send=function(){try{parent.postMessage({ztAdId:id,h:Math.ceil(document.documentElement.scrollHeight)},'*');}catch(e){}};if(window.ResizeObserver)new ResizeObserver(send).observe(document.body);new MutationObserver(send).observe(document.body,{childList:true,subtree:true});setTimeout(send,400);setTimeout(send,1400);})();<'+'/script></body></html>`;
+  return `<!DOCTYPE html><html><head><base href="${esc(location.href)}"></head><body style="margin:0;padding:0;overflow:hidden;background:transparent;display:flex;justify-content:center"><script>atOptions=${JSON.stringify({key:u.key,format:'iframe',height:u.h,width:u.w,params:{}})}${'</'}script><script data-cfasync="false" src="${u.src}">${'</'}script></body></html>`;
 }
 function adMountFrame(frame){
   if(!frame || frame.dataset.loaded) return;
   frame.dataset.loaded='1';
-  let kind=frame.dataset.adKind||'native';
+  let kind=frame.dataset.adKind||'banner-auto';
   if(kind==='banner-auto'){
     const w=(frame.parentElement && frame.parentElement.clientWidth) || window.innerWidth;
     kind=w>=520 ? '468x60' : '320x50';
   }
-  if(kind==='native'){
-    const id='ad_'+(++adFrameSeq);
-    frame.dataset.adId=id;
-    frame.srcdoc=adNativeDoc(id);
-  } else {
-    const u=ADSTERRA_UNITS[kind]; if(!u) return;
-    frame.style.width=u.w+'px'; frame.style.height=u.h+'px';
-    frame.srcdoc=adBannerDoc(kind);
-  }
+  const u=ADSTERRA_UNITS[kind]; if(!u) return;
+  frame.style.width=u.w+'px'; frame.style.height=u.h+'px';
+  try{
+    const d=frame.contentDocument;
+    if(d){ d.open(); d.write(adBannerDoc(kind)); d.close(); return; }
+  }catch(e){}
+  frame.srcdoc=adBannerDoc(kind);
 }
-window.addEventListener('message',e=>{
-  const d=e.data; if(!d || !d.ztAdId || !d.h) return;
-  const frame=document.querySelector(`iframe[data-ad-id="${CSS.escape(String(d.ztAdId))}"]`);
-  if(frame) frame.style.height=Math.max(120,Math.min(460,Number(d.h)||200))+'px';
-});
 function renderPublicAd(){
   const rail=$('#publicAdRail');
   const cfg=adPlacementCfg('sidebar','public-sidebar',0);
@@ -10708,23 +10722,30 @@ function renderPublicAd(){
   const unit=cfg.unit && cfg.unit!=='auto' ? cfg.unit : '160x600';
   if(rail.dataset.unit!==unit){
     rail.dataset.unit=unit;
+    if(unit==='native'){
+      rail.innerHTML=`<p class="ad-rail-label">${esc(state.lang==='zh'?'赞助 · Ad':'Sponsored')}</p><div class="ad-native-host"></div>`;
+      mountDirectNative(rail.querySelector('.ad-native-host'));
+      return;
+    }
     rail.innerHTML=`<p class="ad-rail-label">${esc(state.lang==='zh'?'赞助 · Ad':'Sponsored')}</p><iframe class="ad-frame" data-ad-kind="${esc(unit)}" scrolling="no" frameborder="0" title="Advertisement"></iframe>`;
   }
   requestAnimationFrame(()=>adMountFrame(rail.querySelector('.ad-frame')));
 }
-function infeedAdHTML(kind='card', cfg={}){
+function infeedAdHTML(kind='card', cfg={}, seq=0){
   const zh=state.lang==='zh';
   const lbl=kind==='book'||kind==='booklist'||kind==='audiobook' ? (zh?'好物推荐 · Ad':'Book Pick · Ad') : kind==='video' ? (zh?'视频推广 · Ad':'Video · Ad') : kind==='gallery' ? (zh?'图集推荐 · Ad':'Gallery · Ad') : kind==='audio'||kind==='hotrow'||kind==='hotdiv' ? (zh?'赞助':'Ad') : (zh?'推荐 · Ad':'Sponsored');
-  const defUnit=(kind==='audio'||kind==='hotrow'||kind==='hotdiv'||kind==='booklist'||kind==='audiobook') ? 'banner-auto' : 'native';
+  const defUnit=(kind==='audio'||kind==='hotrow'||kind==='hotdiv'||kind==='booklist'||kind==='audiobook') ? 'banner-auto' : (seq===0 ? 'native' : 'banner-auto');
   const unit=cfg.unit && cfg.unit!=='auto' ? cfg.unit : defUnit;
   const sCls=cfg.style && cfg.style!=='auto' ? ' infeed-style-'+cfg.style : '';
-  const fCls=unit==='native' ? 'ad-native' : 'ad-banner';
-  const frame=`<iframe class="ad-frame ${fCls}" data-ad-kind="${esc(unit)}" scrolling="no" frameborder="0" title="Advertisement"></iframe>`;
-  if(kind==='audio' || kind==='hotrow') return `<li class="ls-row nonum infeed-ad infeed-${kind}${sCls}" aria-label="Advertisement"><span class="infeed-ad-label">${esc(lbl)}</span>${frame}</li>`;
-  if(kind==='hotdiv') return `<div class="ls-row nonum infeed-ad infeed-hotrow${sCls}" aria-label="Advertisement"><span class="infeed-ad-label">${esc(lbl)}</span>${frame}</div>`;
-  if(kind==='booklist' || kind==='audiobook') return `<div class="bkp-list infeed-ad infeed-${kind}${sCls}" aria-label="Advertisement"><span class="infeed-ad-label">${esc(lbl)}</span>${frame}</div>`;
-  if(kind==='gallery') return `<div class="gl-tile infeed-ad infeed-gallery${sCls}" aria-label="Advertisement"><div class="infeed-ad-head"><span class="infeed-ad-label">${esc(lbl)}</span></div>${frame}</div>`;
-  return `<article class="card xcard infeed-ad infeed-${kind}${sCls}" aria-label="Advertisement"><div class="infeed-ad-head"><span class="infeed-ad-label">${esc(lbl)}</span></div>${frame}</article>`;
+  const body=unit==='native'
+    ? `<div class="ad-native-host" data-ad-native="1"></div>`
+    : `<iframe class="ad-frame ad-banner" data-ad-kind="${esc(unit)}" scrolling="no" frameborder="0" title="Advertisement"></iframe>`;
+  const wideCls=(unit!=='native' && kind!=='audio' && kind!=='hotrow' && kind!=='hotdiv' && kind!=='booklist' && kind!=='audiobook' && kind!=='gallery') ? ' infeed-wide' : '';
+  if(kind==='audio' || kind==='hotrow') return `<li class="ls-row nonum infeed-ad infeed-${kind}${sCls}" aria-label="Advertisement"><span class="infeed-ad-label">${esc(lbl)}</span>${body}</li>`;
+  if(kind==='hotdiv') return `<div class="ls-row nonum infeed-ad infeed-hotrow${sCls}" aria-label="Advertisement"><span class="infeed-ad-label">${esc(lbl)}</span>${body}</div>`;
+  if(kind==='booklist' || kind==='audiobook') return `<div class="bkp-list infeed-ad infeed-${kind}${sCls}" aria-label="Advertisement"><span class="infeed-ad-label">${esc(lbl)}</span>${body}</div>`;
+  if(kind==='gallery') return `<div class="gl-tile infeed-ad infeed-gallery${sCls}" aria-label="Advertisement"><div class="infeed-ad-head"><span class="infeed-ad-label">${esc(lbl)}</span></div>${body}</div>`;
+  return `<article class="card xcard infeed-ad infeed-${kind}${sCls}${wideCls}" aria-label="Advertisement"><div class="infeed-ad-head"><span class="infeed-ad-label">${esc(lbl)}</span></div>${body}</article>`;
 }
 function interleaveAds(items, renderItem, kind='card', offset=0){
   const cfg=adPlacementCfg('infeed','public-infeed-mobile',6);
@@ -10734,15 +10755,29 @@ function interleaveAds(items, renderItem, kind='card', offset=0){
   return items.flatMap((it,i)=>{
     const idx=offset+i+1, html=renderItem(it,i);
     if(idx%after===0 && (i+1<items.length || offset+items.length>=after) && (!max || shownAds<max)){
+      const adHtml=infeedAdHTML(kind,cfg,shownAds);
       shownAds++;
-      return [html,infeedAdHTML(kind,cfg)];
+      return [html,adHtml];
     }
     return [html];
   }).join('');
 }
 function initInfeedAds(root){
   if(!root) return;
-  requestAnimationFrame(()=>root.querySelectorAll('.infeed-ad .ad-frame').forEach(adMountFrame));
+  requestAnimationFrame(()=>{
+    const hosts=[...document.querySelectorAll('.main .infeed-ad [data-ad-native]')];
+    if(hosts.length){
+      mountDirectNative(hosts[0]);
+      hosts.slice(1).forEach(h=>{
+        if(nativeAdEl && h.contains(nativeAdEl)) return;
+        const card=h.closest('.infeed-ad');
+        if(!card) return;
+        h.outerHTML='<iframe class="ad-frame ad-banner" data-ad-kind="banner-auto" scrolling="no" frameborder="0" title="Advertisement"></iframe>';
+        if(!card.classList.contains('infeed-gallery') && !card.classList.contains('infeed-audio') && !card.classList.contains('infeed-hotrow')) card.classList.add('infeed-wide');
+      });
+    }
+    root.querySelectorAll('.infeed-ad .ad-frame').forEach(adMountFrame);
+  });
 }
 let lastAdRailWide=adRailWide();
 addEventListener('resize',()=>{ const wide=adRailWide(); if(wide!==lastAdRailWide){ lastAdRailWide=wide; render(); } else renderPublicAd(); });
