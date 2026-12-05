@@ -16,14 +16,14 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
-ROOT_FILES = ['index.html', 'sw.js', 'manifest.webmanifest', 'build_index.py', 'seo.py', 'serve.py', 'convert.py', 'vercel.json', 'privacy.html', 'about.html', 'terms.html', 'robots.txt', 'ads.txt']
+ROOT_FILES = ['index.html', 'sw.js', 'manifest.webmanifest', 'build_index.py', 'seo.py', 'seo_directory.py', 'serve.py', 'convert.py', 'vercel.json', 'privacy.html', 'about.html', 'terms.html', 'robots.txt', 'ads.txt']
 ROOT_DIRS = ['icons', 'vendor', 'en']
 HOOKS = ('epConvert isEpub epReading epGo epStep pagedStep PGD state idb LS bkBuild bkOpen bkPlan bkApply zipOpen zipBuild loadAll addCollection openReader refreshSubs loadOlder feedItems syncRun syncCfg syncSnapshot syncProbe merge3 syncNewCode syncKeys syncNorm submitSectionOf applyMetaPayload '
          'syncEnsureKeys syncFetchBody render openDirReader fetchLinkText prefetchTexts introOpen introBoot canReadHere isNoread itemById openLinkReading renderStarter starterShelves statSend statFlush statApi '
          'loadHeat heatAvailable dirList markDirRead subscribeNow dirMeta openNote neSave neClose NE neDeriveTitle neTags syncRecord neDocFit neDomToMd neGet neRaw neParse neFix neNorm renderCheck openSubmit '
          'guideItem dirWhy dirProfile pl plAudio plPlay plEnqueue plToggle plStop plRestore plRender plFold richOpen richFromItem embedOf cardData postData withForm focusOpen readerFocus fcDlg '
          'shLayout shStep shPanels transApi trAvailable TR goPct frameDoc hotEventsEnsure dirRefresh appResume swCheck updNoteSync listenGo listenTmp lpLoad lpGroupItems lpIndex plLoad plNext plPrev plNextIdx plSet plCands plStop lpRecItems lpRecRank lpTaste lpSignal lpDecay lpLrc lpSeen lpResolve plStale lpScore lpSongKey lpRegionPref lpRecReset dirMixScore dirMixOrder dirSpread dirFollowed dirAge dirIsNew urlKey callFeed feedBody eleduckAddr eleduckHtml wz wzClean wzValue wzPick wzAddress seAddr seQuestionRef seFeedUrl seSiteOfHost seText placementSlugs sourceApplyModules lpLikes lpLists lpFollows lpNo lpSyncSnapshot lpSyncApply lpCardsOpen lpAudOn lpFollowToggle lpAud lpIsLiked lpCards syncApply '
-         'openUpload shelfBooks shelfBookRead upCutHtml upEpChapters upPdfChapters upImage upFromShelf upRun upTextLen communityOn mineHTML pubReqOf publishItem').split()
+         'openUpload shelfBooks shelfBookRead upCutHtml upEpChapters upPdfChapters upImage upFromShelf upRun upTextLen communityOn mineHTML pubReqOf publishItem recServer').split()
 
 
 def test_ports():

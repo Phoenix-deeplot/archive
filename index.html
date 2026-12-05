@@ -1215,13 +1215,37 @@ body.reader-focus .rf-pill{display:flex;position:fixed;right:max(12px,env(safe-a
 .hot-focus-head p{margin:3px 0 0;color:var(--muted);font-size:12px}
 .hot-focus-head button{border:0;background:none;color:var(--accent);font:inherit;font-size:12px;cursor:pointer}
 .hot-focus-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
-.hot-focus-card{display:block;min-width:0;padding:12px 13px;border:1px solid var(--rule);border-radius:12px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 8%,var(--surface)),var(--surface) 72%);color:var(--ink);text-decoration:none}
+.hot-focus-card{display:block;width:100%;min-width:0;padding:12px 13px;border:1px solid var(--rule);border-radius:12px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 8%,var(--surface)),var(--surface) 72%);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .hot-focus-card:hover{border-color:var(--accent);transform:translateY(-1px)}
 .hot-focus-card .hot-event-category{margin-bottom:7px}
 .hot-focus-rank{display:inline-flex;margin-right:6px;color:#b67a22;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
 .hot-focus-card strong{display:-webkit-box;overflow:hidden;font:700 15px/1.4 var(--serif);-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .hot-focus-card p{display:-webkit-box;overflow:hidden;margin:5px 0 7px;color:var(--muted);font-size:12px;line-height:1.45;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .hot-focus-meta{color:var(--muted);font-size:11px}
+.hot-focus-open{display:block;margin-top:7px;color:var(--accent);font-size:12px;font-weight:650}
+.hot-event-page{max-width:900px;margin:0 auto;padding:2px 0 24px}
+.hot-event-back{display:inline-flex;align-items:center;gap:8px;min-height:40px;margin:0 0 14px;padding:5px 10px 5px 6px;border:1px solid transparent;border-radius:999px;background:transparent;color:var(--accent);font:600 13px/1.4 var(--sans);cursor:pointer;touch-action:manipulation;transition:background .16s ease,border-color .16s ease,transform .16s ease}
+.hot-event-back:hover{border-color:var(--rule);background:var(--surface)}
+.hot-event-back-icon{display:grid;width:28px;height:28px;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--accent) 12%,var(--surface));font-size:18px;line-height:1}
+.hot-event-page-head{margin-bottom:18px}
+.hot-event-page-head h2{margin:7px 0 5px;font:700 clamp(23px,3vw,32px)/1.25 var(--serif);color:var(--ink)}
+.hot-event-page-meta{color:var(--muted);font-size:12px}
+.hot-event-page h3{margin:22px 0 10px;font:700 17px/1.35 var(--serif);color:var(--ink)}
+.hot-event-page .hot-event-timeline{margin-top:0}
+.hot-event-page .hot-event-timeline li{margin-bottom:18px;padding-left:13px}
+.hot-event-page .hot-event-timeline time{font-size:11px}
+.hot-event-page .hot-event-timeline .hot-event-kind{display:inline-flex;margin:4px 0 2px;color:var(--accent);font-size:11px;font-weight:650}
+.hot-event-page .hot-event-timeline strong{font-size:14px}
+.hot-event-page .hot-event-timeline p{font-size:13px}
+.hot-event-page .hot-event-page-sources{margin-top:6px}
+.hot-event-forecast-list{display:grid;gap:9px}
+.hot-event-forecast{padding:12px 14px;border:1px solid var(--rule);border-radius:12px;background:var(--surface)}
+.hot-event-forecast-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-bottom:6px;color:var(--muted);font-size:11px}
+.hot-event-forecast strong{display:block;color:var(--ink);font-size:14px;line-height:1.5}
+.hot-event-forecast p{margin:5px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
+.hot-event-forecast .hot-event-page-sources{font-size:11px}
+.hot-event-forecast-disclaimer{margin:7px 0;color:var(--muted);font-size:11px}
+@media(max-width:700px){.hot-event-back{min-height:46px;margin:0 0 12px;padding:6px 14px 6px 7px;border-color:var(--rule);background:var(--surface);box-shadow:0 2px 8px rgba(20,36,32,.07);font-size:14px}.hot-event-back:active{transform:scale(.98);background:color-mix(in srgb,var(--accent) 7%,var(--surface))}.hot-event-back-icon{width:32px;height:32px}}
 .hot-focus[data-layout="compact"] .hot-focus-grid{display:flex;overflow-x:auto;gap:8px;padding:1px 0 6px;scroll-snap-type:x mandatory;scrollbar-width:thin}
 .hot-focus[data-layout="compact"] .hot-focus-card{flex:0 0 min(31%,300px);min-height:0;scroll-snap-align:start;padding:10px 12px}
 .hot-focus[data-layout="compact"] .hot-focus-card p{display:none}
@@ -1263,6 +1287,26 @@ body.reader-focus .rf-pill{display:flex;position:fixed;right:max(12px,env(safe-a
 .hot-event-sources{margin-top:8px;padding-top:8px;border-top:1px solid var(--rule)}
 .hot-event-sources a{color:var(--accent);text-decoration:none}
 .hot-event-sources a:hover{text-decoration:underline}
+.hot-event-detail{margin-top:9px;border-top:1px solid var(--rule);padding-top:8px}
+.hot-event-toggle{display:block;width:100%;padding:0;border:0;background:transparent;color:var(--accent);font:650 12px/1.6 var(--sans);text-align:left;cursor:pointer}
+.hot-event-toggle::after{content:'＋';float:right;color:var(--muted)}
+.hot-event-toggle[aria-expanded="true"]::after{content:'－'}
+.hot-event-panel{margin-top:9px}
+.hot-event-panel[hidden]{display:none}
+.hot-event-evidence,.hot-event-market,.hot-event-analysis{margin-top:9px;color:var(--muted);font-size:12px;line-height:1.55}
+.hot-event-timeline{list-style:none;margin:9px 0 0;padding:0 0 0 12px;border-left:1px solid var(--rule)}
+.hot-event-timeline li{position:relative;margin:0 0 12px;padding:0 0 0 10px}
+.hot-event-timeline li::before{content:'';position:absolute;left:-16px;top:5px;width:7px;height:7px;border-radius:50%;background:var(--accent)}
+.hot-event-timeline time,.hot-event-timeline small{display:block;color:var(--muted);font-size:10.5px}
+.hot-event-timeline strong{display:block;margin:2px 0;color:var(--ink);font-size:12px;line-height:1.45}
+.hot-event-timeline p{margin:3px 0;color:var(--muted);font-size:11.5px;line-height:1.5}
+.hot-event-timeline a,.hot-event-analysis a{color:var(--accent);text-decoration:none}
+.hot-event-timeline a:hover,.hot-event-analysis a:hover{text-decoration:underline}
+.hot-event-market-item{padding:7px 0;border-top:1px solid var(--rule)}
+.hot-event-disclaimer{font-size:10.5px;color:var(--muted)}
+.hot-focus-details{display:grid;gap:8px;margin-top:8px}
+.hot-event-topic{min-width:0;padding:0 11px 9px;border:1px solid var(--rule);border-radius:10px;background:var(--surface)}
+.hot-event-topic h4{margin:8px 0 0;color:var(--ink);font:650 13px/1.4 var(--serif)}
 .hot-feedback{margin:10px 0 14px;color:var(--muted);font-size:13px}
 @media (max-width:760px){
   body.sh-phone.dir-hot .view-head{padding:0;height:0;overflow:hidden}
@@ -2021,12 +2065,14 @@ body.reader-focus .rbook{display:none}
 .xmeta .rd{color:var(--accent)}
 /* the picked books (a licence in the entry): a cover drawn like a book when there is no picture, the author under the title, three lines of the summary, a button to read */
 .xcover.bk{display:flex;align-items:center;justify-content:center;background:var(--tb)}
-.bk-book{--bb:#24365C;--bf:#E4E9F2;--bm:#8FA3C7;position:relative;display:flex;flex-direction:column;justify-content:space-between;height:86%;aspect-ratio:3/4;container-type:inline-size;padding:9% 9% 8% 15%;border-radius:3px 7px 7px 3px;background:var(--bb);color:var(--bf);box-shadow:0 8px 18px rgba(0,0,0,.28),inset 3px 0 0 rgba(255,255,255,.16),inset 7px 0 6px -4px rgba(0,0,0,.4);overflow:hidden;text-align:left}
-.bk-book::before{content:"";position:absolute;left:8%;top:0;bottom:0;width:1px;background:rgba(255,255,255,.22)}
-.bk-book::after{content:"";position:absolute;inset:5% 5% 5% 11%;border:1px solid var(--bm);opacity:.5;border-radius:2px;pointer-events:none}
-.bk-t{position:relative;z-index:1;font-family:var(--serif);font-weight:900;line-height:1.28;letter-spacing:.03em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden;overflow-wrap:anywhere}
-.bk-book.s1 .bk-t{font-size:max(12px,34cqw)}.bk-book.s2 .bk-t{font-size:max(11px,25cqw)}.bk-book.s3 .bk-t{font-size:max(10px,19cqw)}.bk-book.s4 .bk-t{font-size:max(8px,14.5cqw)}
-.bk-a{position:relative;z-index:1;font-size:max(9px,11cqw);line-height:1.3;opacity:.85;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+/* a picked book, drawn as a book: a paper-coloured face, a coloured spine, the title in the serif of the site, the author at the foot; the colour of the book stays its own, the shape is the same for all */
+.bk-book{--bb:#24365C;--bf:#E4E9F2;--bm:#8FA3C7;position:relative;display:flex;flex-direction:column;height:86%;aspect-ratio:3/4;container-type:inline-size;padding:10% 9% 9% 17%;border-radius:3px 6px 6px 3px;background:linear-gradient(168deg,color-mix(in srgb,var(--bf) 82%,#fff) 0%,var(--bf) 62%,color-mix(in srgb,var(--bf) 92%,var(--bm)) 100%);color:var(--bb);box-shadow:0 10px 22px rgba(0,0,0,.18),0 1px 2px rgba(0,0,0,.14),inset 0 0 0 1px color-mix(in srgb,var(--bb) 12%,transparent);overflow:hidden;text-align:left}
+.bk-book::before{content:"";position:absolute;left:0;top:0;bottom:0;width:7%;background:linear-gradient(90deg,color-mix(in srgb,var(--bb) 86%,#000) 0%,var(--bb) 58%,color-mix(in srgb,var(--bb) 72%,#fff) 100%);box-shadow:inset -1px 0 2px rgba(0,0,0,.22)}
+.bk-book::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;background:radial-gradient(120% 80% at 100% 0%,color-mix(in srgb,var(--bm) 35%,transparent) 0%,transparent 62%),repeating-linear-gradient(0deg,rgba(0,0,0,.03) 0 1px,transparent 1px 3px)}
+.bk-k{position:relative;z-index:1;font:600 8px/1 var(--mono);letter-spacing:.14em;color:color-mix(in srgb,var(--bb) 52%,transparent);text-transform:uppercase}
+.bk-t{position:relative;z-index:1;margin:auto 0;font-family:var(--serif);font-weight:700;line-height:1.34;letter-spacing:.05em;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:5;overflow:hidden;overflow-wrap:anywhere}
+.bk-book.s1 .bk-t{font-size:max(13px,32cqw)}.bk-book.s2 .bk-t{font-size:max(12px,24cqw)}.bk-book.s3 .bk-t{font-size:max(11px,18cqw)}.bk-book.s4 .bk-t{font-size:max(9px,13.5cqw)}
+.bk-a{position:relative;z-index:1;font-size:max(9px,10.5cqw);line-height:1.3;letter-spacing:.05em;opacity:.7;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .xcard.bkcard .sum{-webkit-line-clamp:3}
 .xcard.bkcard .xmeta .au{display:none}
 .xmeta .tag.byreader{padding:0 8px;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-weight:600}
@@ -2076,6 +2122,15 @@ button.au:hover,button.au:focus-visible{text-decoration:underline;text-underline
 .bkp-head>*+*{margin-top:16px}
 .bkp-b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:2px;font-size:12px;line-height:1.45;color:var(--muted)}
 .bkp-full .bkp-list{align-items:center}
+/* one control for the picked books: the icon and the name of the order, no frame; a tap turns it (默认 → 站内读 → 热度) */
+.bk-flt{position:absolute;right:0;top:0;z-index:4;display:inline-flex;align-items:center;gap:5px;width:auto;min-width:0;height:36px;padding:0 2px;border:0;background:none;border-radius:4px;color:var(--muted)}
+.bk-flt[hidden]{display:none}
+.bk-flt:hover{background:none;color:var(--ink)}
+.bk-flt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bk-flt .icon{width:18px;height:18px;flex:none}
+.bk-flt .bk-flt-l{flex:none;font-size:12.5px;font-weight:600;letter-spacing:.02em;white-space:nowrap}
+.bk-flt.read,.bk-flt.hot{color:var(--accent)}
+@media (max-width:980px){.bk-flt{height:40px;padding:0 2px}.bk-flt .bk-flt-l{font-size:13px}}
 .bkp-full .bkp-row{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media (max-width:900px){.bkp-full .bkp-row{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:520px){.bkp-full .bkp-row{grid-template-columns:1fr}}
@@ -3063,6 +3118,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
       </div>
       <div class="dir-tabs" id="dTabs" role="tablist"></div>
       <div class="dir-tabs dir-subs" id="dSubs" role="tablist" hidden></div>
+      <button class="ibtn bk-flt" id="bkFltBtn" type="button" hidden aria-label="默认"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h3.2M12.8 7h7.2M4 12h6.4M16.8 12h3.2M4 17h1.6M10.6 17h9.4"/><circle cx="9.5" cy="7" r="2.1" fill="currentColor" stroke="none"/><circle cx="14.6" cy="12" r="2.1" fill="currentColor" stroke="none"/><circle cx="8" cy="17" r="2.1" fill="currentColor" stroke="none"/></svg><span class="bk-flt-l">默认</span></button>
     </div>
     <div class="continue" id="continue" hidden></div>
     <section class="dir-reco" id="dirReco" hidden></section>
@@ -4206,13 +4262,15 @@ const $ = s => document.querySelector(s);
 Object.assign(I18N.zh,{themeTop:'主题', thLabel:'主题', thClassic:'经典', thCloud:'云红', setTitle:'设置', viewIsCards:'卡片', viewIsList:'列表'});
 Object.assign(I18N.en,{themeTop:'Theme', thLabel:'Theme', thClassic:'Classic', thCloud:'Cloud red', setTitle:'Settings', viewIsCards:'Cards', viewIsList:'List'});
 Object.assign(I18N.zh,{plWhy2:'网络连不上它的服务器', plWhy3:'声音文件有问题', plWhy4:'浏览器不接受：格式不支持，或网站不让外部播放'});
+Object.assign(I18N.zh,{bkReadAll:'全部', bkReadOn:'可站内读', bkReadCat:'仅目录', bkGoDouban:'去豆瓣', bkShow:'显示', bkSort:'排序', bkSortDefault:'默认', bkSortRating:'评分', bkSortTitle:'书名', bkFilter:'筛选与排序', bkHot:'热度', bkCycleHint:'点一下切换：默认 → 站内读 → 热度', bkModeToast:x=>`已切换到：${x}`});
+Object.assign(I18N.en,{bkReadAll:'All', bkReadOn:'Read here', bkReadCat:'Catalogue only', bkGoDouban:'Open on Douban', bkShow:'Show', bkSort:'Sort', bkSortDefault:'Default', bkSortRating:'Rating', bkSortTitle:'Title', bkFilter:'Filter and sort', bkHot:'Popular', bkCycleHint:'Tap to switch: default → read here → popular', bkModeToast:x=>`Showing: ${x}`});
 Object.assign(I18N.en,{plWhy2:'the network cannot reach its server', plWhy3:'the sound file is broken', plWhy4:'the browser does not accept it: a format it cannot play, or the site does not let other sites play it'});
 Object.assign(I18N.zh,{qAll:'全站', qMusic:'音乐', qPodcast:'播客', qBooks:'书籍', qAudio:'有声书', qArticles:'文章', qVideo:'视频', qHot:'热榜', qMine:'书架', qp_all:'搜索全站：标题、摘要、关键词', qp_music:'搜索音乐：歌名、歌手', qp_podcast:'搜索播客：节目名', qp_books:'搜索精选图书', qp_audiobooks:'搜索有声书', qp_articles:'搜索精选文章', qp_video:'搜索视频', qp_hot:'搜索热榜里的条目', qp_mine:'搜索我的书架：标题、摘要、关键词', qWide:'在全站搜 ›', qWideQ:q=>`在全站搜“${q}” ›`, hotQNone:q=>`热榜里没有“${q}”`, lpSearchFor:'搜索音乐', lpSearchForPod:'搜索播客', lsSrcPv:'（试听）', lpArtistPlay:'播放全部', lpArtistSave:'存为歌单', lpArtistSaved:(n,c)=>`已存为歌单“${n}”（${c} 首）`, lpArtistTop:'热门歌曲', lpArtistLists:'相关歌单', lpArtistLoading:'正在读取这位歌手的歌……', lpArtistErr:'现在读不到这位歌手的歌，下面是搜到的歌曲', lpPlBack:'返回', lpPlLoading:'正在读取歌单……', lpPlErr:'这张歌单现在读不到', lpPlN:n=>`${n} 首`, psNone:q=>`没有找到和“${q}”有关的播客`, psErr:'现在搜不了播客', psSearching:'正在搜索播客……', psListen:'试听', psSub:'订阅', psN:n=>`${n} 期`, psHint:'输入节目名，例如“日谈”。', psSubbed:n=>`已订阅“${n}”`});
 Object.assign(I18N.en,{qAll:'Whole site', qMusic:'Music', qPodcast:'Podcasts', qBooks:'Books', qAudio:'Audiobooks', qArticles:'Articles', qVideo:'Videos', qHot:'Hot lists', qMine:'My shelf', qp_all:'Search the whole site: titles, summaries, keywords', qp_music:'Search music: songs, artists', qp_podcast:'Search podcasts: show names', qp_books:'Search the picked books', qp_audiobooks:'Search audiobooks', qp_articles:'Search the picked articles', qp_video:'Search videos', qp_hot:'Search the entries of the hot lists', qp_mine:'Search my shelf: titles, summaries, keywords', qWide:'Search the whole site ›', qWideQ:q=>`Search the whole site for “${q}” ›`, hotQNone:q=>`Nothing in the hot lists for “${q}”`, lpSearchFor:'Searching music', lpSearchForPod:'Searching podcasts', lsSrcPv:' (preview)', lpArtistPlay:'Play all', lpArtistSave:'Save as a play list', lpArtistSaved:(n,c)=>`Saved as the play list “${n}” (${c} songs)`, lpArtistTop:'Top songs', lpArtistLists:'Related play lists', lpArtistLoading:'Reading the songs of this artist…', lpArtistErr:'The songs of this artist cannot be read right now; here is what the search found', lpPlBack:'Back', lpPlLoading:'Reading the play list…', lpPlErr:'This play list cannot be read right now', lpPlN:n=>`${n} songs`, psNone:q=>`No podcast found for “${q}”`, psErr:'Podcasts cannot be searched right now', psSearching:'Searching podcasts…', psListen:'Listen', psSub:'Subscribe', psN:n=>`${n} episodes`, psHint:'Type the name of a show, such as “Daily”.', psSubbed:n=>`Subscribed to “${n}”`});
 Object.assign(I18N.zh,{bookLicLine:(l,h,from)=>`授权：${l} · 来源：${h}${from?` · 这一章来自：${from}`:''}`, bookTier:x=>({local:'这个浏览器里的副本', hot:'服务器上的副本', durable:'服务器上的副本', source:'刚从原站读取', feed:'刚从原站读取'})[x]||'', bookChN:n=>`${n} 章`, bookStart:'从头开始读', bookOrig:'打开原站', bookChapters:'章节', bookLic:'授权', bookNote:'点一章就在这里读；阅读页顶上的“上一篇 / 下一篇”翻章，字号和颜色在“Aa”里调。',
-  'lic_public-domain':'公有领域', lic_cc0:'CC0', 'lic_cc-by':'CC BY', 'lic_cc-by-sa':'CC BY-SA', 'lic_cc-by-nc':'CC BY-NC', 'lic_cc-by-nc-sa':'CC BY-NC-SA', 'lic_free-to-read':'免费阅读'});
+  'lic_public-domain':'公有领域', lic_cc0:'CC0', 'lic_cc-by':'CC BY', 'lic_cc-by-sa':'CC BY-SA', 'lic_cc-by-nc':'CC BY-NC', 'lic_cc-by-nc-sa':'CC BY-NC-SA', 'lic_free-to-read':'免费阅读', lic_catalog:'豆瓣书目', bkVotes:n=>`${n} 人评价`});
 Object.assign(I18N.en,{bookLicLine:(l,h,from)=>`Licence: ${l} · From ${h}${from?` · This chapter came from: ${from}`:''}`, bookTier:x=>({local:'a copy kept in this browser', hot:'the copy on the server', durable:'the copy on the server', source:'the original page, just now', feed:'the original page, just now'})[x]||'', bookChN:n=>n===1?'1 chapter':`${n} chapters`, bookStart:'Start reading', bookOrig:'Open the original', bookChapters:'Chapters', bookLic:'Licence', bookNote:'Tap a chapter to read it here; “Previous / Next” at the top of the reader turns the chapters, and the text size and colours are under “Aa”.',
-  'lic_public-domain':'Public domain', lic_cc0:'CC0', 'lic_cc-by':'CC BY', 'lic_cc-by-sa':'CC BY-SA', 'lic_cc-by-nc':'CC BY-NC', 'lic_cc-by-nc-sa':'CC BY-NC-SA', 'lic_free-to-read':'Free to read'});
+  'lic_public-domain':'Public domain', lic_cc0:'CC0', 'lic_cc-by':'CC BY', 'lic_cc-by-sa':'CC BY-SA', 'lic_cc-by-nc':'CC BY-NC', 'lic_cc-by-nc-sa':'CC BY-NC-SA', 'lic_free-to-read':'Free to read', lic_catalog:'Douban catalogue', bkVotes:n=>`${n} ratings`});
 Object.assign(I18N.zh,{trBtn:'翻译', trTip:'翻译这一页（文字会发到翻译服务）', trCycle:'点一下切换：双语 → 译文 → 原文', trBoth:'双语', trOnly:'译文', trOrig:'原文', trBusy:(a,b)=>`翻译中 ${a}/${b}`, trNone:'这一页没有可以翻译的文字', trSame:'这一页已经是你界面的语言了', trCut:'文章很长，只翻译了前 3 万字', trFailed:m=>`翻译没有成功：${m}`,
   trGo:'翻译这一页（双语对照）', trAskTitle:'翻译这一页？', trAsk:'点“翻译”，这一页的文字会发送到翻译服务（DeepL 或阿里云）去翻译；不会发送你是谁，服务端也不保存原文。译文只存在这个浏览器里。', trYes:'翻译', trNo:'取消'});
 Object.assign(I18N.en,{trBtn:'Translate', trTip:'Translate this page (its text goes to a translation service)', trCycle:'Click to switch: both → translation → original', trBoth:'Both', trOnly:'Translation', trOrig:'Original', trBusy:(a,b)=>`Translating ${a}/${b}`, trNone:'There is no text to translate on this page', trSame:'This page is in the language of your interface already', trCut:'A long article: only the first 30,000 characters were translated', trFailed:m=>`The translation did not work: ${m}`,
@@ -6489,7 +6547,7 @@ function openDirReader(did, push){                                              
 /* ===== the picked books of the directory ("精选图书"): a book with chapters (ch = {s: site, p: prefix, n: [names]}; chapter i is https://<s>/wiki/<p><n[i]>) opens in a window with its chapters.
    A chapter is read in the reader like any article (nothing is kept unless the book is saved); the reader's previous / next walk the chapters of that book, closing the reader brings the window back,
    and this browser remembers the chapter you got to. A book without chapters is read in the reader (it is one page) or opened on its own site, as any other item of the directory. ===== */
-const LIC_NAMES=new Set(['public-domain','cc0','cc-by','cc-by-sa','cc-by-nc','cc-by-nc-sa','free-to-read']);
+const LIC_NAMES=new Set(['public-domain','cc0','cc-by','cc-by-sa','cc-by-nc','cc-by-nc-sa','free-to-read','catalog']);
 const licName = l => LIC_NAMES.has(l) ? t('lic_'+l) : '';
 const bookChs = d => d && d.type==='book' && d.ch && typeof d.ch.s==='string' && Array.isArray(d.ch.n) && d.ch.n.length ? d.ch : null;
 const chName = n => String(n).replace(/第0+(?=\d)/,'第');                                    // (第001回 is read as 第1回)
@@ -6550,12 +6608,15 @@ async function bookPrefetch(it){                                                
 }
 const isPickedBook = it => !!it && it.type==='book' && !!it.license;
 const isReaderBook = it => !!it && it.type==='book' && !it.license && ['post','link'].includes((state.shelfMap.get(it.shelf)||{}).kind);          // (a book that a reader sent: a card with its details, or a link to its page; shown with the picked ones, after them, marked)                                // a book of the picked list (it has a licence): the card of such a book is its own
-function bookCoverInner(it){                                                                       // a book drawn as a book: its colour, the title big (the size by its length), the author at the foot
+function bookCoverInner(it){                                                                       // a book drawn as a book: a paper face, a coloured spine, the title in the serif of the site, the author at the foot
   const [bg,mid,ink]=coverLook(it).pal, n=[...String(it.title||'')].length, size=n<=4?'s1':n<=8?'s2':n<=14?'s3':'s4';
-  return `<span class="bk-book ${size}" style="--bb:${ink};--bf:${bg};--bm:${mid}"><span class="bk-t">${esc(it.title)}</span>${it.author?`<span class="bk-a">${esc(it.author)}</span>`:''}</span>`;
+  const lic=it.license==='catalog'?'豆瓣':it.license==='public-domain'?'公版':String(it.license||'').startsWith('cc')?'CC':'免费';
+  const kick=(it.lang==='en'?'EN':'中文')+' · '+lic;
+  return `<span class="bk-book ${size}" style="--bb:${ink};--bf:${bg};--bm:${mid}"><span class="bk-k">${esc(kick)}</span><span class="bk-t">${esc(it.title)}</span>${it.author?`<span class="bk-a">${esc(it.author)}</span>`:''}</span>`;
 }
 const bookCanRead = it => !!feedApi() && !!httpUrl(it.url) && (!!bookChs(it) || (it.type==='book' && it.readable===true)); // only show an in-site reading action for a verified chapter list or an explicitly readable page
-function bookGoHTML(it){                                                                           // "试读" (the first chapter) or "继续阅读" (where the reader was): straight into the book, no window
+function bookGoHTML(it){                                                                           // "试读" (the first chapter) or "继续阅读" (where the reader was); a catalogue card goes to the source instead
+  if(it.catalog) return `<a class="bk-go" href="${esc(it.url)}" target="_blank" rel="nofollow noopener noreferrer" title="${esc(t('bkGoDouban'))}">${esc(t('bkGoDouban'))}</a>`;
   if(!bookCanRead(it)) return '';
   const lbl=t(bookStarted(bookPlace(it.id)) ? 'bkContinueBtn' : 'bkTrialBtn');
   return `<button class="bk-go" type="button" data-bk-go="${esc(it.id)}" title="${esc(lbl)}">${esc(lbl)}</button>`;
@@ -6572,7 +6633,7 @@ function bookProgHTML(it){                                                      
   const ch=bookChs(it); if(!ch || !bookStarted(bookPlace(it.id))) return '';
   return `<span class="bk-prog" style="--p:${bookOverall(it.id,ch)}%" aria-hidden="true"></span>`;
 }
-const BOOK_SRC=[[/(^|\.)wikisource\.org$/,'维基文库','Wikisource'],[/(^|\.)gutenberg\.org$/,'古腾堡计划','Project Gutenberg'],[/(^|\.)standardebooks\.org$/,'Standard Ebooks','Standard Ebooks'],[/(^|\.)archive\.org$/,'互联网档案馆','Internet Archive']];
+const BOOK_SRC=[[/(^|\.)wikisource\.org$/,'维基文库','Wikisource'],[/(^|\.)gutenberg\.org$/,'古腾堡计划','Project Gutenberg'],[/(^|\.)standardebooks\.org$/,'Standard Ebooks','Standard Ebooks'],[/(^|\.)archive\.org$/,'互联网档案馆','Internet Archive'],[/(^|\.)douban\.com$/,'豆瓣读书','Douban Books']];
 const bookSource = it => { const h=hostOf(it.url), m=BOOK_SRC.find(r=>r[0].test(h)); return m ? m[state.lang==='zh'?1:2] : h; };          // where the book is read: the name of a known site, else its address
 /* The page of the picked books ("精选图书"): no filter bar and no update line; it has a genre (one row of small tabs), the book lists (themed, by hand, each book with a line on why) and an author.
    state.dGenre / state.dList / state.dAuthor are not kept: the page opens on all the books. The genre comes from the book (it.genre) or from its tags. */
@@ -6619,6 +6680,23 @@ function dirBooksHeadHTML(){                                                    
   if(state.dAuthor) html+=`<p class="bkp-au"><button class="chip" type="button" data-bauthor="" title="${esc(t('clearTag'))}"><b>${esc(t('bkAuthorChip')+state.dAuthor)}</b><em>✕</em></button></p>`;
   return html ? `<div class="bkp-head">${html}</div>` : '';
 }
+/* ONE control for the picked books: 默认 (everything, the default order) → 站内读 (only what opens here) → 热度 (the most rated first); a tap turns it */
+const BK_MODES=['','read','hot'];
+const bkModeLabel=m=>m==='read'?t('bkReadOn'):m==='hot'?t('bkHot'):t('bkSortDefault');
+function bkModePaint(){
+  const b=$('#bkFltBtn'); if(!b) return;
+  const m=state.bkMode||'';
+  b.classList.toggle('read',m==='read'); b.classList.toggle('hot',m==='hot');
+  b.setAttribute('aria-label',bkModeLabel(m));
+  const s=b.querySelector('.bk-flt-l'); if(s) s.textContent=bkModeLabel(m);
+}
+$('#bkFltBtn').addEventListener('click',e=>{
+  e.stopPropagation();
+  const i=BK_MODES.indexOf(state.bkMode||'');
+  state.bkMode=BK_MODES[(i+1)%BK_MODES.length];
+  state.dLimit=DIR_PAGE; render(); bkModePaint();
+  toast(t('bkModeToast', bkModeLabel(state.bkMode||'')));
+});
 document.addEventListener('click',e=>{                                                              // a tab, a list, a genre, an author, an audiobook of 全部 (the name of an author on a card of any page opens this page on him)
   const b=e.target.closest && e.target.closest('[data-bktab],[data-bk-ab],[data-bgenre],[data-blist],[data-bauthor]'); if(!b) return;
   e.preventDefault(); e.stopPropagation();
@@ -7203,6 +7281,7 @@ window.addEventListener('popstate',e=>{
   if(pl.backing){ pl.backing=false; clearTimeout(pl.backT); if(pl.openAfter!==null){ const p=pl.openAfter; pl.openAfter=null; plOpenFull(p); } return; }
   if(plDlg.open){ pl.hist1=false; plDlg.close(); return; }
   if(NE.open){ neClose(true); return; }
+  if(state.hot && (state.hot.openEventId || (e.state && e.state.hotEvent))){ state.hot.openEventId=String(e.state&&e.state.hotEvent||''); paintHot(); window.scrollTo({top:0}); return; }
   if(e.state && e.state.read){ openReader(e.state.read,false); return; }
   const leavingReader=!$('#reader').hidden || !!readerBackPending; readerBackPending=0;
   closeReader(true);
@@ -7831,7 +7910,7 @@ const glName = s => state.lang==='en' ? s.en : s.zh;
    standard picture only, never the high-definition one. Without a relay, or when it does not answer, the picture's own address is used. */
 const GL_RELAY=['th.wallhaven.cc','konachan.net','www.artic.edu'], GL_HD_RELAY=['www.artic.edu'];          // (GL_HD_RELAY: the high-definition picture of these is itself a derived width of the museum's picture (1686 px), so the relay may carry it; the originals of the others never go through it)
 function imgApi(){ const d=state.dirData||{}, s=String(d.submit_api||''), a=typeof d.img_api==='string' ? d.img_api : (/\/submit\/?$/.test(s) ? s.replace(/\/submit\/?$/,'/img') : ''); return /^https:\/\//.test(a) || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(a) ? a : ''; }
-function glImg(u){ try{ const api=imgApi(); return api && GL_RELAY.includes(new URL(u).hostname) ? api+'?u='+encodeURIComponent(u) : u; }catch(e){ return u; } }
+function glImg(u){ try{ const api=imgApi(), h=new URL(u).hostname; return api && (GL_RELAY.includes(h)||/^img\d\.doubanio\.com$/.test(h)) ? api+'?u='+encodeURIComponent(u) : u; }catch(e){ return u; } }
 const GL_SIZED=['w.wallhaven.cc'], GL_STD_W=1280;                                                       // (the originals of these hosts are made smaller by the relay of the service: wallhaven has nothing between its 432-pixel thumbnail and the original, so this is the "standard picture" of the viewer)
 function glSized(x){ try{ const api=imgApi(); return api && x.hd && x.hd!==x.mid && GL_SIZED.includes(new URL(x.hd).hostname) ? api+'?u='+encodeURIComponent(x.hd)+'&w='+GL_STD_W : ''; }catch(e){ return ''; } }
 function glStd(x){ return glSized(x) || glImg(x.mid); }                                                   // (what the viewer shows first, what is preloaded and what is downloaded; the high-definition original is never asked for through the relay)
@@ -9806,7 +9885,7 @@ function renderPending(){
   $('#pendingList').innerHTML=state.pending.map((p,i)=>`<div class="pending" data-idx="${i}">
     <div class="fname"><span><span class="ptype">${proj(p)?'APP':esc(p.type.toUpperCase())}</span>${esc(proj(p)?p.name+'/':p.file.name)}，${esc(proj(p)?t('projInfo',p.files.length,fmtSize(p.size)):fmtSize(p.file.size))}</span><button class="ibtn" type="button" data-drop="${i}" aria-label="${esc(t('remove'))}">${ICON.trash}</button></div>
     <label>${esc(t('title'))}</label><input type="text" data-f="title" value="${esc(p.title)}">
-    <label>${esc(p.type==='pdf'?t('summaryPdf'):t('summary'))}</label><textarea data-f="summary">${esc(p.summary)}</textarea></div>`).join('');
+    <label>${esc(p.type==='pdf'?t('summaryPdf'):t('summary'))}</label><textarea data-f="summary">${esc(p.kind==="political_action"?hotEventActionState(p.summary):p.summary)}</textarea></div>`).join('');
   $('#addSave').disabled=!state.pending.length;
 }
 /* the modal dialog sits above the toast, so while it is open messages go into the dialog itself */
@@ -10488,7 +10567,7 @@ const AD_RAIL_MEDIA='(min-width: 1360px)';
 const adRailWide = () => window.matchMedia(AD_RAIL_MEDIA).matches;
 const opsApiForDirectory = d => {
   const submit=String((d&&d.submit_api)||'');
-  return /^https:\/\//.test(submit) && /\/api\/submit\/?$/.test(submit) ? submit.replace(/\/api\/submit\/?$/,'/api/ops') : '';
+  return (/^https:\/\//.test(submit)||(/^http:\/\/127\.0\.0\.1:\d+\//.test(submit)&&location.hostname==='127.0.0.1')) && /\/api\/submit\/?$/.test(submit) ? submit.replace(/\/api\/submit\/?$/,'/api/ops') : '';
 };
 async function loadPublicOps(d){
   const api=opsApiForDirectory(d); if(!api) return null;
@@ -10677,7 +10756,7 @@ state.lp={idx:null, idxAt:0, busy:false, err:'', data:new Map(), pending:new Map
   tab:(k=>['rec','chart'].includes(k)?k:'rec')(LS.get('lpTab','rec')), open:false, cr:String(LS.get('lpCR','')||''), batch:0, stylePaused:false,
   v2:false, rev:0, recSnap:null, rsDone:new Set(), rs:new Map(), search:false, sq:'', sres:null, sbusy:false, shist:null, pool:null, poolBusy:false, home:null, homeBusy:false, snapNo:0, shards:{}, shardBusy:{}, snapRev:0, lf:(k=>['','zh','yue','en','ja','ko'].includes(k)?k:'')(LS.get('lpLF','')), seenN:null, sim:null, many:true};          // v2: the service can find a sound (resolve), search and give a pool (it said its region); rs: what resolve said (a moment); search: the search page is on; pool: the songs of the charts of the reader's side          // the music side has three tabs (for you / charts / discover); open: a list that was opened from the first or the third (a back arrow leaves it); cr: the region of the charts
 state.dListen=false;                    // today's listening: what the service said, when it was asked, the scene that is shown
-state.dHot=false; state.hot={idx:null, err:'', busy:false, data:new Map(), view:LS.get('hotView','mix')==='boards'?'boards':'mix', openId:null, visible:{}, mixBusy:false, mixRows:[], mixRun:0, period:LS.get('hotPeriod','day')==='week'?'week':'day', events:[], eventsAt:0, eventsBusy:false, eventsErr:'', eventsRun:0, region:(r=>/^[A-Za-z]{2}$/.test(r)||r==='auto' ? String(r).toUpperCase().replace('AUTO','auto') : 'auto')(LS.get('hotRegion','auto')), sel:(()=>{ const s=LS.get('hotSel',{}); return s && typeof s==='object' && !Array.isArray(s) ? s : {}; })()};
+state.dHot=false; state.hot={idx:null, err:'', busy:false, data:new Map(), view:LS.get('hotView','mix')==='boards'?'boards':'mix', openId:null, visible:{}, mixBusy:false, mixRows:[], mixRun:0, period:LS.get('hotPeriod','day')==='week'?'week':'day', events:[], eventOpen:{}, eventsAt:0, eventsBusy:false, eventsErr:'', eventsRun:0, region:(r=>/^[A-Za-z]{2}$/.test(r)||r==='auto' ? String(r).toUpperCase().replace('AUTO','auto') : 'auto')(LS.get('hotRegion','auto')), sel:(()=>{ const s=LS.get('hotSel',{}); return s && typeof s==='object' && !Array.isArray(s) ? s : {}; })()};
 const PUBLIC_ROUTES={discover:'/discover/',hot:'/hot/',listen:'/listen/',books:'/picks/books/',articles:'/picks/articles/',watch:'/watch/',gallery:'/watch/gallery/'};
 const publicRouteFromPath=()=>Object.keys(PUBLIC_ROUTES).find(k=>PUBLIC_ROUTES[k]===location.pathname)||'';
 const publicLabel=k=>({discover:['为你推荐','For you'],hot:['热榜','Trending'],listen:['听什么','Listen'],books:['精选读物','Reading picks'],articles:['精选文章','Article picks'],watch:['看什么','What to watch'],gallery:['图集','Galleries']}[k]||[])[state.lang==='zh'?0:1]||'';
@@ -10900,6 +10979,7 @@ function renderDirBar(){                                                        
   }
   $('#dirBar').hidden=false;
   const bkp=booksPage(), seg=$('#dTabsMode');
+  { const flt=$('#bkFltBtn'); if(flt){ flt.hidden=!bkp || !!state.dList; if(!flt.hidden) bkModePaint(); } }
   if(bkp) abEnsure();                                                                              // (the service is asked once whether it has audiobooks: the switch "图书 | 有声书" comes with the answer)
   if(bkp && bkKinds().length>=2){                                                                  // the picked reading: dot-swipe segment 书籍 | 有声书 | 书单
     const tab=bkTab(), ks=bkKinds();
@@ -11092,7 +11172,8 @@ function dirMetaLine(it, sh){
   if(isReaderBook(it)){ const lm=dirLangMark(it), day=dirDay(it); return `<span class="tag byreader">${esc(t('bkReader'))}</span>`+(lm ? `<span class="lm">${esc(lm)}</span>` : '')+(day ? `<span>${esc(day)}</span>` : ''); }          // (a reader's book: said so, and when; the author is under the title)
   if(isPickedBook(it)){                                                                           // a picked book: its language, author, where it is read, the chapters and where this reader is (no type, no shelf, no licence: those are in the reader)
     const lg=it.lang==='zh' ? t('langZh') : it.lang==='en' ? t('langEn') : '', src=bookSource(it), ch=bookChs(it);
-    return (lg ? `<span class="lm">${esc(lg)}</span>` : '') + (it.author ? `<button class="au" type="button" data-bauthor="${esc(it.author)}">${esc(it.author)}</button>` : '') + (src ? `<span>${esc(src)}</span>` : '') + (ch ? `<span>${esc(t('bookChN',ch.n.length))}</span>${bookReadAt(it)}` : '');
+    const rate=it.catalog && !state.dList ? (Number(it.rating)>0 ? `<span class="lm">★${esc(it.rating)}</span>` : '') + (it.votes ? `<span>${esc(t('bkVotes',Number(it.votes).toLocaleString('zh-CN')))}</span>` : '') : '';
+    return (lg ? `<span class="lm">${esc(lg)}</span>` : '') + (it.author ? `<button class="au" type="button" data-bauthor="${esc(it.author)}">${esc(it.author)}</button>` : '') + (src ? `<span>${esc(src)}</span>` : '') + rate + (ch ? `<span>${esc(t('bookChN',ch.n.length))}</span>${bookReadAt(it)}` : '');
   }
   const lm=dirLangMark(it), day=dirDay(it), tn=(dirIsNew(it) ? `<span class="newtag">${esc(t('newTag'))}</span>` : '') + (it.type!=='article' ? `<span class="tag ${TYPE_COLOR[it.type]}">${esc(t('ty_'+it.type))}</span>` : '');
   return tn + srcMark(it) + (sh ? `<button class="shelf-link" type="button" data-dshelf="${esc(sh.id)}" title="${esc(sh.name)}">${esc(sh.name)}</button>` : `<span>${esc(hostOf(it.url))}</span>`) + (lm ? `<span class="lm">${esc(lm)}</span>` : '') + (it.author ? `<span class="au">${esc(it.author)}</span>` : '') + (it.pages ? `<span>${esc(t('pages',it.pages))}</span>` : '') + (bookChs(it) ? `<span>${esc(t('bookChN',it.ch.n.length))}</span>${bookReadAt(it)}` : '') + (licName(it.license) ? `<span class="lic" title="${esc(t('bookLic'))}">${esc(licName(it.license))}</span>` : '') + (day ? `<span>${esc(day)}</span>` : '');
@@ -11131,7 +11212,7 @@ function dirXCoverHTML(it, rec){                                                
   const typeBadge=['video','audio','tool'].includes(kind)?`<span class="ftype">${esc(t('ty_'+kind))}</span>`:'';
   const tail=`${picked ? bookProgHTML(it) : whyHTML(it,rec)}${typeBadge}${kind==='video'||kind==='audio'?dirPlayMark():''}</a>`;
   const fill=(cls,style,inner)=>open.replace('%CLS%',cls).replace('%STYLE%',style)+inner+tail;
-  if(it.image) return fill('', '', `<img src="${esc(it.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-fb="x">`);
+  if(it.image) return fill('', '', `<img src="${esc(it.catalog ? glImg(it.image) : it.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-fb="x">`);
   if(book) return fill(' bk', `--tb:${bg}`, bookCoverInner(it));
   if(kind==='pdf') return fill(' pdf-cover', `--tb:${bg}`, pdfCoverHTML(it));
   if(kind==='web') return fill(' web-cover', `--tb:${bg};--tm:${mid};--ti:${ink}`, webPreviewHTML(it,q||dirSummary(it),false));
@@ -11229,14 +11310,69 @@ function dirIntroHTML(dlg){                                                     
     + (cols.length ? `<p class="dr-note">${esc(t('introPick'))}</p><div class="dr-pickcols">${cols.map(c=>`<button class="dr-chip" type="button" data-dr-col="${esc(c.id)}" aria-pressed="${sel.has(c.id)}">${esc(colName(c.id))}</button>`).join('')}</div>` : '')
     + (dlg ? '' : `<div class="dr-introgo"><button class="btn primary dr-act" type="button" data-dr-intro-go${sel.size?'':' disabled'}>${esc(t('introGo'))}</button><button class="link-btn" type="button" data-dr-intro-skip>${esc(t('introSkip'))}</button></div>`) + `</section>`;
 }
+const recServer={ids:[],requestId:'',version:'',busy:false,base:'',seen:new Set(),observer:null};
+function recEvent(name,card,seconds=0){
+  // Only cards actually selected by this response belong to its strategy.
+  if(!recServer.requestId||!recServer.base||!card||!card.closest('#dirReco .dr-today')||!recServer.ids.includes(card.dataset.did)||navigator.doNotTrack==='1'||navigator.globalPrivacyControl===true) return;
+  try{
+    let anon=localStorage.getItem('zt_hot_anon'); if(!anon){anon=crypto.randomUUID(); localStorage.setItem('zt_hot_anon',anon);}
+    let session=sessionStorage.getItem('zt_hot_session'); if(!session){session=crypto.randomUUID();sessionStorage.setItem('zt_hot_session',session);}
+    const cards=[...document.querySelectorAll('#dirReco .card[data-did]')], position=cards.indexOf(card)+1;
+    if(position<1) return;
+    const event={event_id:crypto.randomUUID(),event_name:name,occurred_at:new Date().toISOString(),request_id:recServer.requestId,
+      strategy_version:recServer.version,anon_id:anon,session_id:session,content_key:'dir:'+card.dataset.did,position,active_seconds:seconds};
+    fetch(recServer.base,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({events:[event]}),credentials:'omit',keepalive:true}).catch(()=>{});
+  }catch(e){}
+}
+function recObserve(){
+  if(recServer.observer) recServer.observer.disconnect();
+  if(!recServer.requestId||!recServer.ids.length||!('IntersectionObserver' in window)) return;
+  const timers=new WeakMap();
+  recServer.observer=new IntersectionObserver(entries=>entries.forEach(entry=>{
+    const card=entry.target, key=card.dataset.did;
+    if(entry.intersectionRatio<.5){clearTimeout(timers.get(card));timers.delete(card);return;}
+    if(recServer.seen.has(key)||timers.has(card)) return;
+    timers.set(card,setTimeout(()=>{
+      timers.delete(card);
+      const box=card.getBoundingClientRect();
+      const visible=Math.max(0,Math.min(box.right,innerWidth)-Math.max(box.left,0))*Math.max(0,Math.min(box.bottom,innerHeight)-Math.max(box.top,0));
+      if(card.isConnected&&document.visibilityState==='visible'&&visible>=box.width*box.height*.5&&!recServer.seen.has(key)){
+        recServer.seen.add(key); recEvent('impression',card);
+      }
+    },1000));
+  }),{threshold:[.5]});
+  document.querySelectorAll('#dirReco .dr-today .card[data-did]').forEach(card=>recServer.observer.observe(card));
+}
+document.addEventListener('click',e=>{
+  const card=e.target.closest('#dirReco .dr-today .card[data-did]'); if(!card) return;
+  if(e.target.closest('[data-d="save"]')) return;
+  recEvent(e.target.closest('[data-d="dislike"]')?'dislike':'click',card);
+},true);
+async function loadHomeRecommendations(){
+  const base=state.dirData&&opsApiForDirectory(state.dirData); if(!base||recServer.busy) return;
+  recServer.busy=true;
+  try{
+    recServer.base=base.replace(/\/api\/ops$/,'/api/recommend');
+    const response=await fetch(recServer.base+'?module=featured&limit=40',{cache:'no-store',credentials:'omit'});
+    if(!response.ok) return;
+    const data=await response.json(); if(!data||!data.ok||!Array.isArray(data.items)) return;
+    recServer.ids=data.items.map(x=>String(x.content_key||'').replace(/^dir:/,''));
+    recServer.requestId=String(data.request_id||''); recServer.version=String(data.strategy_version||'');
+    recServer.seen.clear();
+    if(dirOn()&&dirIsHome()) renderDir();
+  }catch(e){ /* The existing directory recommendation stays visible. */ }
+  finally{recServer.busy=false;}
+}
 function dirHomeHTML(){
   glHomeSync();                                                                                  // (three galleries on this page, when there are galleries)
   const saved=new Set(state.items.filter(x=>x.type==='link').map(x=>x.id)), rows=false, k=dirCols();          // (cards: the public space has no cards / rows button, the content decides)
   const sec=(cls,title,note,body,more)=> body ? `<section class="dr-sec ${cls}"><h2>${esc(title)}${more||''}</h2>${note?`<p class="dr-note">${note}</p>`:''}${body}</section>` : '';
   const items=dirList(), recItems=items.filter(canRecommend), p=dirProfile(), pers=p.n>=3 && moduleOn('personalized'), v=visitInfo(); // a reader with next to nothing read gets the same page as everybody
   const featuredItems=moduleCandidates(recItems,'featured'), selectedItems=moduleCandidates(recItems,'selected',pers?p:null), personalizedItems=moduleCandidates(recItems,'personalized',p), featuredScore=it=>moduleScore(it,'featured'), selectedScore=it=>moduleScore(it,'selected',pers?p:null);
+  const serverOrder=new Map(recServer.ids.map((id,i)=>[id,i]));
+  if(serverOrder.size){ const priority=it=>serverOrder.has(it.id)?serverOrder.get(it.id):1e6; featuredItems.sort((a,b)=>priority(a)-priority(b)); }
   const ticked=state.dTabs==='topic' ? DIR_COLS.filter(c=>state.dPickT.has(c.id)) : [];
-  const order=dirTodayOrder(featuredItems, featuredScore, today()+'|'+(state.heat?1:0)+'|'+(pers?1:0)+'|'+featuredItems.length+'|'+[...state.dPickT].sort().join()), by=new Map(featuredItems.map(i=>[i.id,i])), top=[], seen=new Set();
+  const order=serverOrder.size?featuredItems.map(i=>i.id):dirTodayOrder(featuredItems, featuredScore, today()+'|'+(state.heat?1:0)+'|'+(pers?1:0)+'|'+featuredItems.length+'|'+[...state.dPickT].sort().join()), by=new Map(featuredItems.map(i=>[i.id,i])), top=[], seen=new Set();
   for(const id of order){                                                                         // today's three: one of each program, not read, not disliked
     const it=by.get(id); if(!it || state.vote[id]===-1 || state.dirRead[id] || seen.has(it.shelf)) continue;
     seen.add(it.shelf); top.push(it); if(top.length>=Math.min(3,moduleLimit('featured',3))) break;
@@ -12997,6 +13133,7 @@ if(!window.__hotAnalyticsListeners){ window.__hotAnalyticsListeners=true; docume
 const hotKey = p => p.id+'|'+state.hot.period+(p.regions?'|'+state.hot.region:'');                    // cache each period and country independently
 const hotFeed = (p,region,period='day') => hotBase()+'/api/hot?p='+encodeURIComponent(p.id)+(p.regions && region ? '&region='+encodeURIComponent(region) : '')+(period==='week'?'&period=week':'');
 const hotCountry = c => { try{ return new Intl.DisplayNames([state.lang==='zh'?'zh-Hans':'en'],{type:'region'}).of(c) || c; }catch(e){ return c; } };
+state.hot.openEventId='';
 const paintHot = () => { $('#dirReco').innerHTML=hotHTML(); hotAnalyticsObserve(); initInfeedAds($('#dirReco')); if(hotShown()) hotAnalyticsConfig(); };
 const hotActiveColumns = () => { const h=state.hot, cols=h.idx&&Array.isArray(h.idx.columns)?h.idx.columns:[], plats=h.idx&&Array.isArray(h.idx.platforms)?h.idx.platforms:[]; return cols.filter(c=>c.enabled!==false&&plats.some(p=>p.col===c.id)); };
 function hotCur(){                                                                                 // the column and the platform that are chosen (the first ones when what was remembered is gone)
@@ -13006,11 +13143,12 @@ function hotCur(){                                                              
   const want=h.sel.p && typeof h.sel.p==='object' ? h.sel.p[col.id] : '';
   return {col, plats, cur:plats.find(p=>p.id===want) || plats[0]};
 }
+const HOT_MIX_EXCLUDED=new Set(['weread_rising','weread_novel','qidian','qidian_f','zongheng','tuishujun','openlibrary','gutenberg','netease','qqmusic','apple_music_us','gtrends']);
 function hotMixSources(){
   const idx=state.hot.idx; if(!idx || !Array.isArray(idx.platforms)) return [];
-  const out=[];
-  (idx.columns||[]).forEach(c=>idx.platforms.filter(p=>p.col===c.id).slice(0,HOT_MIX_PER_COLUMN).forEach(p=>out.push(p)));
-  return (out.length?out:idx.platforms).slice(0,12);
+  const eligible=idx.platforms.filter(p=>!HOT_MIX_EXCLUDED.has(p.id)),out=[];
+  (idx.columns||[]).forEach(c=>eligible.filter(p=>p.col===c.id).slice(0,HOT_MIX_PER_COLUMN).forEach(p=>out.push(p)));
+  return (out.length?out:eligible).slice(0,12);
 }
 function hotMixBuild(){
   const h=state.hot, sources=hotMixSources(), rows=[], seenUrl=new Set(), seenTitle=new Set(), cols=h.idx&&h.idx.columns||[];
@@ -13140,6 +13278,44 @@ function hotEventTime(value){
 }
 function hotEventCategory(id){ const c=(state.hot.idx&&state.hot.idx.columns||[]).find(x=>x.id===id); return c?hotName(c):String(id||''); }
 function hotEventTrend(value){ const v=typeof value==='object'&&value?String(value.direction||value.label||''):String(value||''); const s=v.toLowerCase(); if(/ris(?:e|ing)|up|increase|上升|升温/.test(s)) return hotUi('trendUp'); if(/fall|down|cool|decrease|回落|降温/.test(s)) return hotUi('trendDown'); return hotUi('trendStable'); }
+const HOT_EVENT_INTEL_COPY={zh:{details:'事件脉络与分析',published:'来源发布时间',firstSeen:'系统首次发现',reportedTime:'报道提及时间（未独立核实）',sourceTime:'报道发布时间；事件时间未注明',marketTime:'行情观测时间',analysisTime:'分析生成时间',notVerified:'报道，未独立核实',observed:'同期观测，不代表因果',ai:'AI 分析候选',report:'报道',political:'政治行动进展',research:'研究进展',market:'市场观测',sourceDomains:n=>`${n} 个来源域`,sampledSources:n=>`近期展示样本 ${n} 条`,headlineClusters:n=>`${n} 个标题簇`,officialCandidates:n=>`${n} 个官方域候选`,sourceCaveat:'标题簇是去重线索，不代表独立来源或事实确认。',evidence:'证据线索',noAnalysis:'尚无引用型 AI 分析。',analysisFailed:'AI 分析暂时失败，请稍后重试。',analysisStale:'来源有更新，现有 AI 分析可能过期。',marketMissing:'暂无可计算的行情结果；需要明确事件时间、资产映射和足够历史数据。',marketReady:'事件窗口统计；不构成因果判断。',observedReturn:'观测',expectedReturn:'预期',abnormalReturn:'异常',notAvailable:'暂不可计算',actor:'参与方',actionState:'状态',relationSupport:'支持',relationRefute:'反驳',relationContext:'背景',claimEvidence:'证据状态'},en:{details:'Timeline & analysis',published:'Source publication time',firstSeen:'First seen by system',reportedTime:'Time stated in report; unverified',sourceTime:'Report publication time; event time unstated',marketTime:'Market observation time',analysisTime:'Analysis generated',notVerified:'Reported; not independently verified',observed:'Observed in the same window; not causal',ai:'AI analysis candidate',report:'Report',political:'Political action update',research:'Research update',market:'Market observation',sourceDomains:n=>`${n} source domains`,sampledSources:n=>`sample of ${n} recent reports`,headlineClusters:n=>`${n} headline clusters`,officialCandidates:n=>`${n} official-domain candidates`,sourceCaveat:'Headline clusters help deduplicate; they do not prove independence or truth.',evidence:'Evidence signals',noAnalysis:'No cited AI analysis yet.',analysisFailed:'AI analysis failed. Please try again later.',analysisStale:'Sources changed; this AI analysis may be stale.',marketMissing:'No calculable market result; event time, asset mapping, and sufficient history are required.',marketReady:'Event-window statistics; not a causal finding.',observedReturn:'Observed',expectedReturn:'Expected',abnormalReturn:'Abnormal',notAvailable:'Not calculable yet',actor:'Actor',actionState:'State',relationSupport:'Supports',relationRefute:'Refutes',relationContext:'Context',claimEvidence:'Evidence status'}};
+function hotIntelCopy(key){const d=HOT_EVENT_INTEL_COPY[state.lang==='en'?'en':'zh'];return d[key]||key;}
+function hotClaimEvidenceLabel(value){const x=String(value||'reported'),m=state.lang==='en'?{reported:'reported; not independently verified',single_source:'single-source report',multiple_sources_unverified:'multiple headline clusters; unverified',official_source_candidate:'official-source candidate; unverified',conflicted:'conflicting sources',corrected:'corrected'}:{reported:'报道，未独立核实',single_source:'单来源报道',multiple_sources_unverified:'多标题来源，未核实',official_source_candidate:'官方来源候选，未核实',conflicted:'来源存在冲突',corrected:'已更正'};return m[x]||x.replaceAll('_',' ');}
+function hotEventActionState(value){const x=String(value||'');const m=state.lang==='en'?{unknown:'status not specified',statement:'statement',proposed:'proposed',approved:'approved',signed:'signed',effective:'in effect',implemented:'implemented',corrected:'corrected'}:{unknown:'状态未说明',statement:'已表述/声明',proposed:'已提出',approved:'已批准',signed:'已签署',effective:'已生效',implemented:'已实施',corrected:'已更正'};return m[x]||x;}function hotEventStamp(value){let n=Number(value);if(Number.isFinite(n)&&n>0)n=n<100000000000?n*1000:n;else n=Date.parse(String(value||''));if(!Number.isFinite(n)||n<=0)return '';return new Date(n).toLocaleString(state.lang==='en'?'en-US':'zh-CN',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'});}
+function hotEventTimeBasis(value){const x=String(value||'');if(x==='published_at')return hotIntelCopy('published');if(x==='first_seen_at')return hotIntelCopy('firstSeen');if(x==='source_reported'||x==='official_document')return hotIntelCopy('reportedTime');if(x==='source_published_at')return hotIntelCopy('sourceTime');if(x==='market_observed_at')return hotIntelCopy('marketTime');if(x==='analysis_created_at')return hotIntelCopy('analysisTime');return '';}
+function hotEventKind(value){const x=String(value||'report');if(x==='political_action')return hotIntelCopy('political');if(x==='research')return hotIntelCopy('research');if(x==='market_observation')return hotIntelCopy('market');if(x==='analysis')return hotIntelCopy('ai');return hotIntelCopy('report');}
+function hotEventRelation(value){const x=String(value||'context');return x==='supports'?hotIntelCopy('relationSupport'):x==='refutes'?hotIntelCopy('relationRefute'):hotIntelCopy('relationContext');}
+function hotEventSourcesHTML(sources){return (Array.isArray(sources)?sources:[]).map(s=>{const url=httpUrl(s&&s.url),label=String((s&& (s.label||s.title))||'');if(!url||!label)return '';return `<a href="${esc(url)}" target="_blank" rel="nofollow ugc noopener noreferrer">${esc(label)}</a>`;}).filter(Boolean).join(' · ');}
+function hotEventMarketHTML(ev){const rows=Array.isArray(ev.market)?ev.market:[];if(!rows.length)return `<p class="hot-event-disclaimer">${esc(hotIntelCopy('marketMissing'))}</p>`;return `<div class="hot-event-market"><strong>${esc(hotIntelCopy('market'))}</strong><p class="hot-event-disclaimer">${esc(hotIntelCopy('marketReady'))}</p>${rows.map(m=>{if(m.status!=='available')return `<div class="hot-event-market-item">${esc(m.asset||'')} · ${esc(hotIntelCopy('notAvailable'))} (${esc(m.status||'')})</div>`;const pct=v=>v===null||v===undefined?'—':`${(Number(v)*100).toFixed(2)}%`;return `<div class="hot-event-market-item"><strong>${esc(m.asset||'')}</strong> · ${esc(m.window_start||'')} – ${esc(m.window_end||'')}<br>${esc(hotIntelCopy('observedReturn'))} ${esc(pct(m.observed_return))} · ${esc(hotIntelCopy('expectedReturn'))} ${esc(pct(m.expected_return))} · ${esc(hotIntelCopy('abnormalReturn'))} ${esc(pct(m.abnormal_return))}${m.benchmark?` · ${esc(m.benchmark)}`:''}<br><small>${esc(m.source||'')} · ${esc(m.details&&m.details.method||'')}</small></div>`;}).join('')}</div>`;}
+function hotEventDetailsHTML(ev){const timeline=Array.isArray(ev.timeline)?ev.timeline:[],evidence=ev.evidence||{},sourcesById=new Map(),sampleSize=Math.max(0,Number(evidence.sample_size)||0);timeline.forEach(p=>(Array.isArray(p.sources)?p.sources:[]).forEach(s=>{if(s&&s.source_id)sourcesById.set(Number(s.source_id),s);}));const evidenceHtml=`<div class="hot-event-evidence"><strong>${esc(hotIntelCopy('evidence'))}</strong>: ${esc(HOT_EVENT_INTEL_COPY[state.lang==='en'?'en':'zh'].sourceDomains(Number(evidence.source_domain_count)||0))} · ${esc(HOT_EVENT_INTEL_COPY[state.lang==='en'?'en':'zh'].headlineClusters(Number(evidence.headline_cluster_count)||0))}${evidence.official_source_candidates?` · ${esc(HOT_EVENT_INTEL_COPY[state.lang==='en'?'en':'zh'].officialCandidates(Number(evidence.official_source_candidates)))}`:''}<p class="hot-event-disclaimer">${esc(hotIntelCopy('sourceCaveat'))}</p></div>`;const nodes=timeline.map(p=>{const at=hotEventStamp(p.at),basis=hotEventTimeBasis(p.time_basis),links=hotEventSourcesHTML(p.sources),status=p.kind==='market_observation'?hotIntelCopy('observed'):p.kind==='analysis'?hotIntelCopy('ai'):hotIntelCopy('notVerified');return `<li>${at?`<time>${esc(at)}</time>`:''}${basis?`<small>${esc(basis)}</small>`:''}<small>${esc(hotEventKind(p.kind))} · ${esc(status)}</small>${p.actor?`<small>${esc(hotIntelCopy('actor'))}: ${esc(p.actor)}</small>`:''}<strong>${esc(p.title||'')}</strong>${p.summary?`<p>${esc(p.kind==="political_action"?hotEventActionState(p.summary):p.summary)}</p>`:''}${p.evidence_status?`<small>${esc(hotIntelCopy('claimEvidence'))}: ${esc(hotClaimEvidenceLabel(p.evidence_status))}</small>`:''}${links?`<p>${links}</p>`:''}</li>`;}).join('');const a=ev.analysis||{},findings=Array.isArray(a.findings)?a.findings:[],analysisCopy=HOT_EVENT_INTEL_COPY[state.lang==='en'?'en':'zh'],analysisStatus=a.status==='stale'?analysisCopy.analysisStale:a.status==='error'?analysisCopy.analysisFailed:a.status==='ready'?'':analysisCopy.noAnalysis,key=String(ev.id||ev.title||'event'),open=!!(state.hot.eventOpen&&state.hot.eventOpen[key]);const sampleHtml=sampleSize?(state.lang==="en"?` · Sample of ${sampleSize} recent reports`:` · 近期展示样本 ${sampleSize} 条`):"";const analysisHtml=`<div class="hot-event-analysis"><strong>${esc(hotIntelCopy('ai'))}</strong>${analysisStatus?`<p>${esc(analysisStatus)}</p>`:''}${findings.map(f=>{const refs=(Array.isArray(f.source_ids)?f.source_ids:[]).map(id=>sourcesById.get(Number(id))).filter(Boolean),links=hotEventSourcesHTML(refs.map(s=>({...s,url:s.url,label:s.label||s.title})));return `<p>${esc(f.text||'')}${links?`<br>${links}`:''}</p>`;}).join('')}</div>`;return `<div class="hot-event-detail"><button class="hot-event-toggle" type="button" aria-expanded="${open}" data-hot-event-toggle="${esc(key)}">${esc(hotIntelCopy('details'))}</button><div class="hot-event-panel"${open?'':' hidden'}>${evidenceHtml}${sampleHtml}${nodes?`<ol class="hot-event-timeline">${nodes}</ol>`:''}${hotEventMarketHTML(ev)}${analysisHtml}</div></div>`;}
+const HOT_EVENT_PAGE_COPY={
+  zh:{open:'查看事件脉络',back:'返回今日焦点',timeline:'关键进展',empty:'暂无可展示的关键进展。',political:'行动进展',research:'研究进展',analysis:'AI 研判与可能走向',pending:'AI 预测尚未生成。',failed:'AI 分析暂时失败，请稍后重试。',stale:'来源有更新，现有预测需要重新分析。',forecastNote:'以下为模型情景推演，不代表事实或确定结果。',more:'较可能',plausible:'可能',less:'可能性较低',basis:'判断依据',watch:'后续观察',market:'同期市场观测',loading:'正在读取事件脉络…'},
+  en:{open:'View event timeline',back:'Back to today’s focus',timeline:'Key developments',empty:'No key developments are available yet.',political:'Action update',research:'Research update',analysis:'AI outlook',pending:'No AI forecast yet.',failed:'AI analysis failed. Please try again later.',stale:'Sources changed; this forecast needs a new analysis.',forecastNote:'These are model-generated scenarios, not verified facts or certain outcomes.',more:'More likely',plausible:'Plausible',less:'Less likely',basis:'Why',watch:'Watch next',market:'Market observations',loading:'Loading event timeline…'}
+};
+function hotEventPageCopy(key){const d=HOT_EVENT_PAGE_COPY[state.lang==='en'?'en':'zh'];return d[key]||key;}
+function hotEventTimelinePageHTML(ev){
+  const back=`<button class="hot-event-back" type="button" data-hot-event-back aria-label="${esc(hotEventPageCopy('back'))}"><span class="hot-event-back-icon" aria-hidden="true">←</span><span>${esc(hotEventPageCopy('back'))}</span></button>`;
+  if(!ev) return `<section class="hot-event-page">${back}<p class="hot-state">${esc(hotEventPageCopy('loading'))}</p></section>`;
+  const timeline=Array.isArray(ev.timeline)?ev.timeline:[],sourceMap=new Map();
+  timeline.forEach(point=>(Array.isArray(point.sources)?point.sources:[]).forEach(source=>{if(source&&source.source_id)sourceMap.set(Number(source.source_id),source);}));
+  const points=timeline.filter(point=>point.kind!=='analysis'&&point.kind!=='market_observation').slice().sort((a,b)=>{
+    const stamp=value=>{const n=Number(value);return Number.isFinite(n)&&n>0?n<100000000000?n*1000:n:Date.parse(String(value||''))||0;};return stamp(a.at)-stamp(b.at);
+  });
+  const nodes=points.map(point=>{
+    const at=hotEventStamp(point.at),kind=point.kind==='political_action'?hotEventPageCopy('political'):point.kind==='research'?hotEventPageCopy('research'):'',
+      summary=String(point.summary||''),stateOnly=['unknown','statement','proposed','approved','signed','effective','implemented','corrected'].includes(summary),
+      body=point.kind!=='political_action'&&summary&&!stateOnly?summary:'',action=stateOnly&&summary!=='unknown'?hotEventActionState(summary):'',links=hotEventSourcesHTML(point.sources);
+    return `<li>${at?`<time>${esc(at)}</time>`:''}${kind?`<span class="hot-event-kind">${esc(kind)}</span>`:''}${point.actor?`<p>${esc(point.actor)}</p>`:''}<strong>${esc(point.title||'')}</strong>${action?`<p>${esc(action)}</p>`:''}${body?`<p>${esc(body)}</p>`:''}${links?`<p class="hot-event-page-sources">${links}</p>`:''}</li>`;
+  }).join('');
+  const analysis=ev.analysis||{},findings=Array.isArray(analysis.findings)?analysis.findings:[],predictions=Array.isArray(analysis.predictions)?analysis.predictions:[];
+  const cited=ids=>hotEventSourcesHTML((Array.isArray(ids)?ids:[]).map(id=>sourceMap.get(Number(id))).filter(Boolean));
+  const likelihood=value=>value==='more_likely'?hotEventPageCopy('more'):value==='less_likely'?hotEventPageCopy('less'):hotEventPageCopy('plausible');
+  const forecasts=predictions.map(item=>`<article class="hot-event-forecast"><div class="hot-event-forecast-top"><span>${esc(item.horizon||'')}</span><span>${esc(likelihood(item.likelihood))}</span>${item.asset?`<span>${esc(item.asset)}</span>`:''}</div><strong>${esc(item.outcome||'')}</strong>${item.basis?`<p>${esc(hotEventPageCopy('basis'))}：${esc(item.basis)}</p>`:''}${item.watch?`<p>${esc(hotEventPageCopy('watch'))}：${esc(item.watch)}</p>`:''}${cited(item.source_ids)?`<p class="hot-event-page-sources">${cited(item.source_ids)}</p>`:''}</article>`).join('');
+  const analysisStatus=analysis.status==='stale'?hotEventPageCopy('stale'):analysis.status==='error'?hotEventPageCopy('failed'):analysis.status==='ready'?'':hotEventPageCopy('pending');
+  const availableMarket=(Array.isArray(ev.market)?ev.market:[]).some(item=>item.status==='available');
+  const update=hotEventStamp(ev.last_updated);
+  return `<section class="hot-event-page">${back}<header class="hot-event-page-head"><span class="hot-event-category">${esc(hotEventCategory(ev.category))}</span><h2>${esc(ev.title||'')}</h2><div class="hot-event-page-meta">${esc(hotUi('eventSources',Math.max(0,Number(ev.source_count)||0)))}${update?' · '+esc(update):''}</div></header><h3>${esc(hotEventPageCopy('timeline'))}</h3>${nodes?`<ol class="hot-event-timeline">${nodes}</ol>`:`<p class="hot-state">${esc(hotEventPageCopy('empty'))}</p>`}<section class="hot-event-page-analysis"><h3>${esc(hotEventPageCopy('analysis'))}</h3>${analysisStatus?`<p class="hot-event-disclaimer">${esc(analysisStatus)}</p>`:''}${findings.map(item=>`<article class="hot-event-forecast"><strong>${esc(item.text||'')}</strong>${cited(item.source_ids)?`<p class="hot-event-page-sources">${cited(item.source_ids)}</p>`:''}</article>`).join('')}${forecasts?`<p class="hot-event-forecast-disclaimer">${esc(hotEventPageCopy('forecastNote'))}</p><div class="hot-event-forecast-list">${forecasts}</div>`:''}${availableMarket?`<h3>${esc(hotEventPageCopy('market'))}</h3>${hotEventMarketHTML(ev)}`:''}</section></section>`;
+}
 function hotEventsHTML(){
   const h=state.hot;
   if(h.eventsBusy&&!h.events.length) return `<p class="hot-state" aria-live="polite">${esc(hotUi('eventLoading'))}</p>`;
@@ -13149,15 +13325,30 @@ function hotEventsHTML(){
     const items=Array.isArray(ev.items)?ev.items:[], latest=items[0]||{}, title=String(ev.title||latest.title||''), url=httpUrl(latest.url||latest.source_url||ev.url), excerpt=String(latest.excerpt||latest.summary||latest.note||''), updated=hotEventTime(ev.last_updated), count=Math.max(0,Number(ev.source_count)||items.length), src=[];
     const seen=new Set(); items.forEach(it=>{ const name=typeof it.source==='string'?it.source:String(it.source&& (it.source.name||it.source.title)||it.source_name||''); const link=httpUrl(it.url||it.source_url); const key=name+'|'+link; if(name&&!seen.has(key)){ seen.add(key); src.push(link?`<a href="${esc(link)}" target="_blank" rel="nofollow ugc noopener noreferrer">${esc(name)}</a>`:`<span>${esc(name)}</span>`); } });
     const titleHtml=url?`<a class="hot-event-title" href="${esc(url)}" target="_blank" rel="nofollow ugc noopener noreferrer">${esc(title)}</a>`:`<h3 class="hot-event-title">${esc(title)}</h3>`;
-    return `<article class="hot-event"><div class="hot-event-head"><span class="hot-event-category">${esc(hotEventCategory(ev.category))}</span><span class="hot-event-trend">${esc(hotEventTrend(ev.trend))}</span></div>${titleHtml}${excerpt?`<p class="hot-event-summary">${esc(excerpt)}</p>`:''}<div class="hot-event-meta"><span>${esc(hotUi('eventSources',count))}</span>${updated?`<span>${esc(hotUi('eventUpdated',updated))}</span>`:''}</div>${src.length?`<div class="hot-event-sources">${src.slice(0,3).join('')}</div>`:''}</article>`;
+    return `<article class="hot-event"><div class="hot-event-head"><span class="hot-event-category">${esc(hotEventCategory(ev.category))}</span><span class="hot-event-trend">${esc(hotEventTrend(ev.trend))}</span></div>${titleHtml}${excerpt?`<p class="hot-event-summary">${esc(excerpt)}</p>`:''}<div class="hot-event-meta"><span>${esc(hotUi('eventSources',count))}</span>${updated?`<span>${esc(hotUi('eventUpdated',updated))}</span>`:''}</div>${src.length?`<div class="hot-event-sources">${src.slice(0,3).join('')}</div>`:''}${hotEventDetailsHTML(ev)}</article>`;
   }).join('');
   return `<section class="hot-events" aria-live="polite" aria-busy="${!!h.eventsBusy}">${cards}</section>${h.eventsErr?`<p class="hot-feedback">${esc(h.eventsErr)}</p>`:''}`;
 }
+function hotEventGoBack(){
+  if(state.hot.openEventId&&history.state&&history.state.hotEvent===state.hot.openEventId) history.back();
+  else { state.hot.openEventId=''; paintHot(); window.scrollTo({top:0}); }
+}
+let hotEventSwipeStart=null;
+document.addEventListener('touchstart',e=>{
+  const t=e.touches&&e.touches[0];
+  hotEventSwipeStart=state.hot.openEventId&&t&&e.target.closest('#dirReco .hot-event-page')&&t.clientX<=72?{x:t.clientX,y:t.clientY}:null;
+},{passive:true});
+document.addEventListener('touchend',e=>{
+  const start=hotEventSwipeStart; hotEventSwipeStart=null;
+  const t=e.changedTouches&&e.changedTouches[0];
+  if(start&&t&&t.clientX-start.x>=64&&Math.abs(t.clientY-start.y)<=60) hotEventGoBack();
+},{passive:true});
 function hotFocusHTML(){
   const events=state.hot.events.slice(0,3), cards=events.map((ev,i)=>{ const it=Array.isArray(ev.items)?ev.items[0]||{}:{}, url=httpUrl(it.url||it.source_url||ev.url), title=String(ev.title||it.title||''), excerpt=String(it.excerpt||it.summary||it.note||''), count=Math.max(0,Number(ev.source_count)||((Array.isArray(ev.items)&&ev.items.length)||0)), updated=hotEventTime(ev.last_updated), key=hotAnalyticsKey('event:'+String(ev.id||hashStr(title).toString(36))); if(!title) return ''; return `<a class="hot-focus-card" data-analytics-key="${esc(key)}" href="${esc(url||'#')}" ${url?'target="_blank" rel="nofollow ugc noopener noreferrer"':'data-hot-events-retry'}><span class="hot-focus-rank">${i+1}</span><span class="hot-event-category">${esc(hotEventCategory(ev.category))}</span><strong>${esc(title)}</strong>${excerpt?`<p>${esc(excerpt)}</p>`:''}<span class="hot-focus-meta">${esc(hotUi('eventSources',count))}${updated?' · '+esc(updated):''}</span></a>`; }).join('');
   const stateHtml=state.hot.eventsBusy&&!events.length?`<p class="hot-state">${esc(hotUi('eventLoading'))}</p>`:state.hot.eventsErr&&!events.length?`<p class="hot-state">${esc(state.hot.eventsErr)} <button class="btn" type="button" data-hot-events-retry>${esc(hotUi('eventRetry'))}</button></p>`:!events.length?`<p class="hot-state">${esc(hotUi('eventEmpty'))}</p>`:'';
   const layout=hotAnalytics.enabled&&hotAnalytics.variant!=='control'?'compact':'cards';
-  return `<section class="hot-focus" data-layout="${layout}" aria-label="${esc(hotUi('focus'))}"><header class="hot-focus-head"><div><h3>${esc(hotUi('focus'))}</h3></div></header>${cards?`<div class="hot-focus-grid">${cards}</div>`:stateHtml}</section>`;
+  const details=events.filter(ev=>ev.title).map(ev=>`<article class="hot-event-topic"><h4>${esc(ev.title)}</h4>${hotEventDetailsHTML(ev)}</article>`).join('');
+  return `<section class="hot-focus" data-layout="${layout}" aria-label="${esc(hotUi('focus'))}"><header class="hot-focus-head"><div><h3>${esc(hotUi('focus'))}</h3></div></header>${cards?`<div class="hot-focus-grid">${cards}</div><div class="hot-focus-details">${details}</div>`:stateHtml}</section>`;
 }
 function hotMixCardHTML(x,i,featured){
   const r=x.row,p=x.platform,url=httpUrl(r.url),title=x.displayTitle,original=state.lang==='zh'&&r.title_zh&&r.title_zh!==r.title?`<p class="hot-mix-note" lang="en">${esc(r.title)}</p>`:'',note=r.note&&String(r.note).trim()!==title?`<p class="hot-mix-note">${esc(r.note)}</p>`:'',source=[hotName(p),x.col?hotName(x.col):''].filter(Boolean).join(' · '),rank=p.ranked===false?'':(state.lang==='en'?`#${x.rank}`:`第 ${x.rank} 名`),readable=!!(p.read||p.kw||embedOf(url)||RICH_DETAIL.test(url)||String(r.body||'').length>=30),foot=[r.heat||'',r.date||''].filter(Boolean).map(v=>`<span>${esc(v)}</span>`).join(''),access=`<span class="hot-mix-access ${readable?'is-readable':'is-external'}">${esc(hotUi(readable?'siteRead':'openSite'))}</span>`;
@@ -13174,9 +13365,21 @@ function hotMixHTML(){
   const status=h.mixBusy?(rows.length?hotUi('loading'):''):failed&&rows.length?hotUi('partial'):'';
   return `<section class="hot-mixed" aria-live="polite" aria-busy="${!!h.mixBusy}">${status?`<p class="hot-mix-status">${esc(status)}</p>`:''}${content}</section>`;
 }
+function hotFocusPageHTML(){
+  const events=state.hot.events.slice(0,3),cards=events.map((ev,i)=>{
+    const item=Array.isArray(ev.items)?ev.items[0]||{}:{},title=String(ev.title||item.title||''),excerpt=String(item.excerpt||item.summary||item.note||''),
+      count=Math.max(0,Number(ev.source_count)||((Array.isArray(ev.items)&&ev.items.length)||0)),updated=hotEventTime(ev.last_updated),id=String(ev.id||''),
+      key=hotAnalyticsKey('event:'+String(ev.id||hashStr(title).toString(36)));
+    if(!title)return '';
+    return `<button class="hot-focus-card" type="button" data-hot-event-open="${esc(id)}" data-analytics-key="${esc(key)}" aria-label="${esc(title+' · '+hotEventPageCopy('open'))}"><span class="hot-focus-rank">${i+1}</span><span class="hot-event-category">${esc(hotEventCategory(ev.category))}</span><strong>${esc(title)}</strong>${excerpt?`<p>${esc(excerpt)}</p>`:''}<span class="hot-focus-meta">${esc(hotUi('eventSources',count))}${updated?' · '+esc(updated):''}</span><span class="hot-focus-open">${esc(hotEventPageCopy('open'))} →</span></button>`;
+  }).join('');
+  const empty=state.hot.eventsBusy&&!events.length?hotUi('eventLoading'):state.hot.eventsErr&&!events.length?state.hot.eventsErr:hotUi('eventEmpty');
+  return `<section class="hot-focus" aria-label="${esc(hotUi('focus'))}"><header class="hot-focus-head"><div><h3>${esc(hotUi('focus'))}</h3></div></header>${cards?`<div class="hot-focus-grid">${cards}</div>`:`<p class="hot-state">${esc(empty)}${state.hot.eventsErr?` <button class="btn" type="button" data-hot-events-retry>${esc(hotUi('eventRetry'))}</button>`:''}</p>`}</section>`;
+}
 function hotHTML(){
   const view=state.hot.view==='boards'?'boards':'mix';
-  return `<div class="hot"><div class="hot-views" role="group" aria-label="${esc(t('hotTitle'))}"><button type="button" data-hot-view="mix" aria-pressed="${view==='mix'}">${esc(hotUi('todayPicks'))}</button><button type="button" data-hot-view="boards" aria-pressed="${view==='boards'}">${esc(hotUi('platformBoards'))}</button></div>${view==='boards'?hotBoardsHTML():`${hotFocusHTML()}${hotMixHTML()}`}</div>`;
+  if(state.hot.openEventId){ const event=state.hot.events.find(item=>String(item.id||'')===state.hot.openEventId); return `<div class="hot">${hotEventTimelinePageHTML(event)}</div>`; }
+  return `<div class="hot"><div class="hot-views" role="group" aria-label="${esc(t('hotTitle'))}"><button type="button" data-hot-view="mix" aria-pressed="${view==='mix'}">${esc(hotUi('todayPicks'))}</button><button type="button" data-hot-view="boards" aria-pressed="${view==='boards'}">${esc(hotUi('platformBoards'))}</button></div>${view==='boards'?hotBoardsHTML():`${hotFocusPageHTML()}${hotMixHTML()}`}</div>`;
 }
 function hotSetView(view){
   if(view!=='mix'&&view!=='boards') return;
@@ -13197,6 +13400,8 @@ function hotSave(){ LS.set('hotSel',state.hot.sel); }
 function hotShow(focus){ paintHot(); hotEnsure(); if(focus){ const el=document.querySelector(focus); if(el) el.focus({preventScroll:true}); } }
 function hotClick(e){                                                                              // everything inside the hot-list page; true when it was one of its own
   hotAnalyticsClick(e);
+  const eventOpen=e.target.closest('[data-hot-event-open]'); if(eventOpen){ const id=String(eventOpen.dataset.hotEventOpen||''); if(id){ state.hot.openEventId=id; history.pushState({...history.state,hotEvent:id},'','#hot-event/'+encodeURIComponent(id)); paintHot(); window.scrollTo({top:0}); } return true; }
+  if(e.target.closest('[data-hot-event-back]')){ hotEventGoBack(); return true; }
   const mode=e.target.closest('[data-hot-view]'); if(mode){ hotSetView(mode.dataset.hotView); return true; }
   if(e.target.closest('[data-hot-mix-retry]')){ hotMixEnsure(true); return true; }
   const mixA=e.target.closest('a[data-hot-mix-i]'); if(mixA){ const x=state.hot.mixRows[+mixA.dataset.hotMixI]; if(x) hotOpenItem(e,x.row,x.platform); return true; }
@@ -13229,6 +13434,7 @@ function hotClick(e){                                                           
   }
   return true;
 }
+document.addEventListener('click',e=>{ const toggle=e.target.closest && e.target.closest('[data-hot-event-toggle]'); if(!toggle) return; const key=toggle.getAttribute('data-hot-event-toggle')||'',open=toggle.getAttribute('aria-expanded')!=='true'; state.hot.eventOpen=state.hot.eventOpen||{}; state.hot.eventOpen[key]=open; const panel=toggle.nextElementSibling; toggle.setAttribute('aria-expanded',String(open)); if(panel) panel.hidden=!open; },true);
 
 $('#dirReco').addEventListener('change',e=>{                                                       // the country of a list that has countries
   const cat=e.target.closest('[data-hot-c-select]'); if(cat){ const c=hotActiveColumns().find(x=>x.id===cat.value); if(c){ state.hot.sel.c=c.id; hotSave(); hotShow(); } return; }
@@ -13328,7 +13534,7 @@ function dirBuild(d,opsRaw){                                                    
   /* A book that cannot be read in the site (no chapters, not a readable page) is not listed (850fe80) ... except a card that a reader submitted and the maintainer approved: it lives on the "community" shelf
      (kind "post": the reader's posts and book cards), has only a title, an author and a summary, and its page is the hosted card. Without this it was approved and listed in the directory, and never seen. */
   const cardShelves=new Set((Array.isArray(d.shelves)?d.shelves:[]).filter(s=>s && s.kind==='post').map(s=>String(s.id)));
-  d.items=d.items.filter(i=>i && typeof i==='object' && i.id && httpUrl(i.url) && (i.type!=='book' || cardShelves.has(String(i.shelf)) || (i.readable===true || (i.ch && typeof i.ch.s==='string' && Array.isArray(i.ch.n) && i.ch.n.length>0)))).map(i=>({...i, id:String(i.id), title:String(i.title||i.url), summary:String(i.summary||''), url:httpUrl(i.url), readable:i.readable===true,
+  d.items=d.items.filter(i=>i && typeof i==='object' && i.id && httpUrl(i.url) && (i.type!=='book' || cardShelves.has(String(i.shelf)) || (i.catalog===true || i.readable===true || (i.ch && typeof i.ch.s==='string' && Array.isArray(i.ch.n) && i.ch.n.length>0)))).map(i=>({...i, id:String(i.id), title:String(i.title||i.url), summary:String(i.summary||''), url:httpUrl(i.url), readable:i.readable===true,
     image:String(i.image||'').startsWith('https://')?String(i.image):'', date:String(i.date||''), lang:String(i.lang||''), shelf:String(i.shelf||''),
     type:DIR_TYPES.includes(i.type)?i.type:'article', tags:Array.isArray(i.tags)?i.tags.map(String):[], audio:feedAudio(i),
     author:String(i.author||'').slice(0,60), pages:Math.max(0,Math.min(99999,Math.floor(+i.pages)||0)), toc:Array.isArray(i.toc)?i.toc.slice(0,40).map(x=>String(x).slice(0,80)):[]}));          // (what a book's own doc.json says)
@@ -13339,7 +13545,7 @@ function dirBuild(d,opsRaw){                                                    
   applyPublicOps(d,opsRaw);
   const bt=o => o && typeof o==='object' ? {zh:String(o.zh||o.en||'').slice(0,120), en:String(o.en||o.zh||'').slice(0,120)} : {zh:'',en:''};
   { const ids=new Set(d.items.map(i=>i.id));          // the book lists: the books they name that the directory has (a list with fewer than two is not shown)
-    d.booklists=(Array.isArray(d.booklists)?d.booklists:[]).filter(l=>l && /^[a-z0-9-]{1,41}$/.test(String(l.id||''))).slice(0,12).map(l=>({id:String(l.id), name:bt(l.name), blurb:bt(l.blurb),
+    d.booklists=(Array.isArray(d.booklists)?d.booklists:[]).filter(l=>l && /^[a-z0-9-]{1,41}$/.test(String(l.id||''))).slice(0,24).map(l=>({id:String(l.id), name:bt(l.name), blurb:bt(l.blurb),
       books:(Array.isArray(l.books)?l.books:[]).filter(b=>b && ids.has(String(b.id))).slice(0,60).map(b=>({id:String(b.id), why:bt(b.why)}))})).filter(l=>l.name.zh && l.books.length>=2); }
   d.book_sources=(Array.isArray(d.book_sources)?d.book_sources:[]).filter(s=>s && /^[a-z0-9-]{1,41}$/.test(String(s.id||'')) && ['catalog','reading-source','feed'].includes(s.kind)).slice(0,20).map(s=>({id:String(s.id),name:bt(s.name),summary:bt(s.summary),url:httpUrl(s.url),feed:httpUrl(s.feed),kind:s.kind,frequency:['weekly','periodic','ongoing'].includes(s.frequency)?s.frequency:'periodic'})).filter(s=>s.name.zh && s.url.startsWith('https://') && (s.kind!=='feed'||s.feed.startsWith('https://')));
   state.shelfMap=new Map(d.shelves.map(s=>[s.id,s]));
@@ -13373,7 +13579,7 @@ async function loadDirectory(force){
   state.dirBusy=false; updNoteSync();
   if(redraw) render(); if(dlg.open && !$('#addSubPane').hidden) renderStarter();
   if(state.dirData && dirOn()){ const h=loadHeat(force); if(force) await h; }                           // (asked on purpose: the heat is looked at again too, and waited for)
-  recoSync(); pubPoll();
+  recoSync(); pubPoll(); if(state.dirData) loadHomeRecommendations();
 }
 /* look at the public space again now (a pull down, coming back after a while): what is unchanged is not drawn again. -> true when the network answered */
 async function dirRefresh(){
@@ -13397,6 +13603,7 @@ function dirList(skip){
       if(bkIds && !bkIds.has(it.id)) return false;
       if(skip!=='genre' && state.dGenre && bookGenre(it)!==state.dGenre) return false;
       if(state.dAuthor && it.author!==state.dAuthor) return false;
+      if(state.bkMode==='read' && !(bookChs(it) || it.readable===true)) return false;                   // (what can be read in the page against what is only a catalogue card)
     }
     if(skip!=='shelf' && state.dShelf && it.shelf!==state.dShelf) return false;
     if(!bkp && skip!=='pick' && !state.dShelf && pickOn() && !state.dPick.has(it.shelf)) return false;                  // (the programs ticked in the panel; a program chosen on its own wins)
@@ -13423,7 +13630,7 @@ function interleaveDays(list){                                                  
   return out;
 }
 const dirIsHome=()=>!tokens().length && !state.dShelf && state.dType==='all' && state.dView==='all' && !state.dTab && dirLf()==='all' && !pickOn();          // no filter, no search
-function dirGoHome(){ state.dHot=false; state.dListen=false; state.dLanding=''; state.dGenre=''; state.dBk=''; state.dList=''; state.dAuthor=''; state.dTab=''; state.dSub=''; state.dType='all'; state.dView='all'; state.lf='all'; state.q=''; $('#q').value=''; state.dShelf=''; state.dBrowse=false; }
+function dirGoHome(){ state.dHot=false; state.dListen=false; state.dLanding=''; state.dGenre=''; state.dBk=''; state.dList=''; state.dAuthor=''; state.dTab=''; state.dSub=''; state.dType='all'; state.dView='all'; state.lf='all'; state.q=''; $('#q').value=''; state.dShelf=''; state.dBrowse=false; state.bkMode=''; }
 function dirLandingHTML(items){
   if(state.dLanding==='watch') glIndex();
   if(!items.length || !['articles','watch'].includes(state.dLanding)) return '';
@@ -13503,7 +13710,11 @@ function renderDir(){
   else if(key==='read') list.sort((a,b)=>(state.dirRead[b.id]||0)-(state.dirRead[a.id]||0) || byDate(a,b));                 // what was opened here last comes first
   else if(key==='heat' && heatAvailable()) list.sort((a,b)=>heatOf(b)-heatOf(a) || byDate(a,b));
   else if(key==='mix' && !bkp && !tk.length) list=dirMixOrder(list);
-  else if(bkp) list.sort((a,b)=>Number(isReaderBook(a))-Number(isReaderBook(b)) || (b.lang===state.lang)-(a.lang===state.lang) || heatOf(b)-heatOf(a) || a.title.localeCompare(b.title,state.lang==='zh'?'zh-Hans-CN':'en'));          // (books have no dates: the page's language first, then what is read most, then the title)
+  else if(bkp){                                                                                       // (books have no dates: the page's language first, then what is read most, then the title; or the order the reader turned on)
+    const byT=(a,b)=>a.title.localeCompare(b.title,state.lang==='zh'?'zh-Hans-CN':'en');
+    if(state.bkMode==='hot') list.sort((a,b)=>(b.votes||0)-(a.votes||0) || (b.rating||0)-(a.rating||0) || heatOf(b)-heatOf(a) || byT(a,b));
+    else list.sort((a,b)=>Number(isReaderBook(a))-Number(isReaderBook(b)) || (b.lang===state.lang)-(a.lang===state.lang) || heatOf(b)-heatOf(a) || byT(a,b));
+  }
   else list=interleaveDays(list.sort(byDate));
   if(!bkp && !tk.length) list=dirLangFirst(list);                                                      // (the page's own language first, the other one after: nothing is hidden; a tag on a card does that)
   const bkNotes = curList ? new Map(curList.books.map(b=>[b.id,bkText(b.why)])) : null;
@@ -13541,7 +13752,7 @@ function renderDir(){
     : curatedPicks;
   const moreTitle=state.dLanding==='articles' ? (state.lang==='zh'?'更多文章':'More articles') : (state.lang==='zh'?'更多视频':'More videos');
   const reco=discover ? dirHomeHTML() : bkp ? dirBooksHeadHTML() : landingHome ? dirLandingHTML(picks)+(picks.length && list.length>picks.length ? `<h2 class="dr-all">${esc(moreTitle)}</h2>` : '') : '';                       // one recommendation section above the unchanged article/video cards
-  $('#dirReco').innerHTML=reco; $('#dirReco').hidden=!reco; $('#dirBar').hidden=discover || state.dLanding==='watch'; if(bkp) requestAnimationFrame(lpArrowSync);
+  $('#dirReco').innerHTML=reco; $('#dirReco').hidden=!reco; $('#dirBar').hidden=discover || state.dLanding==='watch'; if(bkp) requestAnimationFrame(lpArrowSync); if(discover) requestAnimationFrame(recObserve);
   const rowsView=false;                                                                                  // (cards on every page of the public space: the type of the content decides, there is no cards / rows button)
   grid.className='grid '+(rowsView?'dir-rows':'dcards');                                              // the button: cards in a tidy grid of three columns at most (the default) or light rows, on the home page too
   if(discover) list=list.filter(it=>!state.dirAbove.has(it.id));                                          // (what the page shows above is not shown again below)
@@ -13575,6 +13786,7 @@ async function toggleSaveLink(did){
                  category:it.type==='tool'?'tools':'notes', image:it.image, from:sh?sh.name:'', added:Math.floor(Date.now()/1000), ...(it.audio?{audio:it.audio}:{})};
       const read=state.tmp.get('tmp:'+did); if(read && read.content){ rec.content=read.content; if(read.contentCut) rec.contentCut=true; }        // saved after reading: the text comes along
       await idb.put(rec); state.items.push({...rec, source:'local'}); toast(t('savedToast',cut(it.title,24))); statSend('save','item',did); fbNudgeSoon();
+      recEvent('save',document.querySelector('#dirReco .card[data-did="'+CSS.escape(did)+'"]'));
     }
     render();
   }catch(e){ toast(t('saveFail')+e.message); }
@@ -15221,7 +15433,7 @@ async function authFetch(payload){const a=authApi();if(!a)throw new Error(authT(
 async function authInit(){
   const preview=authPreviewRoleFromUrl();
   if(preview){authPreviewSet(preview);return;}
-  accountAuth.preview=false;accountAuth.previewRole='';accountAuth.ready=false;accountAuth.configured=false;accountAuth.emailConfigured=false;accountAuth.user=null;
+  accountAuth.preview=false;accountAuth.previewRole='';accountAuth.ready=false;accountAuth.configured=true;accountAuth.emailConfigured=false;accountAuth.user=null;
   const a=authApi();
   if(!a){accountAuth.ready=true;authProfileRender();return;}
   try{

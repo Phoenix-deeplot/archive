@@ -1,5 +1,67 @@
 # 知树阅读：跨 agent 交接
 
+## 2026-12-05 · Codex · Adsterra 位置调整
+
+- 用户反馈真实广告已能显示，要求恢复原预留位置。`codex/adsterra-preview` 的 `index.html` 已改为 ≥1900px 右侧固定广告栏，其余宽度为信息流中原尺寸单卡；只移动一个广告节点，不重复加载脚本。
+- 语法、函数重名和 390/1280/1920px 断点检查通过。本地脚本仍加载失败，真实广告外观未复现；本轮位置调整按此前授权合入本地 master，未推送或部署。记录见 [Adsterra 任务文档](docs/work/2026-12-04-adsterra-native-preview.md)。
+
+## 2026-12-04 · Codex · Adsterra Native Banner 本地预览
+
+- 工作分支 `codex/adsterra-preview`，规划和验收记录见 [2026-12-04-adsterra-native-preview.md](docs/work/2026-12-04-adsterra-native-preview.md)。只修改前台代码与交接文档；2026-12-05 按用户要求快进合并到本地 master（`5716e51`），未推送、未部署。
+- 用户确认一个网站只有一个 Native Banner 单元，`4:1` 是该单元的布局选项；提供的最新 GET CODE 与先前脚本地址、容器 ID 相同。本分支只创建一个容器、加载一次脚本，并把广告放在内容流整行。脚本加载失败时移除空卡片。
+- `syntax_check.py`、`dup_funcs.py`、SEO 构建通过。真实广告未显示：在完整页面及仅含原始代码的本地测试页上均未填充；Chrome `script.onerror`，本机 HTTP 请求脚本返回 Cloudflare 403。不能据此确定是域名限制、IP、代理还是平台规则。此前同一脚本在另一网络状态曾跳至诱导“允许”的页面，因此也仍需无异常跳转验证。
+- 下一步：上线后在桌面与手机宽度查看真实广告、确认单次加载和安全跳转。AdSense 页头验证脚本保留，原广告位由 Adsterra 替换。
+
+## 2026-12-04 · Codex · 热点 AI 失败状态显示
+
+- 手动刷新返回 HTTP 200 后，生产 GET 仍显示两个事件 `analysis.status=error`、`invalid_model_output`，没有任何 AI 内容。HTTP 200 是外层刷新成功，不是事件分析成功。
+- `index.html` 已将事件详情的失败状态单独显示为“AI 分析暂时失败”，与“尚未生成”区分。相应后端改进 JSON 提取和安全错误分类，待部署。
+
+## 2026-12-03 · Codex · 生产统一路由故障与 AI 未生成
+
+- `/api/analytics/config` 的 Vercel 日志显示 `Handler` 缺少 `_send`。本地代码比对确认：统一 router 直接以主 Handler 作为 endpoint `do_*` 的 `self`，未绑定 endpoint helpers；因此 analytics config/events、legado、recommend helpers 和热点 `_run` 都有风险。
+- 已在后端 `codex/hot-analysis-auto` worktree 的 `api/router.py` 添加缺失 helper 的实例绑定。热点 Cron 路由依赖 `_run`，这是 AI 分析不触发的一条可复现代码路径；修复尚未推送和部署，线上状态尚未验证。
+
+## 2026-12-03 · Codex · 移动端事件页返回操作
+
+- 在事件脉络详情页将“返回今日焦点”优化为移动端大触控按钮，并添加左缘右滑返回；E2E `s_hotintel.js` 9 项通过，手机截图为 `devtools/e2e/shots/hot_event_intelligence_mobile.png`。
+- 生产 `GET /api/hot/events?lang=zh&limit=5` 返回 2 个事件，均 `analysis.status=not_generated` 且无预测。公开接口只能证明缓存分析还没有，无法证明 cron 是否运行或 DeepSeek 请求是否报错；需要部署日志确认。
+- 代码尚未推送。GitHub SSH host key 验证失败，HTTPS TLS 握手也失败；尚无 Vercel 部署证据。
+
+## 2026-12-03 · Codex · 热榜推荐过滤与 AI 自动触发
+
+- 用户指出热榜推荐仍有微信读书、书籍和音乐，点击价值低。`hotMixSources()` 在候选源选择前排除相应平台及 Google Trends，新闻/播客自动递补；“平台热榜”入口保留。前台提交 `7ba231f`，本地 E2E 8/8，语法和重名函数检查通过。
+- DeepSeek key 仅提供模型凭证；此前分析只在受保护 POST 中生成。后端增加每日 UTC 00:00 的 Vercel Cron，调用已鉴权的热点刷新并分析今日焦点前 3 个事件。已有 `source_snapshot_hash`、数据库分析缓存和每日预算继续控制调用；后台提交 `58bb0e86`，定向 37 项通过。
+- 两项已合入本地 `master`；前台原有未提交文件经哈希核对保持原样。未推送、未部署。真实分析须后端部署、目标库迁移 019、服务端 `DEEPSEEK_API_KEY` 与 `CRON_SECRET`；本轮未读取生产配置或发起真实模型请求。主题记录见 [热榜推荐过滤与自动分析](docs/work/2026-12-03-hot-recommendation-filter.md)。
+
+## 2026-12-03 · Codex · 今日焦点事件脉络页与 DeepSeek 预测
+
+- 用户要求今日焦点卡片可进入独立事件时间线、精简标签，并增加 DeepSeek 预测。前台实现“查看事件脉络”入口与独立 hash 页面，去掉样本计数、内部时间依据和原始状态提示；保留关键进展、来源及 AI 预测的时间范围、定性可能性、依据、观察项和引用。
+- 后端优先使用 `DEEPSEEK_API_KEY`，默认走 DeepSeek OpenAI-compatible API；预测要求有效来源 ID，限制为至多 3 条定性情景，不输出数字概率/目标价。已实现的行情预测必须匹配配置资产及可用观测。
+- 两仓库主题分支已合并到本地 `master`：前台 `454a892`、后端 `1fc481f6`。本地预览 `http://127.0.0.1:8920/hot/` 使用合成数据；截图 `devtools/e2e/shots/hot_event_intelligence.png`。前台浏览器验收 7/7，语法与函数重名检查通过；后端定向测试 63/63。
+- 迁移 019 未在目标数据库执行；用户表示生产环境已有 DeepSeek key，但本轮未读取生产环境或发起真实模型请求。AI 由受保护 `POST /api/hot/events/analyze` 触发，需部署环境配置 `HOT_ANALYSIS_SECRET` 并在迁移后调用；公开 GET 不会触发模型。
+- 前台主目录的用户改动 `AGENTS.md`、`GEMINI.md`、`converted/ft.json`、`manifest.js`、`manifest.json` 经哈希核对未变；未跟踪 `docs/ARCHITECTURE.md`、`docs/LESSONS.md` 保留。未推送、未部署。
+
+## 2026-12-03 · Codex · 热点事件智能分析实现
+
+- 主题规划与接口约定：[热点事件证据与影响分析](docs/work/2026-12-03-hot-event-intelligence.md)。前后台各在自己的 `codex/recommendation-v1` worktree。
+- 前台 `index.html` 增加可展开事件详情：按时间显示来源报道、政治/科研进展、行情观测与 AI 引用；证据标签注明样本大小，市场结果注明不代表因果。`devtools/e2e/tests/s_hotintel.js` 的桌面/移动验收 6 项通过，截图 `devtools/e2e/shots/hot_event_intelligence.png` 使用合成数据。
+- 后端增加迁移 019、`/api/hot/events/analyze` 和 `/api/hot/events/market-refresh`；引用 ID 校验、来源哈希缓存、每日预算、数据库 advisory lock、EIA/Alpha Vantage 日频适配和 market-model/historical-mean 事件窗计算均在服务端实现。保留旧 `items[]` 与迁移未应用时的兼容读取。
+- 定向测试 `tests.test_hot_intelligence tests.test_hot_market tests.test_hot_events tests.test_api_router` 共 39 项通过；Python 编译与前台语法、重名函数、差异检查通过。
+- 迁移 019 未应用，市场凭证/资产映射未提供；无真实行情或真实 AI 模型输出的线上验收。未合并、未推送、未部署。接手后先核对两个 worktree 与主题记录，不要把 E2E 截图当生产数据。
+- 代码提交：前台 `445ed99`，后端 `98fcf50e`；各自提交在对应 worktree 的 `codex/recommendation-v1`。
+
+## 2026-12-01 · Codex · 推荐分支评审
+
+- 两仓库 `codex/recommendation-v1` 已合入各自最新 `master`。后端修复目录源默认候选资格与 GET 响应共享缓存；前台只把服务端实际排到首页的卡片归因于 `featured-v1`，曝光需持续可见 1 秒，精选栏保留原有本地排序。
+- 后端 `tests.test_recommendation tests.test_api_router tests.test_opsapi` 30 项通过；前台语法、重复函数、定向浏览器 4 项通过。最新静态目录核算 1,244 条符合候选规则，但本地数据库运营表为空，未执行同步和迁移。
+- 当前仍是时间排序基线，没有线上 A/B 或有效阅读/播放事件，不能声称提升。两个主题分支已快进合回本地 `master`，合并前用户改动已恢复；未推送、未部署。
+
+## 2026-12-01 · Codex · 推荐首页第一阶段
+
+- 前后台分支均为 `codex/recommendation-v1`；接口约定、改动、定向验证与未覆盖范围见 [主题记录](docs/work/2026-12-01-recommendation-v1.md)。本地预览 `http://127.0.0.1:8926/`。
+- 已合并、未推送、未部署。运营目录到真实数据库的推荐查询及迁移仍需验收；有效阅读和播放事件待后续接入。
+
 公共进度只维护在 [PROJECT_STATUS.md](PROJECT_STATUS.md)，稳定结构见 [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md)，规则见 [AGENTS.md](AGENTS.md)。本文件追加交接证据，不复制完整聊天或密钥。
 
 ## 2026-11-30 · Codex · 接续 Claude 并接入共享知识
@@ -15,13 +77,31 @@
 - 验证范围：文档链接、规则单一来源、Git 差异、知识文件不进入前台静态发布、后台内部记录不放进公开 docs，以及已有业务文件指纹不变。实际结果记入 [文档接入记录](docs/work/2026-11-30-context-sync.md)。
 - 下一步：让新会话读取 AGENTS.md → PROJECT_CONTEXT.md → PROJECT_STATUS.md → HANDOFF.md；已有会话需要重新读取。业务开发先按既有确认流程推进修复规划，优先调查 BUG-01 和复现 BUG-05。
 
+## 2026-12-03 · DeepSeek Harness · SEO：目录条目独立页面与收录
+
+- 问题（线上 `books.zhitree.cn` 实测）：所有路由返回同一个 1.6 MB 应用外壳，HTML 里只有约 2 千字导航，条目（文章/音频/视频/书籍）由 `adminbook.zhitree.cn/directory.json` 在浏览器里取；8 个栏目页几乎同构；`/picks/books/` 当时是 `noindex, follow`；sitemap 只有 20 个地址。Googlebot UA 取到 200、robots.txt 允许、meta robots 正常，所以不是被挡，而是「已抓取、未编入索引」的典型：没有可索引的正文、页面重复。
+- 改动（`seo.py` + 新增 `seo_directory.py`）：构建时读取公共目录，给每个条目写 `/c/<id>.html`（独立 title、description、canonical、JSON-LD，正文含简介、作者、来源节目、日期、标签、书的章节目录），写 `/c/` 总目录，栏目页的 `<noscript>` 列出本栏目条目（最多 200 条），`/picks/books/` 改为可索引，描述里带条目数。实测生成 1226 个条目页、sitemap 1248 个地址；构建校验通过。
+- 内容风险（不是被挡的原因，但会影响收录质量）：目录里有 22 条优惠码/联盟类文章（已不生成独立页）、168 条只有「第 N 名 · 浏览…」的榜单占位、197 条没有简介；另外 `library/books/` 里还有 z-library 的 PDF（`政治的人生-王沪宁-z-library…pdf`）会随站点发布，robots 只挡了另一个，建议移除或挡掉。
+- 未部署：这次只在本机构建验证（临时 `dist_seo/` 已删除），线上仍是旧版本。
+
+## 2026-12-03 · DeepSeek Harness · 精选书籍：书源、豆瓣目录书、封面与筛选
+
+- 仓库与分支：`my-archive`、`shelf-directory` 都在 **master**；`agy/ui-tokens` 已全部并入 master（`master..agy/ui-tokens` 为 0），没有待合并分支。
+- 书籍数量：维基文库新增 26 本中文公版（1610 章，标题已转简体、剥掉 `{{另|…}}`/`-{冲}-`/`{{註|…}}` 这类标记），中文书 26 → 52 本。
+- 豆瓣目录书：抓「小说/历史/哲学/科学/诗歌」五个标签各 20 本，去重 96 本，作为 `catalog: true` 条目入库（只登记、跳豆瓣，不托管正文）；新增 5 个豆瓣书单。
+- 页面：精选书记录页一颗「筛选/排序」药丸，点一下在 默认 → 可站内读 → 热度 之间切换；卡片上能读的是「试读」，仅目录的是「去豆瓣」；搜索与筛选同时生效。移动端是同一颗按钮（40px 高），没有多级菜单。
+- 封面：公版书重做为「纸面 + 书色书脊 + 语种/授权小字 + 宋体标题」；豆瓣封面走 `/api/img` 中转（`imgapi.py` 已放行 `img*.doubanio.com` 的书封路径）。
+- 提交：`my-archive` 13f9d0b、4fcf78a、7ee9043、57a2072 等；`shelf-directory` 97a8202c、e790d013 等，均已在各自 master 历史中。未推送、未部署。
+- 验证：`dup_funcs.py` 1019 个函数无重名、`syntax_check.py` OK；演示站实测三种模式切换、书单、搜索（马伯庸 5 本）。豆瓣封面在本机仍回退纸面封面（没有中转服务），需部署后台后确认。
+- 已知限制：96 本目录书只能跳豆瓣；诗经截到 300 章（站点上限）；部分古籍回目只有「第 X 回」；余下 16 本维基文库候选被限流 429 挡住，待补。
+
 ## 2026-12-01 · DeepSeek Harness · 接续 agy/ui-tokens 的二级 Tab
 
 - 主题规划：[UI 设计令牌与多级 Tab 收口](docs/work/2026-12-01-ui-tokens.md)。仓库 `my-archive`，分支 `agy/ui-tokens`，worktree `E:\Ztree\wt\agy-ui-tokens`，基线 `master@c57c909`。
 - 接手时分支已有 5 个提交（Antigravity，11-30 19:21 至 12-01 11:10，都在 `index.html`）。Antigravity 停在用户的第 11 条反馈：二级 tab 默认不要显示，切换时才突出；它给了方案但没有开工。
 - 本轮按用户「PC 端不能只靠鼠标提示」的要求实现：手机只留居中圆点，滑动或点圆点浮出胶囊 1.8 秒；宽屏文字行常驻、圆点隐藏。覆盖看什么、精选读物、听什么；未改精选文章的栏目 chip。
 - 把三处抢手势的滑动监听合成一处（`watchSwipe` → `l2Swipe`，没有二级时才 `shStep`）。之前实测划一下会先切书单、再跳到精选文章。
-- 提交 `3786d8d`（`index.html` + 规划文件），`3e692d7`（统一二级 tab 药丸、滚动唤醒）。未合并、未推送、未部署。
+- 提交 `3786d8d`（`index.html` + 规划文件），`3e692d7`（统一二级 tab 药丸、滚动唤醒）。12-01 17:05 用户确认后已快进合并进本地 `master`：`master` = `3ed8ff4`，合并前把主目录里未提交的 AGENTS/GEMINI/文档/`index.html` 一行 auth 改动 stash，合并后原样恢复；未推送、未部署。
 - 验证：`dup_funcs.py` 1015 个函数无重名；`syntax_check.py` OK；演示站 + Playwright 截图核对了手机 390px、桌面 1280px、深色主题、真实书籍目录（38 本）、合成左滑。
 - 回归未通过且未修：快速套件 25 条新失败、`s_first` 未跑完；复跑 8 个相关测试同样 25+1 条失败，`s_watchrow` 崩在已删除的 `.gl-seg a[data-wtab=""]`。这些都是按旧 UI 写的断言，详见规划第 4 节。
 - 下一步：先按新交互改这些断言，再处理 `s_first` / `s_dir` / `s_shell` 的崩溃，然后真机验收；合并要用户明说。
