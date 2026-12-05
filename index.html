@@ -335,15 +335,15 @@ body.in-dir .view-head p:empty{display:none}
 .infeed-ad-label{margin:0;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--muted);text-transform:uppercase}
 .infeed-ad .ad-frame.ad-native{width:100%;height:200px}
 .infeed-ad [id^="container-012a701f"]{width:100%;min-width:0;max-width:100%}
-.infeed-ad.infeed-wide{grid-column:1 / -1;flex-direction:row;align-items:center;justify-content:center;gap:10px;min-height:76px;padding:10px 14px}
 .infeed-ad.infeed-book{border-top:3px solid var(--c-books)}
 .infeed-ad.infeed-video{border-top:3px solid var(--c-featured)}
-.infeed-ad.infeed-booklist,.infeed-ad.infeed-audiobook{grid-column:1 / -1;min-height:84px;align-items:center;justify-content:center;padding:10px 14px}
 .infeed-ad.infeed-gallery{break-inside:avoid;margin:0 0 8px;padding:8px 10px;border-radius:10px;cursor:default;aspect-ratio:auto;background:var(--surface)}
 @media (min-width:1100px){.infeed-ad.infeed-gallery{margin-bottom:10px}}
-.infeed-ad.infeed-audio,.infeed-ad.infeed-hotrow{grid-column:1 / -1;flex-direction:row;align-items:center;justify-content:center;gap:10px;padding:8px 10px;min-height:68px;border:0;border-bottom:1px solid var(--rule);border-radius:0;background:transparent}
+.infeed-ad.infeed-audio{display:flex;align-items:center;gap:8px;min-height:60px;padding:6px 0;border:0;border-bottom:1px solid var(--rule);border-radius:0;background:transparent;overflow:hidden}
+.infeed-ad.infeed-hotrow{grid-column:1 / -1;flex-direction:row;align-items:center;justify-content:center;gap:10px;padding:8px 10px;min-height:68px;border:0;border-bottom:1px solid var(--rule);border-radius:0;background:transparent}
 .infeed-ad.infeed-audio .infeed-ad-label,.infeed-ad.infeed-hotrow .infeed-ad-label{font-size:10px;padding:2px 6px;border:1px solid var(--rule);border-radius:var(--r-pill);flex:none}
-.infeed-ad.infeed-audio .ad-frame,.infeed-ad.infeed-hotrow .ad-frame,.infeed-ad.infeed-booklist .ad-frame,.infeed-ad.infeed-audiobook .ad-frame{flex:0 0 auto;margin:0 auto}
+.infeed-ad.infeed-audio .ad-frame{flex:0 1 auto;margin:0;max-width:100%}
+.infeed-ad.infeed-hotrow .ad-frame{flex:0 0 auto;margin:0 auto}
 .infeed-ad .ad-frame.ad-banner{margin:0 auto}
 .infeed-ad.infeed-style-minimal{border:0!important;background:transparent!important;box-shadow:none!important;padding:6px 4px}
 .infeed-ad.infeed-style-card{border:1px solid var(--rule)!important;border-radius:var(--r-md)!important;background:var(--surface)!important;padding:12px!important}
@@ -10645,21 +10645,26 @@ function adCurrentPage(){
   if(state.dLanding==='articles') return 'articles';
   return 'discover';
 }
-function adPlacementCfg(placement, fallbackSlug, defAfter=6){
-  const ads=state.dirOps && state.dirOps.ads, page=adCurrentPage();
+function adDefaultAfter(page){ return page==='books' ? 8 : page==='listen' ? 10 : 6; }
+function adPlacementCfg(placement, fallbackSlug, defAfter){
+  const ads=state.dirOps && state.dirOps.ads, page=adCurrentPage(), fallbackAfter=defAfter!==undefined ? defAfter : adDefaultAfter(page);
   if(ads && ads.size){
     const list=[...ads.entries()].map(([slug,v])=>({slug,...v})).filter(a=>a.placement===placement && a.enabled && deviceAllowed(a.device));
     const exactPage=list.find(a=>a.pages && a.pages.includes(page));
     const globalMatch=list.find(a=>!a.pages || !a.pages.length);
     const chosen=exactPage || globalMatch;
-    if(chosen) return {on:true, after:chosen.after||defAfter, max:chosen.max||0, unit:chosen.unit||'auto', style:chosen.style||'auto'};
+    if(chosen){
+      const after=exactPage ? (chosen.after||fallbackAfter) : ((page==='books'||page==='listen') ? fallbackAfter : (chosen.after||fallbackAfter));
+      return {on:true, after, max:chosen.max||0, unit:chosen.unit||'auto', style:chosen.style||'auto'};
+    }
     const exact=ads.get(fallbackSlug);
     if(exact && exact.enabled && deviceAllowed(exact.device) && (!exact.pages || !exact.pages.length || exact.pages.includes(page))){
-      return {on:true, after:exact.after||defAfter, max:exact.max||0, unit:exact.unit||'auto', style:exact.style||'auto'};
+      const after=(page==='books'||page==='listen') ? fallbackAfter : (exact.after||fallbackAfter);
+      return {on:true, after, max:exact.max||0, unit:exact.unit||'auto', style:exact.style||'auto'};
     }
-    return {on:false, after:defAfter, max:0, unit:'auto', style:'auto'};
+    return {on:false, after:fallbackAfter, max:0, unit:'auto', style:'auto'};
   }
-  return {on:true, after:defAfter, max:0, unit:'auto', style:'auto'};
+  return {on:true, after:fallbackAfter, max:0, unit:'auto', style:'auto'};
 }
 const ADSTERRA_UNITS={
   '160x600':{key:'678a5074efbee2df92da10d3fe8c8585',w:160,h:600,src:'https://bauval.org/22/678a5074efbee2df92da10d3fe8c8585'},
@@ -10731,31 +10736,34 @@ function renderPublicAd(){
   }
   requestAnimationFrame(()=>adMountFrame(rail.querySelector('.ad-frame')));
 }
-function infeedAdHTML(kind='card', cfg={}, seq=0){
+function infeedAdHTML(kind='card', cfg={}){
   const zh=state.lang==='zh';
-  const lbl=kind==='book'||kind==='booklist'||kind==='audiobook' ? (zh?'好物推荐 · Ad':'Book Pick · Ad') : kind==='video' ? (zh?'视频推广 · Ad':'Video · Ad') : kind==='gallery' ? (zh?'图集推荐 · Ad':'Gallery · Ad') : kind==='audio'||kind==='hotrow'||kind==='hotdiv' ? (zh?'赞助':'Ad') : (zh?'推荐 · Ad':'Sponsored');
-  const defUnit=(kind==='audio'||kind==='hotrow'||kind==='hotdiv'||kind==='booklist'||kind==='audiobook') ? 'banner-auto' : (seq===0 ? 'native' : 'banner-auto');
+  const isRow=kind==='audio' || kind==='hotrow' || kind==='hotdiv';
+  const lbl=kind==='book'||kind==='booklist'||kind==='audiobook' ? (zh?'好物推荐 · Ad':'Book Pick · Ad') : kind==='video' ? (zh?'视频推广 · Ad':'Video · Ad') : kind==='gallery' ? (zh?'图集推荐 · Ad':'Gallery · Ad') : isRow ? (zh?'赞助':'Ad') : (zh?'推荐 · Ad':'Sponsored');
+  const defUnit=kind==='audio' ? '320x50' : (kind==='hotrow'||kind==='hotdiv') ? 'banner-auto' : 'native';
   const unit=cfg.unit && cfg.unit!=='auto' ? cfg.unit : defUnit;
   const sCls=cfg.style && cfg.style!=='auto' ? ' infeed-style-'+cfg.style : '';
   const body=unit==='native'
     ? `<div class="ad-native-host" data-ad-native="1"></div>`
     : `<iframe class="ad-frame ad-banner" data-ad-kind="${esc(unit)}" scrolling="no" frameborder="0" title="Advertisement"></iframe>`;
-  const wideCls=(unit!=='native' && kind!=='audio' && kind!=='hotrow' && kind!=='hotdiv' && kind!=='booklist' && kind!=='audiobook' && kind!=='gallery') ? ' infeed-wide' : '';
   if(kind==='audio' || kind==='hotrow') return `<li class="ls-row nonum infeed-ad infeed-${kind}${sCls}" aria-label="Advertisement"><span class="infeed-ad-label">${esc(lbl)}</span>${body}</li>`;
   if(kind==='hotdiv') return `<div class="ls-row nonum infeed-ad infeed-hotrow${sCls}" aria-label="Advertisement"><span class="infeed-ad-label">${esc(lbl)}</span>${body}</div>`;
-  if(kind==='booklist' || kind==='audiobook') return `<div class="bkp-list infeed-ad infeed-${kind}${sCls}" aria-label="Advertisement"><span class="infeed-ad-label">${esc(lbl)}</span>${body}</div>`;
   if(kind==='gallery') return `<div class="gl-tile infeed-ad infeed-gallery${sCls}" aria-label="Advertisement"><div class="infeed-ad-head"><span class="infeed-ad-label">${esc(lbl)}</span></div>${body}</div>`;
-  return `<article class="card xcard infeed-ad infeed-${kind}${sCls}${wideCls}" aria-label="Advertisement"><div class="infeed-ad-head"><span class="infeed-ad-label">${esc(lbl)}</span></div>${body}</article>`;
+  const kindCls=(kind==='booklist'||kind==='audiobook') ? 'book' : kind;
+  return `<article class="card xcard infeed-ad infeed-${kindCls}${sCls}" aria-label="Advertisement"><div class="infeed-ad-head"><span class="infeed-ad-label">${esc(lbl)}</span></div>${body}</article>`;
 }
 function interleaveAds(items, renderItem, kind='card', offset=0){
-  const cfg=adPlacementCfg('infeed','public-infeed-mobile',6);
+  const cfg=adPlacementCfg('infeed','public-infeed-mobile');
   if(!cfg.on || document.body.classList.contains('gl-mature')) return items.map(renderItem).join('');
-  const after=Math.max(1,cfg.after||6), max=cfg.max||0;
+  const after=Math.max(1,cfg.after||adDefaultAfter(adCurrentPage())), max=cfg.max||0;
+  const isRow=kind==='audio' || kind==='hotrow' || kind==='hotdiv';
+  const effUnit=cfg.unit && cfg.unit!=='auto' ? cfg.unit : (isRow ? 'banner' : 'native');
   let shownAds=Math.floor(offset/after);
   return items.flatMap((it,i)=>{
     const idx=offset+i+1, html=renderItem(it,i);
     if(idx%after===0 && (i+1<items.length || offset+items.length>=after) && (!max || shownAds<max)){
-      const adHtml=infeedAdHTML(kind,cfg,shownAds);
+      if(effUnit==='native' && shownAds>0) return [html];
+      const adHtml=infeedAdHTML(kind,cfg);
       shownAds++;
       return [html,adHtml];
     }
@@ -10771,9 +10779,7 @@ function initInfeedAds(root){
       hosts.slice(1).forEach(h=>{
         if(nativeAdEl && h.contains(nativeAdEl)) return;
         const card=h.closest('.infeed-ad');
-        if(!card) return;
-        h.outerHTML='<iframe class="ad-frame ad-banner" data-ad-kind="banner-auto" scrolling="no" frameborder="0" title="Advertisement"></iframe>';
-        if(!card.classList.contains('infeed-gallery') && !card.classList.contains('infeed-audio') && !card.classList.contains('infeed-hotrow')) card.classList.add('infeed-wide');
+        if(card) card.remove();
       });
     }
     root.querySelectorAll('.infeed-ad .ad-frame').forEach(adMountFrame);
@@ -11413,7 +11419,7 @@ function dirHomeHTML(){
     seen.add(it.shelf); top.push(it); if(top.length>=Math.min(3,moduleLimit('featured',3))) break;
   }
   const above=new Set(top.map(i=>i.id));
-  const grid=(list,cls)=> rows ? `<div class="grid ${cls} dir-rows">${list.map(it=>dirRowHTML(it,[],saved,true)).join('')}</div>` : `<div class="grid ${cls} dcards" style="--cols:${state.dirColsUsed=k}">${interleaveAds(list,it=>dirCardHTML(it,[],saved,true),'card')}</div>`;
+  const grid=(list,cls)=> rows ? `<div class="grid ${cls} dir-rows">${list.map(it=>dirRowHTML(it,[],saved,true)).join('')}</div>` : `<div class="grid ${cls} dcards" style="--cols:${state.dirColsUsed=k}">${list.map(it=>dirCardHTML(it,[],saved,true)).join('')}</div>`;
   const whole=list=> rows || list.length<k ? list : list.slice(0,Math.floor(list.length/k)*k);       // (whole rows: a row of the grid is never left half empty)
   const fresh=it=>!above.has(it.id) && !state.dirRead[it.id] && state.vote[it.id]!==-1;
   const todayBody = top.length ? `<div class="today">${dirHeroHTML(top[0],saved)}${top.slice(1).map(it=>dirSideHTML(it,saved)).join('')}</div>` : '';
