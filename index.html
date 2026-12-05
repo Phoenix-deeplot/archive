@@ -10668,20 +10668,32 @@ function adPlacementCfg(placement, fallbackSlug, defAfter){
 }
 const ADSTERRA_UNITS={
   '160x600':{key:'678a5074efbee2df92da10d3fe8c8585',w:160,h:600,src:'https://bauval.org/22/678a5074efbee2df92da10d3fe8c8585'},
+  '300x250':{key:'c6ddf035ab25df24bd95a5e2abbd2dc9',w:300,h:250,src:'https://bauval.org/22/c6ddf035ab25df24bd95a5e2abbd2dc9'},
   '320x50':{key:'423823619e68451359e32346c78bac21',w:320,h:50,src:'https://bauval.org/22/423823619e68451359e32346c78bac21'},
   '468x60':{key:'128e558a4a5bc04648123b2d3a9973f5',w:468,h:60,src:'https://bauval.org/22/128e558a4a5bc04648123b2d3a9973f5'},
   'native':{key:'012a701f32132650ab79df60b0950c2c',src:'https://bauval.org/21/012a701f32132650ab79df60b0950c2c'}
 };
 const NATIVE_AD_ID='container-012a701f32132650ab79df60b0950c2c';
-let nativeAdEl=null, nativeAdScript=null, nativeAdFailed=false;
+let nativeAdEl=null, nativeAdScript=null, nativeAdFailed=false, nativeAdObs=null, nativeAdTimer=0;
+function adHasContent(el){
+  if(!el) return false;
+  if(el.querySelector('iframe,img,a,ins,embed,object')) return true;
+  return el.innerText.trim().length>0;
+}
 function mountDirectNative(host){
   if(!host) return;
-  if(nativeAdFailed){ const card=host.closest('.infeed-ad'); if(card) card.remove(); return; }
+  const card=host.closest('.infeed-ad');
+  if(nativeAdFailed){ if(card) card.remove(); return; }
   if(!nativeAdEl){
     nativeAdEl=document.createElement('div');
     nativeAdEl.id=NATIVE_AD_ID;
   }
   host.replaceChildren(nativeAdEl);
+  if(nativeAdObs) nativeAdObs.disconnect();
+  nativeAdObs=new MutationObserver(()=>{ const c=nativeAdEl && nativeAdEl.closest('.infeed-ad'); if(c && adHasContent(nativeAdEl)) c.hidden=false; });
+  nativeAdObs.observe(nativeAdEl,{childList:true,subtree:true});
+  clearTimeout(nativeAdTimer);
+  nativeAdTimer=setTimeout(()=>{ const c=nativeAdEl && nativeAdEl.closest('.infeed-ad'); if(c && !adHasContent(nativeAdEl)) c.hidden=true; },5000);
   if(nativeAdScript) return;
   nativeAdScript=document.createElement('script');
   nativeAdScript.async=true;
@@ -10689,9 +10701,9 @@ function mountDirectNative(host){
   nativeAdScript.dataset.cfasync='false';
   nativeAdScript.onerror=()=>{
     nativeAdFailed=true;
-    const card=nativeAdEl && nativeAdEl.closest('.infeed-ad');
+    const c=nativeAdEl && nativeAdEl.closest('.infeed-ad');
     if(nativeAdEl) nativeAdEl.remove();
-    if(card) card.remove();
+    if(c) c.remove();
     console.warn('Native ad script could not be loaded.');
   };
   nativeAdScript.src=ADSTERRA_UNITS.native.src;
@@ -10700,6 +10712,18 @@ function mountDirectNative(host){
 function adBannerDoc(kind){
   const u=ADSTERRA_UNITS[kind]; if(!u) return '';
   return `<!DOCTYPE html><html><head><base href="${esc(location.href)}"></head><body style="margin:0;padding:0;overflow:hidden;background:transparent;display:flex;justify-content:center"><script>atOptions=${JSON.stringify({key:u.key,format:'iframe',height:u.h,width:u.w,params:{}})}${'</'}script><script data-cfasync="false" src="${u.src}">${'</'}script></body></html>`;
+}
+function adWatchFrame(frame){
+  setTimeout(()=>{
+    if(!frame || !frame.isConnected) return;
+    let filled=false;
+    try{ const b=frame.contentDocument && frame.contentDocument.body; filled=!!(b && adHasContent(b) && b.scrollHeight>10); }catch(e){ filled=true; }
+    if(filled) return;
+    const rail=frame.closest('#publicAdRail');
+    if(rail){ rail.hidden=true; document.body.classList.remove('has-ad-rail'); return; }
+    const card=frame.closest('.infeed-ad');
+    if(card) card.hidden=true;
+  },5500);
 }
 function adMountFrame(frame){
   if(!frame || frame.dataset.loaded) return;
@@ -10711,11 +10735,20 @@ function adMountFrame(frame){
   }
   const u=ADSTERRA_UNITS[kind]; if(!u) return;
   frame.style.width=u.w+'px'; frame.style.height=u.h+'px';
+  const avail=(frame.parentElement && frame.parentElement.clientWidth) || u.w;
+  if(avail>80 && avail<u.w){
+    const sc=avail/u.w;
+    frame.style.transform=`scale(${sc.toFixed(4)})`;
+    frame.style.transformOrigin='top left';
+    frame.style.marginBottom=Math.round(-(u.h*(1-sc)))+'px';
+    frame.style.marginRight=Math.round(-(u.w*(1-sc)))+'px';
+  }
   try{
     const d=frame.contentDocument;
-    if(d){ d.open(); d.write(adBannerDoc(kind)); d.close(); return; }
+    if(d){ d.open(); d.write(adBannerDoc(kind)); d.close(); adWatchFrame(frame); return; }
   }catch(e){}
   frame.srcdoc=adBannerDoc(kind);
+  adWatchFrame(frame);
 }
 function renderPublicAd(){
   const rail=$('#publicAdRail');
@@ -10736,11 +10769,11 @@ function renderPublicAd(){
   }
   requestAnimationFrame(()=>adMountFrame(rail.querySelector('.ad-frame')));
 }
-function infeedAdHTML(kind='card', cfg={}){
+function infeedAdHTML(kind='card', cfg={}, seq=0){
   const zh=state.lang==='zh';
   const isRow=kind==='audio' || kind==='hotrow' || kind==='hotdiv';
   const lbl=kind==='book'||kind==='booklist'||kind==='audiobook' ? (zh?'好物推荐 · Ad':'Book Pick · Ad') : kind==='video' ? (zh?'视频推广 · Ad':'Video · Ad') : kind==='gallery' ? (zh?'图集推荐 · Ad':'Gallery · Ad') : isRow ? (zh?'赞助':'Ad') : (zh?'推荐 · Ad':'Sponsored');
-  const defUnit=kind==='audio' ? '320x50' : (kind==='hotrow'||kind==='hotdiv') ? 'banner-auto' : 'native';
+  const defUnit=kind==='audio' ? '320x50' : (kind==='hotrow'||kind==='hotdiv') ? 'banner-auto' : (seq===0 ? 'native' : '300x250');
   const unit=cfg.unit && cfg.unit!=='auto' ? cfg.unit : defUnit;
   const sCls=cfg.style && cfg.style!=='auto' ? ' infeed-style-'+cfg.style : '';
   const body=unit==='native'
@@ -10755,15 +10788,13 @@ function infeedAdHTML(kind='card', cfg={}){
 function interleaveAds(items, renderItem, kind='card', offset=0){
   const cfg=adPlacementCfg('infeed','public-infeed-mobile');
   if(!cfg.on || document.body.classList.contains('gl-mature')) return items.map(renderItem).join('');
-  const after=Math.max(1,cfg.after||adDefaultAfter(adCurrentPage())), max=cfg.max||0;
   const isRow=kind==='audio' || kind==='hotrow' || kind==='hotdiv';
-  const effUnit=cfg.unit && cfg.unit!=='auto' ? cfg.unit : (isRow ? 'banner' : 'native');
+  const after=Math.max(1,cfg.after||adDefaultAfter(adCurrentPage())), max=cfg.max||(isRow?3:2);
   let shownAds=Math.floor(offset/after);
   return items.flatMap((it,i)=>{
     const idx=offset+i+1, html=renderItem(it,i);
-    if(idx%after===0 && (i+1<items.length || offset+items.length>=after) && (!max || shownAds<max)){
-      if(effUnit==='native' && shownAds>0) return [html];
-      const adHtml=infeedAdHTML(kind,cfg);
+    if(idx%after===0 && (i+1<items.length || offset+items.length>=after) && shownAds<max){
+      const adHtml=infeedAdHTML(kind,cfg,shownAds);
       shownAds++;
       return [html,adHtml];
     }
@@ -10779,7 +10810,8 @@ function initInfeedAds(root){
       hosts.slice(1).forEach(h=>{
         if(nativeAdEl && h.contains(nativeAdEl)) return;
         const card=h.closest('.infeed-ad');
-        if(card) card.remove();
+        if(!card) return;
+        h.outerHTML='<iframe class="ad-frame ad-banner" data-ad-kind="300x250" scrolling="no" frameborder="0" title="Advertisement"></iframe>';
       });
     }
     root.querySelectorAll('.infeed-ad .ad-frame').forEach(adMountFrame);
