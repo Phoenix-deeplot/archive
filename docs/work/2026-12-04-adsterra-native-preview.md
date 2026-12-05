@@ -12,3 +12,8 @@
 - 已测试：`python devtools/e2e/syntax_check.py` 通过；`python devtools/e2e/dup_funcs.py index.html` 报告 1032 个函数、无重名；`build_index.py --keep-dates --seo` 通过。
 - 未通过真实广告验收：`http://127.0.0.1:8900/discover/` 在本地有一个脚本和一个容器，但广告未填充。原始代码单独放在 `dist/native-test.html` 后，Chrome 和内置浏览器仍未填充；Chrome `script.onerror` 触发。本机 HTTP 请求同一脚本返回 Cloudflare 403（空响应）。这不能单独证明是域名限制、IP、代理还是广告平台拦截。
 - 当前状态：2026-12-05 用户要求先合并，以便线上测试。真实广告、桌面/手机外观和异常跳转仍待线上验收。
+
+## 2026-12-05 合并记录
+
+- Codex：在 `codex/adsterra-preview` 提交 `5716e51`，保留 AdSense 页头验证脚本；`syntax_check.py`、`dup_funcs.py` 和 `git diff --check` 通过。
+- 本地 `master` 从 `ee9a001` 快进合并到 `5716e51`。主目录现有未提交文件未纳入合并。未推送、未部署；线上脚本加载与广告展示尚待验证。
