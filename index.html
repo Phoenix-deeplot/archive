@@ -321,15 +321,28 @@ body.in-dir .view-head p:empty{display:none}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:24px;max-width:1280px}
 /* A deliberately separate sponsored card: it uses the unused wide-screen rail and never enters the reading surface. */
 .ad-rail{display:none}
-@media (min-width:1900px){
-  .ad-rail:not([hidden]){display:block;position:fixed;top:154px;right:16px;z-index:6;width:min(260px,calc(100vw - 1652px));padding:12px;background:var(--surface);border:1px solid var(--rule);border-radius:10px;box-shadow:0 8px 22px rgba(10,22,26,.08)}
-  .ad-rail-label{margin:0 0 9px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--muted);text-transform:uppercase}
-  .ad-rail .adsbygoogle{display:block;min-height:120px}
+.ad-frame{display:block;border:0;background:transparent;max-width:100%}
+@media (min-width:1360px){
+  .ad-rail:not([hidden]){display:flex;flex-direction:column;align-items:center;position:fixed;top:92px;right:16px;z-index:6;width:184px;max-height:calc(100vh - 108px);overflow-y:auto;padding:10px 11px 12px;background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-md);box-shadow:0 8px 22px rgba(10,22,26,.08)}
+  .ad-rail-label{align-self:flex-start;margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--muted);text-transform:uppercase}
+  .ad-rail .ad-frame{width:160px;height:600px;flex:none}
+  body.has-ad-rail .main{padding-right:216px}
   body.reading .ad-rail{display:none}
+  body.reading .main{padding-right:clamp(16px,3.2vw,44px)}
 }
-.infeed-ad{min-height:200px;padding:12px;overflow:visible;box-shadow:none}
-.infeed-ad-label{margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--muted);text-transform:uppercase}
-.infeed-ad .adsbygoogle{display:block;width:100%;flex:1}
+.infeed-ad{display:flex;flex-direction:column;gap:6px;padding:10px 12px;background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-md);overflow:hidden;box-shadow:none}
+.infeed-ad-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.infeed-ad-label{margin:0;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--muted);text-transform:uppercase}
+.infeed-ad .ad-frame.ad-native{width:100%;height:200px}
+.infeed-ad.infeed-book{border-top:3px solid var(--c-books)}
+.infeed-ad.infeed-video{border-top:3px solid var(--c-featured)}
+.infeed-ad.infeed-booklist,.infeed-ad.infeed-audiobook{grid-column:1 / -1;min-height:84px;align-items:center;justify-content:center;padding:10px 14px}
+.infeed-ad.infeed-gallery{break-inside:avoid;margin:0 0 8px;padding:8px 10px;border-radius:10px;cursor:default;aspect-ratio:auto;background:var(--surface)}
+@media (min-width:1100px){.infeed-ad.infeed-gallery{margin-bottom:10px}}
+.infeed-ad.infeed-audio,.infeed-ad.infeed-hotrow{grid-column:1 / -1;flex-direction:row;align-items:center;justify-content:center;gap:10px;padding:8px 10px;min-height:68px;border:0;border-bottom:1px solid var(--rule);border-radius:0;background:transparent}
+.infeed-ad.infeed-audio .infeed-ad-label,.infeed-ad.infeed-hotrow .infeed-ad-label{font-size:10px;padding:2px 6px;border:1px solid var(--rule);border-radius:var(--r-pill);flex:none}
+.infeed-ad.infeed-audio .ad-frame,.infeed-ad.infeed-hotrow .ad-frame,.infeed-ad.infeed-booklist .ad-frame,.infeed-ad.infeed-audiobook .ad-frame{flex:0 0 auto;margin:0 auto}
+@media (max-width:520px){#grid.dcards .infeed-ad,#dirReco .dcards .infeed-ad,.hot-mix-grid .infeed-ad{grid-column:1 / -1}}
 .card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-md);overflow:hidden;transition:border-color .15s ease,transform .15s ease}
 .card:hover{border-color:var(--muted)}
 .card.flash{animation:flash 1.2s ease}
@@ -6593,7 +6606,7 @@ function dirBooksHeadHTML(){                                                    
   if(cur) return `<div class="bkp-head"><button class="link-btn bkp-back" type="button" data-blist="">${esc(t(tab==='lists' ? 'bkBackLists' : 'bkBackReading'))}</button></div>`;
   const filtered=!!(state.dGenre || state.dAuthor || tokens().length);
   let html='';
-  if(lists.length && !filtered && tab==='lists') html+=`<section class="bkp-lists bkp-full" aria-label="${esc(t('bkLists'))}"><div class="bkp-row">${lists.map(l=>bkListCard(l,bm,true)).join('')}</div></section>`;
+  if(lists.length && !filtered && tab==='lists') html+=`<section class="bkp-lists bkp-full" aria-label="${esc(t('bkLists'))}"><div class="bkp-row">${interleaveAds(lists,l=>bkListCard(l,bm,true),'booklist')}</div></section>`;
   else if(!filtered && tab==='') {
     if(lists.length) html+=`<section class="bkp-lists" aria-label="${esc(t('bkLists'))}"><h2 class="bkp-h"><span>${esc(t('bkLists'))}</span>${rowAllHTML('data-bktab="lists"', t('bkLists'))}</h2><div class="lp-rowwrap">${lpArrow(-1)}<div class="bkp-row bkp-slide">${lists.map(l=>bkListCard(l,bm,false)).join('')}</div>${lpArrow(1)}</div></section>`;          // (all the lists in one row that slides, on every side)
     html+=bkAudioStrip();
@@ -7958,9 +7971,10 @@ function glPaint(){
   else if(G.failed) body=`<p class="gl-state">${esc(t('glFail'))}</p><p><button class="btn" type="button" data-gl-retry>${esc(t('glRetry'))}</button></p>`;
   else if(!G.list.length) body=`<p class="gl-state">${esc(tk.length ? t('glSearchNone',state.q.trim()) : G.group==='mine' ? t('glMineNone') : t('glNone'))}</p>`;
   else { const fresh=!G.loading && G.painted!==G.key; if(!G.loading) G.painted=G.key;
-    body=`<div class="gl-wall${G.loading ? ' is-busy' : fresh ? ' fresh' : ''}">${shown.map(glTile).join('')}</div>`+(more>0 && !G.loading ? `<div class="cg-more"><button class="btn" type="button" data-gl-more>${esc(t('glMore',Math.min(more,GL_PAGE)))}</button></div>` : ''); }
+    body=`<div class="gl-wall${G.loading ? ' is-busy' : fresh ? ' fresh' : ''}">${interleaveAds(shown,(x,i)=>glTile(x,i),'gallery')}</div>`+(more>0 && !G.loading ? `<div class="cg-more"><button class="btn" type="button" data-gl-more>${esc(t('glMore',Math.min(more,GL_PAGE)))}</button></div>` : ''); }
   const line=tk.length ? `<div class="gl-line"><p class="gl-note">${esc(t('glFound',G.list.length,state.q.trim()))}</p></div>` : '';
   root.innerHTML=`<div class="cg-tabs gl-groups" role="tablist">${row1}</div>`+row2+line+body+glFootHTML();
+  initInfeedAds(root);
   if(G.spin){ G.spin=false; const rb=root.querySelector('.gl-refresh'); if(rb) rb.classList.add('spin'); }
   root.querySelectorAll('.gl-tile img').forEach(im=>{ if(im.complete && im.naturalWidth) im.classList.add('ok'); });          // (a picture that is there already shows at once; the others fade in when they come: CSS)
   const on=root.querySelector('.gl-groups [aria-selected="true"]'), strip=root.querySelector('.gl-groups'); if(on && strip && SH_PHONE.matches && strip.scrollWidth>strip.clientWidth+2) strip.scrollLeft=Math.max(0,on.offsetLeft-strip.offsetLeft-(strip.clientWidth-on.offsetWidth)/2);
@@ -10465,7 +10479,7 @@ const TYPE_COLOR={article:'notes',note:'notes',video:'featured',audio:'featured'
 const dirPdfIsBook = it => it && it.type==='pdf' && (it.kind==='book'||it.is_book===true||it.category==='book'||it.category==='books'||it.format==='book');
 const dirTypeOf = it => it.type==='note'||(it.type==='pdf'&&!dirPdfIsBook(it)) ? 'article' : it.type==='pdf' ? 'book' : it.type; // PDFs are articles by default; explicit book metadata keeps them with books.
 const dirOn = () => state.space==='dir' && !!state.dirCfg;
-const AD_RAIL_MEDIA='(min-width: 1900px)';
+const AD_RAIL_MEDIA='(min-width: 1360px)';
 const adRailWide = () => window.matchMedia(AD_RAIL_MEDIA).matches;
 const opsApiForDirectory = d => {
   const submit=String((d&&d.submit_api)||'');
@@ -10532,23 +10546,91 @@ function moduleCandidates(items, slug, profile){
 }
 const moduleCap=(items,slug,max)=>diversify(items,moduleRule(slug).per,Math.max(0,max));
 const adSetting = slug => state.dirOps && state.dirOps.ads.get(slug);
-const adOn = slug => { const a=adSetting(slug); return !a || (a.enabled && deviceAllowed(a.device)); };
+function adPlacementCfg(placement, fallbackSlug, defAfter=6){
+  const ads=state.dirOps && state.dirOps.ads;
+  if(ads && ads.size){
+    const list=[...ads.entries()].map(([slug,v])=>({slug,...v}));
+    const active=list.find(a=>a.placement===placement && a.enabled && deviceAllowed(a.device));
+    if(active) return {on:true, after:active.after||defAfter};
+    const exact=ads.get(fallbackSlug);
+    if(exact) return {on:!!exact.enabled && deviceAllowed(exact.device), after:exact.after||defAfter};
+    return {on:false, after:defAfter};
+  }
+  return {on:true, after:defAfter};
+}
+const ADSTERRA_UNITS={
+  '160x600':{key:'678a5074efbee2df92da10d3fe8c8585',w:160,h:600,src:'https://bauval.org/22/678a5074efbee2df92da10d3fe8c8585'},
+  '320x50':{key:'423823619e68451359e32346c78bac21',w:320,h:50,src:'https://bauval.org/22/423823619e68451359e32346c78bac21'},
+  '468x60':{key:'128e558a4a5bc04648123b2d3a9973f5',w:468,h:60,src:'https://bauval.org/22/128e558a4a5bc04648123b2d3a9973f5'},
+  'native':{key:'012a701f32132650ab79df60b0950c2c',src:'https://bauval.org/21/012a701f32132650ab79df60b0950c2c'}
+};
+let adFrameSeq=0;
+function adBannerDoc(kind){
+  const u=ADSTERRA_UNITS[kind]; if(!u) return '';
+  return `<!DOCTYPE html><html><body style="margin:0;padding:0;overflow:hidden;background:transparent;display:flex;justify-content:center"><script>atOptions=${JSON.stringify({key:u.key,format:'iframe',height:u.h,width:u.w,params:{}})}<'+'/script><script data-cfasync="false" src="${u.src}"><'+'/script></body></html>`;
+}
+function adNativeDoc(adId){
+  const u=ADSTERRA_UNITS.native, cs=getComputedStyle(document.documentElement);
+  const ink=cs.getPropertyValue('--ink').trim()||'#1A2229', muted=cs.getPropertyValue('--muted').trim()||'#5A6670', accent=cs.getPropertyValue('--accent').trim()||'#1F7A6D';
+  return `<!DOCTYPE html><html><head><style>html,body{margin:0;padding:0;background:transparent;color:${ink};font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",sans-serif;overflow:hidden}a{color:${ink}}#container-${u.key}{width:100%}*{box-sizing:border-box}</style></head><body><script async fetchpriority="high" data-cfasync="false" src="${u.src}"><'+'/script><div id="container-${u.key}" style="--ink:${ink};--muted:${muted};--accent:${accent}"></div><script>(function(){var id=${JSON.stringify(adId)},send=function(){try{parent.postMessage({ztAdId:id,h:Math.ceil(document.documentElement.scrollHeight)},'*');}catch(e){}};if(window.ResizeObserver)new ResizeObserver(send).observe(document.body);new MutationObserver(send).observe(document.body,{childList:true,subtree:true});setTimeout(send,400);setTimeout(send,1400);})();<'+'/script></body></html>`;
+}
+function adMountFrame(frame){
+  if(!frame || frame.dataset.loaded) return;
+  frame.dataset.loaded='1';
+  let kind=frame.dataset.adKind||'native';
+  if(kind==='banner-auto'){
+    const w=(frame.parentElement && frame.parentElement.clientWidth) || window.innerWidth;
+    kind=w>=520 ? '468x60' : '320x50';
+  }
+  if(kind==='native'){
+    const id='ad_'+(++adFrameSeq);
+    frame.dataset.adId=id;
+    frame.srcdoc=adNativeDoc(id);
+  } else {
+    const u=ADSTERRA_UNITS[kind]; if(!u) return;
+    frame.style.width=u.w+'px'; frame.style.height=u.h+'px';
+    frame.srcdoc=adBannerDoc(kind);
+  }
+}
+window.addEventListener('message',e=>{
+  const d=e.data; if(!d || !d.ztAdId || !d.h) return;
+  const frame=document.querySelector(`iframe[data-ad-id="${CSS.escape(String(d.ztAdId))}"]`);
+  if(frame) frame.style.height=Math.max(120,Math.min(460,Number(d.h)||200))+'px';
+});
 function renderPublicAd(){
   const rail=$('#publicAdRail');
-  const show=dirOn() && !!state.dirData && adRailWide() && adOn('public-sidebar');
+  const cfg=adPlacementCfg('sidebar','public-sidebar',0);
+  const show=dirOn() && !!state.dirData && adRailWide() && !document.body.classList.contains('gl-mature') && cfg.on;
+  document.body.classList.toggle('has-ad-rail',show);
   rail.hidden=!show;
-  if(!show || rail.dataset.loaded) return;
-  rail.innerHTML=`<p class="ad-rail-label">广告 · Sponsored</p><ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-9444360386337348" data-ad-slot="9068089158" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
-  requestAnimationFrame(()=>{
-    try{ (window.adsbygoogle=window.adsbygoogle||[]).push({}); rail.dataset.loaded='1'; }catch(e){ console.warn('Ad slot could not be initialised.',e); }
-  });
+  if(!show) return;
+  if(!rail.dataset.mounted){
+    rail.dataset.mounted='1';
+    rail.innerHTML=`<p class="ad-rail-label">${esc(state.lang==='zh'?'赞助 · Ad':'Sponsored')}</p><iframe class="ad-frame" data-ad-kind="160x600" scrolling="no" frameborder="0" title="Advertisement"></iframe>`;
+  }
+  requestAnimationFrame(()=>adMountFrame(rail.querySelector('.ad-frame')));
 }
-const infeedAdHTML = () => `<article class="card infeed-ad" aria-label="Advertisement"><p class="infeed-ad-label">广告 · Sponsored</p><ins class="adsbygoogle" style="display:block" data-ad-format="fluid" data-ad-layout-key="-6t+ed+2i-1n-4w" data-ad-client="ca-pub-9444360386337348" data-ad-slot="1844290970"></ins></article>`;
+function infeedAdHTML(kind='card'){
+  const zh=state.lang==='zh';
+  const lbl=kind==='book'||kind==='booklist'||kind==='audiobook' ? (zh?'好物推荐 · Ad':'Book Pick · Ad') : kind==='video' ? (zh?'视频推广 · Ad':'Video · Ad') : kind==='gallery' ? (zh?'图集推荐 · Ad':'Gallery · Ad') : kind==='audio'||kind==='hotrow'||kind==='hotdiv' ? (zh?'赞助':'Ad') : (zh?'推荐 · Ad':'Sponsored');
+  if(kind==='audio' || kind==='hotrow') return `<li class="ls-row nonum infeed-ad infeed-${kind}" aria-label="Advertisement"><span class="infeed-ad-label">${esc(lbl)}</span><iframe class="ad-frame ad-banner" data-ad-kind="banner-auto" scrolling="no" frameborder="0" title="Advertisement"></iframe></li>`;
+  if(kind==='hotdiv') return `<div class="ls-row nonum infeed-ad infeed-hotrow" aria-label="Advertisement"><span class="infeed-ad-label">${esc(lbl)}</span><iframe class="ad-frame ad-banner" data-ad-kind="banner-auto" scrolling="no" frameborder="0" title="Advertisement"></iframe></div>`;
+  if(kind==='booklist' || kind==='audiobook') return `<div class="bkp-list infeed-ad infeed-${kind}" aria-label="Advertisement"><span class="infeed-ad-label">${esc(lbl)}</span><iframe class="ad-frame ad-banner" data-ad-kind="banner-auto" scrolling="no" frameborder="0" title="Advertisement"></iframe></div>`;
+  if(kind==='gallery') return `<div class="gl-tile infeed-ad infeed-gallery" aria-label="Advertisement"><div class="infeed-ad-head"><span class="infeed-ad-label">${esc(lbl)}</span></div><iframe class="ad-frame ad-native" data-ad-kind="native" scrolling="no" frameborder="0" title="Advertisement"></iframe></div>`;
+  return `<article class="card xcard infeed-ad infeed-${kind}" aria-label="Advertisement"><div class="infeed-ad-head"><span class="infeed-ad-label">${esc(lbl)}</span></div><iframe class="ad-frame ad-native" data-ad-kind="native" scrolling="no" frameborder="0" title="Advertisement"></iframe></article>`;
+}
+function interleaveAds(items, renderItem, kind='card', offset=0){
+  const cfg=adPlacementCfg('infeed','public-infeed-mobile',6);
+  if(!cfg.on || document.body.classList.contains('gl-mature')) return items.map(renderItem).join('');
+  const after=Math.max(1,cfg.after||6);
+  return items.flatMap((it,i)=>{
+    const idx=offset+i+1, html=renderItem(it,i);
+    return idx%after===0 && (i+1<items.length || offset+items.length>=after) ? [html,infeedAdHTML(kind)] : [html];
+  }).join('');
+}
 function initInfeedAds(root){
-  requestAnimationFrame(()=>root.querySelectorAll('.infeed-ad .adsbygoogle').forEach(ad=>{
-    if(ad.dataset.loaded) return;
-    try{ (window.adsbygoogle=window.adsbygoogle||[]).push({}); ad.dataset.loaded='1'; }catch(e){ console.warn('In-feed ad could not be initialised.',e); }
-  }));
+  if(!root) return;
+  requestAnimationFrame(()=>root.querySelectorAll('.infeed-ad .ad-frame').forEach(adMountFrame));
 }
 let lastAdRailWide=adRailWide();
 addEventListener('resize',()=>{ const wide=adRailWide(); if(wide!==lastAdRailWide){ lastAdRailWide=wide; render(); } else renderPublicAd(); });
@@ -11127,7 +11209,7 @@ function dirHomeHTML(){
     seen.add(it.shelf); top.push(it); if(top.length>=Math.min(3,moduleLimit('featured',3))) break;
   }
   const above=new Set(top.map(i=>i.id));
-  const grid=(list,cls)=> rows ? `<div class="grid ${cls} dir-rows">${list.map(it=>dirRowHTML(it,[],saved,true)).join('')}</div>` : `<div class="grid ${cls} dcards" style="--cols:${state.dirColsUsed=k}">${list.map(it=>dirCardHTML(it,[],saved,true)).join('')}</div>`;
+  const grid=(list,cls)=> rows ? `<div class="grid ${cls} dir-rows">${list.map(it=>dirRowHTML(it,[],saved,true)).join('')}</div>` : `<div class="grid ${cls} dcards" style="--cols:${state.dirColsUsed=k}">${interleaveAds(list,it=>dirCardHTML(it,[],saved,true),'card')}</div>`;
   const whole=list=> rows || list.length<k ? list : list.slice(0,Math.floor(list.length/k)*k);       // (whole rows: a row of the grid is never left half empty)
   const fresh=it=>!above.has(it.id) && !state.dirRead[it.id] && state.vote[it.id]!==-1;
   const todayBody = top.length ? `<div class="today">${dirHeroHTML(top[0],saved)}${top.slice(1).map(it=>dirSideHTML(it,saved)).join('')}</div>` : '';
@@ -11555,7 +11637,7 @@ function listenRowHTML(x, playing, plain){                                      
 }
 function lpItemsHTML(items, from, to, plain){                                                               // the cards (or rows) from `from` to `to` of the list
   const now=plPlaying() && pl.i>=0 ? pl.q[pl.i] : '', playing=x=>!!now && now==='tmp:ls:'+x.id, part=items.slice(from,to);
-  return part.map(x=>listenRowHTML(x,playing(x),plain)).join('');          // (rows on every side: the kind of the content decides, there is no cards / rows button)
+  return interleaveAds(part, x=>listenRowHTML(x,playing(x),plain), 'audio', from);
 }
 function lpSongsHTML(cur, groups){
   const L=state.lp, pod=cur==='pod', info=lpGroupItems(cur, pod ? L.show : ''), g=groups.find(x=>x.id===cur), isPod=lpTypeOf(cur)==='podcast';
@@ -12346,7 +12428,7 @@ function lpPaint(){
   }
   lpStyleCarouselStart(); requestAnimationFrame(lpArrowSync);
   if(att){ const root=p || b, el=root && (att[1]==='' ? root.querySelector(`[${att[0]}]`) : root.querySelector(`[${att[0]}="${CSS.escape(att[1])}"]`)); if(el) el.focus({preventScroll:true}); }          // (a chip keeps the keyboard focus it had)
-  listenMark(); lpWatch();
+  listenMark(); lpWatch(); initInfeedAds(p||b);
 }
 function lpWatch(){                                                                                  // the end of what is shown: when it comes into view the next thirty are added (the button does the same)
   const L=state.lp; if(L.io){ L.io.disconnect(); L.io=null; }
@@ -12359,7 +12441,7 @@ function lpNext(){
   const box=$('#lpRoot .lp-grid, #lpRoot .lp-rows'), end=$('#lpRoot .lp-end'); if(!box) return;
   box.insertAdjacentHTML('beforeend', lpItemsHTML(items, from, L.shown, (!lpCur() && !lpPodMode()) || lpNoRank(lpCur())));
   if(end){ end.outerHTML=lpEndHTML(items.length, L.shown); }
-  listenMark(); lpWatch();
+  listenMark(); lpWatch(); initInfeedAds(box);
 }
 function renderListenPage(){
   $('#dirBar').hidden=true; $('#grid').innerHTML=''; $('#empty').hidden=true; $('#moreRow').hidden=true; state.dirAbove=null;
@@ -12579,7 +12661,7 @@ function abListHTML(){
   const lastId=Object.keys(abLast()).sort((a,b)=>abLast()[b].at-abLast()[a].at).find(id=>all.some(b=>b.id===id)), lb=lastId ? all.find(b=>b.id===lastId) : null;
   return (lb ?`<button class="btn dr-act ab-resume" type="button" data-ab-open="${esc(lb.id)}" data-ab-resume="1">${ICON.play}<span>${esc(t('abResume',abTitle(lb),abLast()[lb.id].n))}</span></button>` : '')
     + `<div class="dr-pickcols ab-styles" role="tablist" aria-label="${esc(t('abTab'))}">${sts.map(x=>`<button class="dr-chip" type="button" role="tab" data-ab-style="${esc(x.id)}" aria-pressed="${x.id===A.style}">${esc(state.lang==='zh' ? x.name : x.name_en)}</button>`).join('')}</div>`
-    + (books.length ? `<div class="ab-grid">${books.map(abCardHTML).join('')}</div>` : `<p class="hot-state">${esc(t('hotEmpty'))}</p>`);
+    + (books.length ? `<div class="ab-grid">${interleaveAds(books,abCardHTML,'audiobook')}</div>` : `<p class="hot-state">${esc(t('hotEmpty'))}</p>`);
 }
 function abBookHTML(id){
   const A=state.ab, meta=A.idx.books.find(b=>b.id===id); if(!meta){ A.open=''; return abListHTML(); }
@@ -12599,7 +12681,7 @@ function abHTML(){
   if(!A.idx) return `<p class="hot-state">${esc(t('abNone'))}</p>`;
   return A.open ? abBookHTML(A.open) : abListHTML();
 }
-function abPaint(){ const r=$('#abRoot'); if(r){ r.innerHTML=abHTML(); abMark(); } }
+function abPaint(){ const r=$('#abRoot'); if(r){ r.innerHTML=abHTML(); abMark(); initInfeedAds(r); } }
 function renderAudioPage(){
   $('#grid').innerHTML=''; $('#empty').hidden=true; $('#moreRow').hidden=true; state.dirAbove=null; if($('#reader').hidden) state.visible=[];
   $('#viewTitle').textContent=publicLabel('books'); $('#viewSub').textContent=''; $('#dirReco').hidden=false; $('#dirReco').innerHTML='<div id="abRoot"></div>'; abPaint();          // (the heading is the books page's own: "图书 | 有声书" is a switch inside ONE page, and it stays)
@@ -12882,7 +12964,7 @@ if(!window.__hotAnalyticsListeners){ window.__hotAnalyticsListeners=true; docume
 const hotKey = p => p.id+'|'+state.hot.period+(p.regions?'|'+state.hot.region:'');                    // cache each period and country independently
 const hotFeed = (p,region,period='day') => hotBase()+'/api/hot?p='+encodeURIComponent(p.id)+(p.regions && region ? '&region='+encodeURIComponent(region) : '')+(period==='week'?'&period=week':'');
 const hotCountry = c => { try{ return new Intl.DisplayNames([state.lang==='zh'?'zh-Hans':'en'],{type:'region'}).of(c) || c; }catch(e){ return c; } };
-const paintHot = () => { $('#dirReco').innerHTML=hotHTML(); hotAnalyticsObserve(); if(hotShown()) hotAnalyticsConfig(); };
+const paintHot = () => { $('#dirReco').innerHTML=hotHTML(); hotAnalyticsObserve(); initInfeedAds($('#dirReco')); if(hotShown()) hotAnalyticsConfig(); };
 const hotActiveColumns = () => { const h=state.hot, cols=h.idx&&Array.isArray(h.idx.columns)?h.idx.columns:[], plats=h.idx&&Array.isArray(h.idx.platforms)?h.idx.platforms:[]; return cols.filter(c=>c.enabled!==false&&plats.some(p=>p.col===c.id)); };
 function hotCur(){                                                                                 // the column and the platform that are chosen (the first ones when what was remembered is gone)
   const h=state.hot, idx=h.idx, columns=hotActiveColumns(); if(!idx || !columns.length) return null;
@@ -13007,7 +13089,7 @@ function hotBoardsHTML(){
     else if(d.state==='err'&&!rows.length) rowsHtml=`<p class="hot-state">${esc(d.msg||t('hotErr'))}</p>`;
     else if(h.period==='week'&&!(d.history&&d.history.complete)&&!rows.length) rowsHtml=`<p class="hot-history-note">${esc(hotUi('weekEmpty'))}</p>`;
     else if(!rows.length) rowsHtml=`<p class="hot-state">${esc(t('hotEmpty'))}</p>`;
-    else { const shown=rows.slice(0,visible); rowsHtml=`<ol class="hot-rows">${shown.map((r,i)=>hotRowHTML(r,i,ranked,p.id)).join('')}</ol>`+(rows.length>visible?`<button class="hot-more-rows" type="button" data-hot-more="${esc(p.id)}">${esc(hotUi('moreRows'))}</button>`:`<p class="hot-board-preview">${esc(hotUi('allRows'))}</p>`); }
+    else { const shown=rows.slice(0,visible); rowsHtml=`<ol class="hot-rows">${interleaveAds(shown,(r,i)=>hotRowHTML(r,i,ranked,p.id),'hotrow')}</ol>`+(rows.length>visible?`<button class="hot-more-rows" type="button" data-hot-more="${esc(p.id)}">${esc(hotUi('moreRows'))}</button>`:`<p class="hot-board-preview">${esc(hotUi('allRows'))}</p>`); }
     const actions=mobile?controls.region:`${controls.region}${controls.homeAction}${controls.refreshAction}${controls.subAction}`;
     return `<section class="hot-list"><div class="hot-board-toolbar"><header class="hot-head"><h2 class="sr-only">${esc(hotName(p))}${where?' · '+esc(hotCountry(where)):''}</h2><span class="hot-meta">${esc(meta)}</span></header>${periodControl}${mobile?controls.region:''}<div class="hot-board-actions">${mobile?'':actions}</div></div><div class="hot-board-body" aria-live="polite" aria-busy="${!!(d&&d.state==='load')}">${rowsHtml}</div></section>`;
   };
@@ -13052,7 +13134,7 @@ function hotMixCardHTML(x,i,featured){
 function hotMixHTML(){
   const h=state.hot,sources=hotMixSources(),settled=sources.filter(p=>{const d=h.data.get(hotKey(p));return d&&d.state!=='load';}).length,warming=h.mixBusy&&settled<Math.min(3,sources.length),rows=warming?[]:(h.mixRows&&h.mixRows.length?h.mixRows:hotMixBuild()),failed=sources.some(p=>{const d=h.data.get(hotKey(p));return d&&d.state==='err'&&!(d.rows||[]).length;});
   let content='';
-  if(rows.length){const top=rows.slice(0,3),rest=rows.slice(3,24);content=`<div class="hot-mix-grid">${top.map((x,i)=>hotMixCardHTML(x,i,true)).join('')}</div>`+(rest.length?`<h3 class="hot-mix-title">${esc(hotUi('more'))}</h3><div class="hot-mix-list">${rest.map((x,i)=>hotMixCardHTML(x,i+3,false)).join('')}</div>`:'');}
+  if(rows.length){const top=rows.slice(0,3),rest=rows.slice(3,24);content=`<div class="hot-mix-grid">${top.map((x,i)=>hotMixCardHTML(x,i,true)).join('')}</div>`+(rest.length?`<h3 class="hot-mix-title">${esc(hotUi('more'))}</h3><div class="hot-mix-list">${interleaveAds(rest,(x,i)=>hotMixCardHTML(x,i+3,false),'hotdiv')}</div>`:'');}
   else if(h.mixBusy||h.busy) content=`<p class="hot-state" aria-live="polite">${esc(hotUi('loading'))}</p>`;
   else if(h.err) content=`<p class="hot-state">${esc(h.err)}<br><button class="btn hot-mix-retry" type="button" data-hot-retry>${esc(t('dirRetry'))}</button></p>`;
   else content=`<p class="hot-state">${esc(failed||!sources.length?hotUi('empty'):hotUi('loading'))}${failed?`<br><button class="btn hot-mix-retry" type="button" data-hot-mix-retry>${esc(hotUi('retry'))}</button>`:''}</p>`;
@@ -13434,16 +13516,17 @@ function renderDir(){
   const onlyLists=bkp && !curList && bkTab()==='lists';                                               // (the tab 书单: the lists are the page, no books under them)
   if(onlyLists) list=[];
   const latestVisible=!discover || moduleOn('latest'), shown=latestVisible ? list.slice(0, discover && state.dLimit===DIR_PAGE ? moduleLimit('latest',HOME_PAGE) : state.dLimit) : [], rows=rowsView;
-  const infeed=!adRailWide() && adOn('public-infeed-mobile'), infeedAfter=(adSetting('public-infeed-mobile')||{}).after||8;
-  const flat=shown.flatMap((it,i)=>{
-    const note=bkNotes ? bkNotes.get(it.id) : '', card=rows ? dirRowHTML(it,tk,saved,false,note) : dirCardHTML(it,tk,saved,false,note);
-    return infeed && (i+1)%infeedAfter===0 && i+1<shown.length ? [card,infeedAdHTML()] : [card];
-  });
+  const adKind=bkp ? 'book' : state.dLanding==='watch' ? 'video' : 'card';
+  const flatHTML=interleaveAds(shown,(it)=>{
+    const note=bkNotes ? bkNotes.get(it.id) : '';
+    return rows ? dirRowHTML(it,tk,saved,false,note) : dirCardHTML(it,tk,saved,false,note);
+  },adKind);
   state.dirColsUsed=rows ? 0 : dirCols();
   if(rows) grid.style.removeProperty('--cols'); else grid.style.setProperty('--cols',state.dirColsUsed);
-  grid.innerHTML = flat.join('');
+  grid.innerHTML = flatHTML;
   if($('#reader').hidden) state.visible=dirReaderOrder();                                           // freeze the reading order while the reader is open, even if its cards redraw
-  if(infeed) initInfeedAds(grid);
+  initInfeedAds(grid);
+  initInfeedAds($('#dirReco'));
   more.hidden = !latestVisible || list.length<=shown.length; $('#moreBtn').textContent = t('showMore')+` (${shown.length} / ${list.length})`;
   if(list.length || picks.length || onlyLists) empty.hidden=true;
   else { empty.hidden=false; empty.innerHTML = state.dLanding==='books' ? (state.lang==='zh'?'公共目录还没有可推荐的图书，待审核书目上线后会在这里展示。':'There are no reviewed books in the public directory yet.') : d.items.length ? t('emptySearch',esc(state.q.trim()||'…')) : t('dirEmpty'); }
