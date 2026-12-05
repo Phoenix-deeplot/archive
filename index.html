@@ -10645,7 +10645,7 @@ function adCurrentPage(){
   if(state.dLanding==='articles') return 'articles';
   return 'discover';
 }
-function adDefaultAfter(page){ return page==='books' ? 8 : page==='listen' ? 10 : 6; }
+function adDefaultAfter(page){ return page==='books' ? 8 : 10; }
 function adPlacementCfg(placement, fallbackSlug, defAfter){
   const ads=state.dirOps && state.dirOps.ads, page=adCurrentPage(), fallbackAfter=defAfter!==undefined ? defAfter : adDefaultAfter(page);
   if(ads && ads.size){
@@ -10654,12 +10654,12 @@ function adPlacementCfg(placement, fallbackSlug, defAfter){
     const globalMatch=list.find(a=>!a.pages || !a.pages.length);
     const chosen=exactPage || globalMatch;
     if(chosen){
-      const after=exactPage ? (chosen.after||fallbackAfter) : ((page==='books'||page==='listen') ? fallbackAfter : (chosen.after||fallbackAfter));
+      const after=exactPage ? (chosen.after||fallbackAfter) : Math.max(chosen.after||0, fallbackAfter);
       return {on:true, after, max:chosen.max||0, unit:chosen.unit||'auto', style:chosen.style||'auto'};
     }
     const exact=ads.get(fallbackSlug);
     if(exact && exact.enabled && deviceAllowed(exact.device) && (!exact.pages || !exact.pages.length || exact.pages.includes(page))){
-      const after=(page==='books'||page==='listen') ? fallbackAfter : (exact.after||fallbackAfter);
+      const after=Math.max(exact.after||0, fallbackAfter);
       return {on:true, after, max:exact.max||0, unit:exact.unit||'auto', style:exact.style||'auto'};
     }
     return {on:false, after:fallbackAfter, max:0, unit:'auto', style:'auto'};
