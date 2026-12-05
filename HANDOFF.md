@@ -1,5 +1,10 @@
 # 知树阅读：跨 agent 交接
 
+## 2026-12-05 · Codex · Adsterra 位置调整
+
+- 用户反馈真实广告已能显示，要求恢复原预留位置。`codex/adsterra-preview` 的 `index.html` 已改为 ≥1900px 右侧固定广告栏，其余宽度为信息流中原尺寸单卡；只移动一个广告节点，不重复加载脚本。
+- 语法、函数重名和 390/1280/1920px 断点检查通过。本地脚本仍加载失败，真实广告外观未复现；本轮位置调整按此前授权合入本地 master，未推送或部署。记录见 [Adsterra 任务文档](docs/work/2026-12-04-adsterra-native-preview.md)。
+
 ## 2026-12-04 · Codex · Adsterra Native Banner 本地预览
 
 - 工作分支 `codex/adsterra-preview`，规划和验收记录见 [2026-12-04-adsterra-native-preview.md](docs/work/2026-12-04-adsterra-native-preview.md)。只修改前台代码与交接文档；2026-12-05 按用户要求快进合并到本地 master（`5716e51`），未推送、未部署。

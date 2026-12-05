@@ -324,12 +324,12 @@ body.in-dir .view-head p:empty{display:none}
 @media (min-width:1900px){
   .ad-rail:not([hidden]){display:block;position:fixed;top:154px;right:16px;z-index:6;width:min(260px,calc(100vw - 1652px));padding:12px;background:var(--surface);border:1px solid var(--rule);border-radius:10px;box-shadow:0 8px 22px rgba(10,22,26,.08)}
   .ad-rail-label{margin:0 0 9px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--muted);text-transform:uppercase}
-  .ad-rail .adsbygoogle{display:block;min-height:120px}
+  .ad-rail .infeed-ad{min-height:120px;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none}
   body.reading .ad-rail{display:none}
 }
-.infeed-ad{grid-column:1/-1;min-height:0;padding:12px;overflow:visible;box-shadow:none}
+.infeed-ad{min-height:200px;padding:12px;overflow:visible;box-shadow:none}
 .infeed-ad-label{margin:0 0 8px;font-size:11px;font-weight:700;letter-spacing:.04em;color:var(--muted);text-transform:uppercase}
-.infeed-ad [id^="container-012a701f"]{width:100%;min-width:0}
+.infeed-ad [id^="container-012a701f"]{width:100%;min-width:0;max-width:100%}
 .card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-md);overflow:hidden;transition:border-color .15s ease,transform .15s ease}
 .card:hover{border-color:var(--muted)}
 .card.flash{animation:flash 1.2s ease}
@@ -10614,27 +10614,33 @@ const adSetting = slug => state.dirOps && state.dirOps.ads.get(slug);
 const adOn = slug => { const a=adSetting(slug); return !a || (a.enabled && deviceAllowed(a.device)); };
 function renderPublicAd(){
   const rail=$('#publicAdRail');
-  rail.hidden=true;
+  const show=dirOn() && !!state.dirData && adRailWide() && adOn('public-sidebar') && !nativeAdFailed;
+  rail.hidden=!show;
+  if(show) mountNativeAd(rail);
+  else if(!dirOn() && nativeAdCard && $('#grid').contains(nativeAdCard)) rail.appendChild(nativeAdCard);
 }
 const NATIVE_AD_ID='container-012a701f32132650ab79df60b0950c2c';
 let nativeAdCard=null, nativeAdScript=null, nativeAdFailed=false;
-function initInfeedAds(root,after){
-  if(nativeAdFailed || !root.children.length) return;
+function mountNativeAd(host,after){
+  if(nativeAdFailed) return;
   if(!nativeAdCard){
     nativeAdCard=document.createElement('article');
     nativeAdCard.className='card infeed-ad';
     nativeAdCard.setAttribute('aria-label','Advertisement');
     nativeAdCard.innerHTML=`<p class="infeed-ad-label">广告 · Sponsored</p><div id="${NATIVE_AD_ID}"></div>`;
   }
-  root.children[Math.min(after,root.children.length)-1].after(nativeAdCard);
+  if(after) after.after(nativeAdCard); else host.appendChild(nativeAdCard);
   if(nativeAdScript) return;
   nativeAdScript=document.createElement('script');
   nativeAdScript.async=true;
   nativeAdScript.fetchPriority='high';
   nativeAdScript.dataset.cfasync='false';
-  nativeAdScript.onerror=()=>{ nativeAdFailed=true; nativeAdCard.remove(); console.warn('Native ad script could not be loaded.'); };
+  nativeAdScript.onerror=()=>{ nativeAdFailed=true; nativeAdCard.remove(); $('#publicAdRail').hidden=true; console.warn('Native ad script could not be loaded.'); };
   nativeAdScript.src='https://bauval.org/21/012a701f32132650ab79df60b0950c2c';
   document.body.appendChild(nativeAdScript);
+}
+function initInfeedAds(root,after){
+  if(root.children.length) mountNativeAd(root,root.children[Math.min(after,root.children.length)-1]);
 }
 let lastAdRailWide=adRailWide();
 addEventListener('resize',()=>{ const wide=adRailWide(); if(wide!==lastAdRailWide){ lastAdRailWide=wide; render(); } else renderPublicAd(); });
@@ -13652,7 +13658,7 @@ function renderDir(){
   const onlyLists=bkp && !curList && bkTab()==='lists';                                               // (the tab 书单: the lists are the page, no books under them)
   if(onlyLists) list=[];
   const latestVisible=!discover || moduleOn('latest'), shown=latestVisible ? list.slice(0, discover && state.dLimit===DIR_PAGE ? moduleLimit('latest',HOME_PAGE) : state.dLimit) : [], rows=rowsView;
-  const infeed=adOn('public-infeed-mobile'), infeedAfter=(adSetting('public-infeed-mobile')||{}).after||8;
+  const infeed=!adRailWide() && adOn('public-infeed-mobile'), infeedAfter=(adSetting('public-infeed-mobile')||{}).after||8;
   const flat=shown.map((it,i)=>{
     const note=bkNotes ? bkNotes.get(it.id) : '', card=rows ? dirRowHTML(it,tk,saved,false,note) : dirCardHTML(it,tk,saved,false,note);
     return card;
