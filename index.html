@@ -2372,15 +2372,24 @@ html.ptr{overscroll-behavior-y:contain}
 .hot-views button:hover,.lp-tabs .lp-tab:hover,.dot-tabs>a:hover,.dot-tabs>button:hover{background:color-mix(in srgb,var(--ink) 5%,transparent);color:var(--ink)}
 .hot-views button:is([aria-pressed="true"]),.lp-tabs .lp-tab[aria-selected="true"],.dot-tabs>a[aria-selected="true"],.dot-tabs>button[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 13%,transparent);border-color:color-mix(in srgb,var(--accent) 30%,transparent);color:var(--accent);font-weight:600}
 @media (max-width:980px){.hot-views button,.lp-tabs .lp-tab,.dot-tabs>a,.dot-tabs>button{min-height:40px;padding:0 14px}}
-/* the second level of a page: always visible on every screen size so 书籍|有声书|书单, 视频|图集, 推荐|榜单|播客 stay directly clickable */
+/* the second level of a page, quiet: the dots are the sign that there is another page; on a phone the names stay away until the reader swipes or taps the dots, then a small glass row shows them for a moment (a wide screen always shows the names: nothing is hidden behind a mouse) */
 .l2-quiet{position:relative}
+.l2-quiet.on{overflow:visible!important;z-index:32}
 .lp-bar.l2-quiet{min-height:40px}
-.l2-quiet .l2-dots{display:none!important}
-.l2-quiet>:is(.dot-tabs,.lp-tabs){display:flex;align-items:center;justify-content:center;gap:4px;max-width:100%;overflow-x:auto;scrollbar-width:none}
-.l2-quiet>:is(.dot-tabs,.lp-tabs)::-webkit-scrollbar{display:none}
+@media (max-width:980px){.lp-bar.l2-quiet .l2-dots{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}}
+.l2-quiet.on .l2-dots:hover{background:none!important}
+.l2-quiet .l2-dots{display:inline-flex;align-items:center;justify-content:center;min-height:34px!important;padding:4px 14px!important;border:0!important;border-radius:var(--r-pill)!important;background:none!important;color:var(--muted)!important;font-size:0!important;line-height:0!important;cursor:pointer}
+.l2-quiet .l2-dots:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)!important}
+.l2-quiet .l2-dots .dot-ind{gap:5px}
+@media (min-width:981px){.l2-quiet .l2-dots{display:none}}          /* (a wide screen shows the names of the second level all the time: no dots needed, nothing behind a mouse) */
 @media (max-width:980px){
-  .l2-quiet>:is(.dot-tabs,.lp-tabs){width:100%;padding:2px 0}
-  .l2-quiet>:is(.dot-tabs,.lp-tabs) :is(a,button){min-height:40px!important;padding:0 13px!important}
+  .l2-quiet:not(.on)>:is(.dot-tabs,.lp-tabs){display:none}
+  .l2-quiet>:is(.dot-tabs,.lp-tabs){position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:31;display:flex;align-items:center;justify-content:center;gap:2px;width:max-content;max-width:calc(100vw - 28px);padding:3px 6px;border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);border-radius:var(--r-pill);background:color-mix(in srgb,var(--surface) 96%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);box-shadow:0 12px 32px rgba(0,0,0,.2);overflow-x:auto;scrollbar-width:none;animation:l2in .14s ease both}
+  .l2-quiet.on .l2-dots{opacity:0!important;pointer-events:none}                                             /* (the names take the place of the dots while they are out, so the row never shows both) */
+  .l2-quiet>:is(.dot-tabs,.lp-tabs)::-webkit-scrollbar{display:none}
+  .l2-quiet>:is(.dot-tabs,.lp-tabs) :is(a,button){min-height:40px!important;padding:0 13px!important;border:1px solid transparent!important;border-radius:var(--r-pill)!important;background:transparent!important;color:var(--muted)!important;font-size:14px!important;font-weight:500!important;white-space:nowrap}
+  .l2-quiet>:is(.dot-tabs,.lp-tabs) :is(a,button):is([aria-selected="true"],[aria-pressed="true"]){background:color-mix(in srgb,var(--accent) 13%,transparent)!important;border-color:color-mix(in srgb,var(--accent) 30%,transparent)!important;color:var(--accent)!important;font-weight:600!important}
+  .l2-quiet>:is(.dot-tabs,.lp-tabs) .dt-mode{color:var(--accent)!important}
 }
 @keyframes l2in{from{opacity:0}to{opacity:1}}
 body.dir-watch .main,body.dir-gallery .main,body.dir-books .main{touch-action:pan-y}
