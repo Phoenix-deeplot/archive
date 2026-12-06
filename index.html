@@ -781,7 +781,7 @@ body.sh-phone .ls-chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}bo
 .ab-gl{font-style:normal;margin-left:8px;padding:1px 5px;border:1px solid var(--rule);border-radius:4px;font-size:11px;color:var(--muted)}
 .ab-m{color:var(--muted);font-size:12.5px;margin:0}
 .ab-book{padding-bottom:30px}
-.ab-bh{margin:0 0 6px}
+.ab-bh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 6px}
 .ab-hero{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:start;margin:4px 0 12px}
 .ab-hero .ab-cv{width:120px;height:160px;border-radius:8px}
 .ab-ht h3{margin:0 0 4px;font-size:20px;font-family:var(--sans)}
@@ -2176,8 +2176,13 @@ body.dir-books #viewBtn,body.dir-bknone .ctl-box{display:none}
 .bkp-head>.bkp-lists+.bkp-tabs{padding-top:8px}
 .bkp-au{margin:10px 0 0}
 .chk-sec{margin:12px 0 0;font-size:14px;line-height:1.5}.chk-sec .bad{color:#c0392b}
+.bkp-head-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .bkp-back{border:0;background:none;padding:6px 0;font:inherit;font-size:14px;font-weight:600;color:var(--accent);cursor:pointer;min-height:36px}
 .bkp-back:hover,.bkp-back:focus-visible{text-decoration:underline;text-underline-offset:3px;outline:none}
+.hot-event-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px}
+.hot-event-top .hot-event-back{margin:0}
+.share-act{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:4px 12px;font-size:13px}
+.share-act .icon{width:15px;height:15px}
 @media (max-width:900px){.bkp-source-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:420px){.bkp-list{padding:12px;gap:12px;min-height:118px}.bkp-fan{width:92px;height:96px}.bkp-bk{width:55px;height:76px}.bkp-bk:nth-child(1){left:18px;height:84px}.bkp-bk:nth-child(2){left:0;height:68px}.bkp-bk:nth-child(3){left:37px;height:72px}.bkp-name{font-size:15px}.bkp-b{font-size:12.5px}}
 @media (max-width:420px){.bkp-sources{padding:10px}.bkp-sources-head{align-items:flex-start;flex-direction:column;gap:3px}.bkp-source-grid{grid-template-columns:1fr}.bkp-source{padding:9px 10px}}
@@ -2367,24 +2372,15 @@ html.ptr{overscroll-behavior-y:contain}
 .hot-views button:hover,.lp-tabs .lp-tab:hover,.dot-tabs>a:hover,.dot-tabs>button:hover{background:color-mix(in srgb,var(--ink) 5%,transparent);color:var(--ink)}
 .hot-views button:is([aria-pressed="true"]),.lp-tabs .lp-tab[aria-selected="true"],.dot-tabs>a[aria-selected="true"],.dot-tabs>button[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 13%,transparent);border-color:color-mix(in srgb,var(--accent) 30%,transparent);color:var(--accent);font-weight:600}
 @media (max-width:980px){.hot-views button,.lp-tabs .lp-tab,.dot-tabs>a,.dot-tabs>button{min-height:40px;padding:0 14px}}
-/* the second level of a page, quiet: the dots are the sign that there is another page; on a phone the names stay away until the reader swipes or taps the dots, then a small glass row shows them for a moment (a wide screen always shows the names: nothing is hidden behind a mouse) */
+/* the second level of a page: always visible on every screen size so 书籍|有声书|书单, 视频|图集, 推荐|榜单|播客 stay directly clickable */
 .l2-quiet{position:relative}
-.l2-quiet.on{overflow:visible!important;z-index:32}
 .lp-bar.l2-quiet{min-height:40px}
-@media (max-width:980px){.lp-bar.l2-quiet .l2-dots{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}}
-.l2-quiet.on .l2-dots:hover{background:none!important}
-.l2-quiet .l2-dots{display:inline-flex;align-items:center;justify-content:center;min-height:34px!important;padding:4px 14px!important;border:0!important;border-radius:var(--r-pill)!important;background:none!important;color:var(--muted)!important;font-size:0!important;line-height:0!important;cursor:pointer}
-.l2-quiet .l2-dots:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)!important}
-.l2-quiet .l2-dots .dot-ind{gap:5px}
-@media (min-width:981px){.l2-quiet .l2-dots{display:none}}          /* (a wide screen shows the names of the second level all the time: no dots needed, nothing behind a mouse) */
+.l2-quiet .l2-dots{display:none!important}
+.l2-quiet>:is(.dot-tabs,.lp-tabs){display:flex;align-items:center;justify-content:center;gap:4px;max-width:100%;overflow-x:auto;scrollbar-width:none}
+.l2-quiet>:is(.dot-tabs,.lp-tabs)::-webkit-scrollbar{display:none}
 @media (max-width:980px){
-  .l2-quiet:not(.on)>:is(.dot-tabs,.lp-tabs){display:none}
-  .l2-quiet>:is(.dot-tabs,.lp-tabs){position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:31;display:flex;align-items:center;justify-content:center;gap:2px;width:max-content;max-width:calc(100vw - 28px);padding:3px 6px;border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);border-radius:var(--r-pill);background:color-mix(in srgb,var(--surface) 96%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.6);backdrop-filter:blur(16px) saturate(1.6);box-shadow:0 12px 32px rgba(0,0,0,.2);overflow-x:auto;scrollbar-width:none;animation:l2in .14s ease both}
-  .l2-quiet.on .l2-dots{opacity:0!important;pointer-events:none}                                             /* (the names take the place of the dots while they are out, so the row never shows both) */
-  .l2-quiet>:is(.dot-tabs,.lp-tabs)::-webkit-scrollbar{display:none}
-  .l2-quiet>:is(.dot-tabs,.lp-tabs) :is(a,button){min-height:40px!important;padding:0 13px!important;border:1px solid transparent!important;border-radius:var(--r-pill)!important;background:transparent!important;color:var(--muted)!important;font-size:14px!important;font-weight:500!important;white-space:nowrap}
-  .l2-quiet>:is(.dot-tabs,.lp-tabs) :is(a,button):is([aria-selected="true"],[aria-pressed="true"]){background:color-mix(in srgb,var(--accent) 13%,transparent)!important;border-color:color-mix(in srgb,var(--accent) 30%,transparent)!important;color:var(--accent)!important;font-weight:600!important}
-  .l2-quiet>:is(.dot-tabs,.lp-tabs) .dt-mode{color:var(--accent)!important}
+  .l2-quiet>:is(.dot-tabs,.lp-tabs){width:100%;padding:2px 0}
+  .l2-quiet>:is(.dot-tabs,.lp-tabs) :is(a,button){min-height:40px!important;padding:0 13px!important}
 }
 @keyframes l2in{from{opacity:0}to{opacity:1}}
 body.dir-watch .main,body.dir-gallery .main,body.dir-books .main{touch-action:pan-y}
@@ -3164,6 +3160,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
       <button class="rbtn ico" type="button" id="readerTrans" hidden data-i-aria="trTip"><svg class="icon" viewBox="0 0 24 24"><path d="M4 5h9M8.5 3v2M6 5c.4 3.8 3 6.6 7 8M12 5c-.6 3.6-3.4 6.6-7.5 8.5M13 20l4-9 4 9M14.5 17h5"/></svg><span class="lbl" id="readerTransLbl" data-i="trBtn">翻译</span></button>
       <button class="rbtn ico" type="button" id="readerToc" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="lbl" data-i="tocTab">目录</span></button>
       <button class="rbtn ico" type="button" id="readerSave" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14"/></svg><span class="lbl" data-i="readerSave">保存</span></button>
+      <button class="rbtn ico" type="button" id="readerShare" data-i-aria="shareBtn"><svg class="icon" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.3 10.9l7.4-4.7M8.3 13.1l7.4 4.7"/></svg><span class="lbl" data-i="shareBtn">分享</span></button>
       <a class="rbtn" id="readerNew" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="lbl" data-i="newTab">新标签打开</span></a>
       <button class="rbtn ico" type="button" id="readerEye"><svg class="icon" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/></svg><span class="eye" aria-hidden="true"></span><span class="lbl" data-i="eyeLbl">护眼</span></button>
     </div>
@@ -3941,7 +3938,8 @@ const I18N = {
     dirEmpty:'<h2>目录里还没有内容</h2><p>还没有收录任何书架。点右上角“收录”提交第一个。</p>',
     ty_article:'文章', ty_note:'笔记', ty_video:'视频', ty_audio:'音频', ty_pdf:'PDF', ty_tool:'工具', ty_book:'书籍',
     srcDir:(h,d)=>`公共目录数据来自 <b>${h}</b>${d?`，更新于 ${d}`:''}。只记标题、摘要和链接；点开文章在这里读，读不了的页面、视频和仓库去原站`,
-    saveToShelf:'收藏到我的书架', savedTip:'已收藏，点击取消', savedToast:t=>`已把《${t}》收藏到“我的书架”（只保存在这个浏览器里）`, unsavedToast:t=>`已取消收藏《${t}》`,
+    saveToShelf:'收藏到我的书架', savedTip:'已收藏，点击取消', savedToast:t=>`已把《${t}》收藏到“我的书架”（只保存在这个浏览器里）`, savedFirstToast:t=>`已把《${t}》离线存到「我的书架」，断网也能读；在个人空间登录后可跨设备同步`, unsavedToast:t=>`已取消收藏《${t}》`,
+    shareBtn:'分享', shareList:'分享书单', shareCopied:'链接已复制，可直接转发给朋友',
     badgeLink:'收藏的链接', openOriginal:'打开原文', showMore:'显示更多', clearTag:'取消筛选', moreTags:n=>`展开其余 ${n} 个`, visitSite:'访问原站',
     submit:'收录', submitTitle:'收录一个网址', submitHint:'贴一个网址就够了：博客或网站首页、RSS / Atom 订阅源、文章、视频、GitHub 仓库、Gist 都行。提交后会先自动检查，审核通过才会收录（订阅源收录后，它的新文章会每天自动进目录）。目录只记标题、摘要和链接，不保存正文；读者点开文章时，页面会临时去读原文来显示，读不了的才跳到原站。',
     submitUrl:'网址', submitRights:'我有权发布这些内容（我是作者或所有者，或已获授权）', submitGo:'在 GitHub 上提交', submitNoRepo:'这个目录还没有设置收录入口，暂时不能在线提交。',
@@ -4139,7 +4137,8 @@ const I18N = {
     dirEmpty:'<h2>The directory is empty</h2><p>No shelf has been listed yet. Use “Submit” at the top right to add the first one.</p>',
     ty_article:'Articles', ty_note:'Notes', ty_video:'Videos', ty_audio:'Audio', ty_pdf:'PDF', ty_tool:'Tools', ty_book:'Books',
     srcDir:(h,d)=>`Directory data from <b>${h}</b>${d?`, updated ${d}`:''}. Only titles, summaries and links are kept; an article opens here to read, and pages that cannot be read, videos and repositories go to the original site`,
-    saveToShelf:'Save to my shelf', savedTip:'Saved; click to remove', savedToast:t=>`Saved “${t}” to My shelf (kept in this browser only)`, unsavedToast:t=>`Removed “${t}” from your saved links`,
+    saveToShelf:'Save to my shelf', savedTip:'Saved; click to remove', savedToast:t=>`Saved “${t}” to My shelf (kept in this browser only)`, savedFirstToast:t=>`Saved “${t}” offline to My shelf (works offline too; sign in from Personal space to sync across devices)`, unsavedToast:t=>`Removed “${t}” from your saved links`,
+    shareBtn:'Share', shareList:'Share list', shareCopied:'Link copied to clipboard',
     badgeLink:'Saved link', openOriginal:'Open the original', showMore:'Show more', clearTag:'Clear this filter', moreTags:n=>`Show ${n} more`, visitSite:'Visit the site',
     submit:'Submit', submitTitle:'Submit an address', submitHint:'One address is enough: a blog or site home page, an RSS / Atom feed, an article, a video, a GitHub repository or a gist. It is checked automatically and listed only after it has been reviewed (for a feed, its new articles then join the directory every day). The directory keeps only titles, summaries and links, never the text; when a reader opens an article the page reads the original for the moment to show it, and only what cannot be read opens the original site.',
     submitUrl:'Address', submitRights:'I have the right to publish this content (I am the author or owner, or I have permission)', submitGo:'Submit on GitHub', submitNoRepo:'This directory has no submission address set up yet.',
@@ -6678,11 +6677,11 @@ const bkListCard=(l,bm,full)=>{                                                 
 function bkAudioStrip(){                                                                           // the audiobooks of 全部: one row of covers (the hottest first, in the language that is chosen), the rest is a tap away
   const A=state.ab, lf=dirLf(); if(!A.idx) return '';
   const books=A.idx.books.filter(b=>lf==='all' || b.lang===lf).slice().sort((a,b)=>(a.hot||1e6)-(b.hot||1e6)).slice(0,24); if(!books.length) return '';          // (one row that slides, on every side)
-  return `<section class="bkp-aud" aria-label="${esc(t('abTab'))}"><h2 class="bkp-h"><span>${esc(t('abTab'))}</span>${rowAllHTML('data-bktab="audio"', t('abTab'))}</h2><div class="lp-rowwrap">${lpArrow(-1)}<div class="bkp-ar">${books.map(b=>`<button class="bkp-ab" type="button" data-bk-ab="${esc(b.id)}"><span class="ab-cv">${b.cover ? `<img src="${esc(b.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : lpNoteCover(b.id)}</span><span class="bkp-abt">${esc(abTitle(b))}</span></button>`).join('')}</div>${lpArrow(1)}</div></section>`;
+  return `<section class="bkp-aud" aria-label="${esc(t('abTab'))}"><h2 class="bkp-h"><span>${esc(t('abTab'))}</span>${rowAllHTML('data-bktab="audio"', t('abTab'))}</h2><div class="lp-rowwrap">${lpArrow(-1)}<div class="bkp-ar">${books.map(b=>`<button class="bkp-ab" type="button" data-bk-ab="${esc(b.id)}"><span class="ab-cv">${b.cover ? `<img src="${esc(b.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-lp-fb="${esc(b.id)}">` : lpNoteCover(b.id)}</span><span class="bkp-abt">${esc(abTitle(b))}</span></button>`).join('')}</div>${lpArrow(1)}</div></section>`;
 }
 function dirBooksHeadHTML(){                                                                       // above the books: the way back out of a list, the book lists and the audiobooks of 全部 (all the lists in 书单), an author
   const lists=bookLists(), cur=state.dList ? lists.find(l=>l.id===state.dList) : null, bm=new Map(state.dirData.items.map(i=>[i.id,i])), tab=bkTab();
-  if(cur) return `<div class="bkp-head"><button class="link-btn bkp-back" type="button" data-blist="">${esc(t(tab==='lists' ? 'bkBackLists' : 'bkBackReading'))}</button></div>`;
+  if(cur) return `<div class="bkp-head"><div class="bkp-head-row"><button class="link-btn bkp-back" type="button" data-blist="">${esc(t(tab==='lists' ? 'bkBackLists' : 'bkBackReading'))}</button><button class="btn share-act" type="button" data-share-view="${esc(bkText(cur.name))}">${ICON.share}<span>${esc(t('shareList'))}</span></button></div></div>`;
   const filtered=!!(state.dGenre || state.dAuthor || tokens().length);
   let html='';
   if(lists.length && !filtered && tab==='lists') html+=`<section class="bkp-lists bkp-full" aria-label="${esc(t('bkLists'))}"><div class="bkp-row">${interleaveAds(lists,l=>bkListCard(l,bm,true),'booklist')}</div></section>`;
@@ -6720,7 +6719,7 @@ document.addEventListener('click',e=>{                                          
   else if('bgenre' in d){ state.dGenre = state.dGenre===d.bgenre ? '' : d.bgenre; state.dBk='books'; state.dList=''; }          // (a genre chip lets go when tapped again)
   else if('blist' in d){ state.dList=d.blist; state.dGenre=''; state.dAuthor=''; if(off) state.dBk='lists'; }
   else { state.dAuthor=d.bauthor; state.dList=''; state.dGenre=''; state.dBk='books'; }
-  state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); document.body.classList.remove('drawer');
+  state.dLimit=DIR_PAGE; syncPublicUrl(); render(); window.scrollTo({top:0}); document.body.classList.remove('drawer');
 },true);
 function openBook(did, quiet){
   const d=state.dirData && state.dirData.items.find(x=>x.id===did); if(!d) return;
@@ -7285,6 +7284,13 @@ $('#bookTrBtn').addEventListener('click',async()=>{
   try{ const out=await trLines([d.title,d.summary||'']); const tr=$('#bookTr'); tr.textContent=out.filter(Boolean).join('\n'); tr.hidden=!tr.textContent; if(tr.hidden) toast(t('trSame')); else $('#bookTrBtn').hidden=true; }catch(e){ toast(t('trFailed',e.message)); }
 });
 $('#readerBack').addEventListener('click',()=>closeReader());
+$('#readerShare').addEventListener('click',()=>{
+  const it=state.readingId ? itemById(state.readingId) : null;
+  if(!it) return;
+  const route=publicRouteFromPath() ? location.pathname : (it.id.startsWith('tmp:') ? PUBLIC_ROUTES.discover : location.pathname);
+  const url=it.source==='static' && !it.id.startsWith('tmp:') ? new URL(directHref(it), document.baseURI).href : new URL(route+'#read/'+encodeURIComponent(it.id), location.origin).href;
+  sharePageLink(it.title, url);
+});
 $('#readerPrev').addEventListener('click',()=>step(-1));
 $('#readerNext').addEventListener('click',()=>step(1));
 $('#readerMobilePrev').addEventListener('click',()=>step(-1));
@@ -7300,8 +7306,8 @@ window.addEventListener('popstate',e=>{
   closeReader(true);
   if(leavingReader) return;                                                                     // browser Back from an article returns to the exact list and filters it came from
   const route=publicRouteFromPath();
-  if(route){ publicRouteApply(route); render(); }
-  else if(state.space==='dir'){ dirGoHome(); render(); }
+  if(route){ publicRouteApply(route); applyPublicParams(); render(); }
+  else if(state.space==='dir'){ dirGoHome(); applyPublicParams(); render(); }
 });
 
 /* ================= discover: ONE catalogue of subscription sources, shown as a page of the shelf ================= */
@@ -10872,6 +10878,50 @@ const PUBLIC_ROUTES={discover:'/discover/',hot:'/hot/',listen:'/listen/',books:'
 const publicRouteFromPath=()=>Object.keys(PUBLIC_ROUTES).find(k=>PUBLIC_ROUTES[k]===location.pathname)||'';
 const publicLabel=k=>({discover:['为你推荐','For you'],hot:['热榜','Trending'],listen:['听什么','Listen'],books:['精选读物','Reading picks'],articles:['精选文章','Article picks'],watch:['看什么','What to watch'],gallery:['图集','Galleries']}[k]||[])[state.lang==='zh'?0:1]||'';
 state.dLanding=''; state.dGenre=''; state.dBk=''; state.dList=''; state.dAuthor='';          // the picked-reading page: a tab (全部 / 书籍 / 有声书 / 书单), a genre, a book list, an author (see booksPage, bkTab)
+function applyPublicParams(){
+  const p=new URLSearchParams(location.search);
+  const q=p.get('q')||'';
+  if(q){ state.q=q; const qe=$('#q'); if(qe) qe.value=q; }
+  if(booksPage()){
+    const list=p.get('list')||'', ab=p.get('ab')||'', bk=p.get('bk')||'';
+    if(list){ state.dBk='lists'; state.dList=list; state.dGenre=''; }
+    else if(ab){ state.dBk=''; state.dGenre='audio'; state.ab.open=ab; }
+    else if(bk==='lists' || bk==='audio' || bk==='books'){ state.dBk=bk; if(bk==='audio') state.dGenre='audio'; }
+  }
+  const ev=p.get('event')||'';
+  if(state.dHot && ev && state.hot) state.hot.openEventId=ev;
+}
+function syncPublicUrl(){
+  if(!dirOn()) return;
+  const route=publicRouteFromPath();
+  if(!route) return;
+  const p=new URLSearchParams(location.search);
+  const keepLang=p.get('lang');
+  const next=new URLSearchParams();
+  if(keepLang) next.set('lang',keepLang);
+  if(state.q && state.q.trim()) next.set('q',state.q.trim());
+  if(booksPage()){
+    if(state.dList) next.set('list',state.dList);
+    else if(state.dGenre==='audio' && state.ab && state.ab.open) next.set('ab',state.ab.open);
+    else if(state.dBk==='lists' || state.dBk==='audio') next.set('bk',state.dBk);
+  }
+  if(state.dHot && state.hot && state.hot.openEventId) next.set('event',state.hot.openEventId);
+  const qs=next.toString();
+  const url=location.pathname+(qs?'?'+qs:'')+location.hash;
+  if(url!==location.pathname+location.search+location.hash) history.replaceState(history.state||{},'',url);
+}
+async function sharePageLink(title, url){
+  const target=url || location.href;
+  if(navigator.share){
+    try{ await navigator.share({title: title || document.title, url: target}); return; }catch(e){ if(e && e.name==='AbortError') return; }
+  }
+  try{ await navigator.clipboard.writeText(target); }catch(e){
+    const ta=document.createElement('textarea'); ta.value=target; ta.style.cssText='position:fixed;opacity:0'; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); }catch(err){}
+    ta.remove();
+  }
+  toast(t('shareCopied'));
+}
 function publicRouteApply(k){
   if(!k) return;
   dirGoHome(); state.dPick.clear(); state.space='dir'; LS.set('space','dir'); state.dLimit=DIR_PAGE;
@@ -12049,9 +12099,12 @@ const LP_NOTES=['<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path 
 function lpTone(seed){ const h=hashStr(String(seed)); return {c:LP_TONES[h%LP_TONES.length], n:LP_NOTES[(h>>>4)%LP_NOTES.length]}; }
 const lpNoteCover=seed=>{ const k=lpTone(seed); return `<span class="lp-nc" style="--c1:${k.c[0]};--c2:${k.c[1]}">${k.n}</span>`; };          // (a song without a picture: a note on a colour of its own)
 const lpSongCover=x=>x.cover ? `<img src="${esc(x.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : x.pod ? `<span>${esc(String(x.artist||x.title).slice(0,1)||'♪')}</span>` : lpNoteCover(x.id);
-document.addEventListener('error',e=>{                                                                // a picture of a song that cannot be loaded: the note on a colour takes its place (no empty square)
-  const im=e.target; if(!im || im.tagName!=='IMG') return; const host=im.closest && im.closest('.ls-cv'), row=host && host.closest('[data-ls-row]'), x=row && lpSeen.get(row.dataset.lsRow);
+document.addEventListener('error',e=>{                                                                // a picture of a song / audiobook that cannot be loaded: the generated cover takes its place
+  const im=e.target; if(!im || im.tagName!=='IMG') return;
+  if(im.dataset.lpFb){ im.insertAdjacentHTML('afterend', lpNoteCover(im.dataset.lpFb)); im.remove(); return; }
+  const host=im.closest && im.closest('.ls-cv'), row=host && host.closest('[data-ls-row]'), x=row && lpSeen.get(row.dataset.lsRow);
   if(x && !x.pod){ im.insertAdjacentHTML('afterend', lpNoteCover(x.id)); im.remove(); }
+  else if(x){ im.insertAdjacentHTML('afterend', `<span>${esc(String(x.artist||x.title).slice(0,1)||'♪')}</span>`); im.remove(); }
 },true);
 const LP_IC={bolt:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>', mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/>', moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>', leaf:'<path d="M5 19C5 10 10 5 19 5c0 9-5 14-14 14zM5 19l8-8"/>', flame:'<path d="M12 21c4 0 6-2.7 6-6 0-3-2-4.7-3-7-1.5 1.5-2 3-2 4-1.5-1-2-3-1.5-6C8 7 6 10 6 15c0 3.3 2 6 6 6z"/>',
   star:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>', heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>', clock:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>', list:'<path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/>',
@@ -12932,7 +12985,7 @@ function abPlay(id, n, fromStart){
 }
 function abMeta(b, chs){ const n=chs.length || b.n, secs=chs.reduce((a,c)=>a+c.dur,0) || b.secs; return [n ? t('abChapters',n) : '', secs ? abHours(secs) : ''].filter(Boolean).join(' · '); }
 function abCardHTML(b){
-  const cover=b.cover ? `<img src="${esc(b.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : lpNoteCover(b.id), last=abLast()[b.id];
+  const cover=b.cover ? `<img src="${esc(b.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-lp-fb="${esc(b.id)}">` : lpNoteCover(b.id), last=abLast()[b.id];
   return `<button class="ab-card" type="button" data-ab-open="${esc(b.id)}"><span class="ab-cv">${cover}${b.hot>0 && b.hot<=3 ? `<em class="ab-hot">${esc(t('abHot'))}</em>` : ''}</span><span class="ab-t"><b>${esc(abTitle(b))}</b><span class="ab-by">${esc([b.author,b.narrator].filter(Boolean).join(' · '))}</span><span class="ab-m">${esc(abMeta(b,[]))}${last ? ' · '+esc(t('abAt',last.n)) : ''}${b.net==='global' ? `<em class="ab-gl" title="${esc(t('abGlobalTip'))}">${esc(t('abGlobal'))}</em>` : ''}</span></span></button>`;
 }
 function abListHTML(){
@@ -12946,12 +12999,12 @@ function abListHTML(){
 function abBookHTML(id){
   const A=state.ab, meta=A.idx.books.find(b=>b.id===id); if(!meta){ A.open=''; return abListHTML(); }
   const e=A.books.get(id) || {state:'load', chapters:[]}, chs=e.chapters || [], last=abLast()[id], cur=pl.q[pl.i] || '', on=plPlaying();
-  const cover=meta.cover ? `<img src="${esc(meta.cover)}" alt="" referrerpolicy="no-referrer">` : lpNoteCover(meta.id);
+  const cover=meta.cover ? `<img src="${esc(meta.cover)}" alt="" referrerpolicy="no-referrer" data-lp-fb="${esc(meta.id)}">` : lpNoteCover(meta.id);
   const lastN=last && chs.some(c=>c.n===last.n) ? last.n : 0, nextN=lastN && abProg(id,lastN).done && chs.some(c=>c.n===lastN+1) ? lastN+1 : lastN;
   const go=chs.length ? `<button class="btn dr-act primary ab-go" type="button" data-ab-go="${nextN || chs[0].n}">${ICON.play}<span>${esc(nextN ? t('abGoLast',nextN) : t('abGoStart'))}</span></button>` + (nextN ? `<button class="btn dr-act" type="button" data-ab-go="${chs[0].n}" data-ab-from="1">${esc(t('abGoStart'))}</button>` : '') : '';
   const body=!chs.length ? (e.state==='err' ? `<p class="hot-state">${esc(t('abErr'))}<br><button class="btn" type="button" data-ab-retry>${esc(t('dirRetry'))}</button></p>` : `<p class="hot-state" aria-busy="true">${esc(t('lpLoading'))}</p>`)
     : `<ol class="ab-chs">${chs.map(c=>{ const p=abProg(id,c.n), pid='tmp:ls:ab:'+id+':'+c.n; return `<li class="ab-ch${pid===cur ? ' is-cur' : ''}${pid===cur && on ? ' is-playing' : ''}" data-ab-ch="${c.n}"><button type="button" data-ab-play="${c.n}"><span class="ab-n">${c.n}</span><span class="ab-ct">${esc(c.title)}</span><span class="ab-d">${p.done ? '✓' : c.dur ? esc(fmtDur(c.dur)) : ''}</span>${p.pct && !p.done ? `<i class="ab-pg" style="--p:${p.pct}%"></i>` : ''}</button></li>`; }).join('')}</ol>`;
-  return `<section class="ab-book"><header class="ab-bh"><button class="plp-ic lp-back" type="button" data-ab-back aria-label="${esc(t('lpBack'))}">${LP_BACK}</button></header>`
+  return `<section class="ab-book"><header class="ab-bh"><button class="plp-ic lp-back" type="button" data-ab-back aria-label="${esc(t('lpBack'))}">${LP_BACK}</button><button class="btn share-act" type="button" data-share-view="${esc(abTitle(meta))}">${ICON.share}<span>${esc(t('shareBtn'))}</span></button></header>`
     + `<div class="ab-hero"><span class="ab-cv">${cover}</span><div class="ab-ht"><h3>${esc(abTitle(meta))}</h3><p class="ab-by">${esc([meta.author,meta.narrator].filter(Boolean).join(' · '))}</p><p class="ab-m">${esc(abMeta(meta,chs))}</p><div class="ab-acts">${go}</div></div></div>`
     + (meta.summary ? `<p class="ab-sum">${esc(meta.summary)}</p>` : '') + `<p class="ab-rt">${esc(t(meta.rights==='broadcaster' ? 'abRtB' : meta.rights==='source-feed' ? 'abRtSource' : 'abRtP'))}${meta.source ? ' · '+esc(t('abFrom',meta.source)) : ''}${meta.net==='global' ? ' · '+esc(t('abGlobalTip')) : ''}</p>` + (e.stale ? `<p class="dr-note">${esc(t('abStale'))}</p>` : '') + body + `</section>`;
 }
@@ -12970,8 +13023,8 @@ function renderAudioPage(){
 document.addEventListener('click',e=>{
   const q=s=>e.target.closest && e.target.closest(s), A=state.ab; let b;
   if(!q('#abRoot')) return;
-  if((b=q('[data-ab-open]'))){ A.open=b.dataset.abOpen; abLoadBook(A.open).then(()=>{ if(b.dataset.abResume){ const ch=(A.books.get(A.open)||{}).chapters||[], last=abLast()[A.open]; if(last && ch.some(c=>c.n===last.n)) abPlay(A.open, abProg(A.open,last.n).done && ch.some(c=>c.n===last.n+1) ? last.n+1 : last.n); } }); abPaint(); window.scrollTo({top:0}); return; }
-  if(q('[data-ab-back]')){ A.open=''; abPaint(); window.scrollTo({top:0}); return; }
+  if((b=q('[data-ab-open]'))){ A.open=b.dataset.abOpen; abLoadBook(A.open).then(()=>{ if(b.dataset.abResume){ const ch=(A.books.get(A.open)||{}).chapters||[], last=abLast()[A.open]; if(last && ch.some(c=>c.n===last.n)) abPlay(A.open, abProg(A.open,last.n).done && ch.some(c=>c.n===last.n+1) ? last.n+1 : last.n); } }); syncPublicUrl(); abPaint(); window.scrollTo({top:0}); return; }
+  if(q('[data-ab-back]')){ A.open=''; syncPublicUrl(); abPaint(); window.scrollTo({top:0}); return; }
   if((b=q('[data-ab-style]'))){ A.style=b.dataset.abStyle; abPaint(); return; }
   if(q('[data-ab-retry]')){ abLoadBook(A.open,true); abPaint(); return; }
   if((b=q('[data-ab-go]'))){ abPlay(A.open, +b.dataset.abGo, b.dataset.abFrom==='1'); return; }
@@ -13406,7 +13459,9 @@ const HOT_EVENT_PAGE_COPY={
 function hotEventPageCopy(key){const d=HOT_EVENT_PAGE_COPY[state.lang==='en'?'en':'zh'];return d[key]||key;}
 function hotEventTimelinePageHTML(ev){
   const back=`<button class="hot-event-back" type="button" data-hot-event-back aria-label="${esc(hotEventPageCopy('back'))}"><span class="hot-event-back-icon" aria-hidden="true">←</span><span>${esc(hotEventPageCopy('back'))}</span></button>`;
-  if(!ev) return `<section class="hot-event-page">${back}<p class="hot-state">${esc(hotEventPageCopy('loading'))}</p></section>`;
+  const share=ev?`<button class="btn share-act" type="button" data-share-view="${esc(ev.title||'')}">${ICON.share}<span>${esc(t('shareBtn'))}</span></button>`:'';
+  const top=`<div class="hot-event-top">${back}${share}</div>`;
+  if(!ev) return `<section class="hot-event-page">${top}<p class="hot-state">${esc(hotEventPageCopy('loading'))}</p></section>`;
   const timeline=Array.isArray(ev.timeline)?ev.timeline:[],sourceMap=new Map();
   timeline.forEach(point=>(Array.isArray(point.sources)?point.sources:[]).forEach(source=>{if(source&&source.source_id)sourceMap.set(Number(source.source_id),source);}));
   const points=timeline.filter(point=>point.kind!=='analysis'&&point.kind!=='market_observation').slice().sort((a,b)=>{
@@ -13425,7 +13480,7 @@ function hotEventTimelinePageHTML(ev){
   const analysisStatus=analysis.status==='stale'?hotEventPageCopy('stale'):analysis.status==='error'?hotEventPageCopy('failed'):analysis.status==='ready'?'':hotEventPageCopy('pending');
   const availableMarket=(Array.isArray(ev.market)?ev.market:[]).some(item=>item.status==='available');
   const update=hotEventStamp(ev.last_updated);
-  return `<section class="hot-event-page">${back}<header class="hot-event-page-head"><span class="hot-event-category">${esc(hotEventCategory(ev.category))}</span><h2>${esc(ev.title||'')}</h2><div class="hot-event-page-meta">${esc(hotUi('eventSources',Math.max(0,Number(ev.source_count)||0)))}${update?' · '+esc(update):''}</div></header><h3>${esc(hotEventPageCopy('timeline'))}</h3>${nodes?`<ol class="hot-event-timeline">${nodes}</ol>`:`<p class="hot-state">${esc(hotEventPageCopy('empty'))}</p>`}<section class="hot-event-page-analysis"><h3>${esc(hotEventPageCopy('analysis'))}</h3>${analysisStatus?`<p class="hot-event-disclaimer">${esc(analysisStatus)}</p>`:''}${findings.map(item=>`<article class="hot-event-forecast"><strong>${esc(item.text||'')}</strong>${cited(item.source_ids)?`<p class="hot-event-page-sources">${cited(item.source_ids)}</p>`:''}</article>`).join('')}${forecasts?`<p class="hot-event-forecast-disclaimer">${esc(hotEventPageCopy('forecastNote'))}</p><div class="hot-event-forecast-list">${forecasts}</div>`:''}${availableMarket?`<h3>${esc(hotEventPageCopy('market'))}</h3>${hotEventMarketHTML(ev)}`:''}</section></section>`;
+  return `<section class="hot-event-page">${top}<header class="hot-event-page-head"><span class="hot-event-category">${esc(hotEventCategory(ev.category))}</span><h2>${esc(ev.title||'')}</h2><div class="hot-event-page-meta">${esc(hotUi('eventSources',Math.max(0,Number(ev.source_count)||0)))}${update?' · '+esc(update):''}</div></header><h3>${esc(hotEventPageCopy('timeline'))}</h3>${nodes?`<ol class="hot-event-timeline">${nodes}</ol>`:`<p class="hot-state">${esc(hotEventPageCopy('empty'))}</p>`}<section class="hot-event-page-analysis"><h3>${esc(hotEventPageCopy('analysis'))}</h3>${analysisStatus?`<p class="hot-event-disclaimer">${esc(analysisStatus)}</p>`:''}${findings.map(item=>`<article class="hot-event-forecast"><strong>${esc(item.text||'')}</strong>${cited(item.source_ids)?`<p class="hot-event-page-sources">${cited(item.source_ids)}</p>`:''}</article>`).join('')}${forecasts?`<p class="hot-event-forecast-disclaimer">${esc(hotEventPageCopy('forecastNote'))}</p><div class="hot-event-forecast-list">${forecasts}</div>`:''}${availableMarket?`<h3>${esc(hotEventPageCopy('market'))}</h3>${hotEventMarketHTML(ev)}`:''}</section></section>`;
 }
 function hotEventsHTML(){
   const h=state.hot;
@@ -13442,7 +13497,7 @@ function hotEventsHTML(){
 }
 function hotEventGoBack(){
   if(state.hot.openEventId&&history.state&&history.state.hotEvent===state.hot.openEventId) history.back();
-  else { state.hot.openEventId=''; paintHot(); window.scrollTo({top:0}); }
+  else { state.hot.openEventId=''; syncPublicUrl(); paintHot(); window.scrollTo({top:0}); }
 }
 let hotEventSwipeStart=null;
 document.addEventListener('touchstart',e=>{
@@ -13862,26 +13917,35 @@ function renderDir(){
     ? [...curatedPicks,...list.filter(it=>canRecommend(it) && !curatedPicks.some(p=>p.id===it.id))].slice(0,6)
     : curatedPicks;
   const moreTitle=state.dLanding==='articles' ? (state.lang==='zh'?'更多文章':'More articles') : (state.lang==='zh'?'更多视频':'More videos');
-  const reco=discover ? dirHomeHTML() : bkp ? dirBooksHeadHTML() : landingHome ? dirLandingHTML(picks)+(picks.length && list.length>picks.length ? `<h2 class="dr-all">${esc(moreTitle)}</h2>` : '') : '';                       // one recommendation section above the unchanged article/video cards
-  $('#dirReco').innerHTML=reco; $('#dirReco').hidden=!reco; $('#dirBar').hidden=discover || state.dLanding==='watch'; if(bkp) requestAnimationFrame(lpArrowSync); if(discover) requestAnimationFrame(recObserve);
+  const append=!!state.dirAppend; state.dirAppend=false;
+  const prevShown=append ? Number(grid.dataset.dirShown||0) : 0;
+  const reco=(append && prevShown>0 && grid.children.length>0) ? '' : (discover ? dirHomeHTML() : bkp ? dirBooksHeadHTML() : landingHome ? dirLandingHTML(picks)+(picks.length && list.length>picks.length ? `<h2 class="dr-all">${esc(moreTitle)}</h2>` : '') : '');                       // one recommendation section above the unchanged article/video cards
   const rowsView=false;                                                                                  // (cards on every page of the public space: the type of the content decides, there is no cards / rows button)
   grid.className='grid '+(rowsView?'dir-rows':'dcards');                                              // the button: cards in a tidy grid of three columns at most (the default) or light rows, on the home page too
-  if(discover) list=list.filter(it=>!state.dirAbove.has(it.id));                                          // (what the page shows above is not shown again below)
+  if(discover && state.dirAbove) list=list.filter(it=>!state.dirAbove.has(it.id));                       // (what the page shows above is not shown again below)
   if(picks.length) list=list.filter(it=>!picks.some(p=>p.id===it.id));
   const onlyLists=bkp && !curList && bkTab()==='lists';                                               // (the tab 书单: the lists are the page, no books under them)
   if(onlyLists) list=[];
   const latestVisible=!discover || moduleOn('latest'), shown=latestVisible ? list.slice(0, discover && state.dLimit===DIR_PAGE ? moduleLimit('latest',HOME_PAGE) : state.dLimit) : [], rows=rowsView;
   const adKind=bkp ? 'book' : state.dLanding==='watch' ? 'video' : 'card';
-  const flatHTML=interleaveAds(shown,(it)=>{
+  const canAppend=append && prevShown>0 && shown.length>prevShown && grid.children.length>0 && !onlyLists;
+  const renderGridItem=it=>{
     const note=bkNotes ? bkNotes.get(it.id) : '';
     return rows ? dirRowHTML(it,tk,saved,false,note) : dirCardHTML(it,tk,saved,false,note);
-  },adKind);
+  };
   state.dirColsUsed=rows ? 0 : dirCols();
   if(rows) grid.style.removeProperty('--cols'); else grid.style.setProperty('--cols',state.dirColsUsed);
-  grid.innerHTML = flatHTML;
+  if(canAppend){
+    const extraHTML=interleaveAds(shown.slice(prevShown),renderGridItem,adKind,prevShown);
+    grid.insertAdjacentHTML('beforeend', extraHTML);
+  }else{
+    $('#dirReco').innerHTML=reco; $('#dirReco').hidden=!reco; $('#dirBar').hidden=discover || state.dLanding==='watch'; if(bkp) requestAnimationFrame(lpArrowSync); if(discover) requestAnimationFrame(recObserve);
+    grid.innerHTML=interleaveAds(shown,renderGridItem,adKind);
+    initInfeedAds($('#dirReco'));
+  }
+  grid.dataset.dirShown=String(shown.length);
   if($('#reader').hidden) state.visible=dirReaderOrder();                                           // freeze the reading order while the reader is open, even if its cards redraw
   initInfeedAds(grid);
-  initInfeedAds($('#dirReco'));
   more.hidden = !latestVisible || list.length<=shown.length; $('#moreBtn').textContent = t('showMore')+` (${shown.length} / ${list.length})`;
   if(list.length || picks.length || onlyLists) empty.hidden=true;
   else { empty.hidden=false; empty.innerHTML = state.dLanding==='books' ? (state.lang==='zh'?'公共目录还没有可推荐的图书，待审核书目上线后会在这里展示。':'There are no reviewed books in the public directory yet.') : d.items.length ? t('emptySearch',esc(state.q.trim()||'…')) : t('dirEmpty'); }
@@ -13896,7 +13960,9 @@ async function toggleSaveLink(did){
       const rec={id, type:'link', url:it.url, title:it.title, summary:it.summary, keywords:it.tags.slice(0,8), lang:(it.lang==='zh'||it.lang==='en')?it.lang:'en', date:it.date||today(),
                  category:it.type==='tool'?'tools':'notes', image:it.image, from:sh?sh.name:'', added:Math.floor(Date.now()/1000), ...(it.audio?{audio:it.audio}:{})};
       const read=state.tmp.get('tmp:'+did); if(read && read.content){ rec.content=read.content; if(read.contentCut) rec.contentCut=true; }        // saved after reading: the text comes along
-      await idb.put(rec); state.items.push({...rec, source:'local'}); toast(t('savedToast',cut(it.title,24))); statSend('save','item',did); fbNudgeSoon();
+      await idb.put(rec); state.items.push({...rec, source:'local'});
+      const firstSave=!LS.get('saveHintShown',0); if(firstSave) LS.set('saveHintShown',1);
+      toast(t(firstSave?'savedFirstToast':'savedToast',cut(it.title,24))); statSend('save','item',did); fbNudgeSoon();
       recEvent('save',document.querySelector('#dirReco .card[data-did="'+CSS.escape(did)+'"]'));
     }
     render();
@@ -15086,9 +15152,10 @@ $('.view-head').addEventListener('click',e=>{                        // the acti
   const k=c.dataset.clear; if(k==='shelfType'){ state.mediaFilter='all'; LS.set('mediaFilter','all'); } else if(k==='dshelf') state.dShelf=''; else if(k==='dpick') clearPick();
   else if(k==='dtab'){ state.dTab=''; state.dSub=''; } else if(k==='dsub') state.dSub=''; else if(k==='dtype') state.dType='all'; else if(k==='dlf') state.lf='all'; else if(k==='dq'){ state.q=''; $('#q').value=''; }
   else if(k==='dhome'){ dirGoHome(); window.scrollTo({top:0}); }
-  state.dLimit=DIR_PAGE; render();
+  state.dLimit=DIR_PAGE; syncPublicUrl(); render();
 });
-$('#moreBtn').addEventListener('click',()=>{ state.dLimit+=DIR_PAGE; render(); });
+document.addEventListener('click',e=>{ const b=e.target.closest && e.target.closest('[data-share-view]'); if(b) sharePageLink(b.dataset.shareView||document.title, location.href); });
+$('#moreBtn').addEventListener('click',()=>{ state.dirAppend=true; state.dLimit+=DIR_PAGE; render(); });
 (function(){                                                                                         // "show more" loads by itself when the end of the list comes into view
   if(!('IntersectionObserver' in window)) return;
   const row=$('#moreRow'), btn=$('#moreBtn'); let io=null, last=0;
@@ -15213,7 +15280,7 @@ let qTimer; $('#q').addEventListener('input',e=>{
   clearTimeout(qTimer); const k=qKind(), v=e.target.value; qHistShow();
   if(k==='music' || k==='podcast'){ lpTopSearch(v); return; }
   if(k==='hot'){ qTimer=setTimeout(()=>hotQuery(v),120); return; }
-  qTimer=setTimeout(()=>{ state.q=v; state.dLimit=DIR_PAGE; render(); ftSchedule(); },120);
+  qTimer=setTimeout(()=>{ state.q=v; state.dLimit=DIR_PAGE; syncPublicUrl(); render(); ftSchedule(); },120);
 });
 $('#q').addEventListener('keydown',e=>{
   const k=qKind();
@@ -15221,7 +15288,7 @@ $('#q').addEventListener('keydown',e=>{
     e.target.value=''; qHistHide();
     if(k==='music' || k==='podcast'){ lpSearchClose(); }
     else if(k==='hot') hotQuery('');
-    else { state.q=''; render(); ftSchedule(); }
+    else { state.q=''; syncPublicUrl(); render(); ftSchedule(); }
     e.target.blur();
   }else if(e.key==='Enter' && (k==='music' || k==='podcast')){ e.preventDefault(); const w=e.target.value.trim(); if(w){ lpSearchGo(w,true); lpHistAdd(w); } }
 });
@@ -15814,16 +15881,21 @@ window.addEventListener('languagechange',()=>{if($('#accountDlg').open)accountRe
 
 /* ================= boot ================= */
 (async function boot(){
-  if(publicRouteFromPath()) publicRouteApply(publicRouteFromPath());
-  else if(location.hash==='#directory') state.space='dir';                   // a shareable address for the public directory
+  if(publicRouteFromPath()){ publicRouteApply(publicRouteFromPath()); applyPublicParams(); }
+  else if(location.hash==='#directory'){ state.space='dir'; applyPublicParams(); }                   // a shareable address for the public directory
+  else if(location.hash.startsWith('#hot-event/')){ publicRouteApply('hot'); state.hot.openEventId=decodeURIComponent(location.hash.slice(11)); }
   applyTheme(); render(); syncSubscribe();
   try{ const h=await idb.get('dir'); if(h && h.queryPermission){ const p=await h.queryPermission({mode:'readwrite'}); if(p==='granted') state.dir=h; else state.dirPending=h; } }catch(e){}
   await loadAll();
   plRestore();
   takeInbox().catch(()=>{});                                          // something shared to this app from another app, if there is
-  (state.dirCfg ? loadDirectory() : Promise.resolve()).then(()=>{ loadReco(); takeSubscribeLink(); refreshSubs(); setTimeout(introBoot,500); return syncInit().then(()=>authInit()); }).catch(()=>{});      // also in my own shelf: the directory tells which of my pages are in it, where posts are sent, and where subscriptions are read
+  const dirReady=(state.dirCfg ? loadDirectory() : Promise.resolve()).then(()=>{ loadReco(); takeSubscribeLink(); refreshSubs(); setTimeout(introBoot,500); return syncInit().then(()=>authInit()); }).catch(()=>{});      // also in my own shelf: the directory tells which of my pages are in it, where posts are sent, and where subscriptions are read
   const m=location.hash.match(/^#read\/(.+)$/);
-  if(m){ const id=decodeURIComponent(m[1]); history.replaceState(null,'',location.pathname+location.search); openReader(id); }
+  if(m){
+    const id=decodeURIComponent(m[1]);
+    if(id.startsWith('tmp:')) await dirReady;
+    history.replaceState(null,'',location.pathname+location.search); openReader(id);
+  }
 })();
 })();
 </script>
