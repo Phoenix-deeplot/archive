@@ -1391,20 +1391,59 @@ body.reader-focus .rf-pill{display:flex;position:fixed;right:max(12px,env(safe-a
   #grid.dcards,#dirReco .dcards{grid-template-columns:minmax(0,1fr);gap:16px}
   body.m-cards-dual #grid.dcards,body.m-cards-dual #dirReco .dcards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
 }
+.feed-main{min-width:0}
+.feed-rail[hidden]{display:none!important}
 @media (min-width:621px){
-  body.in-dir:not(.dir-books) #grid.dcards.is-masonry,body.in-dir:not(.dir-books) #dirReco .dcards.is-masonry{grid-auto-rows:2px;row-gap:0}
-  body.in-dir:not(.dir-books) #grid.dcards.is-masonry>*,body.in-dir:not(.dir-books) #dirReco .dcards.is-masonry>*{align-self:start;height:auto;margin-bottom:16px}
+  body.dir-editorial .feed-shell{max-width:740px}
+  body.dir-editorial #grid.dcards,body.dir-editorial #dirReco .dcards{grid-template-columns:minmax(0,1fr);gap:12px;max-width:740px}
+  body.dir-editorial #grid.dcards .infeed-ad,body.dir-editorial #dirReco .dcards .infeed-ad{width:100%}
 }
-.xcard{position:relative;border-radius:var(--r-md);overflow:hidden;transition:transform .2s ease,opacity .2s ease,border-color .16s ease,box-shadow .16s ease}
-.xcard.is-swiping{transition:none;user-select:none}
-.xcard.is-skipped{transform:translateX(-110%);opacity:0;pointer-events:none}
-.xcard-swipe-hint{position:absolute;inset:0;z-index:8;display:none;align-items:center;justify-content:flex-end;padding:0 22px;background:linear-gradient(90deg,transparent 25%,rgba(198,65,45,.16));color:var(--heat,#c6412d);font:700 13px/1 var(--sans);pointer-events:none}
-.xcard[data-swipe-ready="1"] .xcard-swipe-hint{display:flex}
-.xcover{position:relative;display:block;width:100%;aspect-ratio:4/3;overflow:hidden;background:var(--bg);color:inherit;text-decoration:none}
+@media (min-width:1080px){
+  body.dir-editorial .feed-shell{display:grid;grid-template-columns:minmax(0,740px) minmax(236px,276px);justify-content:space-between;gap:28px;max-width:1048px;align-items:start}
+  body.dir-editorial #feedRail:not([hidden]){position:sticky;top:74px;display:flex;flex-direction:column;gap:14px}
+  body.dir-editorial #dirReco .dr-explore,body.dir-editorial #dirReco .dr-subs{display:none}
+}
+.rail-box{padding:14px 15px;border:1px solid var(--rule);border-radius:var(--r-md);background:var(--surface)}
+.rail-box h3{margin:0 0 10px;font:700 13.5px/1.3 var(--sans);color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rail-aud-list{display:flex;flex-direction:column;gap:10px}
+.rail-aud-row{display:flex;align-items:center;gap:10px;min-width:0}
+.rail-aud-play{position:relative;flex:none;width:42px;height:42px;border:1px solid var(--rule);border-radius:8px;overflow:hidden;padding:0;background:var(--bg);cursor:pointer}
+.rail-aud-play img,.rail-aud-play svg{display:block;width:100%;height:100%;object-fit:cover}
+.rail-aud-play .rail-ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(16,22,28,.45);color:#fff;transition:background .15s}
+.rail-aud-row.is-playing .rail-ov,.rail-aud-play:hover .rail-ov{background:color-mix(in srgb,var(--accent) 85%,transparent)}
+.rail-aud-ov .icon,.rail-ov .icon{width:14px;height:14px;fill:currentColor}
+.rail-aud-txt{flex:1;min-width:0}
+.rail-aud-t{display:block;font:600 13px/1.35 var(--sans);color:var(--ink);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail-aud-t:hover{color:var(--accent)}
+.rail-aud-s{display:block;margin-top:2px;font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail-chips{display:flex;flex-wrap:wrap;gap:6px}
+.rail-chips .dr-chip{padding:4px 10px;font-size:12.5px;min-height:28px}
+.rail-shelves{display:flex;flex-direction:column;gap:10px}
+.rail-shelf{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.rail-shelf-info{flex:1;min-width:0}
+.rail-shelf-info a{display:block;font:600 13px/1.35 var(--sans);color:var(--ink);text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail-shelf-info a:hover{color:var(--accent)}
+.rail-shelf-info span{display:block;font-size:11.5px;color:var(--muted)}
+.rail-shelf .btn{flex:none;padding:3px 10px;font-size:12px;min-height:28px;border-radius:999px}
+.xcard{position:relative;border-radius:var(--r-md);overflow:visible;transition:opacity .22s ease,max-height .24s ease,margin .24s ease,padding .24s ease,border-color .16s ease,box-shadow .16s ease}
+.xcard.menu-open{z-index:22}
+.xcard.is-folding{overflow:hidden!important;opacity:0!important;max-height:0!important;margin:0!important;padding-top:0!important;padding-bottom:0!important;border-width:0!important;pointer-events:none}
+.xcard-more{position:absolute;top:8px;right:8px;z-index:5}
+.xcard-more-btn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:0;border-radius:999px;background:transparent;color:var(--muted);cursor:pointer;opacity:.68;transition:opacity .15s,background .15s,color .15s}
+.xcard-more-btn::before{content:"";position:absolute;inset:-6px}
+.xcard-more-btn:hover,.xcard.menu-open .xcard-more-btn{opacity:1;background:color-mix(in srgb,var(--bg) 82%,transparent);color:var(--ink)}
+.xcard-more-btn .icon{width:17px;height:17px}
+.xcard.has-media-top .xcard-more-btn{background:rgba(16,22,28,.45);color:#fff;opacity:.9;backdrop-filter:blur(4px)}
+.xcard.has-media-top .xcard-more-btn:hover,.xcard.has-media-top.menu-open .xcard-more-btn{background:rgba(16,22,28,.78);color:#fff;opacity:1}
+.xcard-menu{position:absolute;top:36px;right:0;min-width:154px;padding:4px;border:1px solid var(--rule);border-radius:10px;background:var(--surface);box-shadow:0 10px 26px rgba(0,0,0,.16);display:flex;flex-direction:column;gap:2px}
+.xcard-menu[hidden]{display:none}
+.xcard-menu button,.xcard-menu a{display:flex;align-items:center;width:100%;padding:8px 11px;border:0;border-radius:7px;background:transparent;color:var(--ink);font:500 13px/1.3 var(--sans);text-align:left;text-decoration:none;cursor:pointer;white-space:nowrap}
+.xcard-menu button:hover,.xcard-menu a:hover{background:var(--bg)}
+.xcover{position:relative;display:block;width:100%;aspect-ratio:4/3;overflow:hidden;border-radius:var(--r-md) var(--r-md) 0 0;background:var(--bg);color:inherit;text-decoration:none}
 .xcover.kind-video{aspect-ratio:16/9}
 .xcover.kind-music{aspect-ratio:1/1}
 .xcover>img,.xcover>svg.xart{display:block;width:100%;height:100%;object-fit:cover}
-.xcover .ftype{position:absolute;top:10px;right:10px;z-index:2;font:700 11px/1 var(--mono);letter-spacing:.05em;color:#fff;background:rgba(16,22,28,.72);backdrop-filter:blur(4px);border-radius:6px;padding:4px 8px}
+.xcover .ftype{position:absolute;bottom:10px;right:10px;z-index:2;font:700 11px/1 var(--mono);letter-spacing:.05em;color:#fff;background:rgba(16,22,28,.72);backdrop-filter:blur(4px);border-radius:6px;padding:4px 8px}
 .xcover.kind-music .ftype{left:10px;right:auto;background:rgba(16,22,28,.76)}
 .xcard-music-vinyl{position:absolute;right:10px;bottom:10px;z-index:2;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle,#fff 0 4px,#1a2229 5px 100%);border:2px solid rgba(255,255,255,.78);box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:none}
 .xcard-music-scrim,.xcard-vid-scrim{position:absolute;left:0;right:0;bottom:0;height:52%;background:linear-gradient(to top,rgba(12,16,22,.78) 0%,rgba(12,16,22,0) 100%);pointer-events:none}
@@ -1414,7 +1453,7 @@ body.reader-focus .rf-pill{display:flex;position:fixed;right:max(12px,env(safe-a
 /* Podcast WYSIWYG card */
 .xcard[data-card-kind="audio"]{background:linear-gradient(180deg,color-mix(in srgb,var(--c-featured,#d97706) 6%,var(--surface)) 0%,var(--surface) 76px)}
 .xcard.is-playing{border-color:var(--accent);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent)}
-.pc-head{display:flex;align-items:center;gap:11px;padding:13px 14px 8px;text-decoration:none;color:inherit}
+.pc-head{display:flex;align-items:center;gap:11px;padding:13px 40px 8px 14px;text-decoration:none;color:inherit}
 .pc-art{position:relative;flex:none;width:54px;height:54px;border-radius:10px;overflow:hidden;background:var(--bg);border:1px solid var(--rule);display:flex;align-items:center;justify-content:center}
 .pc-art img,.pc-art svg{width:100%;height:100%;object-fit:cover;display:block}
 .pc-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
@@ -1431,7 +1470,7 @@ body.reader-focus .rf-pill{display:flex;position:fixed;right:max(12px,env(safe-a
 .xcard.no-img.tone-news{border-top:3px solid var(--accent)}
 .xcard.no-img.tone-tech{border-top:3px solid #2b6cb0}
 .xcard.no-img.tone-hot{border-top:3px solid var(--heat,#c6412d)}
-.xtype-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px 0;min-height:24px}
+.xtype-top{display:flex;align-items:center;justify-content:flex-start;gap:8px;padding:12px 42px 0 14px;min-height:24px}
 .xtype-top .why{position:static;flex:none;box-shadow:none}
 .xtype-rank{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--heat,#c6412d) 12%,transparent);color:var(--heat,#c6412d);font:800 11.5px/1.3 var(--mono)}
 .xlead{margin:2px 0 9px;padding:8px 11px;border-left:3px solid color-mix(in srgb,var(--accent) 55%,var(--rule));border-radius:0 8px 8px 0;background:color-mix(in srgb,var(--bg) 72%,transparent);color:var(--ink);font:450 13.5px/1.62 var(--sans)}
@@ -1441,6 +1480,8 @@ body.dir-watch #grid.dir-rows .drow[data-card-kind="video"] .row-thumb{width:132
 .xbody{display:flex;flex-direction:column;flex:1;padding:12px 14px 8px}
 .xcard.no-img .xbody{padding-top:8px}
 .grid:not(.list) .xcard .card-title,.xcard .card-title{margin:0 0 6px;font-size:16.5px;line-height:1.42;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.xcard.no-img .card-title,.xcard[data-card-kind="audio"] .card-title{padding-right:26px}
+.xcard.no-img .xtype-top + .xbody .card-title,.xcard[data-card-kind="audio"] .pc-head + .xbody .card-title{padding-right:0}
 .xcard.no-img.tone-tech .card-title{font-size:17px;-webkit-line-clamp:3}
 .xcard .sum{margin:0 0 8px;font-size:13.5px;line-height:1.6;-webkit-line-clamp:2;color:var(--muted)}
 .xcard.has-img .sum{-webkit-line-clamp:2}
@@ -1450,8 +1491,41 @@ body.dir-watch #grid.dir-rows .drow[data-card-kind="video"] .row-thumb{width:132
 .xcard .xmeta>*{flex:none}
 .xcard .xmeta .shelf-link{flex:0 1 auto;min-width:0}
 .xcard .card-foot{border-top:0;padding-top:2px;min-height:38px;margin-top:auto}
-.m-skip{display:none;color:var(--muted);font-size:13px}
 .m-feed-bar{display:none}
+/* Desktop P1 editorial rhythm (single column + split image cards + periodic spotlight + audio strip) */
+@media (min-width:621px){
+  body.dir-editorial .xcard:not(.bkcard){border-radius:12px}
+  /* Spotlight video & lead photo anchor */
+  body.dir-editorial .xcard.is-spot .xcover{aspect-ratio:21/10;max-height:320px}
+  body.dir-editorial .xcard.is-spot .xcover.kind-video{aspect-ratio:16/9;max-height:360px}
+  body.dir-editorial .xcard.is-spot .xcover.kind-music{aspect-ratio:21/10;max-height:280px}
+  body.dir-editorial .xcard.is-spot .xbody{padding:14px 18px 10px}
+  body.dir-editorial .xcard.is-spot .card-title{font-size:19px;line-height:1.36}
+  body.dir-editorial .xcard.is-spot .sum{font-size:14.5px;line-height:1.62}
+  /* Standard horizontal split card (image article) */
+  body.dir-editorial .xcard.has-img:not(.is-spot):not([data-card-kind="audio"]){display:grid;grid-template-columns:minmax(0,1fr) 168px;gap:0 18px;align-items:center}
+  body.dir-editorial .xcard.has-img:not(.is-spot):not([data-card-kind="audio"]) .xcover{grid-column:2;grid-row:1;width:168px;height:114px;aspect-ratio:auto;border-radius:10px;margin:14px 44px 14px 0}
+  body.dir-editorial .xcard.has-img:not(.is-spot):not([data-card-kind="audio"]) .xcover .why{top:6px;left:6px;font-size:10.5px;padding:2px 7px}
+  body.dir-editorial .xcard.has-img:not(.is-spot):not([data-card-kind="audio"]) .xbody{grid-column:1;grid-row:1;min-width:0;padding:14px 0 10px 18px}
+  body.dir-editorial .xcard.has-img:not(.is-spot):not([data-card-kind="audio"]) .card-title{font-size:17.5px;line-height:1.4}
+  /* Audio horizontal strip */
+  body.dir-editorial .xcard[data-card-kind="audio"]:not(.is-spot){display:grid;grid-template-columns:188px minmax(0,1fr);gap:0 14px;align-items:stretch;background:linear-gradient(90deg,color-mix(in srgb,var(--c-featured,#d97706) 6%,var(--surface)) 0%,var(--surface) 220px)}
+  body.dir-editorial .xcard[data-card-kind="audio"] .pc-head{grid-column:1;grid-row:1;flex-direction:column;align-items:flex-start;justify-content:center;padding:14px 0 14px 16px;gap:8px;border-right:1px solid color-mix(in srgb,var(--rule) 65%,transparent)}
+  body.dir-editorial .xcard[data-card-kind="audio"] .pc-art{width:56px;height:56px}
+  body.dir-editorial .xcard[data-card-kind="audio"] .xbody{grid-column:2;grid-row:1;min-width:0;padding:14px 44px 10px 4px}
+  body.dir-editorial .xcard[data-card-kind="audio"] .pc-play-row{margin:0 0 6px}
+  body.dir-editorial .xcard[data-card-kind="audio"] .card-title{font-size:16.5px}
+  body.dir-editorial .xcard[data-card-kind="audio"] .sum{-webkit-line-clamp:2}
+  /* No-image horizontal editorial cards */
+  body.dir-editorial .xcard.no-img .xtype-top{padding:13px 44px 0 18px}
+  body.dir-editorial .xcard.no-img .xbody{padding:8px 18px 10px}
+  body.dir-editorial .xcard.no-img .card-title{font-size:17.5px}
+  body.dir-editorial .xcard.no-img.tone-news .xlead{margin:4px 0 10px}
+  body.dir-editorial .xcard.no-img.tone-news .xlead>span{-webkit-line-clamp:3}
+  body.dir-editorial .xcard.no-img.tone-hot .xbody{padding-bottom:6px}
+  body.dir-editorial .xcard.has-img:not(.is-spot) .xcard-more-btn{background:transparent;color:var(--muted);backdrop-filter:none}
+  body.dir-editorial .xcard.has-img:not(.is-spot) .xcard-more-btn:hover,body.dir-editorial .xcard.has-img:not(.is-spot).menu-open .xcard-more-btn{background:var(--bg);color:var(--ink)}
+}
 /* today */
 .today{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);grid-template-rows:1fr 1fr;gap:14px}
 .hero{grid-row:1 / span 2;position:relative;display:block;min-height:196px;border:0;border-radius:14px;color:#fff;background:#1c2630;box-shadow:0 1px 2px rgba(0,0,0,.12)}
@@ -1532,12 +1606,11 @@ body.dir-watch #grid.dir-rows .drow[data-card-kind="video"] .row-thumb{width:132
   .m-feed-seg{display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:var(--bg);flex:none}
   .m-feed-seg button{border:0;background:transparent;color:var(--muted);border-radius:999px;padding:5px 11px;font:600 12px/1.2 var(--sans);cursor:pointer;min-height:30px}
   .m-feed-seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
-  body.in-dir:not(.dir-books) .xcard .m-skip{display:inline-flex}
+  body.in-dir.m-cards-dual .xcard .chips{display:none}
   body.m-cards-single .xcard.has-img .xcover{aspect-ratio:16/10}
   body.m-cards-single .grid:not(.list) .xcard .card-title,body.m-cards-single .xcard .card-title{font-size:17px;line-height:1.42}
   body.m-cards-single .xcard .sum,body.m-cards-single .xlead{font-size:14px;line-height:1.62}
-  body.in-dir.m-cards-dual .xcard .chips,body.in-dir.m-cards-dual .xcard .m-skip{display:none}
-  body.m-cards-dual .pc-head{padding:10px 10px 6px;gap:8px}
+  body.m-cards-dual .pc-head{padding:10px 36px 6px 10px;gap:8px}
   body.m-cards-dual .pc-art{width:42px;height:42px}
   body.m-cards-dual .xbody{padding:9px 10px 4px}
   body.m-cards-dual .grid:not(.list) .xcard .card-title,body.m-cards-dual .xcard .card-title{font-size:14.5px;line-height:1.38}
@@ -3197,15 +3270,20 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
     </div>
     <div class="continue" id="continue" hidden></div>
     <div class="m-feed-bar" id="mFeedBar" hidden><span class="m-feed-hint" id="mFeedHint"></span><div class="m-feed-seg" role="group" aria-label="视图切换"><button type="button" data-mcard-mode="single" aria-pressed="true">大卡流</button><button type="button" data-mcard-mode="dual" aria-pressed="false">双列</button></div></div>
-    <section class="dir-reco" id="dirReco" hidden></section>
-    <section class="reco" id="recoPane" hidden></section>
-    <section class="pool-hits" id="poolHits" hidden></section>
-    <div class="grid" id="grid"></div>
+    <div class="feed-shell" id="feedShell">
+      <div class="feed-main">
+        <section class="dir-reco" id="dirReco" hidden></section>
+        <section class="reco" id="recoPane" hidden></section>
+        <section class="pool-hits" id="poolHits" hidden></section>
+        <div class="grid" id="grid"></div>
+        <div class="empty" id="empty" hidden></div>
+        <div class="more-row" id="moreRow" hidden><button class="btn" type="button" id="moreBtn"></button></div>
+        <div class="reco-banner" id="recoBanner" hidden></div>
+      </div>
+      <aside class="feed-rail" id="feedRail" hidden></aside>
+    </div>
     <aside class="ad-rail" id="publicAdRail" aria-label="Advertisement" hidden></aside>
     <button class="fab" type="button" id="noteFab" data-i-aria="noteNew"><svg class="icon" viewBox="0 0 24 24"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19zM14.5 6.5l3 3"/></svg><span class="fab-lbl" data-i="plusNote">写笔记</span></button>
-    <div class="empty" id="empty" hidden></div>
-    <div class="more-row" id="moreRow" hidden><button class="btn" type="button" id="moreBtn"></button></div>
-    <div class="reco-banner" id="recoBanner" hidden></div>
   </div>
 </div>
 
@@ -4004,7 +4082,7 @@ const I18N = {
     dirError:'读取公共目录失败', dirRetry:'重试', dirSub:(n,s,d)=>`共 ${n} 条，来自 ${s} 个书架${d?`，更新于 ${d}`:''}`,
     dirEmpty:'<h2>目录里还没有内容</h2><p>还没有收录任何书架。点右上角“收录”提交第一个。</p>',
     ty_article:'文章', ty_note:'笔记', ty_video:'视频', ty_audio:'播客', ty_music:'音乐', ty_pdf:'PDF', ty_tool:'工具', ty_book:'书籍',
-    cardPlayNow:'立即收听', cardPauseNow:'暂停播放', cardOpenPlayer:'打开播放器', cardSkipTip:'不感兴趣 · 划走', cardSkippedToast:t=>`已略过《${t}》，后续减少此类推荐`, mCardSingle:'大卡流', mCardDual:'双列', mHintSingle:'← 左滑略过 · 所见即所得', mHintDual:'双列紧凑浏览', mSwipeDrop:'松手跳过',
+    cardPlayNow:'立即收听', cardPauseNow:'暂停播放', cardOpenPlayer:'打开播放器', cardMenuTip:'更多选项', cardLessLike:'减少此类推荐', cardOpenOrig:'打开原站链接', mCardSingle:'大卡流', mCardDual:'双列', mHintSingle:'沉浸大卡 · 所见即所得', mHintDual:'双列紧凑浏览', railAudioTitle:'速听精选', railColsTitle:'聚焦领域', railSubsTitle:'值得订阅',
     srcDir:(h,d)=>`公共目录数据来自 <b>${h}</b>${d?`，更新于 ${d}`:''}。只记标题、摘要和链接；点开文章在这里读，读不了的页面、视频和仓库去原站`,
     saveToShelf:'收藏到我的书架', savedTip:'已收藏，点击取消', savedToast:t=>`已把《${t}》收藏到“我的书架”（只保存在这个浏览器里）`, savedFirstToast:t=>`已把《${t}》离线存到「我的书架」，断网也能读；在个人空间登录后可跨设备同步`, unsavedToast:t=>`已取消收藏《${t}》`,
     shareBtn:'分享', shareList:'分享书单', shareCopied:'链接已复制，可直接转发给朋友',
@@ -4204,7 +4282,7 @@ const I18N = {
     dirError:'Could not load the public directory', dirRetry:'Retry', dirSub:(n,s,d)=>`${n} ${n===1?'entry':'entries'} from ${s} ${s===1?'shelf':'shelves'}${d?`, updated ${d}`:''}`,
     dirEmpty:'<h2>The directory is empty</h2><p>No shelf has been listed yet. Use “Submit” at the top right to add the first one.</p>',
     ty_article:'Articles', ty_note:'Notes', ty_video:'Videos', ty_audio:'Podcast', ty_music:'Music', ty_pdf:'PDF', ty_tool:'Tools', ty_book:'Books',
-    cardPlayNow:'Listen now', cardPauseNow:'Pause', cardOpenPlayer:'Open player', cardSkipTip:'Not interested · Skip', cardSkippedToast:t=>`Skipped “${t}”`, mCardSingle:'Large', mCardDual:'2-Col', mHintSingle:'← Swipe left to skip', mHintDual:'Compact 2-column grid', mSwipeDrop:'Release to skip',
+    cardPlayNow:'Listen now', cardPauseNow:'Pause', cardOpenPlayer:'Open player', cardMenuTip:'More options', cardLessLike:'Show less like this', cardOpenOrig:'Open original', mCardSingle:'Large', mCardDual:'2-Col', mHintSingle:'Focus cards · WYSIWYG', mHintDual:'Compact 2-column grid', railAudioTitle:'Listen now', railColsTitle:'Topics', railSubsTitle:'Worth following',
     srcDir:(h,d)=>`Directory data from <b>${h}</b>${d?`, updated ${d}`:''}. Only titles, summaries and links are kept; an article opens here to read, and pages that cannot be read, videos and repositories go to the original site`,
     saveToShelf:'Save to my shelf', savedTip:'Saved; click to remove', savedToast:t=>`Saved “${t}” to My shelf (kept in this browser only)`, savedFirstToast:t=>`Saved “${t}” offline to My shelf (works offline too; sign in from Personal space to sync across devices)`, unsavedToast:t=>`Removed “${t}” from your saved links`,
     shareBtn:'Share', shareList:'Share list', shareCopied:'Link copied to clipboard',
@@ -8540,6 +8618,7 @@ function plMarkCards(){
   const cur=pl.i>=0?pl.q[pl.i]:'', on=plPlaying();
   document.querySelectorAll('.card[data-id]').forEach(c=>{ const p=c.querySelector('.cover .play'); if(!p) return; const me=c.dataset.id===cur; c.classList.toggle('is-playing',me); p.innerHTML=me&&on?ICON.pause:ICON.play; });
   document.querySelectorAll('.card[data-did]').forEach(c=>{ const did=c.dataset.did, me=!!cur && (cur==='tmp:'+did || cur==='local:link:'+did); c.classList.toggle('is-playing',me); const b=c.querySelector('[data-dplay]'); if(b){ const playing=me&&on; b.innerHTML=(playing?ICON.pause:ICON.play)+`<span>${esc(t(playing?'cardPauseNow':'cardPlayNow'))}</span>`; b.setAttribute('aria-pressed',String(playing)); } });
+  document.querySelectorAll('.rail-aud-row[data-did]').forEach(r=>{ const did=r.dataset.did, me=!!cur && (cur==='tmp:'+did || cur==='local:link:'+did), playing=me&&on; r.classList.toggle('is-playing',me); const ov=r.querySelector('.rail-ov'); if(ov) ov.innerHTML=playing?ICON.pause:ICON.play; });
   listenMark();
 }
 function plNav(){ $('#plPrev').disabled = pl.i<0; $('#plNext').disabled = pl.i<0 || plNextIdx(false)<0; document.querySelectorAll('#plDlg [data-pl="next"]').forEach(b=>{ b.disabled=$('#plNext').disabled; }); document.querySelectorAll('#plDlg [data-pl="prev"]').forEach(b=>{ b.disabled=$('#plPrev').disabled; }); }
@@ -11359,38 +11438,50 @@ function affinity(it, p){
    the summary set on the colour of its program (a hot-list entry shows its rank as the big number). Likes, reads and heat are shown on every card where the counters exist. */
 const phoneNow=()=>window.matchMedia('(max-width:620px)').matches;
 const dirMobileMode=()=>LS.get('mobileCardMode','single')==='dual'?'dual':'single';
+const dirEditorialOn=()=>dirOn() && !booksPage() && !document.body.classList.contains('dir-hot') && !document.body.classList.contains('dir-listen') && state.dLanding!=='gallery' && state.dLanding!=='watch';
 let lastPhone=phoneNow();
-addEventListener('resize',()=>{ const p=phoneNow(); if(p!==lastPhone){ lastPhone=p; if(dirOn()) render(); } else if(dirOn()){ if(state.dirColsUsed && dirCols()!==state.dirColsUsed) render(); else { dirMasonry($('#grid')); document.querySelectorAll('#dirReco .dcards').forEach(dirMasonry); } } });
+addEventListener('resize',()=>{ const p=phoneNow(); if(p!==lastPhone){ lastPhone=p; if(dirOn()) render(); } else if(dirOn()){ if(state.dirColsUsed && dirCols()!==state.dirColsUsed) render(); else renderFeedRail(); } });
 const HOT_WEEK=3;                                                                                 // the heat of the last 7 days (an open 1, a like 3, a bookmark 4, a follow 6) from which an entry is "hot this week"
 const heatRow = it => (state.heat && state.heat.items[it.id]) || null;
-const dirCols = () => phoneNow() ? (dirMobileMode()==='dual'?2:1) : ((($('#grid').clientWidth)||900)<820 ? 2 : 3);                      // desktop: 3-column masonry, tablet: 2-column, mobile: single-column large card by default (or 2-column toggle)
-function dirMasonry(box){
-  if(!box || !box.classList.contains('dcards')) return;
-  if(phoneNow() || document.body.classList.contains('dir-books')){
-    box.classList.remove('is-masonry');
-    box.querySelectorAll(':scope > *').forEach(el=>el.style.removeProperty('grid-row-end'));
-    return;
-  }
-  box.classList.add('is-masonry');
-  for(const el of box.children){
-    const h=Math.ceil(el.offsetHeight);
-    if(h>0){ const next='span '+Math.ceil((h+16)/2); if(el.style.gridRowEnd!==next) el.style.gridRowEnd=next; }
-  }
-}
-let dirMasonryRaf=0;
-function dirMasonryLater(){
-  if(dirMasonryRaf) cancelAnimationFrame(dirMasonryRaf);
-  dirMasonryRaf=requestAnimationFrame(()=>{ dirMasonryRaf=0; dirMasonry($('#grid')); document.querySelectorAll('#dirReco .dcards').forEach(dirMasonry); });
-}
+const dirCols = () => phoneNow() ? (dirMobileMode()==='dual'?2:1) : dirEditorialOn() ? 1 : ((($('#grid').clientWidth)||900)<820 ? 2 : 3);                      // desktop P1: focused 1-col editorial stream + right rail; mobile: single-column large card by default (or 2-column toggle)
 function syncMobileFeedUI(){
-  const p=phoneNow(), show=p && dirOn() && !booksPage() && !document.body.classList.contains('dir-hot') && !document.body.classList.contains('dir-listen') && state.dLanding!=='gallery';
+  const p=phoneNow(), ed=dirEditorialOn();
+  document.body.classList.toggle('dir-editorial', ed);
+  const show=p && dirOn() && !booksPage() && !document.body.classList.contains('dir-hot') && !document.body.classList.contains('dir-listen') && state.dLanding!=='gallery';
   const m=dirMobileMode();
   document.body.classList.toggle('m-cards-single', show && m==='single');
   document.body.classList.toggle('m-cards-dual', show && m==='dual');
-  const bar=$('#mFeedBar'); if(!bar) return;
-  bar.hidden=!show; if(!show) return;
-  $('#mFeedHint').textContent=t(m==='single'?'mHintSingle':'mHintDual');
-  bar.querySelectorAll('[data-mcard-mode]').forEach(b=>{ const on=b.dataset.mcardMode===m; b.setAttribute('aria-pressed',String(on)); b.textContent=t(b.dataset.mcardMode==='single'?'mCardSingle':'mCardDual'); });
+  const bar=$('#mFeedBar'); if(bar){
+    bar.hidden=!show;
+    if(show){
+      $('#mFeedHint').textContent=t(m==='single'?'mHintSingle':'mHintDual');
+      bar.querySelectorAll('[data-mcard-mode]').forEach(b=>{ const on=b.dataset.mcardMode===m; b.setAttribute('aria-pressed',String(on)); b.textContent=t(b.dataset.mcardMode==='single'?'mCardSingle':'mCardDual'); });
+    }
+  }
+  renderFeedRail();
+}
+function renderFeedRail(){
+  const rail=$('#feedRail'); if(!rail) return;
+  if(phoneNow() || !dirEditorialOn() || !state.dirData || window.innerWidth<1080){ rail.hidden=true; rail.innerHTML=''; return; }
+  const d=state.dirData, subs=state.subKeys||new Set(), curId=pl.i>=0?pl.q[pl.i]:'', on=plPlaying();
+  const audioPool=d.items.filter(it=>it.audio && state.vote[it.id]!==-1).sort((a,b)=>(b.lang===state.lang)-(a.lang===state.lang) || String(b.date||'').localeCompare(String(a.date||'')));
+  const seenShow=new Set(), audPicks=[];
+  for(const it of audioPool){ if(seenShow.has(it.shelf)) continue; seenShow.add(it.shelf); audPicks.push(it); if(audPicks.length>=3) break; }
+  const audHTML=audPicks.length ? `<section class="rail-box"><h3><span>${esc(t('railAudioTitle'))}</span></h3><div class="rail-aud-list">${audPicks.map(it=>{
+    const sh=state.shelfMap.get(it.shelf), dur=it.audio&&it.audio.dur?fmtDur(it.audio.dur):'';
+    const me=!!curId && (curId==='tmp:'+it.id || curId==='local:link:'+it.id), playing=me&&on;
+    const art=it.image?`<img src="${esc(it.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:dirCoverArt(it,'thumb');
+    return `<div class="rail-aud-row${me?' is-playing':''}" data-did="${esc(it.id)}"><button class="rail-aud-play" type="button" data-dplay="${esc(it.id)}" title="${esc(t(playing?'cardPauseNow':'cardPlayNow'))}" aria-label="${esc(t(playing?'cardPauseNow':'cardPlayNow'))}">${art}<span class="rail-ov">${playing?ICON.pause:ICON.play}</span></button><div class="rail-aud-txt"><a class="rail-aud-t" href="${esc(it.url)}" target="_blank" rel="${REL}" data-dopen="${esc(it.id)}">${esc(it.title)}</a><span class="rail-aud-s">${esc(sh?sh.name:hostOf(it.url))}${dur?' · '+esc(dur):''}</span></div></div>`;
+  }).join('')}</div></section>` : '';
+  const cnt=new Map(); d.items.forEach(it=>{ dirMeta(it); if(it.col) cnt.set(it.col,(cnt.get(it.col)||0)+1); });
+  const cols=DIR_COLS.filter(c=>cnt.get(c.id));
+  const colsHTML=cols.length ? `<section class="rail-box"><h3><span>${esc(t('railColsTitle'))}</span></h3><div class="rail-chips">${cols.map(c=>`<button class="dr-chip" type="button" data-dr-explore="${esc(c.id)}" aria-pressed="${state.dTab==='col:'+c.id}">${esc(colName(c.id))}</button>`).join('')}</div></section>` : '';
+  const free=s=>s.n>0 && !(s.feed && subs.has(urlKey(s.feed))) && (!opsProgram(s.id) || opsProgram(s.id).recommend);
+  const picks=d.shelves.filter(s=>s.featured && free(s)), busy=d.shelves.filter(s=>!s.featured && s.kind==='feed' && free(s) && heatOfShelf(s)>0).sort((a,b)=>heatOfShelf(b)-heatOfShelf(a));
+  const shelves=[...new Set(picks.concat(busy))].slice(0,3);
+  const subsHTML=shelves.length ? `<section class="rail-box"><h3><span>${esc(t('railSubsTitle'))}</span></h3><div class="rail-shelves">${shelves.map(s=>`<div class="rail-shelf"><div class="rail-shelf-info"><a href="#" data-dr-shelf="${esc(s.id)}">${esc(s.name)}</a><span>${esc(t('drItems',s.n))}</span></div><button class="btn" type="button" data-dr-shelf="${esc(s.id)}">${esc(t('drView'))}</button></div>`).join('')}</div></section>` : '';
+  const html=audHTML+colsHTML+subsHTML;
+  rail.innerHTML=html; rail.hidden=!html;
 }
 function dirWhy(it, rec){                                                                          // why it is worth a look: only what is true; `rec`: a place that RECOMMENDS (today, the picks), where "because you read ..." may be said
   const sh=state.shelfMap.get(it.shelf)||{}, h=heatRow(it)||{};
@@ -11540,7 +11631,7 @@ function dirCardTone(it, sum){
   if(/新闻|时事|财经|商业|社会|news|world|business|finance/i.test(tags)) return 'news';
   return 'tech';
 }
-function dirCardHTML(it, tk, saved, rec, note){                                                         // polymorphic WYSIWYG cards; books preserve their dedicated cover grid
+function dirCardHTML(it, tk, saved, rec, note, spot){                                                         // polymorphic WYSIWYG cards; desktop P1 uses aligned editorial stream + spotlight cadence
   const kind=dirCardKind(it), book=kind==='book', pk=isPickedBook(it), sh=state.shelfMap.get(it.shelf), sum=dirSummary(it), chips=book ? '' : dirTagChips(it,2), on=saved.has('local:link:'+it.id), tip=t(on?'savedTip':'saveToShelf');
   if(book){
     const onCover=!!dirQuote(it) && !book;
@@ -11557,6 +11648,8 @@ function dirCardHTML(it, tk, saved, rec, note){                                 
   const opsC=opsItem(it), showImg=!!it.image && !(opsC && (opsC.cover==='preset'||opsC.cover==='none'));
   const hasMedia=kind==='audio'||kind==='music'||kind==='video'||showImg||kind==='pdf';
   const curId=pl.i>=0?pl.q[pl.i]:'', isCurPlay=!!curId && (curId==='tmp:'+it.id || curId==='local:link:'+it.id) && plPlaying();
+  const isSpot=kind==='video'||kind==='music'||(!!spot && showImg);
+  const mediaTop=hasMedia && kind!=='audio';
   const tone=!hasMedia ? dirCardTone(it,sum) : '';
   let headHTML='', playCTA='', sumHTML='';
   if(kind==='audio'){
@@ -11573,17 +11666,17 @@ function dirCardHTML(it, tk, saved, rec, note){                                 
   }
   if(tone==='news' && sum) sumHTML=`<blockquote class="xlead"><span>${hl(cut(sum,220),tk)}</span></blockquote>`;
   else if(sum && tone!=='hot') sumHTML=`<p class="sum">${hl(cut(sum,kind==='audio'?180:140),tk)}</p>`;
-  const cls=['card','xcard',isCurPlay?'is-playing':'',state.dirRead[it.id]?'is-read':'',hasMedia?(showImg?'has-img':''):`no-img tone-${tone}`].filter(Boolean).join(' ');
-  const skipBtn=`<button class="ibtn m-skip" type="button" data-d="skip" title="${esc(t('cardSkipTip'))}" aria-label="${esc(t('cardSkipTip'))}"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+  const cls=['card','xcard',isSpot?'is-spot':'',mediaTop?'has-media-top':'',isCurPlay?'is-playing':'',state.dirRead[it.id]?'is-read':'',hasMedia?(showImg&&kind!=='audio'?'has-img':''):`no-img tone-${tone}`].filter(Boolean).join(' ');
+  const moreMenu=`<div class="xcard-more"><button class="xcard-more-btn" type="button" data-d="menu" aria-expanded="false" title="${esc(t('cardMenuTip'))}" aria-label="${esc(t('cardMenuTip'))}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg></button><div class="xcard-menu" hidden><button type="button" data-d="less">${esc(t('cardLessLike'))}</button><a href="${esc(it.url)}" target="_blank" rel="${REL}">${esc(t('cardOpenOrig'))}</a></div></div>`;
   return `<article class="${cls}" data-card-kind="${kind}" data-did="${esc(it.id)}">
-    <span class="xcard-swipe-hint" aria-hidden="true">${esc(t('mSwipeDrop'))}</span>
+    ${moreMenu}
     ${headHTML}
     <div class="xbody">
       ${playCTA}
       <h3 class="card-title"><a href="${esc(it.url)}" target="_blank" rel="${REL}" data-dopen="${esc(it.id)}">${hl(it.title,tk)}</a></h3>${zhSub(it)}${note?`<p class="bk-why">${esc(note)}</p>`:''}${sumHTML}
       ${chips?`<div class="chips">${chips}</div>`:''}
       <p class="xmeta">${dirMetaLine(it,sh)}</p>
-      <div class="card-foot">${dirStatsHTML(it,true)}<span class="acts">${skipBtn}<button class="ibtn" type="button" data-d="save" aria-pressed="${on}" title="${esc(tip)}" aria-label="${esc(tip)}">${ICON.bookmark}</button></span></div>
+      <div class="card-foot">${dirStatsHTML(it,true)}<span class="acts"><button class="ibtn" type="button" data-d="save" aria-pressed="${on}" title="${esc(tip)}" aria-label="${esc(tip)}">${ICON.bookmark}</button></span></div>
     </div>
   </article>`;
 }
@@ -13815,14 +13908,42 @@ function dirPlayBtnClick(e){
   if(di && di.audio) dirPlay(di, false);
   return true;
 }
-function dirSkipCard(card){
-  const did=card && card.dataset.did; if(!did || !state.dirData) return;
-  const it=state.dirData.items.find(x=>x.id===did);
-  statVote(did, -1);
-  card.classList.add('is-skipped');
-  setTimeout(()=>{ const p=card.parentElement; card.remove(); if(p) dirMasonryLater(); }, 210);
-  if(it) toast(t('cardSkippedToast', cut(it.title, 18)), t('undo'), ()=>{ statVote(did, 0); render(); });
+function closeDirCardMenus(except){
+  document.querySelectorAll('.xcard.menu-open').forEach(c=>{
+    if(c===except) return;
+    c.classList.remove('menu-open');
+    const b=c.querySelector('[data-d="menu"]'); if(b) b.setAttribute('aria-expanded','false');
+    const m=c.querySelector('.xcard-menu'); if(m) m.hidden=true;
+  });
 }
+function dirLessCard(card){
+  const did=card && card.dataset.did; if(!did) return;
+  closeDirCardMenus();
+  statVote(did, -1);
+  card.style.maxHeight=card.offsetHeight+'px';
+  requestAnimationFrame(()=>{ card.classList.add('is-folding'); });
+  setTimeout(()=>{ card.remove(); }, 250);
+}
+function dirCardMenuClick(e){
+  const mb=e.target.closest('[data-d="menu"]');
+  if(mb){
+    e.preventDefault(); e.stopPropagation();
+    const card=mb.closest('.xcard'), m=card && card.querySelector('.xcard-menu');
+    if(!card || !m) return true;
+    const open=m.hidden;
+    closeDirCardMenus(open ? card : null);
+    m.hidden=!open;
+    card.classList.toggle('menu-open', open);
+    mb.setAttribute('aria-expanded', String(open));
+    return true;
+  }
+  const lb=e.target.closest('[data-d="less"]');
+  if(lb){ e.preventDefault(); e.stopPropagation(); dirLessCard(lb.closest('.xcard')); return true; }
+  if(e.target.closest('.xcard-menu a')){ closeDirCardMenus(); return false; }
+  return false;
+}
+document.addEventListener('click',e=>{ if(!e.target.closest('.xcard-more')) closeDirCardMenus(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeDirCardMenus(); });
 function dirOpenClick(e){                                                                         // polymorphic click handler: playable audio -> player, embeddable music/video -> media player, articles -> reader
   const dop=e.target.closest('a[data-dopen]'); if(!dop) return false;
   const di=state.dirData && state.dirData.items.find(x=>x.id===dop.dataset.dopen);
@@ -13843,43 +13964,12 @@ $('#mFeedBar').addEventListener('click',e=>{
   LS.set('mobileCardMode', mode);
   render();
 });
-(function(){                                                                                      // mobile left-swipe on cards ("不喜欢就划走")
-  let sw=null;
-  const active=()=>phoneNow() && dirOn() && !booksPage() && !document.body.classList.contains('dir-hot') && !document.body.classList.contains('dir-listen');
-  document.addEventListener('touchstart',e=>{
-    sw=null;
-    if(!active() || e.touches.length!==1) return;
-    if(e.target.closest('.dir-tabs,.dir-subs,.ls-strip,.hot-cols,.hot-plats')) return;
-    const card=e.target.closest('#grid.dcards > .xcard, #dirReco .dcards > .xcard');
-    if(!card || card.classList.contains('bkcard')) return;
-    sw={card, sx:e.touches[0].clientX, sy:e.touches[0].clientY, dx:0, lock:0};
-  },{passive:true});
-  document.addEventListener('touchmove',e=>{
-    if(!sw || e.touches.length!==1) return;
-    const dx=e.touches[0].clientX-sw.sx, dy=e.touches[0].clientY-sw.sy;
-    if(sw.lock===0){
-      if(Math.hypot(dx,dy)<10) return;
-      if(dx<-10 && Math.abs(dx)>Math.abs(dy)*1.35){ sw.lock=1; sw.card.classList.add('is-swiping'); }
-      else { sw.lock=-1; return; }
-    }
-    if(sw.lock===1){
-      e.preventDefault();
-      sw.dx=Math.max(-160, Math.min(0, dx));
-      sw.card.style.transform=`translateX(${sw.dx}px)`;
-      sw.card.style.opacity=String(Math.max(.32, 1+sw.dx/260));
-      if(sw.dx<-84) sw.card.dataset.swipeReady='1'; else delete sw.card.dataset.swipeReady;
-    }
-  },{passive:false});
-  const end=()=>{
-    if(!sw) return;
-    const {card, dx, lock}=sw; sw=null;
-    card.classList.remove('is-swiping'); delete card.dataset.swipeReady;
-    if(lock===1 && dx<-84){ card.style.removeProperty('opacity'); card.style.removeProperty('transform'); dirSkipCard(card); return; }
-    card.style.removeProperty('transform'); card.style.removeProperty('opacity');
-  };
-  document.addEventListener('touchend', end, {passive:true});
-  document.addEventListener('touchcancel', end, {passive:true});
-})();
+$('#feedRail').addEventListener('click',e=>{
+  if(dirPlayBtnClick(e)) return;
+  const ex=e.target.closest('[data-dr-explore]'); if(ex){ state.dTabs='topic'; LS.set('dirTabs','topic'); state.dTab=state.dTab==='col:'+ex.dataset.drExplore?'':'col:'+ex.dataset.drExplore; state.dSub=''; state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); return; }
+  const sh=e.target.closest('[data-dr-shelf]'); if(sh){ e.preventDefault(); state.dShelf=sh.dataset.drShelf; state.dView='all'; state.dTab=''; state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); return; }
+  dirOpenClick(e);
+});
 $('#dTabsMode').addEventListener('click',e=>{ const b=e.target.closest('[data-dtabs]'); if(!b) return; state.dTabs=b.dataset.dtabs; LS.set('dirTabs',state.dTabs); state.dTab=''; state.dSub=''; render(); });
 $('#dTabs').addEventListener('click',e=>{ if(e.target.closest('[data-dtabs-toggle]')){ state.dTabs=state.dTabs==='plat'?'topic':'plat'; LS.set('dirTabs',state.dTabs); state.dTab=''; state.dSub=''; state.dLimit=DIR_PAGE; render(); return; } if(e.target.closest('[data-dplatmore]')){ state.dPlatMore=!state.dPlatMore; render(); return; } const b=e.target.closest('[data-dtab]'); if(!b) return; state.dTab=b.dataset.dtab===state.dTab ? '' : b.dataset.dtab; state.dSub=''; state.dLimit=DIR_PAGE; render(); });          // (the chip that is on, tapped again: back to "全部")
 new MutationObserver(()=>document.body.classList.toggle('vh-text',!!$('#viewSub').textContent.trim())).observe($('#viewSub'),{childList:true,characterData:true,subtree:true});          // (a line under the strip, such as a filter that is on, is shown; an empty one takes no room)
@@ -13913,7 +14003,7 @@ $('#dirReco').addEventListener('click',e=>{
   if(e.target.closest('[data-dr-tipx]')){ LS.set('guideTipOff',1); render(); return; }
   if(e.target.closest('[data-dr-clear]')){ state.dirRead={}; LS.set('dirRead',{}); state.vote={}; LS.set('dirVote',{}); toast(t('drForYouCleared')); render(); return; }
   const sh=e.target.closest('[data-dshelf]'); if(sh){ state.dShelf=sh.dataset.dshelf; state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); return; }
-  const sp=e.target.closest('[data-d="skip"]'); if(sp){ const c=sp.closest('.card'); if(c) dirSkipCard(c); return; }
+  if(dirCardMenuClick(e)) return;
   const sk=e.target.closest('[data-d="save"]'); if(sk){ const c=sk.closest('.card'); if(c) toggleSaveLink(c.dataset.did); return; }
   if(dirPlayBtnClick(e)) return;
   if(dirLikeClick(e)) return;
@@ -14166,10 +14256,11 @@ function renderDir(){
   const latestVisible=!discover || moduleOn('latest'), shown=latestVisible ? list.slice(0, discover && state.dLimit===DIR_PAGE ? moduleLimit('latest',HOME_PAGE) : state.dLimit) : [], rows=rowsView;
   const adKind=bkp ? 'book' : state.dLanding==='watch' ? 'video' : 'card';
   const canAppend=append && prevShown>0 && shown.length>prevShown && grid.children.length>0 && !onlyLists;
-  const renderGridItem=it=>{
-    const note=bkNotes ? bkNotes.get(it.id) : '';
-    return rows ? dirRowHTML(it,tk,saved,false,note) : dirCardHTML(it,tk,saved,false,note);
+  const renderGridItem=(it,i)=>{
+    const note=bkNotes ? bkNotes.get(it.id) : '', abs=prevShown+(i||0);
+    return rows ? dirRowHTML(it,tk,saved,false,note) : dirCardHTML(it,tk,saved,false,note,abs%5===0);
   };
+  document.body.classList.toggle('dir-editorial', dirEditorialOn());
   state.dirColsUsed=rows ? 0 : dirCols();
   if(rows) grid.style.removeProperty('--cols'); else grid.style.setProperty('--cols',state.dirColsUsed);
   if(canAppend){
@@ -14183,8 +14274,6 @@ function renderDir(){
   grid.dataset.dirShown=String(shown.length);
   if($('#reader').hidden) state.visible=dirReaderOrder();                                           // freeze the reading order while the reader is open, even if its cards redraw
   initInfeedAds(grid);
-  dirMasonry(grid); document.querySelectorAll('#dirReco .dcards').forEach(dirMasonry);
-  dirMasonryLater();
   more.hidden = !latestVisible || list.length<=shown.length; $('#moreBtn').textContent = t('showMore')+` (${shown.length} / ${list.length})`;
   if(list.length || picks.length || onlyLists) empty.hidden=true;
   else { empty.hidden=false; empty.innerHTML = state.dLanding==='books' ? (state.lang==='zh'?'公共目录还没有可推荐的图书，待审核书目上线后会在这里展示。':'There are no reviewed books in the public directory yet.') : d.items.length ? t('emptySearch',esc(state.q.trim()||'…')) : t('dirEmpty'); }
@@ -15244,9 +15333,9 @@ $('#noteFab').addEventListener('click',()=>{ if(dirOn()) setSpace('mine'); openN
 $('#addNote').addEventListener('click',()=>{ dlg.close(); openNote(''); });
 
 /* ================= events ================= */
-$('#grid').addEventListener('click',e=>{                            // the parts of a card that exist in both spaces: tags, the shelf name, save, skip, play
+$('#grid').addEventListener('click',e=>{                            // the parts of a card that exist in both spaces: tags, the shelf name, save, menu, play
   const sh=e.target.closest('[data-dshelf]'); if(sh){ state.dShelf=state.dShelf===sh.dataset.dshelf?'':sh.dataset.dshelf; state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); return; }
-  const sp=e.target.closest('[data-d="skip"]'); if(sp){ const c=sp.closest('.card'); if(c) dirSkipCard(c); return; }
+  if(dirCardMenuClick(e)) return;
   const sv=e.target.closest('[data-d="save"]'); if(sv){ const c=sv.closest('.card'); if(c) toggleSaveLink(c.dataset.did); return; }
   if(dirPlayBtnClick(e)) return;
   if(dirLikeClick(e)) return;
@@ -15263,14 +15352,12 @@ function coverFailed(e){                                            // external 
   if(!did) im.outerHTML=coverSVG(it);
   else if(im.dataset.fb==='x'){
     if(card.classList.contains('bkcard')){ const a=im.closest('.xcover'); if(a) a.outerHTML=dirXCoverHTML({...it,image:''}, !!a.closest('.dr-mix')); }
-    else{ const saved=new Set(state.items.filter(x=>x.type==='link').map(x=>x.id)); card.outerHTML=dirCardHTML({...it,image:''},tokens(),saved,!!card.closest('.dr-mix')); dirMasonryLater(); }
+    else{ const saved=new Set(state.items.filter(x=>x.type==='link').map(x=>x.id)); card.outerHTML=dirCardHTML({...it,image:''},tokens(),saved,!!card.closest('.dr-mix')); }
   }
   else im.outerHTML=dirCoverArt(it, im.dataset.fb==='hero' ? 'hero' : im.dataset.fb==='thumb' ? 'thumb' : 'card');
 }
 $('#grid').addEventListener('error',coverFailed,true);
 $('#dirReco').addEventListener('error',coverFailed,true);
-$('#grid').addEventListener('load',e=>{ if(e.target && e.target.tagName==='IMG') dirMasonryLater(); },true);
-$('#dirReco').addEventListener('load',e=>{ if(e.target && e.target.tagName==='IMG') dirMasonryLater(); },true);
 $('#grid').addEventListener('click',async e=>{
   const el=e.target.closest('[data-act]'); if(!el) return;
   const card=el.closest('.card'), id=card&&card.dataset.id; if(!id) return;
