@@ -1514,7 +1514,7 @@ body.dir-watch #grid.dir-rows .drow[data-card-kind="video"] .row-thumb{width:132
   body.dir-editorial .xcard.has-media-top:not(.bkcard) .xcover .why{top:10px;left:10px;z-index:3;font-size:11px;padding:3px 9px}
   body.dir-editorial .xcard.has-media-top:not(.bkcard) .xcover .ftype{bottom:10px;right:10px;z-index:2;font-size:11px;padding:3px 8px}
   body.dir-editorial .xcard[data-card-kind="music"]:not(.bkcard) .xcover .ftype{left:10px;right:auto}
-  body.dir-editorial .xcard.has-media-top:not(.bkcard) .xcover .play.ro{width:44px;height:44px;z-index:3}
+  body.dir-editorial .xcard.has-media-top:not(.bkcard) .xcover .play.ro{left:50%;top:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);width:44px;height:44px;z-index:3}
   body.dir-editorial .xcard.has-media-top:not(.bkcard) .xcard-dur{left:10px;bottom:10px;z-index:2;font-size:11px;padding:3px 7px}
   body.dir-editorial .xcard.has-media-top:not(.bkcard) .xbody{padding:11px 14px 8px;display:flex;flex-direction:column;flex:1;min-width:0}
   body.dir-editorial .xcard.has-media-top:not(.bkcard) .card-title{font-size:16px;line-height:1.4;margin:0 0 5px}
@@ -1555,11 +1555,12 @@ body.dir-watch #grid.dir-rows .drow[data-card-kind="video"] .row-thumb{width:132
   body.dir-editorial .xcard.has-text-cover .xcard-bm{background:color-mix(in srgb,var(--surface) 74%,transparent);color:var(--muted);backdrop-filter:blur(4px)}
   body.dir-editorial .xcard.has-text-cover .xcard-bm:hover{background:var(--surface);color:var(--ink)}
   body.dir-editorial .xcard.has-text-cover .xcard-bm[aria-pressed="true"]{color:var(--accent)}
-  /* Solo 12-column showcase visual banner (used only when no visual partner exists nearby, so no short text neighbor gets stretched) */
-  body.dir-editorial .xcard[data-bspan="12"].has-media-top:not(.bkcard),body.dir-editorial .xcard[data-bspan="12"][data-card-kind="audio"],body.dir-editorial .xcard[data-bspan="12"].has-text-cover{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:0;align-items:stretch}
-  body.dir-editorial .xcard[data-bspan="12"].has-media-top:not(.bkcard) .xcover,body.dir-editorial .xcard[data-bspan="12"][data-card-kind="audio"] .pc-head,body.dir-editorial .xcard[data-bspan="12"].has-text-cover .xcard-textcover{grid-column:1;grid-row:1;height:100%;min-height:210px;border-radius:var(--r-md) 0 0 var(--r-md);border-bottom:0;border-right:1px solid color-mix(in srgb,var(--rule) 75%,transparent)}
-  body.dir-editorial .xcard[data-bspan="12"].has-media-top:not(.bkcard) .xbody,body.dir-editorial .xcard[data-bspan="12"][data-card-kind="audio"] .xbody,body.dir-editorial .xcard[data-bspan="12"].has-text-cover .xbody{grid-column:2;grid-row:1;padding:14px 18px 8px;height:100%}
-  body.dir-editorial .xcard[data-bspan="12"].has-media-top:not(.bkcard) .card-title,body.dir-editorial .xcard[data-bspan="12"][data-card-kind="audio"] .card-title,body.dir-editorial .xcard[data-bspan="12"].has-text-cover .card-title{padding-right:34px;font-size:17px}
+  /* Solo 12-column showcase visual banner (compact 16:9 left cover, capped at 166px height so videos never bloat) */
+  body.dir-editorial .xcard[data-bspan="12"].has-media-top:not(.bkcard),body.dir-editorial .xcard[data-bspan="12"][data-card-kind="audio"],body.dir-editorial .xcard[data-bspan="12"].has-text-cover{display:grid;grid-template-columns:288px minmax(0,1fr);gap:0;align-items:stretch}
+  body.dir-editorial .xcard[data-bspan="12"].has-media-top:not(.bkcard) .xcover,body.dir-editorial .xcard[data-bspan="12"][data-card-kind="audio"] .pc-head,body.dir-editorial .xcard[data-bspan="12"].has-text-cover .xcard-textcover{grid-column:1;grid-row:1;width:288px;height:166px;min-height:166px;border-radius:var(--r-md) 0 0 var(--r-md);border-bottom:0;border-right:1px solid color-mix(in srgb,var(--rule) 75%,transparent)}
+  body.dir-editorial .xcard[data-bspan="12"][data-card-kind="audio"] .pc-art{width:64px;height:64px}
+  body.dir-editorial .xcard[data-bspan="12"].has-media-top:not(.bkcard) .xbody,body.dir-editorial .xcard[data-bspan="12"][data-card-kind="audio"] .xbody,body.dir-editorial .xcard[data-bspan="12"].has-text-cover .xbody{grid-column:2;grid-row:1;padding:12px 16px 8px;height:100%}
+  body.dir-editorial .xcard[data-bspan="12"].has-media-top:not(.bkcard) .card-title,body.dir-editorial .xcard[data-bspan="12"][data-card-kind="audio"] .card-title,body.dir-editorial .xcard[data-bspan="12"].has-text-cover .card-title{padding-right:34px;font-size:16.5px}
   body.dir-editorial .xcard[data-bspan="12"].has-media-top:not(.bkcard) .sum,body.dir-editorial .xcard[data-bspan="12"][data-card-kind="audio"] .sum{display:-webkit-box;-webkit-line-clamp:2}
   body.dir-editorial .xcard[data-bspan="12"].has-media-top:not(.bkcard) .xcard-bm,body.dir-editorial .xcard[data-bspan="12"][data-card-kind="audio"] .xcard-bm,body.dir-editorial .xcard[data-bspan="12"].has-text-cover .xcard-bm{background:transparent;color:var(--muted);backdrop-filter:none}
   body.dir-editorial .xcard[data-bspan="12"].has-media-top:not(.bkcard) .xcard-bm:hover,body.dir-editorial .xcard[data-bspan="12"][data-card-kind="audio"] .xcard-bm:hover,body.dir-editorial .xcard[data-bspan="12"].has-text-cover .xcard-bm:hover{background:var(--bg);color:var(--ink)}
@@ -1574,6 +1575,8 @@ body.dir-watch #grid.dir-rows .drow[data-card-kind="video"] .row-thumb{width:132
 }
 @media (min-width:621px) and (max-width:1639px){
   body.dir-editorial .xcard.has-media-top:not(.bkcard) .xcover,body.dir-editorial .xcard[data-card-kind="audio"] .pc-head,body.dir-editorial .xcard.has-text-cover .xcard-textcover{height:176px}
+  body.dir-editorial .xcard[data-bspan="12"].has-media-top:not(.bkcard),body.dir-editorial .xcard[data-bspan="12"][data-card-kind="audio"],body.dir-editorial .xcard[data-bspan="12"].has-text-cover{grid-template-columns:240px minmax(0,1fr)}
+  body.dir-editorial .xcard[data-bspan="12"].has-media-top:not(.bkcard) .xcover,body.dir-editorial .xcard[data-bspan="12"][data-card-kind="audio"] .pc-head,body.dir-editorial .xcard[data-bspan="12"].has-text-cover .xcard-textcover{width:240px;height:150px;min-height:150px}
   body.dir-editorial .xcard.has-text-cover .xtc-quote{-webkit-line-clamp:3}
   body.dir-editorial .xcard[data-card-kind="audio"] .pc-art{width:70px;height:70px}
 }
@@ -11894,7 +11897,16 @@ function dirHomeHTML(){
   } else if(moduleOn('selected')) {
     const N=Math.min(12,moduleLimit('selected',6)), pool=mixTop(dirGroups(selectedScore,above,selectedItems),5,30,0), start=pool.length>N ? (state.mixSeed*N)%pool.length : 0; let picks=[];
     for(let i=0;i<Math.min(N,pool.length);i++) picks.push(pool[(start+i)%pool.length]);
-    picks=whole(moduleCap(picks,'selected',N)); picks.forEach(i=>above.add(i.id));
+    picks=whole(moduleCap(picks,'selected',N));
+    if(dirEditorialOn() && picks.length>=2 && picks.length%2===0 && pool.length>picks.length){
+      const visCnt=picks.filter(dirIsEditorialCover).length;
+      if(visCnt%2===1){
+        const wantVis=!dirIsEditorialCover(picks[picks.length-1]), used=new Set(picks.map(x=>x.id));
+        const alt=pool.find(x=>!used.has(x.id) && dirIsEditorialCover(x)===wantVis);
+        if(alt) picks[picks.length-1]=alt;
+      }
+    }
+    picks.forEach(i=>above.add(i.id));
     const note=pers ? `<button class="btn dr-act" type="button" data-dr-clear>${esc(t('drForYouClear'))}</button>` : '';
     mid=sec('dr-picks', t(pers ? 'drForYouTitle' : 'drEditor'), note, picks.length ? grid(picks,'dr-mix') : '', pool.length>N ? `<button class="btn dr-act more" type="button" data-dr-shuffle>${esc(t('drMixMore'))}</button>` : '');
   }
@@ -13983,6 +13995,14 @@ function dirPlayBtnClick(e){
   if(di && di.audio) dirPlay(di, false);
   return true;
 }
+function dirIsEditorialCover(it){
+  if(!it) return false;
+  const kind=dirCardKind(it), opsC=opsItem(it), showImg=!!it.image && !it._imgDead && !(opsC && (opsC.cover==='preset'||opsC.cover==='none'));
+  if(kind==='audio'||kind==='music'||kind==='video'||showImg||kind==='pdf') return true;
+  const sum=dirSummary(it);
+  const cleaned=(sum||'').replace(/^(?:[\d.,]+\s*[万亿kKwW]?\s*热度|热度\s*[\d.,]+\s*[万亿kKwW]?)(?:\s*[·•|]\s*(?:新|热|沸|爆|\d+\s*(?:回答|关注|评论|播放)|[^\s—]{1,18}))*\s*(?:[—-]+\s*)?/,'').replace(/^(?:播放\s*[\d.,]+\s*[万亿kKwW]?\s*[·•|—-]?\s*|\[\s*\d+\s*张图片\s*\]\s*)+/,'').trim();
+  return !!(cleaned && [...cleaned].length>=28 && !/^https?:\/\/|^链接[:：]/i.test(cleaned));
+}
 function syncEditorialBento(root){
   if(!root) return;
   const isVis=el=>el.classList.contains('has-media-top')||el.dataset.cardKind==='audio'||el.classList.contains('has-text-cover');
@@ -13990,38 +14010,39 @@ function syncEditorialBento(root){
     const tt=el.querySelector('.card-title'), bd=el.querySelector('.xtc-quote,.sum,.xlead');
     return (tt?tt.textContent.trim().length:0)+(bd?bd.textContent.trim().length*1.1:0);
   };
-  const segs=[]; let cur=[];
-  [...root.children].forEach(ch=>{
-    if(ch.classList&&ch.classList.contains('xcard')&&!ch.classList.contains('bkcard')&&!ch.classList.contains('infeed-ad')) cur.push(ch);
-    else{ if(cur.length){ segs.push({nodes:cur,before:ch}); cur=[]; } }
-  });
-  if(cur.length) segs.push({nodes:cur,before:null});
-  const LOOK=18; let row=0;
-  segs.forEach(seg=>{
-    const pool=seg.nodes.slice(), out=[];
-    while(pool.length){
-      const a=pool.shift(), va=isVis(a);
-      let pickIdx=-1;
-      const lim=Math.min(pool.length,LOOK);
-      for(let j=0;j<lim;j++){ if(isVis(pool[j])===va){ pickIdx=j; break; } }
-      if(pickIdx<0){ a.dataset.bspan='12'; out.push(a); continue; }
-      const b=pool.splice(pickIdx,1)[0];
-      let leftWide=(row%2===0);
-      if(va){
-        const mediaA=(a.dataset.cardKind==='video'||a.dataset.cardKind==='music')?2:a.classList.contains('has-media-top')||a.dataset.cardKind==='audio'?1:0;
-        const mediaB=(b.dataset.cardKind==='video'||b.dataset.cardKind==='music')?2:b.classList.contains('has-media-top')||b.dataset.cardKind==='audio'?1:0;
-        if(mediaA!==mediaB) leftWide=mediaA>mediaB;
-      }else{
-        const la=charLoad(a), lb=charLoad(b);
-        if(Math.abs(la-lb)>=6) leftWide=la>lb;
-      }
-      a.dataset.bspan=leftWide?'7':'5';
-      b.dataset.bspan=leftWide?'5':'7';
-      out.push(a,b); row++;
+  const ch=[...root.children], cards=ch.filter(el=>el.classList&&el.classList.contains('xcard')&&!el.classList.contains('bkcard')&&!el.classList.contains('infeed-ad'));
+  const ads=ch.filter(el=>el.classList&&el.classList.contains('infeed-ad'));
+  const others=ch.filter(el=>!cards.includes(el)&&!ads.includes(el));
+  const pool=cards.slice(), rows=[], solos=[]; let row=0;
+  while(pool.length){
+    const a=pool.shift(), va=isVis(a);
+    let pickIdx=-1;
+    for(let j=0;j<pool.length;j++){ if(isVis(pool[j])===va){ pickIdx=j; break; } }
+    if(pickIdx<0){ a.dataset.bspan='12'; solos.push([a]); continue; }
+    const b=pool.splice(pickIdx,1)[0];
+    let leftWide=(row%2===0);
+    if(va){
+      const mediaA=(a.dataset.cardKind==='video'||a.dataset.cardKind==='music')?2:a.classList.contains('has-media-top')||a.dataset.cardKind==='audio'?1:0;
+      const mediaB=(b.dataset.cardKind==='video'||b.dataset.cardKind==='music')?2:b.classList.contains('has-media-top')||b.dataset.cardKind==='audio'?1:0;
+      if(mediaA!==mediaB) leftWide=mediaA>mediaB;
+    }else{
+      const la=charLoad(a), lb=charLoad(b);
+      if(Math.abs(la-lb)>=6) leftWide=la>lb;
     }
-    const anchor=seg.before;
-    out.forEach(el=>root.insertBefore(el,anchor));
+    a.dataset.bspan=leftWide?'7':'5';
+    b.dataset.bspan=leftWide?'5':'7';
+    rows.push([a,b]); row++;
+  }
+  const allRows=rows.concat(solos), frag=document.createDocumentFragment();
+  const adEvery=ads.length ? Math.max(3, Math.floor(allRows.length/(ads.length+1))) : 0;
+  let adIdx=0;
+  allRows.forEach((pair,idx)=>{
+    pair.forEach(el=>frag.appendChild(el));
+    if(adEvery && adIdx<ads.length && (idx+1)%adEvery===0 && idx<allRows.length-1) frag.appendChild(ads[adIdx++]);
   });
+  while(adIdx<ads.length) frag.appendChild(ads[adIdx++]);
+  others.forEach(el=>frag.appendChild(el));
+  root.appendChild(frag);
 }
 function dirLessCard(card){
   const did=card && card.dataset.did; if(!did) return;
