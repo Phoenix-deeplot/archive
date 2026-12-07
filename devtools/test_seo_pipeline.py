@@ -1,0 +1,125 @@
+"""Unit tests for seo_directory.py, api/c.py SSR rendering, baidu_push.py, and sharded sitemap generation."""
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+import baidu_push  # noqa: E402
+import seo  # noqa: E402
+import seo_directory  # noqa: E402
+from api import c as ssr_c  # noqa: E402
+
+
+class TestSeoPipeline(unittest.TestCase):
+    def test_seo_directory_gates_thin_pages_and_builds_rich_schema_for_good_items(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory = {
+                'shelves': [{'id': 'pod1', 'name': '极客茶话会', 'description': '深度聊产品、工程与独立开发。'}],
+                'items': [
+                    {
+                        'id': 'hot9999',
+                        'type': 'article',
+                        'shelf': 'hot-weibo',
+                        'title': '微博短热榜占位标题测试',
+                        'summary': '热度 38.5 万 · 新',
+                        'url': 'https://weibo.com/999',
+                        'date': '2026-12-07',
+                    },
+                    {
+                        'id': 'art1234',
+                        'type': 'article',
+                        'shelf': 'pod1',
+                        'title': '多智能体记忆检索架构实操指南',
+                        'summary': '本文对比向量召回、图谱记忆与上下文滑动窗口在长对话中的准确率与延迟差异。',
+                        'url': 'https://blog.example.com/memory',
+                        'image': 'https://cdn.example.com/a.jpg',
+                        'date': '2026-12-07',
+                        'tags': ['AI', '架构'],
+                    },
+                    {
+                        'id': 'gal5678',
+                        'type': 'gallery',
+                        'shelf': 'pod1',
+                        'title': '北欧极简建筑摄影图集精选',
+                        'summary': '收录12组自然光影与极简混凝土空间摄影作品，含构图与色温点评。',
+                        'url': 'https://img.example.com/gal',
+                        'gallery_images': ['https://cdn.example.com/g1.jpg', 'https://cdn.example.com/g2.jpg'],
+                        'date': '2026-12-07',
+                    },
+                ],
+            }
+            enrichments = {
+                'art1234': {
+                    'id': 'art1234',
+                    'seo_title': '多智能体记忆检索架构实操：向量与滑窗对比',
+                    'intro': '梳理长对话智能体中的检索策略与工程取舍，适合正在搭建记忆模块的开发者。',
+                    'takeaways': ['向量召回适合跨天历史', '滑动窗口保真近轮指令'],
+                    'faq': [{'q': '记忆检索选什么方案？', 'a': '建议近期滑窗叠加向量语义召回。'}],
+                    'entities': ['RAG', 'pgvector'],
+                    'cover_webp': 'https://cdn.zhitree.cn/seo/covers/art1234.webp',
+                    'is_indexable': True,
+                    'cluster_items': [{'id': 'other1', 'title': '另一种记忆方案', 'source': '技术周刊', 'href': '/c/other1'}],
+                }
+            }
+            rows, _ = seo_directory.write(tmp, 'https://books.zhitree.cn', '知树阅读', directory, enrichments=enrichments)
+            urls = [r['url'] for r in rows]
+            self.assertIn('https://books.zhitree.cn/c/art1234', urls)
+            self.assertIn('https://books.zhitree.cn/c/gal5678', urls)
+            self.assertNotIn('https://books.zhitree.cn/c/hot9999', urls)
+
+            # Thin item page still exists as short link, but carries noindex, follow.
+            hot_html = (Path(tmp) / 'c' / 'hot9999.html').read_text(encoding='utf-8')
+            self.assertIn('name="robots" content="noindex, follow"', hot_html)
+            self.assertIn('<link rel="canonical" href="https://books.zhitree.cn/c/hot9999">', hot_html)
+
+            # Enriched item page carries FAQPage JSON-LD, editorial box, cluster comparison, and ?item= deep link.
+            art_html = (Path(tmp) / 'c' / 'art1234.html').read_text(encoding='utf-8')
+            self.assertIn('name="robots" content="index, follow', art_html)
+            self.assertIn('FAQPage', art_html)
+            self.assertIn('编辑导读', art_html)
+            self.assertIn('同话题跨源对照', art_html)
+            self.assertIn('/picks/articles/?item=art1234', art_html)
+            self.assertIn('https://cdn.zhitree.cn/seo/covers/art1234.webp', art_html)
+
+            # Sharded sitemap collector picks up indexable URLs cleanly.
+            sm = Path(tmp) / 'sitemap.xml'
+            sm.write_text(
+                '<?xml version="1.0" encoding="UTF-8"?>\n'
+                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                '  <url><loc>https://books.zhitree.cn/c/art1234</loc></url>\n'
+                '</urlset>\n',
+                encoding='utf-8',
+            )
+            self.assertEqual(baidu_push._collect_local_sitemap(tmp), ['https://books.zhitree.cn/c/art1234'])
+
+    def test_ssr_endpoint_renders_fresh_item_and_handles_404(self):
+        mock_item = {
+            'id': 'fresh88',
+            'type': 'audio',
+            'title': '播客第88期：独立站点如何做 GEO 优化',
+            'seo_title': '播客第88期：个人站点 GEO 优化实战',
+            'url': 'https://pod.example.com/88',
+            'date': '2026-12-07',
+            'intro': '详解 llms.txt、结构化要点与音频字幕索引在 AI 搜索时代的作用。',
+            'takeaways': ['生成 llms.txt', '输出 PodcastEpisode Schema'],
+            'faq': [{'q': '播客能做 SEO 吗？', 'a': '把 Show Notes 与核心要点结构化后非常容易被收录。'}],
+            'cover_webp': 'https://cdn.zhitree.cn/seo/covers/fresh88.webp',
+            'is_indexable': True,
+            'shelf': {'id': 'p1', 'name': '前端电台', 'description': '技术与产品对谈。'},
+            'related': [{'id': 'fresh87', 'title': '第87期', 'href': '/c/fresh87'}],
+            'media': {'audio_url': 'https://pod.example.com/88.mp3', 'dur': 1200},
+        }
+        st, body, cache = ssr_c.render_ssr_response('fresh88.html', env={'SITE_URL': 'https://books.zhitree.cn'}, cfg={'name': '知树阅读', 'directory': 'https://adminbook.zhitree.cn/'}, fetcher=lambda u: mock_item)
+        self.assertEqual(st, 200)
+        self.assertIn('s-maxage=3600', cache)
+        html = body.decode('utf-8')
+        self.assertIn('PodcastEpisode', html)
+        self.assertIn('https://books.zhitree.cn/c/fresh88', html)
+        self.assertIn('/listen/?item=fresh88', html)
+
+
+if __name__ == '__main__':
+    unittest.main()

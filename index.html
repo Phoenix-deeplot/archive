@@ -1447,6 +1447,9 @@ body.reader-focus .rf-pill{display:flex;position:fixed;right:max(12px,env(safe-a
 .pc-blur,.pc-blur-svg,.pc-stage-wave,.xcard-textcover{display:none}
 .xcard-dislike{color:var(--muted);transition:color .15s,background .15s}
 .xcard-dislike:hover{color:var(--heat,#c6412d);background:color-mix(in srgb,var(--heat,#c6412d) 10%,transparent)}
+.xcard-detail{font:500 11.5px/1 var(--sans);color:var(--muted);text-decoration:none;padding:4px 7px;border-radius:6px;transition:color .15s,background .15s;white-space:nowrap}
+.xcard-detail:hover{color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent);text-decoration:none}
+@media (max-width:620px){body.m-cards-dual .xcard-detail{display:none}}
 .m2-cover{display:none}
 .xcover{position:relative;display:block;width:100%;aspect-ratio:4/3;overflow:hidden;border-radius:var(--r-md) var(--r-md) 0 0;background:var(--bg);color:inherit;text-decoration:none}
 .xcover.kind-video{aspect-ratio:16/9}
@@ -4142,7 +4145,7 @@ const I18N = {
     dirError:'读取公共目录失败', dirRetry:'重试', dirSub:(n,s,d)=>`共 ${n} 条，来自 ${s} 个书架${d?`，更新于 ${d}`:''}`,
     dirEmpty:'<h2>目录里还没有内容</h2><p>还没有收录任何书架。点右上角“收录”提交第一个。</p>',
     ty_article:'文章', ty_note:'笔记', ty_video:'视频', ty_audio:'播客', ty_music:'音乐', ty_pdf:'PDF', ty_tool:'工具', ty_book:'书籍',
-    cardPlayNow:'立即收听', cardPauseNow:'暂停播放', cardOpenPlayer:'打开播放器', cardMenuTip:'更多选项', cardLessLike:'减少此类推荐', cardOpenOrig:'打开原站链接', mCardSingle:'大卡流', mCardDual:'双列', mHintSingle:'沉浸大卡 · 所见即所得', mHintDual:'双列紧凑浏览', mSwipeDislikeTip:'右滑不喜欢', mSwipeDropDislike:'不喜欢', railAudioTitle:'速听精选', railColsTitle:'聚焦领域', railSubsTitle:'值得订阅',
+    cardPlayNow:'立即收听', cardPauseNow:'暂停播放', cardOpenPlayer:'打开播放器', cardMenuTip:'更多选项', cardLessLike:'减少此类推荐', cardOpenOrig:'打开原站链接', cardDetailShort:'导读', cardDetailLink:'查看独立导读与收录页', mCardSingle:'大卡流', mCardDual:'双列', mHintSingle:'沉浸大卡 · 所见即所得', mHintDual:'双列紧凑浏览', mSwipeDislikeTip:'右滑不喜欢', mSwipeDropDislike:'不喜欢', railAudioTitle:'速听精选', railColsTitle:'聚焦领域', railSubsTitle:'值得订阅',
     srcDir:(h,d)=>`公共目录数据来自 <b>${h}</b>${d?`，更新于 ${d}`:''}。只记标题、摘要和链接；点开文章在这里读，读不了的页面、视频和仓库去原站`,
     saveToShelf:'收藏到我的书架', savedTip:'已收藏，点击取消', savedToast:t=>`已把《${t}》收藏到“我的书架”（只保存在这个浏览器里）`, savedFirstToast:t=>`已把《${t}》离线存到「我的书架」，断网也能读；在个人空间登录后可跨设备同步`, unsavedToast:t=>`已取消收藏《${t}》`,
     shareBtn:'分享', shareList:'分享书单', shareCopied:'链接已复制，可直接转发给朋友',
@@ -4342,7 +4345,7 @@ const I18N = {
     dirError:'Could not load the public directory', dirRetry:'Retry', dirSub:(n,s,d)=>`${n} ${n===1?'entry':'entries'} from ${s} ${s===1?'shelf':'shelves'}${d?`, updated ${d}`:''}`,
     dirEmpty:'<h2>The directory is empty</h2><p>No shelf has been listed yet. Use “Submit” at the top right to add the first one.</p>',
     ty_article:'Articles', ty_note:'Notes', ty_video:'Videos', ty_audio:'Podcast', ty_music:'Music', ty_pdf:'PDF', ty_tool:'Tools', ty_book:'Books',
-    cardPlayNow:'Listen now', cardPauseNow:'Pause', cardOpenPlayer:'Open player', cardMenuTip:'More options', cardLessLike:'Show less like this', cardOpenOrig:'Open original', mCardSingle:'Large', mCardDual:'2-Col', mHintSingle:'Focus cards · WYSIWYG', mHintDual:'Compact 2-column grid', mSwipeDislikeTip:'Swipe right to dislike', mSwipeDropDislike:'Dislike', railAudioTitle:'Listen now', railColsTitle:'Topics', railSubsTitle:'Worth following',
+    cardPlayNow:'Listen now', cardPauseNow:'Pause', cardOpenPlayer:'Open player', cardMenuTip:'More options', cardLessLike:'Show less like this', cardOpenOrig:'Open original', cardDetailShort:'Page', cardDetailLink:'Open summary & permalink', mCardSingle:'Large', mCardDual:'2-Col', mHintSingle:'Focus cards · WYSIWYG', mHintDual:'Compact 2-column grid', mSwipeDislikeTip:'Swipe right to dislike', mSwipeDropDislike:'Dislike', railAudioTitle:'Listen now', railColsTitle:'Topics', railSubsTitle:'Worth following',
     srcDir:(h,d)=>`Directory data from <b>${h}</b>${d?`, updated ${d}`:''}. Only titles, summaries and links are kept; an article opens here to read, and pages that cannot be read, videos and repositories go to the original site`,
     saveToShelf:'Save to my shelf', savedTip:'Saved; click to remove', savedToast:t=>`Saved “${t}” to My shelf (kept in this browser only)`, savedFirstToast:t=>`Saved “${t}” offline to My shelf (works offline too; sign in from Personal space to sync across devices)`, unsavedToast:t=>`Removed “${t}” from your saved links`,
     shareBtn:'Share', shareList:'Share list', shareCopied:'Link copied to clipboard',
@@ -11117,6 +11120,8 @@ function applyPublicParams(){
   }
   const ev=p.get('event')||'';
   if(state.dHot && ev && state.hot) state.hot.openEventId=ev;
+  const itemDeep=p.get('item')||'';
+  if(itemDeep) state.pendingDeepItem=itemDeep;
 }
 function syncPublicUrl(){
   if(!dirOn()) return;
@@ -11126,6 +11131,7 @@ function syncPublicUrl(){
   const keepLang=p.get('lang');
   const next=new URLSearchParams();
   if(keepLang) next.set('lang',keepLang);
+  if(state.pendingDeepItem) next.set('item',state.pendingDeepItem);
   if(state.q && state.q.trim()) next.set('q',state.q.trim());
   if(booksPage()){
     if(state.dList) next.set('list',state.dList);
@@ -11744,6 +11750,8 @@ function dirCardHTML(it, tk, saved, rec, note, spot){                           
   else if(sum && tone!=='hot') sumHTML=`<p class="sum">${hl(cut(sum,kind==='audio'?180:140),tk)}</p>`;
   const cls=['card','xcard',mediaTop?'has-media-top':'',hasTextCover?'has-text-cover':'',isCurPlay?'is-playing':'',state.dirRead[it.id]?'is-read':'',hasMedia?(showImg&&kind!=='audio'?'has-img':''):`no-img tone-${tone}${!sum?' m2-no-sum':''}`].filter(Boolean).join(' ');
   const bmTop=`<button class="ibtn bm xcard-bm" type="button" data-d="save" aria-pressed="${on}" title="${esc(tip)}" aria-label="${esc(tip)}">${ICON.bookmark}</button>`;
+  const safeSid=String(it.id||'').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,32);
+  const detailLink=safeSid.length>=4 ? `<a class="xcard-detail" href="/c/${esc(safeSid)}" title="${esc(t('cardDetailLink'))}">${esc(t('cardDetailShort'))}</a>` : '';
   const dislikeBtn=`<button class="ibtn xcard-dislike" type="button" data-d="less" title="${esc(t('voteDislike'))}" aria-label="${esc(t('voteDislike'))}">${ICON_DISLIKE}</button>`;
   return `<article class="${cls}" data-card-kind="${kind}" data-did="${esc(it.id)}">
     <span class="xcard-swipe-hint" aria-hidden="true">${ICON_DISLIKE}<span>${esc(t('mSwipeDropDislike'))}</span></span>
@@ -11754,7 +11762,7 @@ function dirCardHTML(it, tk, saved, rec, note, spot){                           
       <h3 class="card-title"><a href="${esc(it.url)}" target="_blank" rel="${REL}" data-dopen="${esc(it.id)}">${hl(it.title,tk)}</a></h3>${zhSub(it)}${note?`<p class="bk-why">${esc(note)}</p>`:''}${sumHTML}
       ${chips?`<div class="chips">${chips}</div>`:''}
       <p class="xmeta">${dirMetaLine(it,sh)}</p>
-      <div class="card-foot">${dirStatsHTML(it,true)}<span class="acts">${dislikeBtn}</span></div>
+      <div class="card-foot">${dirStatsHTML(it,true)}<span class="acts">${detailLink}${dislikeBtn}</span></div>
     </div>
   </article>`;
 }
@@ -14094,18 +14102,25 @@ function dirCardMenuClick(e){
   document.addEventListener('touchend', end, {passive:true});
   document.addEventListener('touchcancel', end, {passive:true});
 })();
+function openDirItemById(did){
+  const di=state.dirData && state.dirData.items.find(x=>x.id===did); if(!di) return false;
+  if(di.audio){ dirPlay(di, true); return true; }
+  if(bookChs(di) && feedApi()){ openBook(di.id); return true; }
+  const sh=state.shelfMap.get(di.shelf);
+  if(richOpen({title:di.title, url:di.url, img:di.image, body:di.summary, from:(sh||{}).name||hostOf(di.url), lang:di.lang, hot:!!(sh && sh.hot), date:di.date})){
+    statSend('open','item',di.id); markDirRead(di.id); return true;
+  }
+  if(di.type==='audio' || dirCardKind(di)==='audio' || dirCardKind(di)==='music'){ statSend('open','item',di.id); markDirRead(di.id); return false; }
+  if(feedApi()){ openDirReader(di.id); return true; }
+  return false;
+}
 function dirOpenClick(e){                                                                         // polymorphic click handler: playable audio -> player, embeddable music/video -> media player, articles -> reader
   const dop=e.target.closest('a[data-dopen]'); if(!dop) return false;
-  const di=state.dirData && state.dirData.items.find(x=>x.id===dop.dataset.dopen);
-  if(di && di.audio && e.button===0 && !(e.metaKey||e.ctrlKey||e.shiftKey)){ e.preventDefault(); dirPlay(di, true); return true; }
-  if(di && bookChs(di) && feedApi() && e.button===0 && !(e.metaKey||e.ctrlKey||e.shiftKey)){ e.preventDefault(); openBook(di.id); return true; }
-  const sh=di && state.shelfMap.get(di.shelf);
-  if(di && e.button===0 && !(e.metaKey||e.ctrlKey||e.shiftKey) && richOpen({title:di.title, url:di.url, img:di.image, body:di.summary, from:(sh||{}).name||hostOf(di.url), lang:di.lang, hot:!!(sh && sh.hot), date:di.date})){
-    e.preventDefault(); statSend('open','item',di.id); markDirRead(di.id); return true;
+  const did=dop.dataset.dopen;
+  if(e.button===0 && !(e.metaKey||e.ctrlKey||e.shiftKey)){
+    if(openDirItemById(did)){ e.preventDefault(); return true; }
+    statSend('open','item',did); markDirRead(did);
   }
-  if(di && (di.type==='audio' || dirCardKind(di)==='audio' || dirCardKind(di)==='music')){ statSend('open','item',di.id); markDirRead(di.id); return true; }
-  if(feedApi() && e.button===0 && !(e.metaKey||e.ctrlKey||e.shiftKey)){ e.preventDefault(); openDirReader(dop.dataset.dopen); }
-  else if(e.button===0){ statSend('open','item',dop.dataset.dopen); markDirRead(dop.dataset.dopen); }
   return true;
 }
 document.addEventListener('click',e=>{
@@ -14429,6 +14444,11 @@ function renderDir(){
   if(list.length || picks.length || onlyLists) empty.hidden=true;
   else { empty.hidden=false; empty.innerHTML = state.dLanding==='books' ? (state.lang==='zh'?'公共目录还没有可推荐的图书，待审核书目上线后会在这里展示。':'There are no reviewed books in the public directory yet.') : d.items.length ? t('emptySearch',esc(state.q.trim()||'…')) : t('dirEmpty'); }
   $('#source').innerHTML = t('srcDir',esc(hostOf(state.dirCfg)||state.dirCfg),esc(dirNewestDate(d.items)||d.generated||''));          // ("updated on": the newest thing in it; the day it was built says nothing about its content)
+  if(state.pendingDeepItem){
+    const wantId=state.pendingDeepItem; state.pendingDeepItem='';
+    const found=d.items.find(x=>x.id===wantId || String(x.id||'').replace(/[^a-zA-Z0-9_-]/g,'').slice(0,32)===wantId);
+    if(found) requestAnimationFrame(()=>{ openDirItemById(found.id); syncPublicUrl(); });
+  }
 }
 async function toggleSaveLink(did){
   const it=state.dirData && state.dirData.items.find(x=>x.id===did); if(!it) return;

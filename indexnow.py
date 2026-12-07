@@ -59,10 +59,24 @@ def get(url, limit=4 * 1024 * 1024):
 
 
 def live_sitemap(base):
-    """-> {address: lastmod} of the sitemap that is online now."""
+    """-> {address: lastmod} of the sitemap (including sharded <sitemapindex> children) online now."""
     root = ET.fromstring(get(base + '/sitemap.xml'))
     ns = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
     out = {}
+    if root.tag.endswith('sitemapindex'):
+        for sm in root.findall('s:sitemap', ns):
+            loc = sm.find('s:loc', ns)
+            if loc is None or not (loc.text or '').strip():
+                continue
+            try:
+                sub = ET.fromstring(get(loc.text.strip()))
+            except Exception:
+                continue
+            for u in sub.findall('s:url', ns):
+                uloc, umod = u.find('s:loc', ns), u.find('s:lastmod', ns)
+                if uloc is not None and (uloc.text or '').strip():
+                    out[uloc.text.strip()] = (umod.text or '').strip() if umod is not None else ''
+        return out
     for u in root.findall('s:url', ns):
         loc = u.find('s:loc', ns)
         mod = u.find('s:lastmod', ns)
