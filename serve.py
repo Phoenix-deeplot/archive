@@ -213,6 +213,33 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         route = urllib.parse.urlparse(self.path).path
         if route == '/api/list':
             return self._json({'mode': 'server', 'items': mark_duplicates(refresh()), 'directory': site_directory()})
+        if route.startswith('/s/') and len(route) > 3:
+            target = '/c/' + route[3:].removesuffix('.html')
+            self.send_response(301); self.send_header('Location', target); self.end_headers(); return
+        if route.startswith('/c/') and route.endswith('.html'):
+            self.send_response(301); self.send_header('Location', route[:-5]); self.end_headers(); return
+        if route == '/c' or route == '/c/':
+            dist_hub = os.path.join(ROOT, 'dist', 'c', 'index.html')
+            if os.path.isfile(dist_hub):
+                self.path = '/dist/c/index.html'
+                return super().do_GET()
+        if route.startswith('/c/') and len(route) > 3:
+            sid = route[3:].strip('/')
+            dist_file = os.path.join(ROOT, 'dist', 'c', sid + '.html')
+            if os.path.isfile(dist_file):
+                self.path = '/dist/c/' + sid + '.html'
+                return super().do_GET()
+            try:
+                from api import c as ssr_c
+                st, body, cache = ssr_c.render_ssr_response(sid, env=os.environ)
+                self.send_response(st); self.send_header('Content-Type', 'text/html; charset=utf-8')
+                self.send_header('Cache-Control', cache); self.send_header('Content-Length', str(len(body)))
+                self.end_headers(); self.wfile.write(body); return
+            except Exception:
+                pass
+        if route == '/llms.txt' and os.path.isfile(os.path.join(ROOT, 'dist', 'llms.txt')):
+            self.path = '/dist/llms.txt'
+            return super().do_GET()
         if route in ('/discover/', '/hot/', '/listen/', '/picks/books/', '/picks/articles/', '/watch/', '/watch/gallery/'):
             self.path = '/index.html'
         return super().do_GET()

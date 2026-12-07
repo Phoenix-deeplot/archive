@@ -333,7 +333,7 @@ def check_sitemap(rows, base, out):
         target = os.path.join(out, *rel.split('/')) if rel else out
         if not rel or rel.endswith('/'):
             target = os.path.join(target, 'index.html')
-        if not os.path.isfile(target):
+        if not os.path.isfile(target) and not os.path.isfile(target + '.html'):
             problems.append('there is no such page in %s/: %s' % (os.path.basename(out), shown))
     return problems
 
@@ -959,7 +959,12 @@ def verify_public_sections(out, base):
     sitemap_urls = set()
     if os.path.isfile(sitemap_path):
         try:
-            sitemap_urls = set(re.findall(r'<loc>(.*?)</loc>', _read(sitemap_path)))
+            sm_raw = _read(sitemap_path)
+            sitemap_urls = set(re.findall(r'<loc>(.*?)</loc>', sm_raw))
+            if '<sitemapindex' in sm_raw:
+                for fn in os.listdir(out):
+                    if fn.startswith('sitemap-') and fn.endswith('.xml'):
+                        sitemap_urls.update(re.findall(r'<loc>(.*?)</loc>', _read(os.path.join(out, fn))))
         except OSError:
             pass
     for rel, _, title, desc, indexable in PUBLIC_SECTIONS:
@@ -1023,7 +1028,7 @@ def publish(items, base, root, library, front_matter, write_manifest, out_name='
     ascii_urls = cfg.get('ascii_urls') is not False                   # site.json "ascii_urls": false keeps names with Chinese in the address
     file_map, proj_map, page_map = plan(visible, ascii_urls)
     legacy = plan(visible, False)                                      # where the same items were published before (readable names, Chinese included)
-    reserved = {n.lower() for n in _root_names(root, library, out_name)} | {ARTICLES, CONVERTED, MARKER.lower(), 'sitemap.xml', 'robots.txt', 'manifest.json', 'manifest.js', 'index.html', 'feed', 'feed.xml', 'feed.json', 'all.html', 'urls.txt', 'sw.js', 'manifest.webmanifest', 'icons', 'discover', 'hot', 'listen', 'picks', 'watch'}
+    reserved = {n.lower() for n in _root_names(root, library, out_name)} | {ARTICLES, CONVERTED, MARKER.lower(), 'sitemap.xml', 'robots.txt', 'llms.txt', 'manifest.json', 'manifest.js', 'index.html', 'feed', 'feed.xml', 'feed.json', 'all.html', 'urls.txt', 'sw.js', 'manifest.webmanifest', 'icons', 'discover', 'hot', 'listen', 'picks', 'watch', 'c', 's'}
     clash = sorted({p.split('/')[0] for p in list(file_map.values()) + list(proj_map.values()) if p.split('/')[0].lower() in reserved})
     if clash:
         raise SystemExit('these names in library/ would collide with files of the site itself: %s. Rename them.' % ', '.join(clash))
@@ -1255,7 +1260,8 @@ def publish(items, base, root, library, front_matter, write_manifest, out_name='
             notice += ('; ' if notice else '') + 'the public directory was not readable, so its items have no pages of their own (%s)' % str(e)[:120]
         if directory:
             try:
-                dir_rows, dir_sections = seo_directory.write(out, base, brand, directory)
+                enrichments = seo_directory.load_enrichments(cfg.get('directory'))
+                dir_rows, dir_sections = seo_directory.write(out, base, brand, directory, enrichments=enrichments)
             except Exception as e:
                 dir_rows, dir_sections = [], {}
                 notice += ('; ' if notice else '') + 'the pages of the directory items were not written (%s)' % str(e)[:120]
@@ -1268,36 +1274,93 @@ def publish(items, base, root, library, front_matter, write_manifest, out_name='
                 desc = desc.rstrip('。') + '（已收录 %d 条）' % n                     # (each section says how much is in it: no two pages share one description)
             _write_if_changed(os.path.join(out, *rel.split('/'), 'index.html'), _public_section_page(index, rel, title, desc, indexed, base, brand, dir_sections.get(rel)))
 
-    # --- sitemap.xml + robots.txt (a hand-written one at the project root is kept as it is)
+    # --- sharded sitemap.xml + robots.txt + llms.txt
     if base:
-        rows = [(base + '/', newest), (base + '/all.html', newest)] + [(base + '/' + p + '/', '') for p, _, _, _, indexed in PUBLIC_SECTIONS if indexed] + [(base + '/' + _quote(public(i)), i.get('date') or '') for i in entries]
-        rows += alt_rows
-        rows += [(base + '/' + n, d) for n, d in legal]
+        page_rows = [(base + '/', newest), (base + '/all.html', newest)] + [(base + '/' + p + '/', '') for p, _, _, _, indexed in PUBLIC_SECTIONS if indexed] + [(base + '/' + _quote(public(i)), i.get('date') or '') for i in entries]
+        page_rows += alt_rows
+        page_rows += [(base + '/' + n, d) for n, d in legal]
         if dir_rows:
-            rows += [(base + '/c/', '')] + [(r['url'], r['date']) for r in dir_rows]
-        xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<!-- %s -->' % GENERATED,
-               '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"%s>' % (' xmlns:xhtml="http://www.w3.org/1999/xhtml"' if alt_links else '')]
-        for loc, d in rows:
-            xml.append('  <url>')
-            xml.append('    <loc>%s</loc>' % xml_escape(loc))
-            if DAY.match(d):
-                xml.append('    <lastmod>%s</lastmod>' % d)
-            for h, u in alt_links.get(loc, []):
-                xml.append('    <xhtml:link rel="alternate" hreflang="%s" href="%s" />' % (h, xml_escape(u)))
-            xml.append('  </url>')
-        xml.append('</urlset>')
+            page_rows.append((base + '/c/', ''))
+
+        def _urlset_xml(items_rows, with_images=False):
+            has_img = with_images and any(len(x) >= 3 and x[2] for x in items_rows)
+            ns_img = ' xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"' if has_img else ''
+            ns_alt = ' xmlns:xhtml="http://www.w3.org/1999/xhtml"' if alt_links and not with_images else ''
+            lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<!-- %s -->' % GENERATED,
+                     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"%s%s>' % (ns_alt, ns_img)]
+            for entry in items_rows:
+                loc, d = entry[0], entry[1]
+                img_u = entry[2] if len(entry) >= 3 else ''
+                lines += ['  <url>', '    <loc>%s</loc>' % xml_escape(loc)]
+                if DAY.match(d):
+                    lines.append('    <lastmod>%s</lastmod>' % d)
+                if not with_images:
+                    for h, u in alt_links.get(loc, []):
+                        lines.append('    <xhtml:link rel="alternate" hreflang="%s" href="%s" />' % (h, xml_escape(u)))
+                if img_u and re.match(r'^https?://', img_u, re.I):
+                    lines += ['    <image:image>', '      <image:loc>%s</image:loc>' % xml_escape(img_u), '    </image:image>']
+                lines.append('  </url>')
+            lines.append('</urlset>')
+            return '\n'.join(lines) + '\n'
+
+        rows = list(page_rows)
+        if dir_rows:
+            rows += [(r['url'], r['date']) for r in dir_rows]
+            shards = [('sitemap-pages.xml', page_rows, False)]
+            buckets = {'articles': [], 'audio': [], 'video': [], 'books': [], 'gallery': []}
+            for r in dir_rows:
+                k = r.get('kind') or 'article'
+                if k in ('audio', 'music', 'programme'):
+                    buckets['audio'].append((r['url'], r['date'], r.get('image') or ''))
+                elif k == 'video':
+                    buckets['video'].append((r['url'], r['date'], r.get('image') or ''))
+                elif k == 'book':
+                    buckets['books'].append((r['url'], r['date'], r.get('image') or ''))
+                elif k == 'gallery':
+                    buckets['gallery'].append((r['url'], r['date'], r.get('image') or ''))
+                else:
+                    buckets['articles'].append((r['url'], r['date'], r.get('image') or ''))
+            for bname, brows in buckets.items():
+                if brows:
+                    shards.append(('sitemap-%s.xml' % bname, brows, True))
+            idx_lines = ['<?xml version="1.0" encoding="UTF-8"?>', '<!-- %s -->' % GENERATED,
+                         '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+            for sname, srows, is_img in shards:
+                _write_if_changed(os.path.join(out, sname), _urlset_xml(srows, with_images=is_img))
+                idx_lines += ['  <sitemap>', '    <loc>%s/%s</loc>' % (xml_escape(base), sname), '  </sitemap>']
+            idx_lines.append('</sitemapindex>')
+            sitemap_text = '\n'.join(idx_lines) + '\n'
+        else:
+            sitemap_text = _urlset_xml(page_rows, with_images=False)
+
         # manifest.js and manifest.json supply public page data; Googlebot needs them to render the listing.
         robots = ['# ' + GENERATED, 'User-agent: *', 'Allow: /']
         if conv_items:
             robots.append('Disallow: /%s/' % CONVERTED)                   # the readable pages and data are for the page's own reader and search, not for a search engine
         robots += ['Disallow: /' + _quote(new_path(i, file_map, proj_map)) for i in visible if i.get('noindex')]
         robots += ['', 'Sitemap: ' + base + '/sitemap.xml']
-        for name, text in (('sitemap.xml', '\n'.join(xml) + '\n'), ('robots.txt', '\n'.join(robots) + '\n')):
+        for name, text in (('sitemap.xml', sitemap_text), ('robots.txt', '\n'.join(robots) + '\n')):
             src = os.path.join(root, name)
             if os.path.exists(src) and GENERATED not in _read(src):
                 notice += ('; ' if notice else '') + '%s at the project root is yours, so it is published as it is' % name
             else:
                 _write_if_changed(os.path.join(out, name), text)
+
+        llms_lines = [
+            '# %s' % brand,
+            '',
+            '> %s' % site_desc,
+            '',
+            '## 主要公共栏目',
+        ]
+        for rel, _, sec_t, sec_d, indexed in PUBLIC_SECTIONS:
+            if indexed:
+                llms_lines.append('- [%s](%s/%s/): %s' % (sec_t, base, rel, sec_d))
+        llms_lines += ['', '## 结构化内容索引', '- [全部精选条目总目录](%s/c/): 收录文章、播客单集、视频、音乐专题、图集与书籍导读页' % base]
+        for r in [x for x in dir_rows if x.get('kind') == 'programme'][:25]:
+            llms_lines.append('- [%s](%s)' % (r['title'], r['url']))
+        _write_if_changed(os.path.join(out, 'llms.txt'), '\n'.join(llms_lines) + '\n')
+
         sitemap_problems = check_sitemap(rows, base, out)
     if base and not make_feeds:
         notice += ('; ' if notice else '') + 'feed.xml / feed.json at the project root are yours, so no feed was generated'
