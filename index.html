@@ -1394,13 +1394,13 @@ body.reader-focus .rf-pill{display:flex;position:fixed;right:max(12px,env(safe-a
 .feed-main{min-width:0}
 .feed-rail[hidden]{display:none!important}
 @media (min-width:621px){
-  .m-inline-mode{display:none!important}
-  body.dir-editorial .feed-shell{max-width:760px}
-  body.dir-editorial #grid.dcards,body.dir-editorial #dirReco .dcards{grid-template-columns:minmax(0,1fr);gap:12px;max-width:760px;align-items:start}
+  .m-inline-mode,.m-swipe-tip{display:none!important}
+  body.dir-editorial .feed-shell{max-width:none}
+  body.dir-editorial #grid.dcards,body.dir-editorial #dirReco .dcards{grid-template-columns:minmax(0,1fr);gap:12px;max-width:none;align-items:start}
   body.dir-editorial #grid.dcards .infeed-ad,body.dir-editorial #dirReco .dcards .infeed-ad{width:100%;min-height:0;justify-content:center;padding:10px 14px}
 }
 @media (min-width:1080px){
-  body.dir-editorial .feed-shell{display:grid;grid-template-columns:minmax(0,760px) minmax(228px,260px);justify-content:space-between;gap:24px;max-width:1048px;align-items:start}
+  body.dir-editorial .feed-shell{display:grid;grid-template-columns:minmax(0,1fr) minmax(252px,296px);gap:24px;max-width:none;align-items:start}
   body.dir-editorial #feedRail:not([hidden]){position:sticky;top:74px;display:flex;flex-direction:column;gap:12px}
   body.dir-editorial #dirReco .dr-explore,body.dir-editorial #dirReco .dr-subs{display:none}
 }
@@ -1426,20 +1426,20 @@ body.reader-focus .rf-pill{display:flex;position:fixed;right:max(12px,env(safe-a
 .rail-shelf-info a:hover{color:var(--accent)}
 .rail-shelf-info span{display:block;font-size:11.5px;color:var(--muted)}
 .rail-shelf .btn{flex:none;padding:3px 10px;font-size:12px;min-height:28px;border-radius:999px}
-.xcard{position:relative;display:flex;flex-direction:column;height:100%;border-radius:var(--r-md);overflow:visible;transition:opacity .22s ease,max-height .24s ease,margin .24s ease,padding .24s ease,border-color .16s ease,box-shadow .16s ease}
-.xcard.menu-open{z-index:22}
+.xcard{position:relative;display:flex;flex-direction:column;height:100%;border-radius:var(--r-md);overflow:hidden;transition:transform .2s ease,opacity .22s ease,max-height .24s ease,margin .24s ease,padding .24s ease,border-color .16s ease,box-shadow .16s ease}
+.xcard.is-swiping{transition:none;user-select:none}
 .xcard.is-folding{overflow:hidden!important;opacity:0!important;max-height:0!important;margin:0!important;padding-top:0!important;padding-bottom:0!important;border-width:0!important;pointer-events:none}
-.xcard-more{position:absolute;top:8px;right:8px;z-index:5}
-.xcard-more-btn{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border:0;border-radius:999px;background:transparent;color:var(--muted);cursor:pointer;opacity:.68;transition:opacity .15s,background .15s,color .15s}
-.xcard-more-btn::before{content:"";position:absolute;inset:-6px}
-.xcard-more-btn:hover,.xcard.menu-open .xcard-more-btn{opacity:1;background:color-mix(in srgb,var(--bg) 82%,transparent);color:var(--ink)}
-.xcard-more-btn .icon{width:17px;height:17px}
-.xcard.has-media-top .xcard-more-btn{background:rgba(16,22,28,.45);color:#fff;opacity:.9;backdrop-filter:blur(4px)}
-.xcard.has-media-top .xcard-more-btn:hover,.xcard.has-media-top.menu-open .xcard-more-btn{background:rgba(16,22,28,.78);color:#fff;opacity:1}
-.xcard-menu{position:absolute;top:36px;right:0;min-width:154px;padding:4px;border:1px solid var(--rule);border-radius:10px;background:var(--surface);box-shadow:0 10px 26px rgba(0,0,0,.16);display:flex;flex-direction:column;gap:2px}
-.xcard-menu[hidden]{display:none}
-.xcard-menu button,.xcard-menu a{display:flex;align-items:center;width:100%;padding:8px 11px;border:0;border-radius:7px;background:transparent;color:var(--ink);font:500 13px/1.3 var(--sans);text-align:left;text-decoration:none;cursor:pointer;white-space:nowrap}
-.xcard-menu button:hover,.xcard-menu a:hover{background:var(--bg)}
+.xcard-swipe-hint{position:absolute;inset:0;z-index:8;display:none;align-items:center;justify-content:flex-start;gap:6px;padding:0 20px;background:linear-gradient(90deg,rgba(198,65,45,.16),transparent 65%);color:var(--heat,#c6412d);font:700 13px/1 var(--sans);pointer-events:none}
+.xcard-swipe-hint .icon{width:17px;height:17px;fill:currentColor}
+.xcard[data-swipe-ready="1"] .xcard-swipe-hint{display:flex}
+.xcard-bm{position:absolute;top:8px;right:8px;z-index:5;width:34px;height:34px;border-radius:999px;color:var(--muted);transition:background .15s,color .15s}
+.xcard-bm:hover{background:color-mix(in srgb,var(--bg) 82%,transparent);color:var(--ink)}
+.xcard-bm[aria-pressed="true"]{color:var(--accent)}
+.xcard.has-media-top .xcard-bm{background:rgba(16,22,28,.42);color:#fff;backdrop-filter:blur(4px)}
+.xcard.has-media-top .xcard-bm:hover{background:rgba(16,22,28,.72);color:#fff}
+.xcard.has-media-top .xcard-bm[aria-pressed="true"]{color:#ffd166}
+.xcard-dislike{color:var(--muted);transition:color .15s,background .15s}
+.xcard-dislike:hover{color:var(--heat,#c6412d);background:color-mix(in srgb,var(--heat,#c6412d) 10%,transparent)}
 .m2-cover{display:none}
 .xcover{position:relative;display:block;width:100%;aspect-ratio:4/3;overflow:hidden;border-radius:var(--r-md) var(--r-md) 0 0;background:var(--bg);color:inherit;text-decoration:none}
 .xcover.kind-video{aspect-ratio:16/9}
@@ -1508,8 +1508,9 @@ body.dir-watch #grid.dir-rows .drow[data-card-kind="video"] .row-thumb{width:132
   body.dir-editorial .xcard.has-media-top:not(.bkcard) .xcard-dur{left:6px;bottom:6px;font-size:10.5px;padding:2px 6px}
   body.dir-editorial .xcard.has-media-top:not(.bkcard) .xbody{grid-column:1;grid-row:1;min-width:0;padding:14px 0 10px 18px;display:flex;flex-direction:column;height:100%}
   body.dir-editorial .xcard.has-media-top:not(.bkcard) .card-title{font-size:17.5px;line-height:1.4}
-  body.dir-editorial .xcard.has-media-top:not(.bkcard) .xcard-more-btn{background:transparent;color:var(--muted);backdrop-filter:none}
-  body.dir-editorial .xcard.has-media-top:not(.bkcard) .xcard-more-btn:hover,body.dir-editorial .xcard.has-media-top:not(.bkcard).menu-open .xcard-more-btn{background:var(--bg);color:var(--ink)}
+  body.dir-editorial .xcard.has-media-top:not(.bkcard) .xcard-bm{background:transparent;color:var(--muted);backdrop-filter:none}
+  body.dir-editorial .xcard.has-media-top:not(.bkcard) .xcard-bm:hover{background:var(--bg);color:var(--ink)}
+  body.dir-editorial .xcard.has-media-top:not(.bkcard) .xcard-bm[aria-pressed="true"]{color:var(--accent)}
   /* Audio horizontal strip */
   body.dir-editorial .xcard[data-card-kind="audio"]{display:grid;grid-template-columns:188px minmax(0,1fr);gap:0 14px;align-items:stretch;background:linear-gradient(90deg,color-mix(in srgb,var(--c-featured,#d97706) 6%,var(--surface)) 0%,var(--surface) 220px)}
   body.dir-editorial .xcard[data-card-kind="audio"] .pc-head{grid-column:1;grid-row:1;flex-direction:column;align-items:flex-start;justify-content:center;padding:14px 0 14px 16px;gap:8px;border-right:1px solid color-mix(in srgb,var(--rule) 65%,transparent)}
@@ -1601,7 +1602,9 @@ body.dir-watch #grid.dir-rows .drow[data-card-kind="video"] .row-thumb{width:132
 }
 @media (max-width:620px){
   .dr-all-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 10px}
+  .dr-all-title{display:flex;align-items:baseline;gap:8px;min-width:0;flex-wrap:wrap}
   .dr-all-head .dr-all{margin:0}
+  .m-swipe-tip{font-size:12px;color:var(--muted);white-space:nowrap}
   .m-inline-mode{display:inline-flex;align-items:center;gap:5px;flex:none;padding:4px 10px;border:1px solid var(--rule);border-radius:999px;background:var(--surface);color:var(--muted);font:600 12px/1.2 var(--sans);cursor:pointer;min-height:28px}
   .m-inline-mode[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
   .m-inline-mode .icon{width:13px;height:13px;fill:currentColor}
@@ -4085,7 +4088,7 @@ const I18N = {
     dirError:'读取公共目录失败', dirRetry:'重试', dirSub:(n,s,d)=>`共 ${n} 条，来自 ${s} 个书架${d?`，更新于 ${d}`:''}`,
     dirEmpty:'<h2>目录里还没有内容</h2><p>还没有收录任何书架。点右上角“收录”提交第一个。</p>',
     ty_article:'文章', ty_note:'笔记', ty_video:'视频', ty_audio:'播客', ty_music:'音乐', ty_pdf:'PDF', ty_tool:'工具', ty_book:'书籍',
-    cardPlayNow:'立即收听', cardPauseNow:'暂停播放', cardOpenPlayer:'打开播放器', cardMenuTip:'更多选项', cardLessLike:'减少此类推荐', cardOpenOrig:'打开原站链接', mCardSingle:'大卡流', mCardDual:'双列', mHintSingle:'沉浸大卡 · 所见即所得', mHintDual:'双列紧凑浏览', railAudioTitle:'速听精选', railColsTitle:'聚焦领域', railSubsTitle:'值得订阅',
+    cardPlayNow:'立即收听', cardPauseNow:'暂停播放', cardOpenPlayer:'打开播放器', cardMenuTip:'更多选项', cardLessLike:'减少此类推荐', cardOpenOrig:'打开原站链接', mCardSingle:'大卡流', mCardDual:'双列', mHintSingle:'沉浸大卡 · 所见即所得', mHintDual:'双列紧凑浏览', mSwipeDislikeTip:'右滑不喜欢', mSwipeDropDislike:'不喜欢', railAudioTitle:'速听精选', railColsTitle:'聚焦领域', railSubsTitle:'值得订阅',
     srcDir:(h,d)=>`公共目录数据来自 <b>${h}</b>${d?`，更新于 ${d}`:''}。只记标题、摘要和链接；点开文章在这里读，读不了的页面、视频和仓库去原站`,
     saveToShelf:'收藏到我的书架', savedTip:'已收藏，点击取消', savedToast:t=>`已把《${t}》收藏到“我的书架”（只保存在这个浏览器里）`, savedFirstToast:t=>`已把《${t}》离线存到「我的书架」，断网也能读；在个人空间登录后可跨设备同步`, unsavedToast:t=>`已取消收藏《${t}》`,
     shareBtn:'分享', shareList:'分享书单', shareCopied:'链接已复制，可直接转发给朋友',
@@ -4285,7 +4288,7 @@ const I18N = {
     dirError:'Could not load the public directory', dirRetry:'Retry', dirSub:(n,s,d)=>`${n} ${n===1?'entry':'entries'} from ${s} ${s===1?'shelf':'shelves'}${d?`, updated ${d}`:''}`,
     dirEmpty:'<h2>The directory is empty</h2><p>No shelf has been listed yet. Use “Submit” at the top right to add the first one.</p>',
     ty_article:'Articles', ty_note:'Notes', ty_video:'Videos', ty_audio:'Podcast', ty_music:'Music', ty_pdf:'PDF', ty_tool:'Tools', ty_book:'Books',
-    cardPlayNow:'Listen now', cardPauseNow:'Pause', cardOpenPlayer:'Open player', cardMenuTip:'More options', cardLessLike:'Show less like this', cardOpenOrig:'Open original', mCardSingle:'Large', mCardDual:'2-Col', mHintSingle:'Focus cards · WYSIWYG', mHintDual:'Compact 2-column grid', railAudioTitle:'Listen now', railColsTitle:'Topics', railSubsTitle:'Worth following',
+    cardPlayNow:'Listen now', cardPauseNow:'Pause', cardOpenPlayer:'Open player', cardMenuTip:'More options', cardLessLike:'Show less like this', cardOpenOrig:'Open original', mCardSingle:'Large', mCardDual:'2-Col', mHintSingle:'Focus cards · WYSIWYG', mHintDual:'Compact 2-column grid', mSwipeDislikeTip:'Swipe right to dislike', mSwipeDropDislike:'Dislike', railAudioTitle:'Listen now', railColsTitle:'Topics', railSubsTitle:'Worth following',
     srcDir:(h,d)=>`Directory data from <b>${h}</b>${d?`, updated ${d}`:''}. Only titles, summaries and links are kept; an article opens here to read, and pages that cannot be read, videos and repositories go to the original site`,
     saveToShelf:'Save to my shelf', savedTip:'Saved; click to remove', savedToast:t=>`Saved “${t}” to My shelf (kept in this browser only)`, savedFirstToast:t=>`Saved “${t}” offline to My shelf (works offline too; sign in from Personal space to sync across devices)`, unsavedToast:t=>`Removed “${t}” from your saved links`,
     shareBtn:'Share', shareList:'Share list', shareCopied:'Link copied to clipboard',
@@ -11638,7 +11641,8 @@ function dirCardTone(it, sum){
   if(/新闻|时事|财经|商业|社会|news|world|business|finance/i.test(tags)) return 'news';
   return 'tech';
 }
-function dirCardHTML(it, tk, saved, rec, note, spot){                                                         // polymorphic WYSIWYG cards; desktop P1 uses aligned editorial stream + spotlight cadence
+const ICON_DISLIKE='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 13V4H4v9zM7 13l4 7c1.5 0 2.5-1 2.5-2.5V15H19a1.5 1.5 0 0 0 1.5-1.7l-1-7A2 2 0 0 0 17.5 4.5H7"/></svg>';
+function dirCardHTML(it, tk, saved, rec, note, spot){                                                         // polymorphic WYSIWYG cards; top-right bookmark + bottom-right thumbs-down dislike
   const kind=dirCardKind(it), book=kind==='book', pk=isPickedBook(it), sh=state.shelfMap.get(it.shelf), sum=dirSummary(it), chips=book ? '' : dirTagChips(it,2), on=saved.has('local:link:'+it.id), tip=t(on?'savedTip':'saveToShelf');
   if(book){
     const onCover=!!dirQuote(it) && !book;
@@ -11675,16 +11679,18 @@ function dirCardHTML(it, tk, saved, rec, note, spot){                           
   if(tone==='news' && sum) sumHTML=`<blockquote class="xlead"><span>${hl(cut(sum,220),tk)}</span></blockquote>`;
   else if(sum && tone!=='hot') sumHTML=`<p class="sum">${hl(cut(sum,kind==='audio'?180:140),tk)}</p>`;
   const cls=['card','xcard',mediaTop?'has-media-top':'',isCurPlay?'is-playing':'',state.dirRead[it.id]?'is-read':'',hasMedia?(showImg&&kind!=='audio'?'has-img':''):`no-img tone-${tone}${!sum?' m2-no-sum':''}`].filter(Boolean).join(' ');
-  const moreMenu=`<div class="xcard-more"><button class="xcard-more-btn" type="button" data-d="menu" aria-expanded="false" title="${esc(t('cardMenuTip'))}" aria-label="${esc(t('cardMenuTip'))}"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.8" fill="currentColor"/><circle cx="12" cy="12" r="1.8" fill="currentColor"/><circle cx="19" cy="12" r="1.8" fill="currentColor"/></svg></button><div class="xcard-menu" hidden><button type="button" data-d="less">${esc(t('cardLessLike'))}</button><a href="${esc(it.url)}" target="_blank" rel="${REL}">${esc(t('cardOpenOrig'))}</a></div></div>`;
+  const bmTop=`<button class="ibtn bm xcard-bm" type="button" data-d="save" aria-pressed="${on}" title="${esc(tip)}" aria-label="${esc(tip)}">${ICON.bookmark}</button>`;
+  const dislikeBtn=`<button class="ibtn xcard-dislike" type="button" data-d="less" title="${esc(t('voteDislike'))}" aria-label="${esc(t('voteDislike'))}">${ICON_DISLIKE}</button>`;
   return `<article class="${cls}" data-card-kind="${kind}" data-did="${esc(it.id)}">
-    ${moreMenu}
+    <span class="xcard-swipe-hint" aria-hidden="true">${ICON_DISLIKE}<span>${esc(t('mSwipeDropDislike'))}</span></span>
+    ${bmTop}
     ${headHTML}
     <div class="xbody">
       ${playCTA}
       <h3 class="card-title"><a href="${esc(it.url)}" target="_blank" rel="${REL}" data-dopen="${esc(it.id)}">${hl(it.title,tk)}</a></h3>${zhSub(it)}${note?`<p class="bk-why">${esc(note)}</p>`:''}${sumHTML}
       ${chips?`<div class="chips">${chips}</div>`:''}
       <p class="xmeta">${dirMetaLine(it,sh)}</p>
-      <div class="card-foot">${dirStatsHTML(it,true)}<span class="acts"><button class="ibtn" type="button" data-d="save" aria-pressed="${on}" title="${esc(tip)}" aria-label="${esc(tip)}">${ICON.bookmark}</button></span></div>
+      <div class="card-foot">${dirStatsHTML(it,true)}<span class="acts">${dislikeBtn}</span></div>
     </div>
   </article>`;
 }
@@ -11835,7 +11841,7 @@ function dirHomeHTML(){
   const cnt=new Map(); state.dirData.items.forEach(it=>{ dirMeta(it); if(it.col) cnt.set(it.col,(cnt.get(it.col)||0)+1); });          // the way on: every column that has something, and the whole directory behind one button
   const explore=sec('dr-explore', t('exploreTitle'), '', `<div class="dr-pickcols">${DIR_COLS.filter(c=>cnt.get(c.id)).map(c=>`<button class="dr-chip" type="button" data-dr-explore="${esc(c.id)}">${esc(colName(c.id))}</button>`).join('')}<button class="btn dr-act" type="button" data-dr-browse>${esc(t('exploreAll'))}</button></div>`);
   let out=(intro ? '' : guideTipHTML()) + intro + (moduleOn('featured') ? sec('dr-today', t('drToday'), '', todayBody) : '') + listenSecHTML() + glHomeHTML() + explore + cold + recent + mid + dirSubBlockHTML();
-  return out ? out+`<div class="dr-all-head"><h2 class="dr-all">${esc(t('drLatest'))}</h2>${mToggleBtnHTML()}</div>` : '';
+  return out ? out+`<div class="dr-all-head"><div class="dr-all-title"><h2 class="dr-all">${esc(t('drLatest'))}</h2><span class="m-swipe-tip">${esc(t('mSwipeDislikeTip'))}</span></div>${mToggleBtnHTML()}</div>` : '';
 }
 /* ================= today's listening ("今日听什么"): songs and podcast episodes that play in the player at the foot of the page, in lists that change every day =================
    The service (/api/listen) says which lists there are today and, for one list, its songs or episodes: each has the address of a sound this page's player plays (a whole song or episode, or the 30 seconds a
@@ -13916,42 +13922,55 @@ function dirPlayBtnClick(e){
   if(di && di.audio) dirPlay(di, false);
   return true;
 }
-function closeDirCardMenus(except){
-  document.querySelectorAll('.xcard.menu-open').forEach(c=>{
-    if(c===except) return;
-    c.classList.remove('menu-open');
-    const b=c.querySelector('[data-d="menu"]'); if(b) b.setAttribute('aria-expanded','false');
-    const m=c.querySelector('.xcard-menu'); if(m) m.hidden=true;
-  });
-}
 function dirLessCard(card){
   const did=card && card.dataset.did; if(!did) return;
-  closeDirCardMenus();
   statVote(did, -1);
   card.style.maxHeight=card.offsetHeight+'px';
   requestAnimationFrame(()=>{ card.classList.add('is-folding'); });
   setTimeout(()=>{ card.remove(); }, 250);
 }
 function dirCardMenuClick(e){
-  const mb=e.target.closest('[data-d="menu"]');
-  if(mb){
-    e.preventDefault(); e.stopPropagation();
-    const card=mb.closest('.xcard'), m=card && card.querySelector('.xcard-menu');
-    if(!card || !m) return true;
-    const open=m.hidden;
-    closeDirCardMenus(open ? card : null);
-    m.hidden=!open;
-    card.classList.toggle('menu-open', open);
-    mb.setAttribute('aria-expanded', String(open));
-    return true;
-  }
   const lb=e.target.closest('[data-d="less"]');
   if(lb){ e.preventDefault(); e.stopPropagation(); dirLessCard(lb.closest('.xcard')); return true; }
-  if(e.target.closest('.xcard-menu a')){ closeDirCardMenus(); return false; }
   return false;
 }
-document.addEventListener('click',e=>{ if(!e.target.closest('.xcard-more')) closeDirCardMenus(); });
-document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeDirCardMenus(); });
+(function(){                                                                                      // mobile right-swipe on cards ("右滑即不喜欢")
+  let sw=null;
+  const active=()=>phoneNow() && dirOn() && !booksPage() && !document.body.classList.contains('dir-hot') && !document.body.classList.contains('dir-listen');
+  document.addEventListener('touchstart',e=>{
+    sw=null;
+    if(!active() || e.touches.length!==1) return;
+    if(e.target.closest('.dir-tabs,.dir-subs,.ls-strip,.hot-cols,.hot-plats')) return;
+    const card=e.target.closest('#grid.dcards > .xcard, #dirReco .dcards > .xcard');
+    if(!card || card.classList.contains('bkcard')) return;
+    sw={card, sx:e.touches[0].clientX, sy:e.touches[0].clientY, dx:0, lock:0};
+  },{passive:true});
+  document.addEventListener('touchmove',e=>{
+    if(!sw || e.touches.length!==1) return;
+    const dx=e.touches[0].clientX-sw.sx, dy=e.touches[0].clientY-sw.sy;
+    if(sw.lock===0){
+      if(Math.hypot(dx,dy)<10) return;
+      if(dx>10 && Math.abs(dx)>Math.abs(dy)*1.35){ sw.lock=1; sw.card.classList.add('is-swiping'); }
+      else { sw.lock=-1; return; }
+    }
+    if(sw.lock===1){
+      e.preventDefault();
+      sw.dx=Math.max(0, Math.min(160, dx));
+      sw.card.style.transform=`translateX(${sw.dx}px)`;
+      sw.card.style.opacity=String(Math.max(.35, 1-sw.dx/260));
+      if(sw.dx>76) sw.card.dataset.swipeReady='1'; else delete sw.card.dataset.swipeReady;
+    }
+  },{passive:false});
+  const end=()=>{
+    if(!sw) return;
+    const {card, dx, lock}=sw; sw=null;
+    card.classList.remove('is-swiping'); delete card.dataset.swipeReady;
+    if(lock===1 && dx>76){ card.style.removeProperty('opacity'); card.style.removeProperty('transform'); dirLessCard(card); return; }
+    card.style.removeProperty('transform'); card.style.removeProperty('opacity');
+  };
+  document.addEventListener('touchend', end, {passive:true});
+  document.addEventListener('touchcancel', end, {passive:true});
+})();
 function dirOpenClick(e){                                                                         // polymorphic click handler: playable audio -> player, embeddable music/video -> media player, articles -> reader
   const dop=e.target.closest('a[data-dopen]'); if(!dop) return false;
   const di=state.dirData && state.dirData.items.find(x=>x.id===dop.dataset.dopen);
@@ -14253,7 +14272,7 @@ function renderDir(){
   const moreTitle=state.dLanding==='articles' ? (state.lang==='zh'?'更多文章':'More articles') : (state.lang==='zh'?'更多视频':'More videos');
   const append=!!state.dirAppend; state.dirAppend=false;
   const prevShown=append ? Number(grid.dataset.dirShown||0) : 0;
-  const reco=(append && prevShown>0 && grid.children.length>0) ? '' : (discover ? dirHomeHTML() : bkp ? dirBooksHeadHTML() : landingHome ? dirLandingHTML(picks)+(picks.length && list.length>picks.length ? `<div class="dr-all-head"><h2 class="dr-all">${esc(moreTitle)}</h2>${state.dLanding==='articles'?mToggleBtnHTML():''}</div>` : '') : '');                       // one recommendation section above the unchanged article/video cards
+  const reco=(append && prevShown>0 && grid.children.length>0) ? '' : (discover ? dirHomeHTML() : bkp ? dirBooksHeadHTML() : landingHome ? dirLandingHTML(picks)+(picks.length && list.length>picks.length ? `<div class="dr-all-head"><div class="dr-all-title"><h2 class="dr-all">${esc(moreTitle)}</h2>${state.dLanding==='articles'?`<span class="m-swipe-tip">${esc(t('mSwipeDislikeTip'))}</span>`:''}</div>${state.dLanding==='articles'?mToggleBtnHTML():''}</div>` : '') : '');                       // one recommendation section above the unchanged article/video cards
   const rowsView=false;                                                                                  // (cards on every page of the public space: the type of the content decides, there is no cards / rows button)
   grid.className='grid '+(rowsView?'dir-rows':'dcards');                                              // the button: cards in a tidy grid of three columns at most (the default) or light rows, on the home page too
   if(discover && state.dirAbove) list=list.filter(it=>!state.dirAbove.has(it.id));                       // (what the page shows above is not shown again below)
