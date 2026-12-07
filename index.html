@@ -1394,20 +1394,15 @@ body.reader-focus .rf-pill{display:flex;position:fixed;right:max(12px,env(safe-a
 .feed-main{min-width:0}
 .feed-rail[hidden]{display:none!important}
 @media (min-width:621px){
-  .m-view-btn{display:none!important}
-  body.dir-editorial .feed-shell{max-width:none}
-  body.dir-editorial #grid.dcards,body.dir-editorial #dirReco .dcards{grid-template-columns:minmax(0,1fr);gap:12px;max-width:none;align-items:stretch}
-  body.dir-editorial #grid.dcards .infeed-ad,body.dir-editorial #dirReco .dcards .infeed-ad{width:100%;min-height:0;height:100%;justify-content:center;padding:10px 14px}
+  .m-inline-mode{display:none!important}
+  body.dir-editorial .feed-shell{max-width:760px}
+  body.dir-editorial #grid.dcards,body.dir-editorial #dirReco .dcards{grid-template-columns:minmax(0,1fr);gap:12px;max-width:760px;align-items:start}
+  body.dir-editorial #grid.dcards .infeed-ad,body.dir-editorial #dirReco .dcards .infeed-ad{width:100%;min-height:0;justify-content:center;padding:10px 14px}
 }
-@media (min-width:920px){
-  body.dir-editorial #grid.dcards,body.dir-editorial #dirReco .dcards{grid-template-columns:repeat(auto-fill,minmax(min(100%,296px),1fr));gap:12px}
-}
-@media (min-width:1120px){
-  body.dir-editorial .feed-shell{display:grid;grid-template-columns:minmax(0,1fr) 248px;gap:22px;max-width:none;align-items:start}
+@media (min-width:1080px){
+  body.dir-editorial .feed-shell{display:grid;grid-template-columns:minmax(0,760px) minmax(228px,260px);justify-content:space-between;gap:24px;max-width:1048px;align-items:start}
   body.dir-editorial #feedRail:not([hidden]){position:sticky;top:74px;display:flex;flex-direction:column;gap:12px}
   body.dir-editorial #dirReco .dr-explore,body.dir-editorial #dirReco .dr-subs{display:none}
-  body.dir-editorial #publicAdRail{display:none!important}
-  body.dir-editorial.has-ad-rail .main{padding-right:clamp(16px,3.2vw,44px)}
 }
 .rail-box{padding:13px 14px;border:1px solid var(--rule);border-radius:var(--r-md);background:var(--surface)}
 .rail-box h3{margin:0 0 10px;font:700 13.5px/1.3 var(--sans);color:var(--ink);display:flex;align-items:center;justify-content:space-between;gap:8px}
@@ -1497,37 +1492,38 @@ body.dir-watch #grid.dir-rows .drow[data-card-kind="video"] .row-thumb{width:132
 .xcard .xmeta>*{flex:none}
 .xcard .xmeta .shelf-link{flex:0 1 auto;min-width:0}
 .xcard .card-foot{border-top:0;padding-top:2px;min-height:36px;margin-top:auto}
-/* Desktop compact aligned 2-column editorial cards (high density, zero giant media bloat) */
+/* Desktop P1 editorial single-column rhythm (horizontal split image & compact horizontal video + audio strip) */
 @media (min-width:621px){
-  body.dir-editorial .xcard:not(.bkcard){border-radius:11px}
-  /* Compact horizontal media split card (images, videos, music all stay crisp ~120-155px tall) */
-  body.dir-editorial .xcard.has-media-top:not(.bkcard){display:grid;grid-template-columns:minmax(0,1fr) 122px;gap:0 12px;align-items:stretch}
-  body.dir-editorial .xcard[data-card-kind="video"]:not(.bkcard){grid-template-columns:minmax(0,1fr) 136px}
-  body.dir-editorial .xcard.has-media-top:not(.bkcard) .xcover{grid-column:2;grid-row:1;align-self:center;width:122px;height:88px;aspect-ratio:auto;border-radius:9px;margin:12px 36px 12px 0}
-  body.dir-editorial .xcard[data-card-kind="video"]:not(.bkcard) .xcover{width:136px;height:80px}
-  body.dir-editorial .xcard.has-media-top:not(.bkcard) .xcover .why{top:5px;left:5px;font-size:10px;padding:2px 6px}
+  body.dir-editorial .xcard:not(.bkcard){border-radius:12px}
+  /* Horizontal split card for images, videos, and music (compact video ~204x116 instead of 400px+ full-width) */
+  body.dir-editorial .xcard.has-media-top:not(.bkcard){display:grid;grid-template-columns:minmax(0,1fr) 168px;gap:0 18px;align-items:center}
+  body.dir-editorial .xcard[data-card-kind="video"]:not(.bkcard){grid-template-columns:minmax(0,1fr) 204px}
+  body.dir-editorial .xcard[data-card-kind="music"]:not(.bkcard){grid-template-columns:minmax(0,1fr) 124px}
+  body.dir-editorial .xcard.has-media-top:not(.bkcard) .xcover{grid-column:2;grid-row:1;width:168px;height:114px;aspect-ratio:auto;border-radius:10px;margin:14px 44px 14px 0}
+  body.dir-editorial .xcard[data-card-kind="video"]:not(.bkcard) .xcover{width:204px;height:116px}
+  body.dir-editorial .xcard[data-card-kind="music"]:not(.bkcard) .xcover{width:124px;height:124px}
+  body.dir-editorial .xcard.has-media-top:not(.bkcard) .xcover .why{top:6px;left:6px;font-size:10.5px;padding:2px 7px}
   body.dir-editorial .xcard.has-media-top:not(.bkcard) .xcover .ftype,body.dir-editorial .xcard[data-card-kind="music"] .xcard-music-vinyl{display:none}
-  body.dir-editorial .xcard.has-media-top:not(.bkcard) .xcover .play.ro{width:34px;height:34px}
-  body.dir-editorial .xcard.has-media-top:not(.bkcard) .xcover .play.ro .icon{width:14px;height:14px}
-  body.dir-editorial .xcard.has-media-top:not(.bkcard) .xcard-dur{left:5px;bottom:5px;font-size:10px;padding:2px 5px}
-  body.dir-editorial .xcard.has-media-top:not(.bkcard) .xbody{grid-column:1;grid-row:1;min-width:0;padding:12px 0 8px 14px;display:flex;flex-direction:column;height:100%}
-  body.dir-editorial .xcard.has-media-top:not(.bkcard) .card-title{font-size:15.5px;line-height:1.38}
+  body.dir-editorial .xcard.has-media-top:not(.bkcard) .xcover .play.ro{width:40px;height:40px}
+  body.dir-editorial .xcard.has-media-top:not(.bkcard) .xcard-dur{left:6px;bottom:6px;font-size:10.5px;padding:2px 6px}
+  body.dir-editorial .xcard.has-media-top:not(.bkcard) .xbody{grid-column:1;grid-row:1;min-width:0;padding:14px 0 10px 18px;display:flex;flex-direction:column;height:100%}
+  body.dir-editorial .xcard.has-media-top:not(.bkcard) .card-title{font-size:17.5px;line-height:1.4}
   body.dir-editorial .xcard.has-media-top:not(.bkcard) .xcard-more-btn{background:transparent;color:var(--muted);backdrop-filter:none}
   body.dir-editorial .xcard.has-media-top:not(.bkcard) .xcard-more-btn:hover,body.dir-editorial .xcard.has-media-top:not(.bkcard).menu-open .xcard-more-btn{background:var(--bg);color:var(--ink)}
-  /* Audio compact horizontal strip */
-  body.dir-editorial .xcard[data-card-kind="audio"]{display:grid;grid-template-columns:124px minmax(0,1fr);gap:0 12px;align-items:stretch;background:linear-gradient(90deg,color-mix(in srgb,var(--c-featured,#d97706) 6%,var(--surface)) 0%,var(--surface) 144px)}
-  body.dir-editorial .xcard[data-card-kind="audio"] .pc-head{grid-column:1;grid-row:1;flex-direction:column;align-items:flex-start;justify-content:center;padding:12px 0 12px 13px;gap:6px;border-right:1px solid color-mix(in srgb,var(--rule) 65%,transparent)}
-  body.dir-editorial .xcard[data-card-kind="audio"] .pc-art{width:44px;height:44px}
-  body.dir-editorial .xcard[data-card-kind="audio"] .xbody{grid-column:2;grid-row:1;min-width:0;padding:12px 36px 8px 2px;display:flex;flex-direction:column;height:100%}
-  body.dir-editorial .xcard[data-card-kind="audio"] .pc-play-row{margin:0 0 5px}
-  body.dir-editorial .xcard[data-card-kind="audio"] .card-title{font-size:15.5px}
+  /* Audio horizontal strip */
+  body.dir-editorial .xcard[data-card-kind="audio"]{display:grid;grid-template-columns:188px minmax(0,1fr);gap:0 14px;align-items:stretch;background:linear-gradient(90deg,color-mix(in srgb,var(--c-featured,#d97706) 6%,var(--surface)) 0%,var(--surface) 220px)}
+  body.dir-editorial .xcard[data-card-kind="audio"] .pc-head{grid-column:1;grid-row:1;flex-direction:column;align-items:flex-start;justify-content:center;padding:14px 0 14px 16px;gap:8px;border-right:1px solid color-mix(in srgb,var(--rule) 65%,transparent)}
+  body.dir-editorial .xcard[data-card-kind="audio"] .pc-art{width:56px;height:56px}
+  body.dir-editorial .xcard[data-card-kind="audio"] .xbody{grid-column:2;grid-row:1;min-width:0;padding:14px 44px 10px 4px;display:flex;flex-direction:column;height:100%}
+  body.dir-editorial .xcard[data-card-kind="audio"] .pc-play-row{margin:0 0 6px}
+  body.dir-editorial .xcard[data-card-kind="audio"] .card-title{font-size:16.5px}
   /* No-image horizontal editorial cards */
-  body.dir-editorial .xcard.no-img .xtype-top{padding:11px 38px 0 14px}
-  body.dir-editorial .xcard.no-img .xbody{padding:7px 14px 8px;display:flex;flex-direction:column;flex:1}
-  body.dir-editorial .xcard.no-img .card-title{font-size:15.5px;padding-right:24px}
+  body.dir-editorial .xcard.no-img .xtype-top{padding:13px 44px 0 18px}
+  body.dir-editorial .xcard.no-img .xbody{padding:8px 18px 10px;display:flex;flex-direction:column;flex:1}
+  body.dir-editorial .xcard.no-img .card-title{font-size:17.5px;padding-right:24px}
   body.dir-editorial .xcard.no-img .xtype-top + .xbody .card-title{padding-right:0}
-  body.dir-editorial .xcard.no-img.tone-news .xlead{margin:3px 0 7px}
-  body.dir-editorial .xcard.no-img.tone-news .xlead>span{-webkit-line-clamp:2}
+  body.dir-editorial .xcard.no-img.tone-news .xlead{margin:4px 0 10px}
+  body.dir-editorial .xcard.no-img.tone-news .xlead>span{-webkit-line-clamp:3}
 }
 /* today */
 .today{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);grid-template-rows:1fr 1fr;gap:14px}
@@ -1604,6 +1600,11 @@ body.dir-watch #grid.dir-rows .drow[data-card-kind="video"] .row-thumb{width:132
   .grid:not(.list) .xcard .card-foot .ibtn{width:var(--tap);height:var(--tap);margin:-4px -6px -4px 0}
 }
 @media (max-width:620px){
+  .dr-all-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 10px}
+  .dr-all-head .dr-all{margin:0}
+  .m-inline-mode{display:inline-flex;align-items:center;gap:5px;flex:none;padding:4px 10px;border:1px solid var(--rule);border-radius:999px;background:var(--surface);color:var(--muted);font:600 12px/1.2 var(--sans);cursor:pointer;min-height:28px}
+  .m-inline-mode[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface))}
+  .m-inline-mode .icon{width:13px;height:13px;fill:currentColor}
   body.in-dir.m-cards-dual .xcard .chips{display:none}
   body.m-cards-single .xcard.has-img .xcover{aspect-ratio:16/10}
   body.m-cards-single .grid:not(.list) .xcard .card-title,body.m-cards-single .xcard .card-title{font-size:17px;line-height:1.42}
@@ -2694,7 +2695,6 @@ body.dir-listen .ctl-box,body.dir-hot .ctl-box,body.dir-audio .ctl-box{display:n
 @media (max-width:980px){
   body.sh-phone{--tb:calc(56px + env(safe-area-inset-bottom,0px))}
   body.sh-phone .menu-btn,body.sh-phone #noteBtn,body.sh-phone #subBtn,body.sh-phone #addBtn,body.sh-phone .fab,body.sh-phone #colRow,body.sh-phone .side-head .space,body.sh-phone .side-scroll,body.sh-phone .toolbar,body.sh-phone .side-foot .seg,body.sh-phone .lang-top,body.sh-phone .th-top{display:none!important}
-  body.sh-phone .m-view-btn:not([hidden]){display:inline-flex;align-items:center;justify-content:center;flex:none;width:36px;height:36px;order:3;color:var(--muted)}
   body.sh-phone .set-btn{display:inline-flex;align-items:center;justify-content:center;flex:none;min-width:40px;order:4}
   body.sh-phone .top{gap:6px 4px}
   body.sh-phone .set-title{display:block;grid-column:1 / -1;margin:0;font-size:15px;font-weight:700}
@@ -3211,7 +3211,6 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
       <button class="ibtn menu-btn" type="button" id="menuBtn" data-i-aria="menu"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
       <button class="ibtn lang-top" type="button" id="langTop" data-i-aria="langToggle">中</button>
       <button class="ibtn th-top" type="button" id="themeTop" data-i-aria="themeTop"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17a8.5 8.5 0 0 0 0-17z" fill="currentColor"/></svg></button>
-      <button class="ibtn m-view-btn" type="button" id="mModeBtn" hidden></button>
       <button class="ibtn set-btn" type="button" id="setBtn" data-i-aria="accountOpen" aria-haspopup="dialog" aria-controls="accountDlg"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.4"/><path d="M5 20c.8-3.5 3.2-5.3 7-5.3s6.2 1.8 7 5.3"/></svg></button>
       <button class="ibtn side-toggle" type="button" id="sideToggle" aria-expanded="true" data-i-aria="sideHide"><svg class="icon" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M9.5 5v14"/></svg></button>
       <div class="search">
@@ -11451,9 +11450,13 @@ let lastPhone=phoneNow();
 addEventListener('resize',()=>{ const p=phoneNow(); if(p!==lastPhone){ lastPhone=p; if(dirOn()) render(); } else if(dirOn()){ if(state.dirColsUsed && dirCols()!==state.dirColsUsed) render(); else renderFeedRail(); } });
 const HOT_WEEK=3;                                                                                 // the heat of the last 7 days (an open 1, a like 3, a bookmark 4, a follow 6) from which an entry is "hot this week"
 const heatRow = it => (state.heat && state.heat.items[it.id]) || null;
-const dirCols = () => phoneNow() ? (dirMobileMode()==='dual'?2:1) : dirEditorialOn() ? (window.innerWidth>=920?2:1) : ((($('#grid').clientWidth)||900)<820 ? 2 : 3);
+const dirCols = () => phoneNow() ? (dirMobileMode()==='dual'?2:1) : dirEditorialOn() ? 1 : ((($('#grid').clientWidth)||900)<820 ? 2 : 3);
 const ICON_VIEW_DUAL='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="7" height="6.5" rx="1.5"/><rect x="13.5" y="4.5" width="7" height="6.5" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="6" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="6" rx="1.5"/></svg>';
 const ICON_VIEW_SINGLE='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4.5" width="16" height="6.5" rx="1.5"/><rect x="4" y="13.5" width="16" height="6" rx="1.5"/></svg>';
+function mToggleBtnHTML(){
+  const dual=dirMobileMode()==='dual', lbl=dual ? t('mCardSingle') : t('mCardDual');
+  return `<button class="m-inline-mode" type="button" data-mcard-toggle aria-pressed="${dual}">${dual?ICON_VIEW_SINGLE:ICON_VIEW_DUAL}<span>${esc(lbl)}</span></button>`;
+}
 function syncMobileFeedUI(){
   const p=phoneNow(), ed=dirEditorialOn();
   document.body.classList.toggle('dir-editorial', ed);
@@ -11461,21 +11464,11 @@ function syncMobileFeedUI(){
   const m=dirMobileMode();
   document.body.classList.toggle('m-cards-single', show && m==='single');
   document.body.classList.toggle('m-cards-dual', show && m==='dual');
-  const btn=$('#mModeBtn');
-  if(btn){
-    btn.hidden=!show;
-    if(show){
-      const nextLbl=m==='single' ? t('mCardDual') : t('mCardSingle');
-      btn.innerHTML=m==='single' ? ICON_VIEW_DUAL : ICON_VIEW_SINGLE;
-      btn.title=nextLbl; btn.setAttribute('aria-label', nextLbl);
-      btn.setAttribute('aria-pressed', String(m==='dual'));
-    }
-  }
   renderFeedRail();
 }
 function renderFeedRail(){
   const rail=$('#feedRail'); if(!rail) return;
-  if(phoneNow() || !dirEditorialOn() || !state.dirData || window.innerWidth<1120){ rail.hidden=true; rail.innerHTML=''; return; }
+  if(phoneNow() || !dirEditorialOn() || !state.dirData || window.innerWidth<1080){ rail.hidden=true; rail.innerHTML=''; return; }
   const d=state.dirData, subs=state.subKeys||new Set(), curId=pl.i>=0?pl.q[pl.i]:'', on=plPlaying();
   const audioPool=d.items.filter(it=>it.audio && state.vote[it.id]!==-1).sort((a,b)=>(b.lang===state.lang)-(a.lang===state.lang) || String(b.date||'').localeCompare(String(a.date||'')));
   const seenShow=new Set(), audPicks=[];
@@ -11842,7 +11835,7 @@ function dirHomeHTML(){
   const cnt=new Map(); state.dirData.items.forEach(it=>{ dirMeta(it); if(it.col) cnt.set(it.col,(cnt.get(it.col)||0)+1); });          // the way on: every column that has something, and the whole directory behind one button
   const explore=sec('dr-explore', t('exploreTitle'), '', `<div class="dr-pickcols">${DIR_COLS.filter(c=>cnt.get(c.id)).map(c=>`<button class="dr-chip" type="button" data-dr-explore="${esc(c.id)}">${esc(colName(c.id))}</button>`).join('')}<button class="btn dr-act" type="button" data-dr-browse>${esc(t('exploreAll'))}</button></div>`);
   let out=(intro ? '' : guideTipHTML()) + intro + (moduleOn('featured') ? sec('dr-today', t('drToday'), '', todayBody) : '') + listenSecHTML() + glHomeHTML() + explore + cold + recent + mid + dirSubBlockHTML();
-  return out ? out+`<h2 class="dr-all">${esc(t('drLatest'))}</h2>` : '';
+  return out ? out+`<div class="dr-all-head"><h2 class="dr-all">${esc(t('drLatest'))}</h2>${mToggleBtnHTML()}</div>` : '';
 }
 /* ================= today's listening ("今日听什么"): songs and podcast episodes that play in the player at the foot of the page, in lists that change every day =================
    The service (/api/listen) says which lists there are today and, for one list, its songs or episodes: each has the address of a sound this page's player plays (a whole song or episode, or the 30 seconds a
@@ -13973,7 +13966,8 @@ function dirOpenClick(e){                                                       
   else if(e.button===0){ statSend('open','item',dop.dataset.dopen); markDirRead(dop.dataset.dopen); }
   return true;
 }
-$('#mModeBtn').addEventListener('click',()=>{
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-mcard-toggle]'); if(!b) return;
   const next=dirMobileMode()==='single' ? 'dual' : 'single';
   LS.set('mobileCardMode', next);
   render();
@@ -14259,7 +14253,7 @@ function renderDir(){
   const moreTitle=state.dLanding==='articles' ? (state.lang==='zh'?'更多文章':'More articles') : (state.lang==='zh'?'更多视频':'More videos');
   const append=!!state.dirAppend; state.dirAppend=false;
   const prevShown=append ? Number(grid.dataset.dirShown||0) : 0;
-  const reco=(append && prevShown>0 && grid.children.length>0) ? '' : (discover ? dirHomeHTML() : bkp ? dirBooksHeadHTML() : landingHome ? dirLandingHTML(picks)+(picks.length && list.length>picks.length ? `<h2 class="dr-all">${esc(moreTitle)}</h2>` : '') : '');                       // one recommendation section above the unchanged article/video cards
+  const reco=(append && prevShown>0 && grid.children.length>0) ? '' : (discover ? dirHomeHTML() : bkp ? dirBooksHeadHTML() : landingHome ? dirLandingHTML(picks)+(picks.length && list.length>picks.length ? `<div class="dr-all-head"><h2 class="dr-all">${esc(moreTitle)}</h2>${state.dLanding==='articles'?mToggleBtnHTML():''}</div>` : '') : '');                       // one recommendation section above the unchanged article/video cards
   const rowsView=false;                                                                                  // (cards on every page of the public space: the type of the content decides, there is no cards / rows button)
   grid.className='grid '+(rowsView?'dir-rows':'dcards');                                              // the button: cards in a tidy grid of three columns at most (the default) or light rows, on the home page too
   if(discover && state.dirAbove) list=list.filter(it=>!state.dirAbove.has(it.id));                       // (what the page shows above is not shown again below)
