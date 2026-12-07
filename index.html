@@ -1385,31 +1385,73 @@ body.reader-focus .rf-pill{display:flex;position:fixed;right:max(12px,env(safe-a
 .cstat.fire .icon{width:14px;height:14px;fill:currentColor;stroke:none}
 .card-foot .cstats:empty{display:none}
 /* the cards: an ALIGNED grid; the columns follow the width: two on a phone (up to 520 px), three on a big phone and a tablet (up to 980 px), then as many as fit with a card of 250 px at least (two at about 1000 px with the side list, three from 1110, four from 1400); every cover has the same shape, so the rows line up */
-#grid.dcards,#dirReco .dcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px 16px;max-width:1280px}
-@media (max-width:980px){#grid.dcards,#dirReco .dcards{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:520px){#grid.dcards,#dirReco .dcards{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}}
-.xcard{border-radius:var(--r-md);overflow:hidden}
+#grid.dcards,#dirReco .dcards{display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));gap:18px 16px;max-width:1280px;align-items:start}
+@media (max-width:980px){#grid.dcards,#dirReco .dcards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){
+  #grid.dcards,#dirReco .dcards{grid-template-columns:minmax(0,1fr);gap:16px}
+  body.m-cards-dual #grid.dcards,body.m-cards-dual #dirReco .dcards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 10px}
+}
+@media (min-width:621px){
+  body.in-dir:not(.dir-books) #grid.dcards.is-masonry,body.in-dir:not(.dir-books) #dirReco .dcards.is-masonry{grid-auto-rows:2px;row-gap:0}
+  body.in-dir:not(.dir-books) #grid.dcards.is-masonry>*,body.in-dir:not(.dir-books) #dirReco .dcards.is-masonry>*{align-self:start;height:auto;margin-bottom:16px}
+}
+.xcard{position:relative;border-radius:var(--r-md);overflow:hidden;transition:transform .2s ease,opacity .2s ease,border-color .16s ease,box-shadow .16s ease}
+.xcard.is-swiping{transition:none;user-select:none}
+.xcard.is-skipped{transform:translateX(-110%);opacity:0;pointer-events:none}
+.xcard-swipe-hint{position:absolute;inset:0;z-index:8;display:none;align-items:center;justify-content:flex-end;padding:0 22px;background:linear-gradient(90deg,transparent 25%,rgba(198,65,45,.16));color:var(--heat,#c6412d);font:700 13px/1 var(--sans);pointer-events:none}
+.xcard[data-swipe-ready="1"] .xcard-swipe-hint{display:flex}
 .xcover{position:relative;display:block;width:100%;aspect-ratio:4/3;overflow:hidden;background:var(--bg);color:inherit;text-decoration:none}
+.xcover.kind-video{aspect-ratio:16/9}
+.xcover.kind-music{aspect-ratio:1/1}
 .xcover>img,.xcover>svg.xart{display:block;width:100%;height:100%;object-fit:cover}
-.xcover .ftype{position:absolute;top:10px;right:10px;font:700 11px/1 var(--mono);letter-spacing:.06em;color:#1A2229;background:rgba(255,255,255,.88);border-radius:4px;padding:5px 7px}
-.xcover.xtext{display:flex;flex-direction:column;justify-content:center;padding:40px 16px 22px;background:var(--tb);color:var(--ti)}
-.xpat{position:absolute;inset:0;width:100%;height:100%;opacity:.4}
-.xquote{position:relative;margin:0;font:600 var(--fs)/1.55 var(--serif);display:-webkit-box;-webkit-line-clamp:var(--lc,5);-webkit-box-orient:vertical;overflow:hidden;quotes:none}
-.xcover-kicker{position:absolute;top:12px;right:14px;z-index:2;display:flex;align-items:center;gap:7px;max-width:72%;color:var(--ti);font:700 10px/1.2 var(--sans);letter-spacing:.04em}
-.xcover-kicker b{flex:none;padding:3px 6px;border:1px solid color-mix(in srgb,var(--ti) 25%,transparent);border-radius:999px;background:color-mix(in srgb,var(--tb) 82%,transparent)}
-.xcover-kicker i{min-width:0;overflow:hidden;color:color-mix(in srgb,var(--ti) 72%,transparent);font:500 9px/1.2 var(--sans);text-overflow:ellipsis;white-space:nowrap}
+.xcover .ftype{position:absolute;top:10px;right:10px;z-index:2;font:700 11px/1 var(--mono);letter-spacing:.05em;color:#fff;background:rgba(16,22,28,.72);backdrop-filter:blur(4px);border-radius:6px;padding:4px 8px}
+.xcover.kind-music .ftype{left:10px;right:auto;background:rgba(16,22,28,.76)}
+.xcard-music-vinyl{position:absolute;right:10px;bottom:10px;z-index:2;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle,#fff 0 4px,#1a2229 5px 100%);border:2px solid rgba(255,255,255,.78);box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:none}
+.xcard-music-scrim,.xcard-vid-scrim{position:absolute;left:0;right:0;bottom:0;height:52%;background:linear-gradient(to top,rgba(12,16,22,.78) 0%,rgba(12,16,22,0) 100%);pointer-events:none}
+.xcard-dur{position:absolute;left:10px;bottom:10px;z-index:2;padding:3px 8px;border-radius:6px;background:rgba(12,16,22,.76);color:#fff;font:600 11px/1.2 var(--mono);backdrop-filter:blur(3px)}
 .xcover.web-cover{display:flex;align-items:center;justify-content:center;background:var(--tb)}
-.xcover.kind-video .play.ro,.xcover.kind-audio .play.ro{border:1px solid rgba(255,255,255,.58);background:rgba(20,28,34,.78);box-shadow:0 3px 14px rgba(0,0,0,.28);backdrop-filter:blur(3px)}
+.xcover.kind-video .play.ro,.xcover.kind-music .play.ro{border:1px solid rgba(255,255,255,.64);background:rgba(18,24,30,.78);box-shadow:0 4px 16px rgba(0,0,0,.32);backdrop-filter:blur(4px)}
+/* Podcast WYSIWYG card */
+.xcard[data-card-kind="audio"]{background:linear-gradient(180deg,color-mix(in srgb,var(--c-featured,#d97706) 6%,var(--surface)) 0%,var(--surface) 76px)}
+.xcard.is-playing{border-color:var(--accent);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 30%,transparent)}
+.pc-head{display:flex;align-items:center;gap:11px;padding:13px 14px 8px;text-decoration:none;color:inherit}
+.pc-art{position:relative;flex:none;width:54px;height:54px;border-radius:10px;overflow:hidden;background:var(--bg);border:1px solid var(--rule);display:flex;align-items:center;justify-content:center}
+.pc-art img,.pc-art svg{width:100%;height:100%;object-fit:cover;display:block}
+.pc-meta{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.pc-kicker{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font:700 11px/1.2 var(--sans);color:var(--accent)}
+.pc-pill{padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font:700 10.5px/1.3 var(--sans);letter-spacing:.03em}
+.pc-dur{color:var(--muted);font:600 11px/1.2 var(--mono)}
+.pc-show{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc-play-row{display:flex;align-items:center;gap:8px;margin:2px 0 8px}
+.media-play-cta{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--rule));border-radius:999px;background:color-mix(in srgb,var(--accent) 10%,var(--surface));color:var(--accent);font:600 12.5px/1.2 var(--sans);cursor:pointer;transition:background .15s,color .15s,border-color .15s}
+.media-play-cta:hover,.xcard.is-playing .media-play-cta{background:var(--accent);border-color:var(--accent);color:#fff}
+.media-play-cta .icon{width:13px;height:13px;flex:none;fill:currentColor}
+/* Typographic no-image WYSIWYG cards */
+.xcard.no-img{background:var(--surface)}
+.xcard.no-img.tone-news{border-top:3px solid var(--accent)}
+.xcard.no-img.tone-tech{border-top:3px solid #2b6cb0}
+.xcard.no-img.tone-hot{border-top:3px solid var(--heat,#c6412d)}
+.xtype-top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px 0;min-height:24px}
+.xtype-top .why{position:static;flex:none;box-shadow:none}
+.xtype-rank{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--heat,#c6412d) 12%,transparent);color:var(--heat,#c6412d);font:800 11.5px/1.3 var(--mono)}
+.xlead{margin:2px 0 9px;padding:8px 11px;border-left:3px solid color-mix(in srgb,var(--accent) 55%,var(--rule));border-radius:0 8px 8px 0;background:color-mix(in srgb,var(--bg) 72%,transparent);color:var(--ink);font:450 13.5px/1.62 var(--sans)}
+.xlead>span{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 body.dir-watch #grid.dcards .xcover.kind-video,body.dir-watch #dirReco .dcards .xcover.kind-video{aspect-ratio:16/9}
 body.dir-watch #grid.dir-rows .drow[data-card-kind="video"] .row-thumb{width:132px;height:74px}
-.xbody{display:flex;flex-direction:column;flex:1;padding:12px 14px 6px}
-.grid:not(.list) .xcard .card-title,.xcard .card-title{margin:0 0 6px;font-size:16.5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.xcard .sum{margin:0 0 8px;font-size:13.5px;line-height:1.6;-webkit-line-clamp:2}
-.xcard .chips{margin:0 0 6px}
+.xbody{display:flex;flex-direction:column;flex:1;padding:12px 14px 8px}
+.xcard.no-img .xbody{padding-top:8px}
+.grid:not(.list) .xcard .card-title,.xcard .card-title{margin:0 0 6px;font-size:16.5px;line-height:1.42;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.xcard.no-img.tone-tech .card-title{font-size:17px;-webkit-line-clamp:3}
+.xcard .sum{margin:0 0 8px;font-size:13.5px;line-height:1.6;-webkit-line-clamp:2;color:var(--muted)}
+.xcard.has-img .sum{-webkit-line-clamp:2}
+.xcard[data-card-kind="audio"] .sum{-webkit-line-clamp:3;color:var(--ink)}
+.xcard .chips{margin:0 0 8px}
 .xcard .xmeta{margin:0 0 4px;flex-wrap:nowrap;overflow:hidden}
 .xcard .xmeta>*{flex:none}
 .xcard .xmeta .shelf-link{flex:0 1 auto;min-width:0}
 .xcard .card-foot{border-top:0;padding-top:2px;min-height:38px;margin-top:auto}
+.m-skip{display:none;color:var(--muted);font-size:13px}
+.m-feed-bar{display:none}
 /* today */
 .today{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);grid-template-rows:1fr 1fr;gap:14px}
 .hero{grid-row:1 / span 2;position:relative;display:block;min-height:196px;border:0;border-radius:14px;color:#fff;background:#1c2630;box-shadow:0 1px 2px rgba(0,0,0,.12)}
@@ -1475,19 +1517,34 @@ body.dir-watch #grid.dir-rows .drow[data-card-kind="video"] .row-thumb{width:132
   .grid:not(.list) .drow .card-title,.drow .card-title{font-size:15.5px}
 }
 @media (max-width:860px){
-  #grid.dcards,#dirReco .dcards{gap:12px 10px}
-  .xcard{border-radius:10px}
-  .xcover{aspect-ratio:1/1}
-  .xbody{padding:9px 10px 4px}
-  .grid:not(.list) .xcard .card-title,.xcard .card-title{font-size:14.5px;line-height:1.38}
-  .grid:not(.list) .xcard .sum{display:-webkit-box;margin:0 0 6px;font-size:12.5px;line-height:1.5;-webkit-line-clamp:2}
-  .xcard .chips,.xcard .cstat.fire{display:none}
-  .xquote{font-size:calc(var(--fs) * .78);-webkit-line-clamp:var(--lp,5)}
-  .xcover.xtext{padding:36px 12px 18px}
-  .xcover-kicker{top:9px;right:10px;gap:4px;font-size:9px}.xcover-kicker i{max-width:92px;font-size:8px}
-  body.dir-watch #grid.dcards .xcover.kind-video,body.dir-watch #dirReco .dcards .xcover.kind-video{aspect-ratio:16/9}
-  .grid:not(.list) .xcard .card-foot{min-height:36px;gap:2px}
-  .grid:not(.list) .xcard .card-foot .ibtn{width:var(--tap);height:var(--tap);margin:-4px -8px -4px 0}
+  #grid.dcards,#dirReco .dcards{gap:14px 12px}
+  .xcard{border-radius:12px}
+  .xbody{padding:11px 12px 6px}
+  .grid:not(.list) .xcard .card-title,.xcard .card-title{font-size:15.5px;line-height:1.42}
+  .grid:not(.list) .xcard .sum{display:-webkit-box;margin:0 0 8px;font-size:13px;line-height:1.55;-webkit-line-clamp:3}
+  .xcard .cstat.fire{display:none}
+  .grid:not(.list) .xcard .card-foot{min-height:38px;gap:4px}
+  .grid:not(.list) .xcard .card-foot .ibtn{width:var(--tap);height:var(--tap);margin:-4px -6px -4px 0}
+}
+@media (max-width:620px){
+  .m-feed-bar:not([hidden]){position:static;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px;padding:6px 10px;border:1px solid var(--rule);border-radius:999px;background:var(--surface)}
+  .m-feed-hint{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .m-feed-seg{display:inline-flex;gap:2px;padding:2px;border-radius:999px;background:var(--bg);flex:none}
+  .m-feed-seg button{border:0;background:transparent;color:var(--muted);border-radius:999px;padding:5px 11px;font:600 12px/1.2 var(--sans);cursor:pointer;min-height:30px}
+  .m-feed-seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+  body.in-dir:not(.dir-books) .xcard .m-skip{display:inline-flex}
+  body.m-cards-single .xcard.has-img .xcover{aspect-ratio:16/10}
+  body.m-cards-single .grid:not(.list) .xcard .card-title,body.m-cards-single .xcard .card-title{font-size:17px;line-height:1.42}
+  body.m-cards-single .xcard .sum,body.m-cards-single .xlead{font-size:14px;line-height:1.62}
+  body.in-dir.m-cards-dual .xcard .chips,body.in-dir.m-cards-dual .xcard .m-skip{display:none}
+  body.m-cards-dual .pc-head{padding:10px 10px 6px;gap:8px}
+  body.m-cards-dual .pc-art{width:42px;height:42px}
+  body.m-cards-dual .xbody{padding:9px 10px 4px}
+  body.m-cards-dual .grid:not(.list) .xcard .card-title,body.m-cards-dual .xcard .card-title{font-size:14.5px;line-height:1.38}
+  body.m-cards-dual .grid:not(.list) .xcard .sum{font-size:12.5px;-webkit-line-clamp:2}
+  body.m-cards-dual .xlead{font-size:12.5px;padding:6px 8px}
+  body.m-cards-dual .xlead>span{-webkit-line-clamp:3}
+  body.dir-books .xcover{aspect-ratio:3/4}
 }
 .cstats{display:flex;align-items:center;gap:10px;min-width:0}
 .cstat{display:inline-flex;align-items:center;gap:4px;border:0;background:none;padding:4px 2px;margin:0;color:var(--muted);font:inherit;font-size:13px;line-height:1;cursor:default}
@@ -3139,6 +3196,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
       <button class="ibtn bk-flt" id="bkFltBtn" type="button" hidden aria-label="默认"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M4 7h3.2M12.8 7h7.2M4 12h6.4M16.8 12h3.2M4 17h1.6M10.6 17h9.4"/><circle cx="9.5" cy="7" r="2.1" fill="currentColor" stroke="none"/><circle cx="14.6" cy="12" r="2.1" fill="currentColor" stroke="none"/><circle cx="8" cy="17" r="2.1" fill="currentColor" stroke="none"/></svg><span class="bk-flt-l">默认</span></button>
     </div>
     <div class="continue" id="continue" hidden></div>
+    <div class="m-feed-bar" id="mFeedBar" hidden><span class="m-feed-hint" id="mFeedHint"></span><div class="m-feed-seg" role="group" aria-label="视图切换"><button type="button" data-mcard-mode="single" aria-pressed="true">大卡流</button><button type="button" data-mcard-mode="dual" aria-pressed="false">双列</button></div></div>
     <section class="dir-reco" id="dirReco" hidden></section>
     <section class="reco" id="recoPane" hidden></section>
     <section class="pool-hits" id="poolHits" hidden></section>
@@ -3344,7 +3402,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
     <button type="button" class="sheet-x" data-plus="close" data-i="plusCancel">取消</button>
   </div>
 </dialog>
-<audio id="plAudio" preload="none" playsinline></audio>
+<audio id="plAudio" preload="none" playsinline referrerpolicy="no-referrer"></audio>
 <div class="player" id="player" role="region" data-i-aria="plPlayer" hidden>
   <button class="pl-fold" type="button" data-pl="fold" data-i-aria="plFold"><svg class="icon" viewBox="0 0 24 24"><path d="M6 10l6 6 6-6"/></svg></button>
   <div class="pl-who">
@@ -3945,7 +4003,8 @@ const I18N = {
     spaceMine:'我的书架', spaceDir:'发现世界', dirTitle:'发现世界', dirShelves:'书架', tagsLabel:'标签', dirLoading:'正在读取公共目录…',
     dirError:'读取公共目录失败', dirRetry:'重试', dirSub:(n,s,d)=>`共 ${n} 条，来自 ${s} 个书架${d?`，更新于 ${d}`:''}`,
     dirEmpty:'<h2>目录里还没有内容</h2><p>还没有收录任何书架。点右上角“收录”提交第一个。</p>',
-    ty_article:'文章', ty_note:'笔记', ty_video:'视频', ty_audio:'音频', ty_pdf:'PDF', ty_tool:'工具', ty_book:'书籍',
+    ty_article:'文章', ty_note:'笔记', ty_video:'视频', ty_audio:'播客', ty_music:'音乐', ty_pdf:'PDF', ty_tool:'工具', ty_book:'书籍',
+    cardPlayNow:'立即收听', cardPauseNow:'暂停播放', cardOpenPlayer:'打开播放器', cardSkipTip:'不感兴趣 · 划走', cardSkippedToast:t=>`已略过《${t}》，后续减少此类推荐`, mCardSingle:'大卡流', mCardDual:'双列', mHintSingle:'← 左滑略过 · 所见即所得', mHintDual:'双列紧凑浏览', mSwipeDrop:'松手跳过',
     srcDir:(h,d)=>`公共目录数据来自 <b>${h}</b>${d?`，更新于 ${d}`:''}。只记标题、摘要和链接；点开文章在这里读，读不了的页面、视频和仓库去原站`,
     saveToShelf:'收藏到我的书架', savedTip:'已收藏，点击取消', savedToast:t=>`已把《${t}》收藏到“我的书架”（只保存在这个浏览器里）`, savedFirstToast:t=>`已把《${t}》离线存到「我的书架」，断网也能读；在个人空间登录后可跨设备同步`, unsavedToast:t=>`已取消收藏《${t}》`,
     shareBtn:'分享', shareList:'分享书单', shareCopied:'链接已复制，可直接转发给朋友',
@@ -4144,7 +4203,8 @@ const I18N = {
     spaceMine:'My shelf', spaceDir:'Explore', dirTitle:'Explore', dirShelves:'Shelves', tagsLabel:'Tags', dirLoading:'Loading the public directory…',
     dirError:'Could not load the public directory', dirRetry:'Retry', dirSub:(n,s,d)=>`${n} ${n===1?'entry':'entries'} from ${s} ${s===1?'shelf':'shelves'}${d?`, updated ${d}`:''}`,
     dirEmpty:'<h2>The directory is empty</h2><p>No shelf has been listed yet. Use “Submit” at the top right to add the first one.</p>',
-    ty_article:'Articles', ty_note:'Notes', ty_video:'Videos', ty_audio:'Audio', ty_pdf:'PDF', ty_tool:'Tools', ty_book:'Books',
+    ty_article:'Articles', ty_note:'Notes', ty_video:'Videos', ty_audio:'Podcast', ty_music:'Music', ty_pdf:'PDF', ty_tool:'Tools', ty_book:'Books',
+    cardPlayNow:'Listen now', cardPauseNow:'Pause', cardOpenPlayer:'Open player', cardSkipTip:'Not interested · Skip', cardSkippedToast:t=>`Skipped “${t}”`, mCardSingle:'Large', mCardDual:'2-Col', mHintSingle:'← Swipe left to skip', mHintDual:'Compact 2-column grid', mSwipeDrop:'Release to skip',
     srcDir:(h,d)=>`Directory data from <b>${h}</b>${d?`, updated ${d}`:''}. Only titles, summaries and links are kept; an article opens here to read, and pages that cannot be read, videos and repositories go to the original site`,
     saveToShelf:'Save to my shelf', savedTip:'Saved; click to remove', savedToast:t=>`Saved “${t}” to My shelf (kept in this browser only)`, savedFirstToast:t=>`Saved “${t}” offline to My shelf (works offline too; sign in from Personal space to sync across devices)`, unsavedToast:t=>`Removed “${t}” from your saved links`,
     shareBtn:'Share', shareList:'Share list', shareCopied:'Link copied to clipboard',
@@ -6171,9 +6231,9 @@ function render(){
   $('#noteBtn').hidden=dirMode; $('#noteFab').hidden=dirMode && shellSel()!=='2';          // (the new shell writes a note from both spaces)
   const addTxt=t(dirMode?'submit':'add'); $('#addLbl').textContent=addTxt; $('#addBtn').title=addTxt; $('#addBtn').setAttribute('aria-label',addTxt);
   syncSubscribe();
-  if(dirMode){ document.body.classList.remove('in-reco'); $('#shelfTypeFilters').hidden=true; $('#colRow').hidden=true; $('#colNav').hidden=true; $('#subscriptionNav').hidden=true; $('#recoPane').hidden=true; $('#recoBanner').hidden=true; renderDir(); updNoteSync(); renderPublicAd(); syncReader(); poolHitsSync(); return; }
+  if(dirMode){ document.body.classList.remove('in-reco'); $('#shelfTypeFilters').hidden=true; $('#colRow').hidden=true; $('#colNav').hidden=true; $('#subscriptionNav').hidden=true; $('#recoPane').hidden=true; $('#recoBanner').hidden=true; renderDir(); syncMobileFeedUI(); updNoteSync(); renderPublicAd(); syncReader(); poolHitsSync(); return; }
   renderPublicAd(); document.documentElement.classList.remove('ptr');
-  $('#moreRow').hidden=true; $('#dirLabel').textContent=t('dir'); $('#dirBar').hidden=true; document.body.classList.remove('dir-discover','dir-hot','dir-listen','dir-audio','dir-watch','dir-books','dir-gallery','gl-mature'); $('#dirReco').hidden=true; $('#dirReco').innerHTML='';          // (the directory's home page is made again when it is shown: its cards must not linger behind the shelf)
+  $('#moreRow').hidden=true; $('#dirLabel').textContent=t('dir'); $('#dirBar').hidden=true; document.body.classList.remove('dir-discover','dir-hot','dir-listen','dir-audio','dir-watch','dir-books','dir-gallery','gl-mature'); $('#dirReco').hidden=true; $('#dirReco').innerHTML=''; syncMobileFeedUI();          // (the directory's home page is made again when it is shown: its cards must not linger behind the shelf)
 
   renderCols();                                                            // also settles which part of the shelf is shown, before anything below counts it
   if(state.mediaFilter==='gallery'){ state.mediaFilter='article'; LS.set('mediaFilter','article'); }
@@ -8479,6 +8539,7 @@ function plToggleIcon(){ const on=plPlaying(), l=t(on?'plPause':'plPlay'); ['#pl
 function plMarkCards(){
   const cur=pl.i>=0?pl.q[pl.i]:'', on=plPlaying();
   document.querySelectorAll('.card[data-id]').forEach(c=>{ const p=c.querySelector('.cover .play'); if(!p) return; const me=c.dataset.id===cur; c.classList.toggle('is-playing',me); p.innerHTML=me&&on?ICON.pause:ICON.play; });
+  document.querySelectorAll('.card[data-did]').forEach(c=>{ const did=c.dataset.did, me=!!cur && (cur==='tmp:'+did || cur==='local:link:'+did); c.classList.toggle('is-playing',me); const b=c.querySelector('[data-dplay]'); if(b){ const playing=me&&on; b.innerHTML=(playing?ICON.pause:ICON.play)+`<span>${esc(t(playing?'cardPauseNow':'cardPlayNow'))}</span>`; b.setAttribute('aria-pressed',String(playing)); } });
   listenMark();
 }
 function plNav(){ $('#plPrev').disabled = pl.i<0; $('#plNext').disabled = pl.i<0 || plNextIdx(false)<0; document.querySelectorAll('#plDlg [data-pl="next"]').forEach(b=>{ b.disabled=$('#plNext').disabled; }); document.querySelectorAll('#plDlg [data-pl="prev"]').forEach(b=>{ b.disabled=$('#plPrev').disabled; }); }
@@ -10588,8 +10649,22 @@ async function purgeItem(id){
    loaded without a referrer. "Save to my shelf" keeps a link in this browser's own storage; nothing is sent anywhere. */
 const DIR_TYPES=['article','note','video','audio','tool','book'], DIR_PAGE=60, DIR_SHELVES=12, HOME_PAGE=24;
 const TYPE_COLOR={article:'notes',note:'notes',video:'featured',audio:'featured',pdf:'books',tool:'tools',book:'books'};
+const UNPLAYABLE_CHART_SHELVES = new Set(['hot-qqmusic', 'hot-netease', 'hot-apple-pod-cn']);
+function dirMusicEmbed(u){
+  let x; try{ x=new URL(httpUrl(u)||''); }catch(e){ return false; }
+  const h=x.hostname.replace(/^www\./,''), p=x.pathname;
+  return (h==='music.163.com' && ((/song/.test(x.hash+p) && /(?:\/song\?|[?&])id=\d+/.test(x.hash+x.search)) || /\/playlist\?(?:[^#]*&)?id=\d+/.test(p+x.hash+x.search)))
+    || (h==='open.spotify.com' && /^\/(track|episode|album|playlist|show)\/\w{22}/.test(p));
+}
+function dirUnplayableMedia(it){
+  if(!it) return false;
+  const hasAudio=!!feedAudio(it), hasEmbed=!!(httpUrl(it.url) && typeof embedOf==='function' && embedOf(httpUrl(it.url)));
+  if(UNPLAYABLE_CHART_SHELVES.has(it.shelf)) return !hasAudio && !hasEmbed;
+  if(it.type==='audio') return !hasAudio && !hasEmbed;
+  return false;
+}
 const dirPdfIsBook = it => it && it.type==='pdf' && (it.kind==='book'||it.is_book===true||it.category==='book'||it.category==='books'||it.format==='book');
-const dirTypeOf = it => it.type==='note'||(it.type==='pdf'&&!dirPdfIsBook(it)) ? 'article' : it.type==='pdf' ? 'book' : it.type; // PDFs are articles by default; explicit book metadata keeps them with books.
+const dirTypeOf = it => it.type==='note'||(it.type==='pdf'&&!dirPdfIsBook(it)) ? 'article' : it.type==='pdf' ? 'book' : dirMusicEmbed(it&&it.url) ? 'audio' : it.type; // PDFs are articles by default; music embeds count with audio rather than articles.
 const dirOn = () => state.space==='dir' && !!state.dirCfg;
 const AD_RAIL_MEDIA='(min-width: 1360px)';
 const adRailWide = () => window.matchMedia(AD_RAIL_MEDIA).matches;
@@ -11283,11 +11358,40 @@ function affinity(it, p){
 /* ---- the cards of the directory: a hero, picture cards in an aligned grid, light rows. A card gives at most ONE reason to look at it (only what is true); its cover is the page's own picture, or one made here:
    the summary set on the colour of its program (a hot-list entry shows its rank as the big number). Likes, reads and heat are shown on every card where the counters exist. */
 const phoneNow=()=>window.matchMedia('(max-width:620px)').matches;
+const dirMobileMode=()=>LS.get('mobileCardMode','single')==='dual'?'dual':'single';
 let lastPhone=phoneNow();
-addEventListener('resize',()=>{ const p=phoneNow(); if(p!==lastPhone){ lastPhone=p; if(dirOn()) render(); } else if(dirOn() && state.dirColsUsed && dirCols()!==state.dirColsUsed) render(); });
+addEventListener('resize',()=>{ const p=phoneNow(); if(p!==lastPhone){ lastPhone=p; if(dirOn()) render(); } else if(dirOn()){ if(state.dirColsUsed && dirCols()!==state.dirColsUsed) render(); else { dirMasonry($('#grid')); document.querySelectorAll('#dirReco .dcards').forEach(dirMasonry); } } });
 const HOT_WEEK=3;                                                                                 // the heat of the last 7 days (an open 1, a like 3, a bookmark 4, a follow 6) from which an entry is "hot this week"
 const heatRow = it => (state.heat && state.heat.items[it.id]) || null;
-const dirCols = () => phoneNow() || (($('#grid').clientWidth)||900)<760 ? 2 : 3;                      // the cards: three columns at most, two on a phone or a narrow page
+const dirCols = () => phoneNow() ? (dirMobileMode()==='dual'?2:1) : ((($('#grid').clientWidth)||900)<820 ? 2 : 3);                      // desktop: 3-column masonry, tablet: 2-column, mobile: single-column large card by default (or 2-column toggle)
+function dirMasonry(box){
+  if(!box || !box.classList.contains('dcards')) return;
+  if(phoneNow() || document.body.classList.contains('dir-books')){
+    box.classList.remove('is-masonry');
+    box.querySelectorAll(':scope > *').forEach(el=>el.style.removeProperty('grid-row-end'));
+    return;
+  }
+  box.classList.add('is-masonry');
+  for(const el of box.children){
+    const h=Math.ceil(el.offsetHeight);
+    if(h>0){ const next='span '+Math.ceil((h+16)/2); if(el.style.gridRowEnd!==next) el.style.gridRowEnd=next; }
+  }
+}
+let dirMasonryRaf=0;
+function dirMasonryLater(){
+  if(dirMasonryRaf) cancelAnimationFrame(dirMasonryRaf);
+  dirMasonryRaf=requestAnimationFrame(()=>{ dirMasonryRaf=0; dirMasonry($('#grid')); document.querySelectorAll('#dirReco .dcards').forEach(dirMasonry); });
+}
+function syncMobileFeedUI(){
+  const p=phoneNow(), show=p && dirOn() && !booksPage() && !document.body.classList.contains('dir-hot') && !document.body.classList.contains('dir-listen') && state.dLanding!=='gallery';
+  const m=dirMobileMode();
+  document.body.classList.toggle('m-cards-single', show && m==='single');
+  document.body.classList.toggle('m-cards-dual', show && m==='dual');
+  const bar=$('#mFeedBar'); if(!bar) return;
+  bar.hidden=!show; if(!show) return;
+  $('#mFeedHint').textContent=t(m==='single'?'mHintSingle':'mHintDual');
+  bar.querySelectorAll('[data-mcard-mode]').forEach(b=>{ const on=b.dataset.mcardMode===m; b.setAttribute('aria-pressed',String(on)); b.textContent=t(b.dataset.mcardMode==='single'?'mCardSingle':'mCardDual'); });
+}
 function dirWhy(it, rec){                                                                          // why it is worth a look: only what is true; `rec`: a place that RECOMMENDS (today, the picks), where "because you read ..." may be said
   const sh=state.shelfMap.get(it.shelf)||{}, h=heatRow(it)||{};
   if(sh.featured && !isPickedBook(it)) return ['pick',t('whyPick')];                               // the owner's pick always comes first (a picked book is a pick by being in the list: it does not say so on its card)
@@ -11359,7 +11463,12 @@ function dirCardKind(it){
   const type=String(it&&it.type||'article').toLowerCase(), url=String(it&&it.url||'').toLowerCase();
   if(type==='book') return 'book';
   if(type==='pdf'||/\.pdf(?:$|[?#])/.test(url)) return 'pdf';
-  if(type==='audio'||feedAudio(it)) return 'audio';
+  if(dirMusicEmbed(it&&it.url)) return 'music';
+  if(type==='audio'||feedAudio(it)){
+    const sh=state.shelfMap.get(it.shelf)||{};
+    const mTags=[...(it.tags||[]),...(sh.tags||[]),sh.name||''].join(' ').toLowerCase();
+    return /\b(music|song|album)\b|音乐|歌曲|专辑|歌单/.test(mTags) ? 'music' : 'audio';
+  }
   let videoPage=false;
   try{
     const u=new URL(httpUrl(it&&it.url)||''), h=u.hostname.replace(/^www\./,'');
@@ -11379,13 +11488,17 @@ function dirTextCoverHTML(it, kind, q, bg, mid, ink, h){
 function dirXCoverHTML(it, rec){                                                                       // type-specific media cover; real images stay intact
   const L=coverLook(it), [bg,mid,ink]=L.pal, h=hashStr(it.id), q=dirQuote(it), kind=dirCardKind(it), book=kind==='book', picked=isPickedBook(it);
   const open=`<a class="xcover kind-${kind}%CLS%" style="%STYLE%" href="${esc(it.url)}" target="_blank" rel="${REL}" aria-label="${esc(it.title)}" data-dopen="${esc(it.id)}">`;
-  const typeBadge=['video','audio','tool'].includes(kind)?`<span class="ftype">${esc(t('ty_'+kind))}</span>`:'';
-  const tail=`${picked ? bookProgHTML(it) : whyHTML(it,rec)}${typeBadge}${kind==='video'||kind==='audio'?dirPlayMark():''}</a>`;
+  const dur=it.audio&&it.audio.dur?fmtDur(it.audio.dur):'';
+  const typeBadge=['video','audio','music','tool'].includes(kind)?`<span class="ftype">${esc(t('ty_'+kind))}</span>`:'';
+  const fx=kind==='music'?'<span class="xcard-music-scrim" aria-hidden="true"></span><span class="xcard-music-vinyl" aria-hidden="true"></span>':kind==='video'?'<span class="xcard-vid-scrim" aria-hidden="true"></span>':'';
+  const durTag=(kind==='video'||kind==='music')&&dur?`<span class="xcard-dur">${esc(dur)}</span>`:'';
+  const tail=`${fx}${picked ? bookProgHTML(it) : whyHTML(it,rec)}${typeBadge}${durTag}${kind==='video'||kind==='audio'||kind==='music'?dirPlayMark():''}</a>`;
   const fill=(cls,style,inner)=>open.replace('%CLS%',cls).replace('%STYLE%',style)+inner+tail;
   if(it.image) return fill('', '', `<img src="${esc(it.catalog ? glImg(it.image) : it.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-fb="x">`);
   if(book) return fill(' bk', `--tb:${bg}`, bookCoverInner(it));
   if(kind==='pdf') return fill(' pdf-cover', `--tb:${bg}`, pdfCoverHTML(it));
   if(kind==='web') return fill(' web-cover', `--tb:${bg};--tm:${mid};--ti:${ink}`, webPreviewHTML(it,q||dirSummary(it),false));
+  if(kind==='music'||kind==='video') return fill('', `--tb:${bg}`, dirCoverArt(it,'card'));
   if(q){
     const text=dirTextCoverHTML(it,kind,q,bg,mid,ink,h);
     return fill(` xtext ${kind}-cover`, `--tb:${bg};--ti:${ink}`, text);
@@ -11393,42 +11506,84 @@ function dirXCoverHTML(it, rec){                                                
   return fill('', '', dirCoverArt(it,'tall'));
 }
 function dirHeroHTML(it, saved){                                                                  // today's first: the whole card is the picture, the title on it
-  const sh=state.shelfMap.get(it.shelf), sum=dirSummary(it), kind=dirCardKind(it);
+  const sh=state.shelfMap.get(it.shelf), sum=dirSummary(it), kind=dirCardKind(it), play=kind==='video'||kind==='audio'||kind==='music';
   return `<article class="card hero${state.dirRead[it.id]?' is-read':''}" data-did="${esc(it.id)}">
-    <div class="hero-cover kind-${kind}">${dirCoverHTML(it,'hero')}${kind==='video'||kind==='audio'?dirPlayMark():''}</div>
+    <div class="hero-cover kind-${kind}">${dirCoverHTML(it,'hero')}${play?dirPlayMark():''}</div>
     <a class="hero-link" href="${esc(it.url)}" target="_blank" rel="${REL}" aria-label="${esc(it.title)}" data-dopen="${esc(it.id)}"></a>
     ${whyHTML(it,true)}${dirSaveBtn(it,saved)}
     <div class="hero-body"><h3 class="card-title"><a href="${esc(it.url)}" target="_blank" rel="${REL}" data-dopen="${esc(it.id)}">${esc(it.title)}</a></h3>${zhSub(it)}${sum?`<p class="sum">${esc(sum)}</p>`:''}<p class="xmeta">${dirMetaLine(it,sh)}${dirStatsHTML(it,false)}</p></div>
   </article>`;
 }
 function dirSideHTML(it, saved){                                                                  // today's second and third: a picture and a title
-  const sh=state.shelfMap.get(it.shelf), kind=dirCardKind(it);
+  const sh=state.shelfMap.get(it.shelf), kind=dirCardKind(it), play=kind==='video'||kind==='audio'||kind==='music';
   return `<article class="card tcard${state.dirRead[it.id]?' is-read':''}" data-did="${esc(it.id)}">
-    <a class="tc-thumb kind-${kind}" href="${esc(it.url)}" target="_blank" rel="${REL}" aria-label="${esc(it.title)}" data-dopen="${esc(it.id)}">${dirCoverHTML(it,'card')}${kind==='video'||kind==='audio'?dirPlayMark():''}</a>
+    <a class="tc-thumb kind-${kind}" href="${esc(it.url)}" target="_blank" rel="${REL}" aria-label="${esc(it.title)}" data-dopen="${esc(it.id)}">${dirCoverHTML(it,'card')}${play?dirPlayMark():''}</a>
     <div class="tc-body">${whyHTML(it,true)}<h3 class="card-title"><a href="${esc(it.url)}" target="_blank" rel="${REL}" data-dopen="${esc(it.id)}">${esc(it.title)}</a></h3>${zhSub(it)}<p class="xmeta">${dirMetaLine(it,sh)}${dirStatsHTML(it,false)}</p></div>
     ${dirSaveBtn(it,saved)}
   </article>`;
 }
 function dirRowHTML(it, tk, saved, rec, note){                                                         // a light row: type-sized media, title, a short summary and the bookmark
-  const kind=dirCardKind(it), book=kind==='book', mockBook=book&&!it.image, sh=state.shelfMap.get(it.shelf), sum=dirSummary(it);
+  const kind=dirCardKind(it), book=kind==='book', mockBook=book&&!it.image, sh=state.shelfMap.get(it.shelf), sum=dirSummary(it), play=kind==='video'||kind==='audio'||kind==='music';
   const compactTextCover=!it.image&&['article','note','web'].includes(kind);
   const thumb=mockBook ? bookCoverInner(it) : it.image ? `<img src="${esc(it.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-fb="thumb">` : kind==='pdf' ? pdfCoverHTML(it,true) : kind==='web' ? webPreviewHTML(it,sum||it.title,true) : kind==='article'||kind==='note' ? shelfTextCoverHTML(it,{summary:sum||it.title,kind}) : dirCoverArt(it,'thumb');
   return `<article class="card drow${book?' bkrow':''}${state.dirRead[it.id]?' is-read':''}" data-card-kind="${kind}" data-did="${esc(it.id)}">
-    <a class="row-thumb kind-${kind}${book?' bk':''}"${book?` style="--tb:${coverLook(it).pal[0]}"`:''} href="${esc(it.url)}" target="_blank" rel="${REL}" aria-label="${esc(it.title)}" data-dopen="${esc(it.id)}">${thumb}${kind==='video'||kind==='audio'?dirPlayMark():''}</a>
+    <a class="row-thumb kind-${kind}${book?' bk':''}"${book?` style="--tb:${coverLook(it).pal[0]}"`:''} href="${esc(it.url)}" target="_blank" rel="${REL}" aria-label="${esc(it.title)}" data-dopen="${esc(it.id)}">${thumb}${play?dirPlayMark():''}</a>
     <div class="row-main"><h3 class="card-title"><a href="${esc(it.url)}" target="_blank" rel="${REL}" data-dopen="${esc(it.id)}">${hl(it.title,tk)}</a></h3>${zhSub(it)}${note?`<p class="bk-why">${esc(note)}</p>`:''}${sum&&!compactTextCover?`<p class="sum">${hl(sum,tk)}</p>`:''}<p class="xmeta">${isPickedBook(it)?'':whyHTML(it,rec)}${dirMetaLine(it,sh)}${dirStatsHTML(it,true)}</p></div>
     ${dirSaveBtn(it,saved)}
   </article>`;
 }
-function dirCardHTML(it, tk, saved, rec, note){                                                         // each type gets its own cover; controls and card grid stay shared
-  const kind=dirCardKind(it), book=kind==='book', pk=isPickedBook(it), sh=state.shelfMap.get(it.shelf), sum=dirSummary(it), onCover=!!dirQuote(it) && !book, chips=book ? '' : dirTagChips(it,2), on=saved.has('local:link:'+it.id), tip=t(on?'savedTip':'saveToShelf');
-  return `<article class="card xcard${book?' bkcard':''}${state.dirRead[it.id]?' is-read':''}" data-card-kind="${kind}" data-did="${esc(it.id)}">
-    ${dirXCoverHTML(it,rec)}
+function dirCardTone(it, sum){
+  if(it.rank>0 && (!sum || sum.length<=24)) return 'hot';
+  dirMeta(it); const col=it.col||'';
+  if(['world','biz','fun'].includes(col)) return 'news';
+  const tags=(it.tags||[]).join(' ');
+  if(/新闻|时事|财经|商业|社会|news|world|business|finance/i.test(tags)) return 'news';
+  return 'tech';
+}
+function dirCardHTML(it, tk, saved, rec, note){                                                         // polymorphic WYSIWYG cards; books preserve their dedicated cover grid
+  const kind=dirCardKind(it), book=kind==='book', pk=isPickedBook(it), sh=state.shelfMap.get(it.shelf), sum=dirSummary(it), chips=book ? '' : dirTagChips(it,2), on=saved.has('local:link:'+it.id), tip=t(on?'savedTip':'saveToShelf');
+  if(book){
+    const onCover=!!dirQuote(it) && !book;
+    return `<article class="card xcard bkcard${state.dirRead[it.id]?' is-read':''}" data-card-kind="${kind}" data-did="${esc(it.id)}">
+      ${dirXCoverHTML(it,rec)}
+      <div class="xbody">
+        <h3 class="card-title"><a href="${esc(it.url)}" target="_blank" rel="${REL}" data-dopen="${esc(it.id)}">${hl(it.title,tk)}</a></h3>${zhSub(it)}${it.author ? `<p class="bk-by"><button class="au" type="button" data-bauthor="${esc(it.author)}">${esc(it.author)}</button></p>` : ''}
+        ${note ? `<p class="bk-why">${esc(note)}</p>` : ''}${sum && !onCover ? `<p class="sum">${hl(sum,tk)}</p>` : ''}
+        <p class="xmeta">${dirMetaLine(it,sh)}</p>
+        <div class="card-foot">${dirStatsHTML(it,true)}<span class="acts">${pk ? bookGoHTML(it) : ''}<button class="ibtn" type="button" data-d="save" aria-pressed="${on}" title="${esc(tip)}" aria-label="${esc(tip)}">${ICON.bookmark}</button></span></div>
+      </div>
+    </article>`;
+  }
+  const opsC=opsItem(it), showImg=!!it.image && !(opsC && (opsC.cover==='preset'||opsC.cover==='none'));
+  const hasMedia=kind==='audio'||kind==='music'||kind==='video'||showImg||kind==='pdf';
+  const curId=pl.i>=0?pl.q[pl.i]:'', isCurPlay=!!curId && (curId==='tmp:'+it.id || curId==='local:link:'+it.id) && plPlaying();
+  const tone=!hasMedia ? dirCardTone(it,sum) : '';
+  let headHTML='', playCTA='', sumHTML='';
+  if(kind==='audio'){
+    const dur=it.audio&&it.audio.dur?fmtDur(it.audio.dur):'';
+    const art=showImg?`<img src="${esc(it.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-fb="x">`:dirCoverArt(it,'card');
+    headHTML=`<a class="pc-head" href="${esc(it.url)}" target="_blank" rel="${REL}" aria-label="${esc(it.title)}" data-dopen="${esc(it.id)}"><span class="pc-art">${art}</span><span class="pc-meta"><span class="pc-kicker"><span class="pc-pill">${esc(t('ty_audio'))}</span>${dur?`<span class="pc-dur">${esc(dur)}</span>`:''}${whyHTML(it,rec)}</span><span class="pc-show">${esc(sh?sh.name:hostOf(it.url))}</span></span></a>`;
+    playCTA=`<div class="pc-play-row"><button class="media-play-cta" type="button" data-dplay="${esc(it.id)}" aria-pressed="${isCurPlay}">${isCurPlay?ICON.pause:ICON.play}<span>${esc(t(isCurPlay?'cardPauseNow':'cardPlayNow'))}</span></button></div>`;
+  } else if(hasMedia){
+    headHTML=dirXCoverHTML(it,rec);
+    if(kind==='music' && it.audio) playCTA=`<div class="pc-play-row"><button class="media-play-cta" type="button" data-dplay="${esc(it.id)}" aria-pressed="${isCurPlay}">${isCurPlay?ICON.pause:ICON.play}<span>${esc(t(isCurPlay?'cardPauseNow':'cardPlayNow'))}</span></button></div>`;
+  } else {
+    const why=whyHTML(it,rec), rankTag=it.rank>0 && !/why-rank/.test(why) ? `<span class="xtype-rank">#${it.rank}</span>` : '';
+    if(rankTag || why) headHTML=`<div class="xtype-top">${rankTag}${why}</div>`;
+  }
+  if(tone==='news' && sum) sumHTML=`<blockquote class="xlead"><span>${hl(cut(sum,220),tk)}</span></blockquote>`;
+  else if(sum && tone!=='hot') sumHTML=`<p class="sum">${hl(cut(sum,kind==='audio'?180:140),tk)}</p>`;
+  const cls=['card','xcard',isCurPlay?'is-playing':'',state.dirRead[it.id]?'is-read':'',hasMedia?(showImg?'has-img':''):`no-img tone-${tone}`].filter(Boolean).join(' ');
+  const skipBtn=`<button class="ibtn m-skip" type="button" data-d="skip" title="${esc(t('cardSkipTip'))}" aria-label="${esc(t('cardSkipTip'))}"><svg class="icon" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>`;
+  return `<article class="${cls}" data-card-kind="${kind}" data-did="${esc(it.id)}">
+    <span class="xcard-swipe-hint" aria-hidden="true">${esc(t('mSwipeDrop'))}</span>
+    ${headHTML}
     <div class="xbody">
-      <h3 class="card-title"><a href="${esc(it.url)}" target="_blank" rel="${REL}" data-dopen="${esc(it.id)}">${hl(it.title,tk)}</a></h3>${zhSub(it)}${book && it.author ? `<p class="bk-by"><button class="au" type="button" data-bauthor="${esc(it.author)}">${esc(it.author)}</button></p>` : ''}
-      ${note ? `<p class="bk-why">${esc(note)}</p>` : ''}${sum && !onCover ? `<p class="sum">${hl(sum,tk)}</p>` : ''}
+      ${playCTA}
+      <h3 class="card-title"><a href="${esc(it.url)}" target="_blank" rel="${REL}" data-dopen="${esc(it.id)}">${hl(it.title,tk)}</a></h3>${zhSub(it)}${note?`<p class="bk-why">${esc(note)}</p>`:''}${sumHTML}
       ${chips?`<div class="chips">${chips}</div>`:''}
       <p class="xmeta">${dirMetaLine(it,sh)}</p>
-      <div class="card-foot">${dirStatsHTML(it,true)}<span class="acts">${pk ? bookGoHTML(it) : ''}<button class="ibtn" type="button" data-d="save" aria-pressed="${on}" title="${esc(tip)}" aria-label="${esc(tip)}">${ICON.bookmark}</button></span></div>
+      <div class="card-foot">${dirStatsHTML(it,true)}<span class="acts">${skipBtn}<button class="ibtn" type="button" data-d="save" aria-pressed="${on}" title="${esc(tip)}" aria-label="${esc(tip)}">${ICON.bookmark}</button></span></div>
     </div>
   </article>`;
 }
@@ -13638,26 +13793,93 @@ function dirLikeClick(e){                                                       
   return true;
 }
 function dirPlayMark(){ return `<span class="play ro" aria-hidden="true">${ICON.play}</span>`; }
-function dirPlay(d){                                                                              // an episode of the directory: it plays here (the bar at the foot), nothing is kept unless it is saved
-  statSend('open','item',d.id); markDirRead(d.id);
-  const saved=state.items.find(x=>x.id==='local:link:'+d.id); if(saved && plAudioOf(saved)){ plPlay(saved.id); return; }
+function dirPlayItemId(d){
+  const saved=state.items.find(x=>x.id==='local:link:'+d.id);
+  if(saved && plAudioOf(saved)) return saved.id;
   const tid='tmp:'+d.id; let it=state.tmp.get(tid);
   if(!it || !it.audio){ it={id:tid, source:'tmp', type:'link', url:d.url, title:d.title, summary:d.summary, image:d.image||'', audio:d.audio, keywords:(d.tags||[]).slice(0,8), lang:d.lang, date:d.date, category:'notes', from:(state.shelfMap.get(d.shelf)||{}).name||hostOf(d.url)}; state.tmp.set(tid,it); }
-  plPlay(tid);
+  return tid;
 }
-function dirOpenClick(e){                                                                         // an article of the directory: read in the page (a modified click or no service: the original, in a tab of its own; counted either way)
+function dirPlay(d, openSheet){                                                                       // podcast / music episode: plays via #player and optionally opens full player sheet (never reader)
+  if(!d) return;
+  statSend('open','item',d.id); markDirRead(d.id);
+  const id=dirPlayItemId(d), cur=pl.i>=0?pl.q[pl.i]:'';
+  if(openSheet && cur===id && plPlaying()){ plFold(false); plOpenFull(0); return; }
+  plPlay(id);
+  if(openSheet){ plFold(false); plOpenFull(0); }
+}
+function dirPlayBtnClick(e){
+  const b=e.target.closest('[data-dplay]'); if(!b) return false;
+  e.preventDefault(); e.stopPropagation();
+  const di=state.dirData && state.dirData.items.find(x=>x.id===b.dataset.dplay);
+  if(di && di.audio) dirPlay(di, false);
+  return true;
+}
+function dirSkipCard(card){
+  const did=card && card.dataset.did; if(!did || !state.dirData) return;
+  const it=state.dirData.items.find(x=>x.id===did);
+  statVote(did, -1);
+  card.classList.add('is-skipped');
+  setTimeout(()=>{ const p=card.parentElement; card.remove(); if(p) dirMasonryLater(); }, 210);
+  if(it) toast(t('cardSkippedToast', cut(it.title, 18)), t('undo'), ()=>{ statVote(did, 0); render(); });
+}
+function dirOpenClick(e){                                                                         // polymorphic click handler: playable audio -> player, embeddable music/video -> media player, articles -> reader
   const dop=e.target.closest('a[data-dopen]'); if(!dop) return false;
-  const di=state.dirData && state.dirData.items.find(x=>x.id===dop.dataset.dopen);                  // an episode: it plays here
-  if(di && di.audio && e.button===0 && !(e.metaKey||e.ctrlKey||e.shiftKey)){ e.preventDefault(); dirPlay(di); return true; }
-  if(di && bookChs(di) && feedApi() && e.button===0 && !(e.metaKey||e.ctrlKey||e.shiftKey)){ e.preventDefault(); openBook(di.id); return true; }          // a picked book: its chapters in a window
-  const sh=di && state.shelfMap.get(di.shelf);                                                      // a video / a song / a hot-list row / a README ... is shown in the page (richOpen), a modified click goes to the original
+  const di=state.dirData && state.dirData.items.find(x=>x.id===dop.dataset.dopen);
+  if(di && di.audio && e.button===0 && !(e.metaKey||e.ctrlKey||e.shiftKey)){ e.preventDefault(); dirPlay(di, true); return true; }
+  if(di && bookChs(di) && feedApi() && e.button===0 && !(e.metaKey||e.ctrlKey||e.shiftKey)){ e.preventDefault(); openBook(di.id); return true; }
+  const sh=di && state.shelfMap.get(di.shelf);
   if(di && e.button===0 && !(e.metaKey||e.ctrlKey||e.shiftKey) && richOpen({title:di.title, url:di.url, img:di.image, body:di.summary, from:(sh||{}).name||hostOf(di.url), lang:di.lang, hot:!!(sh && sh.hot), date:di.date})){
     e.preventDefault(); statSend('open','item',di.id); markDirRead(di.id); return true;
   }
+  if(di && (di.type==='audio' || dirCardKind(di)==='audio' || dirCardKind(di)==='music')){ statSend('open','item',di.id); markDirRead(di.id); return true; }
   if(feedApi() && e.button===0 && !(e.metaKey||e.ctrlKey||e.shiftKey)){ e.preventDefault(); openDirReader(dop.dataset.dopen); }
   else if(e.button===0){ statSend('open','item',dop.dataset.dopen); markDirRead(dop.dataset.dopen); }
   return true;
 }
+$('#mFeedBar').addEventListener('click',e=>{
+  const b=e.target.closest('[data-mcard-mode]'); if(!b) return;
+  const mode=b.dataset.mcardMode==='dual'?'dual':'single';
+  LS.set('mobileCardMode', mode);
+  render();
+});
+(function(){                                                                                      // mobile left-swipe on cards ("不喜欢就划走")
+  let sw=null;
+  const active=()=>phoneNow() && dirOn() && !booksPage() && !document.body.classList.contains('dir-hot') && !document.body.classList.contains('dir-listen');
+  document.addEventListener('touchstart',e=>{
+    sw=null;
+    if(!active() || e.touches.length!==1) return;
+    if(e.target.closest('.dir-tabs,.dir-subs,.ls-strip,.hot-cols,.hot-plats')) return;
+    const card=e.target.closest('#grid.dcards > .xcard, #dirReco .dcards > .xcard');
+    if(!card || card.classList.contains('bkcard')) return;
+    sw={card, sx:e.touches[0].clientX, sy:e.touches[0].clientY, dx:0, lock:0};
+  },{passive:true});
+  document.addEventListener('touchmove',e=>{
+    if(!sw || e.touches.length!==1) return;
+    const dx=e.touches[0].clientX-sw.sx, dy=e.touches[0].clientY-sw.sy;
+    if(sw.lock===0){
+      if(Math.hypot(dx,dy)<10) return;
+      if(dx<-10 && Math.abs(dx)>Math.abs(dy)*1.35){ sw.lock=1; sw.card.classList.add('is-swiping'); }
+      else { sw.lock=-1; return; }
+    }
+    if(sw.lock===1){
+      e.preventDefault();
+      sw.dx=Math.max(-160, Math.min(0, dx));
+      sw.card.style.transform=`translateX(${sw.dx}px)`;
+      sw.card.style.opacity=String(Math.max(.32, 1+sw.dx/260));
+      if(sw.dx<-84) sw.card.dataset.swipeReady='1'; else delete sw.card.dataset.swipeReady;
+    }
+  },{passive:false});
+  const end=()=>{
+    if(!sw) return;
+    const {card, dx, lock}=sw; sw=null;
+    card.classList.remove('is-swiping'); delete card.dataset.swipeReady;
+    if(lock===1 && dx<-84){ card.style.removeProperty('opacity'); card.style.removeProperty('transform'); dirSkipCard(card); return; }
+    card.style.removeProperty('transform'); card.style.removeProperty('opacity');
+  };
+  document.addEventListener('touchend', end, {passive:true});
+  document.addEventListener('touchcancel', end, {passive:true});
+})();
 $('#dTabsMode').addEventListener('click',e=>{ const b=e.target.closest('[data-dtabs]'); if(!b) return; state.dTabs=b.dataset.dtabs; LS.set('dirTabs',state.dTabs); state.dTab=''; state.dSub=''; render(); });
 $('#dTabs').addEventListener('click',e=>{ if(e.target.closest('[data-dtabs-toggle]')){ state.dTabs=state.dTabs==='plat'?'topic':'plat'; LS.set('dirTabs',state.dTabs); state.dTab=''; state.dSub=''; state.dLimit=DIR_PAGE; render(); return; } if(e.target.closest('[data-dplatmore]')){ state.dPlatMore=!state.dPlatMore; render(); return; } const b=e.target.closest('[data-dtab]'); if(!b) return; state.dTab=b.dataset.dtab===state.dTab ? '' : b.dataset.dtab; state.dSub=''; state.dLimit=DIR_PAGE; render(); });          // (the chip that is on, tapped again: back to "全部")
 new MutationObserver(()=>document.body.classList.toggle('vh-text',!!$('#viewSub').textContent.trim())).observe($('#viewSub'),{childList:true,characterData:true,subtree:true});          // (a line under the strip, such as a filter that is on, is shown; an empty one takes no room)
@@ -13691,7 +13913,9 @@ $('#dirReco').addEventListener('click',e=>{
   if(e.target.closest('[data-dr-tipx]')){ LS.set('guideTipOff',1); render(); return; }
   if(e.target.closest('[data-dr-clear]')){ state.dirRead={}; LS.set('dirRead',{}); state.vote={}; LS.set('dirVote',{}); toast(t('drForYouCleared')); render(); return; }
   const sh=e.target.closest('[data-dshelf]'); if(sh){ state.dShelf=sh.dataset.dshelf; state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); return; }
+  const sp=e.target.closest('[data-d="skip"]'); if(sp){ const c=sp.closest('.card'); if(c) dirSkipCard(c); return; }
   const sk=e.target.closest('[data-d="save"]'); if(sk){ const c=sk.closest('.card'); if(c) toggleSaveLink(c.dataset.did); return; }
+  if(dirPlayBtnClick(e)) return;
   if(dirLikeClick(e)) return;
   dirOpenClick(e);
 });
@@ -13712,9 +13936,10 @@ function dirBuild(d,opsRaw){                                                    
   d.items=d.items.filter(i=>i && typeof i==='object' && i.id && httpUrl(i.url) && (i.type!=='book' || cardShelves.has(String(i.shelf)) || (i.catalog===true || i.readable===true || (i.ch && typeof i.ch.s==='string' && Array.isArray(i.ch.n) && i.ch.n.length>0)))).map(i=>({...i, id:String(i.id), title:String(i.title||i.url), summary:String(i.summary||''), url:httpUrl(i.url), readable:i.readable===true,
     image:String(i.image||'').startsWith('https://')?String(i.image):'', date:String(i.date||''), lang:String(i.lang||''), shelf:String(i.shelf||''),
     type:DIR_TYPES.includes(i.type)?i.type:'article', tags:Array.isArray(i.tags)?i.tags.map(String):[], audio:feedAudio(i),
-    author:String(i.author||'').slice(0,60), pages:Math.max(0,Math.min(99999,Math.floor(+i.pages)||0)), toc:Array.isArray(i.toc)?i.toc.slice(0,40).map(x=>String(x).slice(0,80)):[]}));          // (what a book's own doc.json says)
+    author:String(i.author||'').slice(0,60), pages:Math.max(0,Math.min(99999,Math.floor(+i.pages)||0)), toc:Array.isArray(i.toc)?i.toc.slice(0,40).map(x=>String(x).slice(0,80)):[]})).filter(i=>!dirUnplayableMedia(i));          // drop unplayable chart snapshots (qqmusic/netease/apple-pod) from directory cards while /hot/ and /listen/ fetch live feeds
   d.shelves=(Array.isArray(d.shelves)?d.shelves:[]).filter(s=>s && s.id).map(s=>({...s, id:String(s.id), name:String(s.name||s.id), home:httpUrl(s.home), description:String(s.description||''), kind:String(s.kind||''), n:+s.n||0,
     tags:Array.isArray(s.tags)?s.tags.map(String):[], featured:s.featured===true, blurb:String(s.blurb||'').slice(0,120), lang:String(s.lang||''), feed:httpUrl(s.feed)||''}));
+  { const cnt0=new Map(); d.items.forEach(it=>cnt0.set(it.shelf,(cnt0.get(it.shelf)||0)+1)); d.shelves.forEach(s=>{ if(UNPLAYABLE_CHART_SHELVES.has(s.id)) s.n=cnt0.get(s.id)||0; }); }
   d.topics=mergeTopics((Array.isArray(d.topics)?d.topics:[]).filter(x=>x && /^[a-z0-9-]{1,20}$/.test(String(x.id||'')) && Array.isArray(x.tags)).slice(0,30).map(x=>({id:String(x.id), zh:String(x.zh||x.en||x.id).slice(0,20), en:String(x.en||x.zh||x.id).slice(0,24), tags:x.tags.slice(0,60).map(y=>String(y).toLowerCase())})));
   d.tags=(Array.isArray(d.tags)?d.tags:[]).filter(g=>g && g.name).map(g=>({name:String(g.name), slug:String(g.slug||''), n:+g.n||0}));
   applyPublicOps(d,opsRaw);
@@ -13772,6 +13997,8 @@ function dirList(skip){
   const tk=tokens(), subs=state.dView==='subs' ? new Set(subCols().map(c=>urlKey(c.feed.url))) : null;
   const bkp=booksPage(), bkIds=bkp && state.dList ? bookListIds(state.dList) : null;          // (the picked-books page does not take part in the filters of the other pages: programs, platforms, domains; it has its own: a book list, a genre, an author)
   return state.dirData.items.filter(it=>{
+    if(dirUnplayableMedia(it)) return false;
+    if(state.dLanding==='articles' && !['article','note','pdf','web'].includes(dirCardKind(it))) return false;
     const lf=dirLf(); if(lf==='zh' && it.lang==='en') return false; if(lf==='en' && it.lang==='zh') return false;
     if(skip!=='type' && state.dType!=='all' && dirTypeOf(it)!==state.dType) return false;
     if(bkp && skip!=='type'){                                                                          // (the numbers beside the sidebar's types do not change with a book list, a genre or an author)
@@ -13933,6 +14160,7 @@ function renderDir(){
   grid.className='grid '+(rowsView?'dir-rows':'dcards');                                              // the button: cards in a tidy grid of three columns at most (the default) or light rows, on the home page too
   if(discover && state.dirAbove) list=list.filter(it=>!state.dirAbove.has(it.id));                       // (what the page shows above is not shown again below)
   if(picks.length) list=list.filter(it=>!picks.some(p=>p.id===it.id));
+  if((discover || state.dLanding==='articles') && !tk.length && !state.dShelf) list=list.filter(it=>state.vote[it.id]!==-1);
   const onlyLists=bkp && !curList && bkTab()==='lists';                                               // (the tab 书单: the lists are the page, no books under them)
   if(onlyLists) list=[];
   const latestVisible=!discover || moduleOn('latest'), shown=latestVisible ? list.slice(0, discover && state.dLimit===DIR_PAGE ? moduleLimit('latest',HOME_PAGE) : state.dLimit) : [], rows=rowsView;
@@ -13955,6 +14183,8 @@ function renderDir(){
   grid.dataset.dirShown=String(shown.length);
   if($('#reader').hidden) state.visible=dirReaderOrder();                                           // freeze the reading order while the reader is open, even if its cards redraw
   initInfeedAds(grid);
+  dirMasonry(grid); document.querySelectorAll('#dirReco .dcards').forEach(dirMasonry);
+  dirMasonryLater();
   more.hidden = !latestVisible || list.length<=shown.length; $('#moreBtn').textContent = t('showMore')+` (${shown.length} / ${list.length})`;
   if(list.length || picks.length || onlyLists) empty.hidden=true;
   else { empty.hidden=false; empty.innerHTML = state.dLanding==='books' ? (state.lang==='zh'?'公共目录还没有可推荐的图书，待审核书目上线后会在这里展示。':'There are no reviewed books in the public directory yet.') : d.items.length ? t('emptySearch',esc(state.q.trim()||'…')) : t('dirEmpty'); }
@@ -15014,9 +15244,11 @@ $('#noteFab').addEventListener('click',()=>{ if(dirOn()) setSpace('mine'); openN
 $('#addNote').addEventListener('click',()=>{ dlg.close(); openNote(''); });
 
 /* ================= events ================= */
-$('#grid').addEventListener('click',e=>{                            // the parts of a card that exist in both spaces: tags, the shelf name, save
+$('#grid').addEventListener('click',e=>{                            // the parts of a card that exist in both spaces: tags, the shelf name, save, skip, play
   const sh=e.target.closest('[data-dshelf]'); if(sh){ state.dShelf=state.dShelf===sh.dataset.dshelf?'':sh.dataset.dshelf; state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); return; }
+  const sp=e.target.closest('[data-d="skip"]'); if(sp){ const c=sp.closest('.card'); if(c) dirSkipCard(c); return; }
   const sv=e.target.closest('[data-d="save"]'); if(sv){ const c=sv.closest('.card'); if(c) toggleSaveLink(c.dataset.did); return; }
+  if(dirPlayBtnClick(e)) return;
   if(dirLikeClick(e)) return;
   if(dirOpenClick(e)) return;
 });
@@ -15024,16 +15256,21 @@ function closeShelfActionMenus(){ document.querySelectorAll('.card.acts-open').f
 document.addEventListener('click',e=>{ if(!e.target.closest('.acts.collapsible')) closeShelfActionMenus(); });          // a tap anywhere else closes the buttons of a card
 window.addEventListener('scroll',()=>{ if(document.querySelector('.card.acts-open')) closeShelfActionMenus(); },{passive:true});
 document.addEventListener('click',e=>{ const a=e.target.closest('.shelf-more a'); if(!a) return; const c=a.closest('.card'); if(c){ c.classList.remove('acts-open'); const b=c.querySelector('[data-act="more"]'); if(b) b.setAttribute('aria-expanded','false'); } });
-function coverFailed(e){                                            // someone else's cover picture failed to load: the generated cover instead
+function coverFailed(e){                                            // external image failed: books keep drawn fallback, feed cards cleanly become typographic/compact cards
   const im=e.target; if(!im || im.tagName!=='IMG' || !im.dataset.fb) return;
   const card=im.closest('.card'), did=card && state.dirData && card.dataset.did, it=card && (did ? state.dirData.items.find(x=>x.id===did) : state.items.find(x=>x.id===card.dataset.id));
   if(!it) return;
   if(!did) im.outerHTML=coverSVG(it);
-  else if(im.dataset.fb==='x'){ const a=im.closest('.xcover'); if(a) a.outerHTML=dirXCoverHTML({...it,image:''}, !!a.closest('.dr-mix')); }
+  else if(im.dataset.fb==='x'){
+    if(card.classList.contains('bkcard')){ const a=im.closest('.xcover'); if(a) a.outerHTML=dirXCoverHTML({...it,image:''}, !!a.closest('.dr-mix')); }
+    else{ const saved=new Set(state.items.filter(x=>x.type==='link').map(x=>x.id)); card.outerHTML=dirCardHTML({...it,image:''},tokens(),saved,!!card.closest('.dr-mix')); dirMasonryLater(); }
+  }
   else im.outerHTML=dirCoverArt(it, im.dataset.fb==='hero' ? 'hero' : im.dataset.fb==='thumb' ? 'thumb' : 'card');
 }
 $('#grid').addEventListener('error',coverFailed,true);
 $('#dirReco').addEventListener('error',coverFailed,true);
+$('#grid').addEventListener('load',e=>{ if(e.target && e.target.tagName==='IMG') dirMasonryLater(); },true);
+$('#dirReco').addEventListener('load',e=>{ if(e.target && e.target.tagName==='IMG') dirMasonryLater(); },true);
 $('#grid').addEventListener('click',async e=>{
   const el=e.target.closest('[data-act]'); if(!el) return;
   const card=el.closest('.card'), id=card&&card.dataset.id; if(!id) return;
