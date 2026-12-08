@@ -1146,10 +1146,10 @@ dialog.focus button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 dialog.focus:focus{outline:none}
 body.fc-on{overflow:hidden}                                       /* (the page under the pattern does not scroll, and shows no scroll bar) */
 .rf-pill{display:none}
-body.reader-focus .reader-bar,body.reader-focus .reader-prog,body.reader-focus #player,body.reader-focus #plMini{display:none}
-@media(max-width:620px){#readerFocus{display:none}}                     /* (the bar of a phone has no room for one more button: there a tap in the middle of the page takes the bars away) */
+body.reader-focus .reader-bar,body.reader-focus .reader-prog,body.reader-focus #player,body.reader-focus #plMini,body.reader-focus .rbook,body.reader-focus .rvote,body.reader-focus .tr-fab,body.reader-focus .reader-mobile-nav,body.reader-focus .reader-mobile-tools,body.reader-focus .r-wake{display:none!important}
 body.reader-focus.has-player .reader{bottom:0}
-body.reader-focus .rf-pill{display:flex;position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;gap:2px;padding:4px;border:1px solid var(--rule);border-radius:999px;background:var(--surface);box-shadow:0 6px 18px rgba(0,0,0,.22);opacity:.5;transition:opacity .2s ease}
+body.reader-focus .rf-pill{display:flex;position:fixed;right:max(12px,env(safe-area-inset-right));bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;gap:2px;padding:4px;border:1px solid var(--rule);border-radius:999px;background:var(--surface);box-shadow:0 6px 18px rgba(0,0,0,.22);opacity:.72;transition:opacity .2s ease}
+body.reader-focus #rfPill [data-rf="toggle"],body.reader-focus #rfPill [data-rf="next"],body.reader-focus #rfPill [data-rf="art"]{display:none}
 .rf-pill:hover,.rf-pill:focus-within{opacity:1}
 .rf-pill button{width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
 .rf-pill .icon{width:20px;height:20px}
@@ -2770,39 +2770,31 @@ button.pos.is-flow::after{content:"\2191";font-size:12px;color:var(--accent);fon
   .rbtn{padding:0 11px}
   .pos{min-width:44px}
 }
+.reader-mobile-tools{display:contents}
 @media (max-width:620px){
   .reader-bar{grid-template-columns:auto 1fr;grid-template-areas:"back right" "title title"}
   .rb-center{display:none}                                  /* mobile reader navigation sits below the content */
   .rb-right{gap:6px}
   .rbtn{height:38px;padding:0 10px}
   .reader-mobile-nav:not([hidden]){display:flex}
-  .reader-mobile-nav .rbtn{min-height:44px;min-width:0;padding:0 10px;justify-content:center}
+  .reader-mobile-nav .rbtn{min-height:44px;min-width:92px;justify-content:center}
   .reader-mobile-nav .rbtn .lbl{display:inline}
-  .reader-mobile-nav .rbtn.m-tools-btn{flex:none;padding:0 11px;font-size:13.5px}
-  .reader-mobile-nav .rbtn.m-tools-btn[aria-expanded="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-  .reader-mobile-nav.is-single{justify-content:center}
-  .reader-mobile-nav.is-single #readerMobilePrev,.reader-mobile-nav.is-single #readerMobileNext,.reader-mobile-nav.is-single #readerMobilePos{display:none}
-  #reader:not(.bookmode):not(.m-tools-open) .reader-mobile-tools{display:none}
-  #reader.bookmode:not(.m-tools-open) .rvote{display:none!important}
-  #reader.m-tools-open .reader-mobile-tools{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:10px 12px;border:1px solid var(--rule);border-radius:16px;background:color-mix(in srgb,var(--surface) 95%,transparent);backdrop-filter:blur(10px);box-shadow:0 10px 28px rgba(0,0,0,.22)}
-  #reader.m-tools-open .reader-mobile-tools .rbook:not([hidden]),
-  #reader.m-tools-open .reader-mobile-tools .rvote:not([hidden]),
-  #reader.m-tools-open .reader-mobile-tools .tr-fab:not([hidden]){position:static;transform:none;opacity:1;box-shadow:none;left:auto;right:auto;bottom:auto;margin:0}
-  #reader.m-tools-open .reader-mobile-tools .rbook:not([hidden]),
-  #reader.m-tools-open .reader-mobile-tools .rvote:not([hidden]){display:flex}
-  #reader.m-tools-open .reader-mobile-tools .tr-fab:not([hidden]){display:inline-flex;width:auto;height:38px;padding:0 12px;border-radius:999px;gap:5px}
-  #reader.m-tools-open .r-mtool-focus{display:inline-flex}
-  body.pl-folded.reading #reader.m-tools-open .reader-mobile-tools{bottom:calc(74px + env(safe-area-inset-bottom,0px))}
-  body.reader-focus .reader-mobile-tools,body.reader-focus .r-wake{display:none!important}
+  .reader-mobile-tools{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;pointer-events:none;transition:opacity .2s ease}
+  .reader-mobile-tools .rbook:not([hidden]),
+  .reader-mobile-tools .rvote:not([hidden]),
+  .reader-mobile-tools .tr-fab:not([hidden]){position:static;transform:none;opacity:1;box-shadow:0 6px 18px rgba(0,0,0,.18);left:auto;right:auto;bottom:auto;margin:0;pointer-events:auto}
+  .reader-mobile-tools .rbook:not([hidden]){display:flex}
+  #reader.r-half-on .reader-mobile-tools .rvote:not([hidden]){display:flex}
+  .reader-mobile-tools .tr-fab:not([hidden]){display:inline-flex;width:auto;height:38px;padding:0 12px;border-radius:999px;gap:5px}
+  body.pl-folded.reading .reader-mobile-tools{bottom:calc(74px + env(safe-area-inset-bottom,0px))}
   body.m-nav-hide .reader-mobile-nav{display:none!important}
   body.m-nav-hide .r-wake:not([hidden]){display:inline-flex}
   .r-wake{position:absolute;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:5;align-items:center;gap:4px;height:38px;padding:0 12px;border:1px solid var(--rule);border-radius:999px;background:color-mix(in srgb,var(--surface) 90%,transparent);color:var(--ink);font:600 13px/1 var(--sans);box-shadow:0 4px 12px rgba(0,0,0,.16);cursor:pointer;backdrop-filter:blur(6px)}
 }
-.reader-mobile-tools{display:contents}
-.r-mtool-focus{display:none;align-items:center;gap:5px;height:38px;padding:0 12px;border:1px solid var(--rule);border-radius:999px;background:var(--bg);color:var(--ink);font:600 13.5px/1 var(--sans);cursor:pointer}
-.r-mtool-focus .icon,.r-wake .icon{width:16px;height:16px}
-.r-wake{display:none}
-.reader-mobile-nav{display:none;align-items:center;justify-content:space-between;gap:6px;padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--rule);background:var(--bg)}
+#reader:not(.r-touch-on) .reader-mobile-tools,#reader:not(.r-touch-on) .rbook,#reader:not(.r-touch-on) .rvote,#reader:not(.r-touch-on) .tr-fab{opacity:0!important;pointer-events:none!important;visibility:hidden!important}
+#reader:not(.r-half-on) .rvote{display:none!important}
+.r-wake{display:none}.r-wake .icon{width:16px;height:16px}
+.reader-mobile-nav{display:none;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--rule);background:var(--bg)}
 .reader-mobile-nav .pos{flex:1;min-width:0}
 body.reader-focus .reader-mobile-nav{display:none!important}
 @media (max-width:340px){ .rbtn,.rbtn.ico{padding:0 6px} .rb-right{gap:4px} }
@@ -3514,10 +3506,10 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
     <div class="rb-right">
       <button class="rbtn ico" type="button" id="readerPlay" hidden><svg class="icon fill" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z"/></svg><span class="lbl" data-i="plListen">播放这一集</span></button>
       <button class="rbtn ico" type="button" id="readerOrig" hidden><svg class="icon" viewBox="0 0 24 24"><path d="M7 4h7l4 4v12H7zM14 4v4h4M10 13h5M10 16h5"/></svg><span class="lbl" id="readerOrigLbl"></span></button>
-      <button class="rbtn ico" type="button" id="readerFocus" data-i-aria="focusReadTip"><svg class="icon" viewBox="0 0 24 24"><path d="M20 14.3A8 8 0 0 1 9.7 4a8 8 0 1 0 10.3 10.3z"/><path d="M17.2 3.2v3.2M15.6 4.8h3.2"/></svg><span class="lbl" data-i="focusRead">专注阅读</span></button>
       <button class="rbtn ico" type="button" id="readerTrans" hidden data-i-aria="trTip"><svg class="icon" viewBox="0 0 24 24"><path d="M4 5h9M8.5 3v2M6 5c.4 3.8 3 6.6 7 8M12 5c-.6 3.6-3.4 6.6-7.5 8.5M13 20l4-9 4 9M14.5 17h5"/></svg><span class="lbl" id="readerTransLbl" data-i="trBtn">翻译</span></button>
       <button class="rbtn ico" type="button" id="readerToc" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="lbl" data-i="tocTab">目录</span></button>
       <button class="rbtn ico" type="button" id="readerSave" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14"/></svg><span class="lbl" data-i="readerSave">保存</span></button>
+      <button class="rbtn ico" type="button" id="readerFocus" data-i-aria="focusReadTip"><svg class="icon" viewBox="0 0 24 24"><path d="M20 14.3A8 8 0 0 1 9.7 4a8 8 0 1 0 10.3 10.3z"/><path d="M17.2 3.2v3.2M15.6 4.8h3.2"/></svg><span class="lbl" data-i="focusRead">专注阅读</span></button>
       <a class="rbtn" id="readerNew" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="lbl" data-i="newTab">新标签打开</span></a>
       <button class="rbtn ico" type="button" id="readerEye"><svg class="icon" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/></svg><span class="eye" aria-hidden="true"></span><span class="lbl" data-i="eyeLbl">护眼</span></button>
     </div>
@@ -3543,9 +3535,8 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
         <button type="button" id="rDislike" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24"><path d="M7 13V4H4v9zM7 13l4 7c1.5 0 2.5-1 2.5-2.5V15H19a1.5 1.5 0 0 0 1.5-1.7l-1-7A2 2 0 0 0 17.5 4.5H7"/></svg><span id="rDislikeN"></span></button>
       </div>
       <button type="button" class="tr-fab" id="trFab" hidden data-i-aria="trTip"></button>
-      <button type="button" class="r-mtool-focus" id="readerFocusMobile" data-i-aria="focusReadTip"><svg class="icon" viewBox="0 0 24 24"><path d="M20 14.3A8 8 0 0 1 9.7 4a8 8 0 1 0 10.3 10.3z"/><path d="M17.2 3.2v3.2M15.6 4.8h3.2"/></svg><span data-i="focusRead">专注阅读</span></button>
     </div>
-    <button type="button" class="r-wake" id="readerWakeBtn" hidden data-i-aria="rWakeBar"><svg class="icon" viewBox="0 0 24 24"><path d="M6 14l6-6 6 6"/></svg><span data-i="rWakeBar">工具</span></button>
+    <button type="button" class="r-wake" id="readerWakeBtn" hidden data-i-aria="rWakeBar"><svg class="icon" viewBox="0 0 24 24"><path d="M6 14l6-6 6 6"/></svg><span data-i="rWakeBar">导航</span></button>
     <div class="rpanel" id="rSavePanel" hidden>
       <div class="rrow col"><span data-i="saveThis">保存这一篇</span><div class="themes"><button type="button" id="rSaveHtml" data-i="saveHtml">下载网页（HTML）</button><button type="button" id="rPrint" data-i="savePdf">打印 / 存为 PDF</button></div></div>
       <p class="rnote" id="rSaveNote" data-i="saveOrigNote" hidden></p>
@@ -3566,7 +3557,6 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
   <div class="reader-mobile-nav" id="readerMobileNav" hidden>
     <button class="rbtn nav" type="button" id="readerMobilePrev"><svg class="icon" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><span class="lbl" data-i="prev">上一篇</span></button>
     <button class="pos" type="button" id="readerMobilePos" aria-live="polite"></button>
-    <button class="rbtn ico m-tools-btn" type="button" id="readerToolsBtn" aria-expanded="false" aria-controls="readerMobileTools" data-i-aria="rTools"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span class="lbl" data-i="rTools">工具</span></button>
     <button class="rbtn nav" type="button" id="readerMobileNext"><span class="lbl" data-i="next">下一篇</span><svg class="icon" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
   </div>
 </div>
@@ -6861,11 +6851,9 @@ function syncReader(){
   [['#readerPrev .lbl','prev'],['#readerNext .lbl','next'],['#readerMobilePrev .lbl','prev'],['#readerMobileNext .lbl','next']].forEach(([sel,k])=>{ const el=$(sel); if(el) el.textContent=t(bookNow?k+'Ch':k); });
   const docNow=state.rkind==='doc'; $('#reader').classList.toggle('bookmode',bookNow); $('#reader').classList.toggle('readmode',docNow); $('#rBook').hidden=!docNow; eyeSync(); rbSync();          // (a text: the bar at the foot and the eye-care button; a picked book: no saving either, and its chapters are gone to from the bar)
   const navFlowOn=eb ? eb.n>=2 : hasFlowNav;
-  const hasTools=docNow || !$('#rVote').hidden || !$('#trFab').hidden;
-  $('#readerMobileNav').hidden=!(navFlowOn || hasTools);
-  $('#readerMobileNav').classList.toggle('is-single', !navFlowOn && hasTools);
-  if($('#readerToolsBtn')){ $('#readerToolsBtn').hidden=!hasTools; $('#readerToolsBtn').setAttribute('aria-expanded','false'); }
-  $('#reader').classList.remove('m-tools-open'); setMobileNavHidden(false);
+  $('#readerMobileNav').hidden=!navFlowOn;
+  rTouchClear();
+  setMobileNavHidden(false);
   pinSync();
   flowSync();
 }
@@ -7224,7 +7212,7 @@ function closeReader(fromPop){
   if(back){ cur.back=''; closePanels(); openReader(back,false); return; }                      // a story opened from a hot-search card returns to its parent card (see richLinkClick)
   closePanels(); $('#frame').classList.remove('inv'); $('#tint').style.display='none';
   $('#rCardStage').hidden=true; $('#rCardStage').innerHTML=''; $('#frame').hidden=false;
-  $('#reader').hidden=true; document.body.classList.remove('reading','reader-focus','m-nav-hide'); $('#reader').classList.remove('m-tools-open'); if($('#readerWakeBtn')) $('#readerWakeBtn').hidden=true; $('#frame').removeAttribute('srcdoc'); $('#frame').src='about:blank';
+  $('#reader').hidden=true; document.body.classList.remove('reading','reader-focus','m-nav-hide'); rTouchClear(); if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(()=>{}); if($('#readerWakeBtn')) $('#readerWakeBtn').hidden=true; $('#frame').removeAttribute('srcdoc'); $('#frame').src='about:blank';
   if(state.blobUrl){ URL.revokeObjectURL(state.blobUrl); state.blobUrl=null; }
   const id=state.readingId; state.readingId=null;
   if(switching) return;
@@ -7512,7 +7500,7 @@ function pagedTo(fd,n,anim){                                                    
 }
 function pagedSettled(fd){                                                                         // the page has come to rest: the place, the progress, the contents
   if(!PGD.on) return;
-  const pct=pagedCharPct(fd); PGD.pct=pct; $('#readerProg').style.width=pct+'%';                  // (the place is kept here: a change of the letters or of the window moves the text before the page is set again)
+  const pct=pagedCharPct(fd); PGD.pct=pct; $('#readerProg').style.width=pct+'%'; rHalfSync(pct);                  // (the place is kept here: a change of the letters or of the window moves the text before the page is set again)
   const b=bookOfReading(); if(b && !PGD.hold){ bookSave(b.did,b.i,pct); if(pct>=60) bookPrefetch(b.it); }
   const eb=epReading(); if(eb && !PGD.hold){ const q=PGD.pages<=1 ? 100 : pct; epSave(eb.it,eb.c,q); $('#readerProg').style.width=epOverall(eb.it,eb.c,q)+'%'; }          // (a book of the shelf: the place is the chapter and how far in it; a chapter of one page is all on the screen, so it counts as read)
   const cur=currentHeading(fd); if((cur?cur.id:'')!==state.tocCur){ state.tocCur=cur?cur.id:''; if(!$('#rTocPanel').hidden && tocTab==='toc') renderTocPanel(); }
@@ -7683,7 +7671,6 @@ $('#frame').addEventListener('load',()=>{
       if(PGD.on){ if(x<.3){ pagedStep(-1); return; } if(x>.7){ pagedStep(1); return; } }
       if(document.body.classList.contains('reader-focus')){ readerFocus(false); return; }
       if(document.body.classList.contains('m-nav-hide')) setMobileNavHidden(false);
-      else if($('#reader').classList.contains('m-tools-open')) toggleMobileTools(false);
     });
     if(!bk && !ep00 && matchMedia('(pointer:coarse)').matches && state.visible.length>1 && !LS.get('swipeHint',0)){ LS.set('swipeHint',1); toast(t('swipeHint')); }
     const toLast=state.pgJump==='last'; state.pgJump='';                                                // (back from the first page of a chapter: the end of the one before)
@@ -7691,6 +7678,12 @@ $('#frame').addEventListener('load',()=>{
     if(PGD.on) pagedGoPct(fd, toLast ? 100 : saved, toLast);
     else if(!reveal && saved>3 && saved<95) setTimeout(()=>{ const max=d.documentElement.scrollHeight-w.innerHeight; w.scrollTo(0,max*saved/100); },120);
     if(ep00 && state.epCur.anchor){ const an=state.epCur.anchor; state.epCur.anchor=''; setTimeout(()=>{ const el=d.getElementById(an); if(el){ if(PGD.on) pagedToEl(el); else el.scrollIntoView(); } },60); }          // (a link of the book that came from another chapter: to the place it names)
+    d.addEventListener('touchstart',()=>rTouchWake(true),{passive:true});
+    d.addEventListener('touchmove',()=>rTouchWake(true),{passive:true});
+    d.addEventListener('touchend',()=>rTouchWake(false),{passive:true});
+    d.addEventListener('touchcancel',()=>rTouchWake(false),{passive:true});
+    d.addEventListener('pointerdown',e=>{ if(e.pointerType!=='mouse') rTouchWake(true); },{passive:true});
+    d.addEventListener('pointerup',e=>{ if(e.pointerType!=='mouse') rTouchWake(false); },{passive:true});
     let tick=false, lastY=w.scrollY||0;
     w.addEventListener('scroll',()=>{ if(PGD.on || tick) return; tick=true; requestAnimationFrame(()=>{ tick=false;
       const y=w.scrollY||0, dy=y-lastY; lastY=y;
@@ -7699,6 +7692,7 @@ $('#frame').addEventListener('load',()=>{
         else if(dy<-14 || y<=16) setMobileNavHidden(false);
       }
       const pct=scrollPct(fd);
+      rHalfSync(pct);
       $('#readerProg').style.width=pct+'%'; rbSync(); trReadProgress(pct);
       if(bk){ bookSave(bk.bookOf,bk.bk.c,pct); if(pct>=60) bookPrefetch(bk); } else if(ep00){ epSave(ep00.it,ep00.c,pct); } else if(!id.startsWith('tmp:')){ state.progress[id]={pct,at:Date.now()}; LS.set('progress',state.progress); }
       const cur=currentHeading(fd); if((cur?cur.id:'')!==state.tocCur){ state.tocCur=cur?cur.id:''; if(!$('#rTocPanel').hidden && tocTab==='toc') renderTocPanel(); }
@@ -7817,11 +7811,6 @@ async function trOnLoad(){                                                      
   const ok=await trAvailable(), fd=frameDoc(), can=!!(ok && fd && !state.rpdf && state.rkind==='doc' && trBlocks(fd.d).length>0);
   $('#readerTrans').hidden=!can;
   $('#trFab').hidden=!can;                                                                            // (a phone: a small round button at the corner of the page)
-  if(state.readingId){
-    const hasTools=state.rkind==='doc' || !$('#rVote').hidden || can;
-    if($('#readerToolsBtn')) $('#readerToolsBtn').hidden=!hasTools;
-    if(hasTools && $('#readerMobileNav').hidden){ $('#readerMobileNav').hidden=false; $('#readerMobileNav').classList.add('is-single'); }
-  }
 }
 $('#frame').addEventListener('load',trOnLoad);
 $('#trFab').innerHTML=$('#readerTrans').querySelector('svg').outerHTML+`<span class="lbl">${esc(t('trBtn'))}</span>`;
@@ -7866,28 +7855,48 @@ $('#bookTrBtn').addEventListener('click',async()=>{
   const did=$('#bookDlg').dataset.did, d=state.dirData && state.dirData.items.find(x=>x.id===did); if(!d || !await trConsent()) return;
   try{ const out=await trLines([d.title,d.summary||'']); const tr=$('#bookTr'); tr.textContent=out.filter(Boolean).join('\n'); tr.hidden=!tr.textContent; if(tr.hidden) toast(t('trSame')); else $('#bookTrBtn').hidden=true; }catch(e){ toast(t('trFailed',e.message)); }
 });
+let rTouchTimer=0, rTouchHeld=false;
+function rTouchWake(hold){
+  clearTimeout(rTouchTimer);
+  if(hold!==undefined) rTouchHeld=!!hold;
+  const r=$('#reader'); if(!r || r.hidden) return;
+  r.classList.add('r-touch-on');
+  if(!rTouchHeld) rTouchTimer=setTimeout(()=>{ const rr=$('#reader'); if(rr && !rTouchHeld) rr.classList.remove('r-touch-on'); }, 2200);
+}
+function rTouchClear(){
+  clearTimeout(rTouchTimer); rTouchHeld=false;
+  const r=$('#reader'); if(r) r.classList.remove('r-touch-on','r-half-on');
+}
+function rHalfSync(pct){
+  const r=$('#reader'); if(!r || r.hidden) return;
+  r.classList.toggle('r-half-on', pct>=50);
+}
 function setMobileNavHidden(hide){
   hide=!!hide && matchMedia('(max-width:620px)').matches && !$('#reader').hidden && !$('#readerMobileNav').hidden;
   document.body.classList.toggle('m-nav-hide', hide);
-  if(hide) toggleMobileTools(false);
   const w=$('#readerWakeBtn'); if(w) w.hidden=!hide;
 }
-function toggleMobileTools(on){
-  const r=$('#reader'), b=$('#readerToolsBtn');
-  if(!r) return;
-  const next = on===undefined ? !r.classList.contains('m-tools-open') : !!on;
-  r.classList.toggle('m-tools-open', next);
-  if(b) b.setAttribute('aria-expanded', String(next));
-  if(next) setMobileNavHidden(false);
-}
 $('#readerBack').addEventListener('click',()=>closeReader());
-if($('#readerToolsBtn')) $('#readerToolsBtn').addEventListener('click',()=>toggleMobileTools());
-if($('#readerFocusMobile')) $('#readerFocusMobile').addEventListener('click',()=>{ toggleMobileTools(false); readerFocus(true); });
-if($('#readerWakeBtn')) $('#readerWakeBtn').addEventListener('click',()=>{ setMobileNavHidden(false); });
+if($('#readerWakeBtn')) $('#readerWakeBtn').addEventListener('click',()=>{ setMobileNavHidden(false); rTouchWake(false); });
 {
+  const rt=$('#readerMobileTools');
+  if(rt){
+    rt.addEventListener('touchstart',()=>rTouchWake(true),{passive:true});
+    rt.addEventListener('touchend',()=>rTouchWake(false),{passive:true});
+    rt.addEventListener('touchcancel',()=>rTouchWake(false),{passive:true});
+    rt.addEventListener('click',()=>rTouchWake(false));
+  }
+  const st=$('#rCardStage');
   let cy=0, ctick=false;
-  $('#rCardStage').addEventListener('scroll',()=>{ if(ctick) return; ctick=true; requestAnimationFrame(()=>{ ctick=false;
-    const s=$('#rCardStage'), y=s.scrollTop||0, dy=y-cy; cy=y;
+  st.addEventListener('touchstart',()=>rTouchWake(true),{passive:true});
+  st.addEventListener('touchmove',()=>rTouchWake(true),{passive:true});
+  st.addEventListener('touchend',()=>rTouchWake(false),{passive:true});
+  st.addEventListener('touchcancel',()=>rTouchWake(false),{passive:true});
+  st.addEventListener('pointerdown',e=>{ if(e.pointerType!=='mouse') rTouchWake(true); },{passive:true});
+  st.addEventListener('pointerup',e=>{ if(e.pointerType!=='mouse') rTouchWake(false); },{passive:true});
+  st.addEventListener('scroll',()=>{ if(ctick) return; ctick=true; requestAnimationFrame(()=>{ ctick=false;
+    const s=$('#rCardStage'), y=s.scrollTop||0, dy=y-cy, max=s.scrollHeight-s.clientHeight; cy=y;
+    rHalfSync(max>20 ? (y/max*100) : 0);
     if(matchMedia('(max-width:620px)').matches && !document.body.classList.contains('reader-focus')){
       if(y>40 && dy>14) setMobileNavHidden(true);
       else if(dy<-14 || y<=12) setMobileNavHidden(false);
@@ -9798,12 +9807,26 @@ fcDlg.addEventListener('click',e=>{
   fcSync();
 });
 ['play','pause','loadedmetadata','ended'].forEach(ev=>plAudio.addEventListener(ev,fcSync));
-function readerFocus(on){                                                                            // the reader without its bars: the text, and a small pill (sound starts only when the reader presses Play)
+let rFsActive=false;
+function readerFocus(on){                                                                            // distraction-free fullscreen reading mode: hides all bars/controls without auto-playing audio
   on=!!on && !$('#reader').hidden; const body=document.body; if(on===body.classList.contains('reader-focus')) return;
-  body.classList.toggle('reader-focus',on); closePanels();
-  if(on) $('#rfToggle').focus({preventScroll:true});
-  else $('#readerFocus').focus({preventScroll:true});
+  body.classList.toggle('reader-focus',on); closePanels(); rTouchClear();
+  const rd=$('#reader');
+  if(on){
+    if(rd && rd.requestFullscreen && !document.fullscreenElement){
+      rFsActive=true;
+      rd.requestFullscreen().catch(()=>{ rFsActive=false; });
+    }
+    const ex=$('#rfPill [data-rf="exit"]'); if(ex) ex.focus({preventScroll:true});
+  } else {
+    rFsActive=false;
+    if(document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(()=>{});
+    $('#readerFocus').focus({preventScroll:true});
+  }
 }
+document.addEventListener('fullscreenchange',()=>{
+  if(!document.fullscreenElement && rFsActive){ rFsActive=false; if(document.body.classList.contains('reader-focus')) readerFocus(false); }
+});
 $('#readerFocus').addEventListener('click',()=>readerFocus(true));
 $('#rfPill').addEventListener('click',e=>{
   const b=e.target.closest('[data-rf]'); if(!b) return; const k=b.dataset.rf;

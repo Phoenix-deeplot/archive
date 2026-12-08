@@ -178,6 +178,8 @@ function seedWatchDirectory() {
   await J(`(()=>{
     state.heat = { items: { 'a-long-1': { h: 18, l: 9, d: 1 } }, shelves: {} };
     state.space = 'dir'; state.dLanding = 'articles';
+    window.__zt.render();
+    state.visible = ['tmp:a-long-1', 'tmp:a-long-2'];
     window.__zt.openDirReader('a-long-1');
   })()`);
   await sleep(1000);
@@ -192,72 +194,110 @@ function seedWatchDirectory() {
     fr.hidden = false;
     document.querySelector('#rCardStage').hidden = true;
     fr.srcdoc = '<!doctype html><html><body style="font:17px/1.8 sans-serif;padding:16px">' + Array.from({length: 30}, (_, i) => '<p>阅读器第 ' + (i + 1) + ' 段正文：单点阅读内容不应进入专注模式；移动端工具栏默认收起，避免遮挡。</p>').join('') + '</body></html>';
+    window.__zt.render();
   })()`);
   await sleep(700);
-  await J(`document.querySelector('#reader').classList.remove('m-tools-open')`);
 
   const mRest = await J(`(()=>{
     const nav = document.querySelector('#readerMobileNav').getBoundingClientRect();
-    const rb = document.querySelector('#rBook'), rv = document.querySelector('#rVote');
+    const rb = document.querySelector('#rBook'), rv = document.querySelector('#rVote'), rf = document.querySelector('#readerFocus');
     return {
       navHidden: document.querySelector('#readerMobileNav').hidden,
       navH: Math.round(nav.height),
       navRight: Math.round(nav.right),
       vw: innerWidth,
-      rBookShownAtRest: rb.offsetParent !== null && rb.getBoundingClientRect().height > 0,
-      rVoteShownAtRest: rv.offsetParent !== null && rv.getBoundingClientRect().height > 0,
-      hasToolsBtn: document.querySelector('#readerToolsBtn').offsetParent !== null
+      focusBtnInTopBar: !!(rf && rf.offsetParent !== null && rf.closest('.rb-right')),
+      rBookVisAtRest: getComputedStyle(rb).visibility !== 'hidden' && getComputedStyle(rb).opacity !== '0',
+      rVoteVisAtRest: getComputedStyle(rv).display !== 'none' && getComputedStyle(rv).visibility !== 'hidden'
     };
   })()`);
-  ok('Bug 2 (rest state): #readerMobileNav fits cleanly with Tools trigger; floating #rBook/#rVote hidden over text',
-    !mRest.navHidden && mRest.navRight <= mRest.vw && !mRest.rBookShownAtRest && !mRest.rVoteShownAtRest && mRest.hasToolsBtn,
+  ok('Focus button replaces Share in top bar (visible on 390px) & A+/A- + Vote stay hidden when untouched',
+    !mRest.navHidden && mRest.navRight <= mRest.vw && mRest.focusBtnInTopBar && !mRest.rBookVisAtRest && !mRest.rVoteVisAtRest,
     mRest);
   await c.shot(SHOTS + '/reader_mobile_clean.png');
 
-  // Tap #readerToolsBtn -> #rBook, #rVote, #readerFocusMobile expand cleanly without overlap!
-  await J(`document.querySelector('#readerToolsBtn').click()`);
-  await sleep(350);
-  const mTools = await J(`(()=>{
-    const open = document.querySelector('#reader').classList.contains('m-tools-open');
+  // Touching screen BEFORE scrolling past 50%: A+/A- reveals, while Vote stays hidden!
+  await J(`(()=>{ const d = document.querySelector('#frame').contentDocument; d.dispatchEvent(new TouchEvent('touchstart', {bubbles:true})); })()`);
+  await sleep(180);
+  const mTouchTop = await J(`(()=>{
+    const rb = document.querySelector('#rBook'), rv = document.querySelector('#rVote');
+    return {
+      touchOn: document.querySelector('#reader').classList.contains('r-touch-on'),
+      halfOn: document.querySelector('#reader').classList.contains('r-half-on'),
+      rbVisible: getComputedStyle(rb).visibility !== 'hidden' && rb.getBoundingClientRect().height > 0,
+      rvHiddenBeforeHalf: getComputedStyle(rv).display === 'none'
+    };
+  })()`);
+  ok('Touching screen reveals A+/A- only; Like/Dislike stays hidden before scrolling >50%',
+    mTouchTop.touchOn && !mTouchTop.halfOn && mTouchTop.rbVisible && mTouchTop.rvHiddenBeforeHalf,
+    mTouchTop);
+
+  // Scroll past 50% of article + touch screen -> BOTH A+/A- and Like/Dislike appear with zero overlap!
+  await J(`(()=>{ const fw = document.querySelector('#frame').contentWindow, d = fw.document; fw.scrollTo(0, Math.round((d.documentElement.scrollHeight - fw.innerHeight) * 0.65)); d.dispatchEvent(new TouchEvent('touchstart', {bubbles:true})); })()`);
+  await sleep(250);
+  const mTouchHalf = await J(`(()=>{
+    const r = document.querySelector('#reader');
     const rb = document.querySelector('#rBook').getBoundingClientRect();
     const rv = document.querySelector('#rVote').getBoundingClientRect();
-    const rf = document.querySelector('#readerFocusMobile').getBoundingClientRect();
     const nav = document.querySelector('#readerMobileNav').getBoundingClientRect();
     const overlap = (a, b) => !(a.right <= b.left + 1 || a.left >= b.right - 1 || a.bottom <= b.top + 1 || a.top >= b.bottom - 1);
     return {
-      open,
-      rbShown: rb.width > 0 && rb.height > 0,
-      rvShown: rv.width > 0 && rv.height > 0,
-      rfShown: rf.width > 0 && rf.height > 0,
+      touchOn: r.classList.contains('r-touch-on'),
+      halfOn: r.classList.contains('r-half-on'),
+      rbShown: rb.width > 0 && rb.height > 0 && rb.bottom <= innerHeight,
+      rvShown: rv.width > 0 && rv.height > 0 && rv.bottom <= innerHeight,
       rbVoteOverlap: overlap(rb, rv),
       toolsNavOverlap: overlap(rb, nav) || overlap(rv, nav)
     };
   })()`);
-  ok('Bug 2 (tools open): #rBook, #rVote, and Focus toggle expand with ZERO collision with each other or #readerMobileNav',
-    mTools.open && mTools.rbShown && mTools.rvShown && mTools.rfShown && !mTools.rbVoteOverlap && !mTools.toolsNavOverlap,
-    mTools);
+  ok('Scrolling past 50% + touching screen reveals A+/A- and Like/Dislike without overlap',
+    mTouchHalf.touchOn && mTouchHalf.halfOn && mTouchHalf.rbShown && mTouchHalf.rvShown && !mTouchHalf.rbVoteOverlap && !mTouchHalf.toolsNavOverlap,
+    mTouchHalf);
   await c.shot(SHOTS + '/reader_mobile_tools.png');
 
-  // Re-test Bug 1 inside this active #frame too
+  // Releasing screen touch & idle (>2.4s): A+/A- and Like/Dislike hide again ("手不触摸屏幕就隐藏")!
+  await J(`(()=>{ const d = document.querySelector('#frame').contentDocument; d.dispatchEvent(new TouchEvent('touchend', {bubbles:true})); })()`);
+  await sleep(2500);
+  const mIdle = await J(`(()=>{
+    const r = document.querySelector('#reader'), rb = document.querySelector('#rBook'), rv = document.querySelector('#rVote');
+    return {
+      touchOn: r.classList.contains('r-touch-on'),
+      rbHidden: getComputedStyle(rb).visibility === 'hidden' || getComputedStyle(rb).opacity === '0',
+      rvHidden: getComputedStyle(rv).visibility === 'hidden' || getComputedStyle(rv).opacity === '0'
+    };
+  })()`);
+  ok('When hand leaves screen (idle), A+/A- and Like/Dislike hide automatically',
+    !mIdle.touchOn && mIdle.rbHidden && mIdle.rvHidden,
+    mIdle);
+
+  // Re-test Bug 1 inside active #frame
   await J(`(()=>{ const fd = document.querySelector('#frame').contentDocument, w = fd.defaultView; fd.body.dispatchEvent(new MouseEvent('click', { clientX: Math.round(w.innerWidth * 0.5), clientY: 260, bubbles: true })); })()`);
   await sleep(250);
   ok('Bug 1 (mobile doc): single tap in reading text does not enter Focus Mode',
     await J(`!document.body.classList.contains('reader-focus')`));
 
-  // Clicking #readerFocusMobile explicitly DOES enter Focus Mode, and exit pill returns cleanly
-  await J(`document.querySelector('#readerToolsBtn').click()`);
-  await sleep(250);
-  await J(`document.querySelector('#readerFocusMobile').click()`);
+  // Clicking top bar #readerFocus activates fullscreen Focus Mode cleanly without music/music-pill clutter
+  await J(`document.querySelector('#readerFocus').click()`);
   await sleep(300);
-  const rfOn = await J(`document.body.classList.contains('reader-focus')`);
+  const rfState = await J(`(() => ({
+    on: document.body.classList.contains('reader-focus'),
+    paused: typeof plAudio === 'undefined' ? true : plAudio.paused,
+    barHidden: getComputedStyle(document.querySelector('.reader-bar')).display === 'none',
+    audioBtnsHidden: getComputedStyle(document.querySelector('#rfToggle')).display === 'none' && getComputedStyle(document.querySelector('#rfPill [data-rf="art"]')).display === 'none',
+    exitShown: document.querySelector('#rfPill [data-rf="exit"]').offsetParent !== null
+  }))()`);
   await J(`document.querySelector('#rfPill [data-rf="exit"]').click()`);
   await sleep(300);
   const rfOff = await J(`!document.body.classList.contains('reader-focus')`);
-  ok('Explicit Focus Mode button in mobile tools activates and exits Focus Mode cleanly', rfOn && rfOff, { rfOn, rfOff });
+  ok('Top-bar Focus Mode enters clean fullscreen without music/audio controls and exits cleanly',
+    rfState.on && rfState.paused && rfState.barHidden && rfState.audioBtnsHidden && rfState.exitShown && rfOff,
+    { rfState, rfOff });
 
   // Scroll down inside #frame -> #readerMobileNav auto-hides, #readerWakeBtn shows, tap #readerWakeBtn restores!
+  await J(`(()=>{ const fw = document.querySelector('#frame').contentWindow; fw.scrollTo(0, 0); })()`);
+  await sleep(100);
   await J(`(()=>{ const fw = document.querySelector('#frame').contentWindow; fw.scrollTo(0, 80); })()`);
-  await sleep(80);
+  await sleep(100);
   await J(`(()=>{ const fw = document.querySelector('#frame').contentWindow; fw.scrollTo(0, 320); })()`);
   await sleep(350);
   const scrolledDown = await J(`({ navHide: document.body.classList.contains('m-nav-hide'), wakeShown: !document.querySelector('#readerWakeBtn').hidden })`);
