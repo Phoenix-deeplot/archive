@@ -368,6 +368,7 @@ body.in-dir .view-head p:empty{display:none}
 .infeed-ad.infeed-style-compact .ad-frame.ad-native{height:130px}
 @media (max-width:520px){#grid.dcards .infeed-ad,#dirReco .dcards .infeed-ad,.hot-mix-grid .infeed-ad{grid-column:1 / -1}}
 .card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-md);overflow:hidden;transition:border-color .15s ease,transform .15s ease}
+#grid .card[data-id],#grid .xcard[data-did],#grid .tcard[data-did],#grid .drow[data-did],#grid .hero[data-did],#dirReco .xcard[data-did],#dirReco .tcard[data-did],#dirReco .drow[data-did],#dirReco .hero[data-did]{cursor:pointer}
 .card:hover{border-color:var(--muted)}
 .card.flash{animation:flash 1.2s ease}
 @keyframes flash{0%,100%{box-shadow:0 0 0 0 transparent}25%{box-shadow:0 0 0 3px var(--accent)}}
@@ -1949,7 +1950,9 @@ body.dir-books #grid.dir-rows .drow[data-card-kind="book"] .row-thumb{width:108p
 .shelf-gallery-heading{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .shelf-gallery-heading strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
 .shelf-gallery-heading small,.shelf-gallery-foot{font-size:12.5px;color:var(--muted)}
-.shelf-gallery-foot{justify-content:space-between;border-top:1px solid var(--rule)}
+.shelf-gallery-foot{justify-content:space-between;flex-wrap:wrap;gap:8px 12px;border-top:1px solid var(--rule)}
+.shelf-gallery-flow{display:flex;align-items:center;gap:6px}
+.shelf-gallery-flow .btn{min-height:36px;padding:4px 10px;font-size:13px}
 .shelf-gallery-foot a{color:var(--accent);text-decoration:none}
 .shelf-gallery-stage{position:relative;display:grid;grid-template-columns:56px minmax(0,1fr) 56px;align-items:center;justify-items:center;gap:8px;flex:1;min-height:0;padding:12px;background:#090d0f;touch-action:pan-y}
 .shelf-gallery-stage img{display:block;max-width:100%;max-height:100%;object-fit:contain}
@@ -2637,7 +2640,61 @@ button.where{cursor:pointer;background:none;font-family:inherit}button.where:hov
 .rbtn.nav:disabled{background:var(--surface);color:var(--muted)}
 .rbtn.on{background:var(--c-featured);border-color:var(--c-featured);color:#fff}
 .rbtn.on .icon{fill:currentColor}
-.pos{font-variant-numeric:tabular-nums;font-size:14px;font-weight:600;color:var(--muted);min-width:58px;text-align:center}
+.pos{appearance:none;background:none;border:1px solid transparent;border-radius:9px;padding:4px 9px;font:inherit;font-variant-numeric:tabular-nums;font-size:14px;font-weight:600;color:var(--muted);min-width:58px;text-align:center;cursor:default}
+button.pos.is-flow{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:36px;color:var(--ink);border-color:var(--rule);background:var(--surface)}
+button.pos.is-flow:hover{border-color:var(--ink)}
+button.pos.is-flow::after{content:"\2191";font-size:12px;color:var(--accent);font-weight:700}
+.rcard-stage{position:absolute;inset:0;overflow-y:auto;padding:24px 20px calc(32px + env(safe-area-inset-bottom,0px));background:var(--bg);color:var(--ink);display:flex;justify-content:center;align-items:flex-start}
+.rcard-stage[hidden]{display:none}
+.rcard-sheet{width:min(720px,100%);background:var(--surface);border:1px solid var(--rule);border-radius:16px;overflow:hidden;box-shadow:var(--card-shadow,0 10px 30px rgba(0,0,0,.08))}
+.rcard-hero{position:relative;width:100%;max-height:420px;background:var(--bg);overflow:hidden;display:flex;align-items:center;justify-content:center}
+.rcard-hero img{display:block;width:100%;max-height:420px;object-fit:contain;background:#0e1316}
+.rcard-hero:has(>svg){padding:16px 0}
+.rcard-hero svg{display:block;width:min(100%,416px);height:auto;aspect-ratio:16/10;border-radius:10px}
+.rcard-thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px;padding:12px 20px 0}
+.rcard-thumbs button{border:1px solid var(--rule);border-radius:8px;overflow:hidden;padding:0;background:var(--bg);aspect-ratio:4/3;cursor:pointer}
+.rcard-thumbs img{display:block;width:100%;height:100%;object-fit:cover}
+.rcard-body{padding:20px 22px 24px;display:flex;flex-direction:column;gap:12px}
+.rcard-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
+.rcard-kind{padding:2px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--rule);color:var(--accent);font-weight:700;font-size:12px}
+.rcard-title{margin:0;font-family:var(--serif);font-size:clamp(20px,3.2vw,28px);line-height:1.35;color:var(--ink)}
+.rcard-sum{margin:0;font-size:16px;line-height:1.75;color:var(--ink);white-space:pre-line}
+.rcard-tags{display:flex;flex-wrap:wrap;gap:6px}
+.rcard-acts{display:flex;flex-wrap:wrap;gap:10px;padding-top:8px}
+.rcard-acts .btn{min-height:44px}
+.emb-flow{display:flex;align-items:center;gap:6px;margin-right:auto}
+.emb-flow .btn{min-height:36px;padding:4px 10px;font-size:13px}
+.flow-sheet{width:min(760px,calc(100vw - 24px));max-height:min(82dvh,760px);padding:0;border:1px solid var(--rule);border-radius:18px;background:var(--surface);color:var(--ink);overflow:hidden}
+.flow-sheet::backdrop{background:rgba(7,11,14,.55);backdrop-filter:blur(4px)}
+.flow-shell{display:flex;flex-direction:column;max-height:min(82dvh,760px)}
+.flow-grip-row{display:none;justify-content:center;padding:8px 0 2px;touch-action:none}
+.flow-grip{width:38px;height:4px;border-radius:99px;background:var(--rule)}
+.flow-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--rule)}
+.flow-head h2{margin:0;font-size:16px;font-weight:700;flex:1;min-width:0}
+.flow-count{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.flow-list{flex:1;overflow-y:auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;overscroll-behavior:contain}
+.flow-card{display:flex;flex-direction:column;text-align:left;padding:0;border:1.5px solid var(--rule);border-radius:12px;background:var(--bg);color:var(--ink);overflow:hidden;cursor:pointer;transition:border-color .15s}
+.flow-card:hover{border-color:var(--muted)}
+.flow-card[aria-current="true"]{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 26%,transparent)}
+.flow-card-cv{position:relative;width:100%;aspect-ratio:16/9;background:var(--surface);overflow:hidden}
+.flow-card-cv img,.flow-card-cv svg{display:block;width:100%;height:100%;object-fit:cover}
+.flow-card-kind{position:absolute;left:8px;top:8px;padding:2px 7px;border-radius:999px;background:rgba(12,17,20,.72);color:#fff;font-size:11px;font-weight:600;backdrop-filter:blur(4px)}
+.flow-card-bd{padding:10px 11px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.flow-card-t{font-size:14px;font-weight:700;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.flow-card-m{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:620px){
+  .rcard-stage{padding:12px 12px 28px}.rcard-body{padding:16px}
+  .reader-mobile-nav button.pos.is-flow{min-height:44px}
+  #embedDlg .dlg-foot{flex-wrap:wrap}
+  .emb-flow{flex:1 1 100%;justify-content:space-between;margin-right:0}
+  .shelf-gallery-flow{flex:1 1 100%;justify-content:space-between}
+  .flow-sheet{width:100vw;max-width:none;height:auto;max-height:84dvh;margin:auto 0 0;border:0;border-top:1px solid var(--rule);border-radius:18px 18px 0 0;animation:flowUp .22s cubic-bezier(.22,1,.36,1)}
+  .flow-shell{max-height:84dvh}
+  .flow-grip-row{display:flex}
+  .flow-head{padding:6px 14px 10px}
+  .flow-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:10px 12px calc(16px + env(safe-area-inset-bottom,0px))}
+}
+@keyframes flowUp{from{transform:translateY(28px);opacity:.6}to{transform:none;opacity:1}}
 @media (min-width:861px) and (max-width:1240px){ .rb-right .rbtn .lbl{display:none} .rb-right .rbtn{padding:0 12px} }       /* not enough room for words on every button: icons only, the previous / next ones keep theirs */
 @media (max-width:860px){
   .reader-bar{grid-template-columns:auto 1fr auto;grid-template-areas:"back center right" "title title title";row-gap:6px;padding:8px 10px}
@@ -3364,7 +3421,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
     </div>
     <div class="rb-center">
       <button class="rbtn nav" type="button" id="readerPrev"><svg class="icon" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><span class="lbl" data-i="prev">上一篇</span></button>
-      <span class="pos" id="readerPos"></span>
+      <button class="pos" type="button" id="readerPos"></button>
       <button class="rbtn nav" type="button" id="readerNext"><span class="lbl" data-i="next">下一篇</span><svg class="icon" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
     </div>
     <div class="rb-right">
@@ -3382,6 +3439,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
   <div class="reader-prog"><span id="readerProg"></span></div>
   <div class="frame-wrap">
     <iframe id="frame" title="Reader"></iframe>
+    <div class="rcard-stage" id="rCardStage" hidden></div>
     <div class="tint" id="tint" aria-hidden="true"></div>
     <div class="rback" id="rBack" hidden></div>
     <button type="button" class="redge l" id="rEdgeL" data-i-aria="pgPrev"><svg class="icon" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -3417,7 +3475,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
   </div>
   <div class="reader-mobile-nav" id="readerMobileNav" hidden>
     <button class="rbtn nav" type="button" id="readerMobilePrev"><svg class="icon" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><span class="lbl" data-i="prev">上一篇</span></button>
-    <span class="pos" id="readerMobilePos" aria-live="polite"></span>
+    <button class="pos" type="button" id="readerMobilePos" aria-live="polite"></button>
     <button class="rbtn nav" type="button" id="readerMobileNext"><span class="lbl" data-i="next">下一篇</span><svg class="icon" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
   </div>
 </div>
@@ -3514,7 +3572,21 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
   <div class="dlg">
     <div class="dlg-head"><h2 id="embedTitle"></h2><p class="emb-sub" id="embedSub"></p></div>
     <div class="dlg-body"><div class="emb-box" id="embedBox"></div><p class="emb-body" id="embedBody" hidden></p></div>
-    <div class="dlg-foot"><a class="btn" id="embedOrig" target="_blank" rel="noopener noreferrer"></a><button class="btn" id="embedFull" type="button" hidden></button><button class="btn primary" type="button" id="embedDone"></button></div>
+    <div class="dlg-foot">
+      <div class="emb-flow" id="embedFlow" hidden>
+        <button class="btn" type="button" id="embedPrev">‹ <span data-i="flowPrevCard">上一张</span></button>
+        <button class="pos" type="button" id="embedFlowPos"></button>
+        <button class="btn" type="button" id="embedNext"><span data-i="flowNextCard">下一张</span> ›</button>
+      </div>
+      <a class="btn" id="embedOrig" target="_blank" rel="noopener noreferrer"></a><button class="btn" id="embedFull" type="button" hidden></button><button class="btn primary" type="button" id="embedDone"></button>
+    </div>
+  </div>
+</dialog>
+<dialog class="flow-sheet" id="rFlowDrawer" aria-labelledby="flowDrawerTitle">
+  <div class="flow-shell">
+    <div class="flow-grip-row" id="flowGrip"><span class="flow-grip" aria-hidden="true"></span></div>
+    <div class="flow-head"><h2 id="flowDrawerTitle">卡片流</h2><span class="flow-count" id="flowDrawerCount"></span><button class="ibtn" type="button" id="flowDrawerClose" aria-label="Close">×</button></div>
+    <div class="flow-list" id="flowDrawerList"></div>
   </div>
 </dialog>
 <dialog id="bookDlg" aria-labelledby="bookTitle">
@@ -4056,6 +4128,7 @@ const I18N = {
     readerSave:'保存', saveOrigNote:'这是原网页，只能用“打印 / 存为 PDF”保存。',
     cardMore:'更多操作', swipeHint:'左右滑动可以切换上一篇 / 下一篇', swipeFirst:'已经是第一篇了', swipeLast:'已经是最后一篇了',
     sortRecent:'最近添加', sortDate:'发布日期', sortRead:'最近阅读', sortTitle:'标题', add:'添加', back:'返回', prev:'上一篇', next:'下一篇',
+    flowPrevCard:'上一张', flowNextCard:'下一张', flowDrawerTitle:'卡片流 · 全部卡片', flowTryFull:'尝试加载全文', flowPlay:'播放音频', flowGallery:'浏览图集',
     pinTip:'置顶', unpinTip:'取消置顶', pinned:'置顶', pinnedToast:t=>`已把《${t}》置顶`, unpinnedToast:t=>`已取消《${t}》的置顶`,
     pinLocalNote:'只在这个浏览器里生效，别的访客看不到。要让所有人看到，站长需在自己电脑上置顶后重新部署。',
     serveOld:'serve.py 还是旧版本，没有保存置顶。请关掉它，重新运行 python serve.py。',
@@ -4257,6 +4330,7 @@ const I18N = {
     readerSave:'Save', saveOrigNote:'This is the original page: it can only be saved with “Print / save as PDF”.',
     cardMore:'More actions', swipeHint:'Swipe left or right for the next / previous article', swipeFirst:'This is the first one', swipeLast:'This is the last one',
     sortRecent:'Recently added', sortDate:'Publication date', sortRead:'Recently read', sortTitle:'Title', add:'Add', back:'Back', prev:'Previous', next:'Next',
+    flowPrevCard:'Prev card', flowNextCard:'Next card', flowDrawerTitle:'Card Stream · All Cards', flowTryFull:'Load full text', flowPlay:'Play audio', flowGallery:'View photos',
     pinTip:'Pin to top', unpinTip:'Unpin', pinned:'Pinned', pinnedToast:t=>`Pinned “${t}” to the top`, unpinnedToast:t=>`Unpinned “${t}”`,
     pinLocalNote:'This works in this browser only; other visitors do not see it. For everybody, the site owner pins it on their own computer and deploys again.',
     serveOld:'serve.py is an old version and did not save the pin. Stop it and run python serve.py again.',
@@ -5641,12 +5715,14 @@ async function callFeed(body, ms){
   }finally{ clearTimeout(timer); }
 }
 const feedAudio=i=>{ const a=i && i.audio, u=a && typeof a==='object' ? httpUrl(a.url) : ''; return u ? {url:u, type:String(a.type||'').slice(0,40), dur:Math.max(0,Math.min(3*86400,Math.floor(+a.dur)||0))} : null; };       // where an episode's sound is: kept as an address, never fetched by this page except to play it
-const feedImage=(c,i)=>{ const p=i && String(i.image||''); return p.startsWith('https://') ? p.slice(0,500) : (c.feed && String(c.feed.image||'').startsWith('https://') ? c.feed.image : ''); };
+const feedImgs=(i,base)=>Array.isArray(i&&i.images) ? i.images.map(u=>shelfHttpsImage(u,base)).filter(Boolean).slice(0,12) : [];
+const feedImage=(c,i)=>{ const p=i && String(i.image||''); if(p.startsWith('https://')) return p.slice(0,500); const ims=feedImgs(i,httpUrl(i&&i.url)); return ims[0] || (c.feed && String(c.feed.image||'').startsWith('https://') ? c.feed.image : ''); };
 function feedRecord(c, i, unread){
   const url=httpUrl(i.url); if(!url) return null;
-  const title=cut(i.title,140)||hostOf(url);
+  const title=cut(i.title,140)||hostOf(url), imgs=feedImgs(i,url);
   return {id:'local:feed:'+c.id+':'+hashStr(urlKey(url)).toString(36), type:'link', url, title, summary:cut(i.summary,220), keywords:(Array.isArray(i.tags)?i.tags:[]).slice(0,8).map(String),
           lang:(i.lang==='zh'||i.lang==='en')?i.lang:(/[一-鿿]/.test(title)?'zh':'en'), date:/^\d{4}-\d{2}-\d{2}/.test(i.date||'')?String(i.date).slice(0,10):today(), category:'notes', image:feedImage(c,i),
+          ...(imgs.length?{images:imgs}:{}),
           ...(feedAudio(i)?{audio:feedAudio(i)}:{}),
           from:hostOf(c.feed.home||url), added:Math.floor(Date.now()/1000), collection:c.id, feed:c.feed.url, ...(unread?{unread:true}:{}),
           ...(typeof i.content==='string' && i.content ? {content:i.content.slice(0,FEED_CONTENT_MAX), ...(i.content_cut?{contentCut:true}:{})} : {})};
@@ -5666,6 +5742,7 @@ async function applyFeed(c, r, opts){
       let touched=false;
       if(typeof i.content==='string' && i.content && !have.content){ have.content=i.content.slice(0,FEED_CONTENT_MAX); if(i.content_cut) have.contentCut=true; touched=true; }
       const au=feedAudio(i); if(au && !have.audio){ have.audio=au; touched=true; }                    // (a subscription from before podcasts: its episodes learn where their sound is)
+      const imgs=feedImgs(i,url); if(imgs.length && (!Array.isArray(have.images) || !have.images.length)){ have.images=imgs; touched=true; }
       if(!have.image){ const im=feedImage(c,i); if(im){ have.image=im; touched=true; } }
       if(touched) await keep(have);
       continue;
@@ -5674,7 +5751,7 @@ async function applyFeed(c, r, opts){
     const it={...rec,source:'local'}; byKey.set(k,it); await idb.put(rec); state.items.push(it); added++;
   }
   const all=feedItems(c).sort((a,b)=>String(b.date).localeCompare(String(a.date)) || (b.added||0)-(a.added||0));
-  for(const it of all.slice(FEED_CONTENT_KEEP)){ if(it.content && !isFeatured(it) && !pinRank(it)){ delete it.content; delete it.contentCut; await keep(it); } }       // the text of the newest ones only: the oldest keep their link
+  for(const it of all.slice(FEED_CONTENT_KEEP)){ if(it.content && !isFeatured(it) && !pinRank(it)){ const imgs=shelfCardImages(it); if(imgs.length && (!Array.isArray(it.images)||!it.images.length)) it.images=imgs; delete it.content; delete it.contentCut; await keep(it); } }       // keep extracted gallery URLs even after older feed text is trimmed
   let trimmed=false;
   for(const it of all.slice(feedKeep(c))){ if(isFeatured(it) || pinRank(it)) continue; await idb.del(it.id); state.items=state.items.filter(x=>x!==it); trimmed=true; }
   if(!opts.older){ c.feed.end=trimmed ? false : (c.feed.end || !r.more); Object.assign(c.feed,{etag:r.etag||'',modified:r.modified||'',checked:Date.now(),tried:Date.now(),error:'',fails:0}); }          // (end: the feed has nothing older than what the service gave; a refresh that says there is more opens "更早的" again)
@@ -5987,10 +6064,10 @@ function coverHTML(it, noImg, media){
   media=media||shelfMediaOf(it);
   let inner;
   if(!noImg && media.kind==='gallery' && media.images.length>1){
-    const tiles=media.images.slice(0,3).map((src,i)=>`<span class="cover-gallery-cell cell-${i+1}"><img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-fb="1"></span>`).join('');
+    const tiles=media.images.slice(0,3).map((src,i)=>`<span class="cover-gallery-cell cell-${i+1}"><img ${fbImgAttr(src,'1')} alt="" loading="lazy" referrerpolicy="no-referrer"></span>`).join('');
     inner=`<span class="cover-gallery">${tiles}</span><span class="media-count">${media.images.length} ${state.lang==='zh'?'张':'photos'}</span>`;
   } else if(!noImg && media.images.length){
-    inner=`<img src="${esc(media.images[0])}" alt="" loading="lazy" referrerpolicy="no-referrer" data-fb="1">`;
+    inner=`<img ${fbImgAttr(media.images[0],'1')} alt="" loading="lazy" referrerpolicy="no-referrer">`;
   } else if(!noImg && it.cover && (it.source==='server'||it.source==='static'||(it.source==='preview'&&it.cover.startsWith('https://'))||(it.source==='local'&&it.type==='epub'&&/^data:image\/jpeg;base64,/.test(it.cover)))){
     const src=/^(https?:|data:|\/)/.test(it.cover)?it.cover:encPath(it.path.replace(/[^/]*$/,'')+it.cover);
     inner=`<img src="${esc(src)}" alt="" loading="lazy">`;
@@ -6257,10 +6334,13 @@ function shelfGalleryDialog(){
   let dlg=$('#shelfGalleryDlg');
   if(dlg) return dlg;
   dlg=document.createElement('dialog'); dlg.id='shelfGalleryDlg'; dlg.className='shelf-gallery-dialog';
-  dlg.innerHTML='<div class="shelf-gallery-shell"><header class="shelf-gallery-head"><div class="shelf-gallery-heading"><strong data-gallery-title></strong><small data-gallery-source></small></div><button class="ibtn" type="button" data-gallery-act="close" aria-label="Close">×</button></header><div class="shelf-gallery-stage"><button class="gallery-nav prev" type="button" data-gallery-act="prev" aria-label="Previous image">‹</button><img data-gallery-image alt=""><span class="gallery-fallback" hidden></span><button class="gallery-nav next" type="button" data-gallery-act="next" aria-label="Next image">›</button></div><p class="shelf-gallery-caption" data-gallery-caption aria-live="polite"></p><footer class="shelf-gallery-foot"><span data-gallery-count></span><a data-gallery-origin target="_blank" rel="noopener noreferrer"></a></footer></div>';
+  dlg.innerHTML='<div class="shelf-gallery-shell"><header class="shelf-gallery-head"><div class="shelf-gallery-heading"><strong data-gallery-title></strong><small data-gallery-source></small></div><button class="ibtn" type="button" data-gallery-act="close" aria-label="Close">×</button></header><div class="shelf-gallery-stage"><button class="gallery-nav prev" type="button" data-gallery-act="prev" aria-label="Previous image">‹</button><img data-gallery-image alt=""><span class="gallery-fallback" hidden></span><button class="gallery-nav next" type="button" data-gallery-act="next" aria-label="Next image">›</button></div><p class="shelf-gallery-caption" data-gallery-caption aria-live="polite"></p><footer class="shelf-gallery-foot"><span data-gallery-count></span><div class="shelf-gallery-flow" id="sgFlow" hidden><button class="btn" type="button" id="sgFlowPrev"></button><button class="pos" type="button" id="sgFlowPos"></button><button class="btn" type="button" id="sgFlowNext"></button></div><a data-gallery-origin target="_blank" rel="noopener noreferrer"></a></footer></div>';
   document.body.append(dlg);
   dlg.addEventListener('click',e=>{
     if(e.target===dlg){ dlg.close(); return; }
+    if(e.target.closest('#sgFlowPrev')){ step(-1); return; }
+    if(e.target.closest('#sgFlowNext')){ step(1); return; }
+    if(e.target.closest('#sgFlowPos')){ openFlowDrawer(); return; }
     const b=e.target.closest('[data-gallery-act]'); if(!b) return;
     const act=b.dataset.galleryAct;
     if(act==='close') dlg.close();
@@ -6271,37 +6351,43 @@ function shelfGalleryDialog(){
     if(e.key==='ArrowLeft'){ e.preventDefault(); moveShelfGallery(-1); }
     else if(e.key==='ArrowRight'){ e.preventDefault(); moveShelfGallery(1); }
   });
-  const stage=dlg.querySelector('.shelf-gallery-stage'); let touch=null;
+  const stage=dlg.querySelector('.shelf-gallery-stage'), foot=dlg.querySelector('.shelf-gallery-foot'); let touch=null, ft=null;
   stage.addEventListener('pointerdown',e=>{ touch={x:e.clientX,y:e.clientY}; });
   stage.addEventListener('pointerup',e=>{
     if(!touch) return;
     const dx=e.clientX-touch.x, dy=e.clientY-touch.y; touch=null;
+    if(dy<-56 && Math.abs(dy)>Math.abs(dx)*1.3){ openFlowDrawer(); return; }
     if(Math.abs(dx)>48 && Math.abs(dx)>Math.abs(dy)*1.25) moveShelfGallery(dx<0?1:-1);
   });
+  foot.addEventListener('touchstart',e=>{ ft=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null; },{passive:true});
+  foot.addEventListener('touchend',e=>{ if(!ft) return; const p=e.changedTouches[0], dy=p.clientY-ft.y, dx=Math.abs(p.clientX-ft.x); ft=null; if(dy<-36 && -dy>dx*1.2) openFlowDrawer(); },{passive:true});
   dlg.querySelector('[data-gallery-image]').addEventListener('error',()=>{
     const g=dlg.querySelector('[data-gallery-image]'), fallback=dlg.querySelector('.gallery-fallback');
+    if(g.dataset.o){ const o=g.dataset.o; g.dataset.o=''; g.src=o; return; }
     g.hidden=true; fallback.hidden=false; fallback.textContent=state.lang==='zh'?'图片暂时无法加载':'Image could not be loaded';
   });
   dlg.addEventListener('close',()=>{
-    const im=dlg.querySelector('[data-gallery-image]'); im.removeAttribute('src'); im.hidden=false;
+    const im=dlg.querySelector('[data-gallery-image]'); im.dataset.o=''; im.removeAttribute('src'); im.hidden=false;
     dlg.querySelector('.gallery-fallback').hidden=true; shelfGalleryState=null;
   });
   return dlg;
 }
 function paintShelfGallery(){
   const g=shelfGalleryState, dlg=$('#shelfGalleryDlg'); if(!g||!dlg) return;
-  const it=state.items.find(x=>x.id===g.id), src=g.images[g.index]; if(!it||!src) return;
+  const it=itemById(g.id), src=g.images[g.index]; if(!it||!src) return;
   dlg.querySelector('[data-gallery-title]').textContent=it.title||'';
   dlg.querySelector('[data-gallery-source]').textContent=[it.from||hostOf(it.url),it.date||''].filter(Boolean).join(' · ');
-  dlg.querySelector('[data-gallery-image]').hidden=false;
+  const im=dlg.querySelector('[data-gallery-image]'), rel=relayImgSrc(src);
+  im.hidden=false;
   dlg.querySelector('.gallery-fallback').hidden=true;
-  dlg.querySelector('[data-gallery-image]').src=src;
-  dlg.querySelector('[data-gallery-image]').alt=it.title||'';
+  im.dataset.o=rel.raw; im.src=rel.src;
+  im.alt=it.title||'';
   dlg.querySelector('[data-gallery-caption]').textContent=shelfGalleryCaption(it,g.index,src);
   dlg.querySelector('[data-gallery-count]').textContent=`${g.index+1} / ${g.images.length}`;
   const origin=dlg.querySelector('[data-gallery-origin]'); origin.href=it.source==='preview'?'#':httpUrl(it.url)||'#'; origin.textContent=it.source==='preview'?(state.lang==='zh'?'模拟内容':'Demo item'):(state.lang==='zh'?'打开原文':'Open original');
   dlg.querySelector('[data-gallery-act="prev"]').disabled=g.images.length<2;
   dlg.querySelector('[data-gallery-act="next"]').disabled=g.images.length<2;
+  flowSync();
 }
 function shelfGalleryCaption(it,index,src){
   const read=value=>typeof value==='string'?value.trim():value&&typeof value==='object'?String(value.caption||value.description||value.alt||value.title||'').trim():'';
@@ -6331,10 +6417,11 @@ function moveShelfGallery(step){
   const g=shelfGalleryState; if(!g||g.images.length<2) return;
   g.index=(g.index+step+g.images.length)%g.images.length; paintShelfGallery();
 }
-function openShelfGallery(id, images){
-  const it=state.items.find(x=>x.id===id), list=(images||[]).map(x=>shelfHttpsImage(x)).filter(Boolean);
+function openShelfGallery(id, images, startIndex=0){
+  const it=itemById(id), list=(images||[]).map(x=>shelfHttpsImage(x)).filter(Boolean);
   if(!it||!list.length) return;
-  shelfGalleryState={id,images:list,index:0};
+  state.flowId=id;
+  shelfGalleryState={id,images:list,index:Math.max(0,Math.min(list.length-1,startIndex|0))};
   const dlg=shelfGalleryDialog(); paintShelfGallery(); if(!dlg.open) dlg.showModal();
 }
 function syncConnectBtn(){
@@ -6398,7 +6485,7 @@ function render(){
   }).join('') + `<div class="cat-sep"></div>${recoBtn()}<button class="cat-btn muted" type="button" data-cat="hidden" aria-current="${state.cat==='hidden'}"><svg class="icon cicon" viewBox="0 0 24 24" style="width:16px;height:16px;margin:0 -3px">${ICON.hide.replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg><span>${esc(t('hidden'))}</span><span class="n">${hiddenN}</span></button>`;
 
   const list=sorted(filtered.filter(it=>inCat(it,cat)));
-  state.visible=list.filter(it=>it.type!=='link' || canReadHere(it)).map(it=>it.id);        // a link is read in the page unless the service said it cannot be (a login, a bot check ...)
+  state.visible=list.filter(it=>it.type!=='link' || !isNoread(it)).map(it=>it.id);        // every shown shelf item stays in Card Flow except links known to be unreadable
   const hv = state.cat==='hidden';
   $('#viewTitle').textContent=reco?t('recoTitle'):catName(state.cat);
   const dkey = ['all','featured','books','tools','notes','hidden'].includes(cat)?cat:'other';
@@ -6574,7 +6661,7 @@ function feedBody(it){
   if(window.DOMPurify) html=window.DOMPurify.sanitize(html,{FORBID_TAGS:['style','form','input','button','iframe','svg','math'],FORBID_ATTR:['style']});
   const doc=new DOMParser().parseFromString(`<div id="r">${html}</div>`,'text/html'), root=doc.getElementById('r');
   root.querySelectorAll('a[href]').forEach(a=>{ if(httpUrl(a.getAttribute('href'))){ a.setAttribute('target','_blank'); a.setAttribute('rel','noopener noreferrer nofollow'); } else a.removeAttribute('href'); });
-  root.querySelectorAll('img').forEach(im=>{ if(!picOk(im.getAttribute('src'))) im.remove(); else { im.setAttribute('loading','lazy'); im.setAttribute('referrerpolicy','no-referrer'); } });
+  root.querySelectorAll('img').forEach(im=>{ const s=im.getAttribute('src'); if(!picOk(s)) im.remove(); else { const r=relayImgSrc(s); im.setAttribute('src',r.src); if(r.raw) im.setAttribute('data-o',r.raw); im.setAttribute('loading','lazy'); im.setAttribute('referrerpolicy','no-referrer'); } });
   root.querySelectorAll('table').forEach(tb=>{ const w=doc.createElement('div'); w.className='tbl'; tb.replaceWith(w); w.appendChild(tb); });
   const u=httpUrl(it.url);
   return `${it.bare?'':`<h1>${esc(it.h1||it.title)}</h1>`}${root.innerHTML}${it.contentCut?`<p class="note">${esc(t('contentCut'))}</p>`:''}${bookEndHTML(it)}${it.lic && licName(it.lic) && u ? `<p class="doc-lic">${esc(t('bookLicLine',licName(it.lic),hostOf(u),it.bkTier?t('bookTier',it.bkTier):''))}</p>` : ''}<p class="doc-src">${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t('readOriginal'))} · ${esc(hostOf(u))}</a>`:''}</p>`;
@@ -6670,6 +6757,7 @@ function syncReader(){
   [['#readerPrev .lbl','prev'],['#readerNext .lbl','next'],['#readerMobilePrev .lbl','prev'],['#readerMobileNext .lbl','next']].forEach(([sel,k])=>{ const el=$(sel); if(el) el.textContent=t(bookNow?k+'Ch':k); });
   const docNow=state.rkind==='doc'; $('#reader').classList.toggle('bookmode',bookNow); $('#reader').classList.toggle('readmode',docNow); $('#rBook').hidden=!docNow; eyeSync(); rbSync();          // (a text: the bar at the foot and the eye-care button; a picked book: no saving either, and its chapters are gone to from the bar)
   pinSync();
+  flowSync();
 }
 /* A link is read in the page: its text if it was kept, else the service reads the original page (once; the text is then kept in this browser). A page that cannot be read (a login,
    a bot check, scripts only ...) opens the original site, and the card says so for a week. */
@@ -6721,7 +6809,8 @@ function markNoread(it,e){
 async function openLinkReading(it, push){
   const seq=++readSeq, id=it.id, u=httpUrl(it.url);
   rememberReaderReturn();
-  state.readingId=id; state.rkind='doc'; state.rpdf=false; state.toc=[]; state.tocCur='';
+  state.readingId=id; state.flowId=id; state.rkind='doc'; state.rpdf=false; state.toc=[]; state.tocCur='';
+  $('#rCardStage').hidden=true; $('#rCardStage').innerHTML=''; $('#frame').hidden=false;
   $('#readerTitle').textContent=it.title; $('#readerProg').style.width='0%'; $('#readerNew').href=u;
   closePanels(); $('#readerToc').disabled=$('#readerSave').disabled=true;
   syncReader(); $('#reader').hidden=false; document.body.classList.add('reading');
@@ -6753,24 +6842,36 @@ function dirReadable(d){
   return !!d && (d.type==='article' || d.type==='note' || (d.type==='book' && !!httpUrl(d.url) && d.readable===true));
 }
 function dirReaderId(did){ return state.items.some(x=>x.id==='local:link:'+did) ? 'local:link:'+did : 'tmp:'+did; }
-function dirReaderOrder(){                                                                     // only articles actually shown in this public view, in their on-screen order
+function dirReaderOrder(){                                                                     // every non-chaptered card shown in this public view, in on-screen order
   const byId=new Map((state.dirData&&state.dirData.items||[]).map(d=>[d.id,d])), seen=new Set(), out=[];
-  document.querySelectorAll('#dirReco [data-dopen],#grid [data-dopen]').forEach(a=>{
-    const did=a.dataset.dopen, d=byId.get(did); if(seen.has(did) || !dirReadable(d) || bookChs(d)) return;           // (a book with chapters has its own order: its chapters)
+  document.querySelectorAll('#dirReco [data-did],#dirReco [data-dopen],#grid [data-did],#grid [data-dopen]').forEach(el=>{
+    const did=el.dataset.did || el.dataset.dopen, d=byId.get(did); if(!did || seen.has(did) || !d || bookChs(d)) return;           // (a book with chapters has its own order: its chapters)
     seen.add(did); out.push(dirReaderId(did));
   });
   return out;
+}
+function ensureDirTmpItem(did){
+  const d=state.dirData && state.dirData.items.find(x=>x.id===did); if(!d) return null;
+  const saved=state.items.find(x=>x.id==='local:link:'+did); if(saved) return saved;
+  const id='tmp:'+did; let it=state.tmp.get(id);
+  if(!it){
+    it={id, source:'tmp', type:'link', url:d.url, title:d.title, summary:d.summary||'', image:d.image||'',
+      ...(Array.isArray(d.images)&&d.images.length?{images:d.images}:{}), ...(d.audio?{audio:d.audio}:{}),
+      keywords:(d.tags||[]).slice(0,8), lang:d.lang, date:d.date, category:'notes',
+      from:(state.shelfMap.get(d.shelf)||{}).name||hostOf(d.url), shelf:d.shelf, _dir:d,
+      ...(d.bid ? {bk:{b:d.bid, c:0}, lic:d.license||''} : {})};
+    state.tmp.set(id,it);
+  }
+  return it;
 }
 function openDirReader(did, push){                                                             // an article of the public directory: read in the page too (nothing is kept unless it is saved)
   const d=state.dirData && state.dirData.items.find(x=>x.id===did); if(!d) return;
   if(bookChs(d) && feedApi()) return openBook(did);                                          // a picked book: its window, then its chapters
   statSend('open','item',did); markDirRead(did);
-  const saved=state.items.find(x=>x.id==='local:link:'+did);
-  if(saved) return openReader(saved.id,push);
+  const it=ensureDirTmpItem(did); if(!it) return;
+  if(it.source==='local') return openReader(it.id,push);
   if(!dirReadable(d) || !feedApi()){ window.open(d.url,'_blank','noopener,noreferrer'); return; }
-  const id='tmp:'+did; let it=state.tmp.get(id);
-  if(!it){ it={id, source:'tmp', type:'link', url:d.url, title:d.title, summary:d.summary, keywords:(d.tags||[]).slice(0,8), lang:d.lang, date:d.date, category:'notes', from:(state.shelfMap.get(d.shelf)||{}).name||hostOf(d.url), ...(d.bid ? {bk:{b:d.bid, c:0}, lic:d.license||''} : {})}; state.tmp.set(id,it); }
-  return openReader(id,push);
+  return openReader(it.id,push);
 }
 /* ===== the picked books of the directory ("精选图书"): a book with chapters (ch = {s: site, p: prefix, n: [names]}; chapter i is https://<s>/wiki/<p><n[i]>) opens in a window with its chapters.
    A chapter is read in the reader like any article (nothing is kept unless the book is saved); the reader's previous / next walk the chapters of that book, closing the reader brings the window back,
@@ -6976,7 +7077,8 @@ async function openReader(id, push){
     toast(t('openFail')+(e.message==='404'?t('notFound'):e.message)); return;
   }
   rememberReaderReturn();
-  state.readingId=id; state.rkind = (it.type==='epub'||it.type==='md'||it.type==='txt'||it.type==='link'||convReady(it)) ? 'doc' : 'orig'; state.rpdf = it.type==='pdf' && !convReady(it); state.toc=[]; state.tocCur=''; if(it.type==='epub' && $('#reader').hidden) tocTab='chs';          // (a book of the shelf opens its contents panel on the chapters)
+  state.readingId=id; state.flowId=id; state.rkind = (it.type==='epub'||it.type==='md'||it.type==='txt'||it.type==='link'||convReady(it)) ? 'doc' : 'orig'; state.rpdf = it.type==='pdf' && !convReady(it); state.toc=[]; state.tocCur=''; if(it.type==='epub' && $('#reader').hidden) tocTab='chs';          // (a book of the shelf opens its contents panel on the chapters)
+  $('#rCardStage').hidden=true; $('#rCardStage').innerHTML=''; $('#frame').hidden=false;
   if(it.unread) markRead(id);
   $('#readerTitle').textContent=it.title; $('#readerProg').style.width='0%';
   $('#readerNew').href = directHref(it) || url;
@@ -6998,12 +7100,16 @@ let readerReturnY=0, readerBackPending=0;
 function rememberReaderReturn(){ if($('#reader').hidden) readerReturnY=window.scrollY; }
 function closeReader(fromPop){
   if($('#reader').hidden) return;
+  const switching=fromPop==='switch';
   const cur=itemById(state.readingId), back = !fromPop && cur && cur.back && itemById(cur.back) ? cur.back : '';
   if(back){ cur.back=''; closePanels(); openReader(back,false); return; }                      // a story opened from a card: back is the card (see richLinkClick)
   closePanels(); $('#frame').classList.remove('inv'); $('#tint').style.display='none';
+  $('#rCardStage').hidden=true; $('#rCardStage').innerHTML=''; $('#frame').hidden=false;
   $('#reader').hidden=true; document.body.classList.remove('reading','reader-focus'); $('#frame').removeAttribute('srcdoc'); $('#frame').src='about:blank';
   if(state.blobUrl){ URL.revokeObjectURL(state.blobUrl); state.blobUrl=null; }
   const id=state.readingId; state.readingId=null;
+  if(switching) return;
+  state.flowId=null;
   if(!fromPop && history.state && history.state.read){ readerBackPending=Date.now(); history.back(); setTimeout(()=>{ if(Date.now()-readerBackPending>=1800) readerBackPending=0; },1900); }
   render();
   const did=id && (id.startsWith('tmp:') ? id.slice(4).replace(/~\d+$/,'') : id.startsWith('local:link:') ? id.slice(11) : '');
@@ -7011,12 +7117,121 @@ function closeReader(fromPop){
   const link=card && card.querySelector('.card-title a'); if(link) link.focus({preventScroll:true});
   window.scrollTo({top:readerReturnY,behavior:'auto'});                                              // (closing a chapter of a book is just closing: no window of the chapters comes back; they are in the reader's contents)
 }
+function flowResolveItem(id){
+  if(!id) return null;
+  const ex=itemById(id); if(ex) return ex;
+  if(id.startsWith('tmp:')) return ensureDirTmpItem(id.slice(4));
+  if(id.startsWith('local:link:')) return ensureDirTmpItem(id.slice(11));
+  return null;
+}
+function flowCurrentId(){
+  if(!$('#reader').hidden && state.readingId) return state.readingId;
+  if(($('#embedDlg').open || ($('#shelfGalleryDlg')&&$('#shelfGalleryDlg').open)) && state.flowId) return state.flowId;
+  return state.flowId || state.readingId || '';
+}
+function flowItemDir(it){
+  if(!it) return null;
+  if(it._dir) return it._dir;
+  const did=it.id.startsWith('tmp:') ? it.id.slice(4) : it.id.startsWith('local:link:') ? it.id.slice(11) : '';
+  return did && state.dirData && state.dirData.items ? state.dirData.items.find(x=>x.id===did) : null;
+}
+function flowCardMeta(it){
+  const media=it.type==='link' ? shelfMediaOf(it) : {kind:it.type||'article', images:[], audio:plAudioOf(it), summary:it.summary||''};
+  const d=flowItemDir(it), dk=d ? dirCardKind(d) : '', kind=dk || media.kind || it.type || 'article';
+  const kindLabel=kind==='gallery' ? (state.lang==='zh'?'图集':'Gallery') : kind==='music' ? t('ty_music') : kind==='pdf' ? t('ty_pdf') : kind==='note' ? t('ty_note') : (shelfMediaLabel(kind,it) || t('ty_article'));
+  const rawImg=(media.images&&media.images[0]) || it.image || (d&&d.image) || '';
+  const source=it.from || (d && (state.shelfMap.get(d.shelf)||{}).name) || hostOf(it.url) || '';
+  return {media, d, kind, kindLabel, rawImg, source};
+}
+function flowSync(){
+  const curId=flowCurrentId(), idx=state.visible.indexOf(curId), n=state.visible.length;
+  const flowOn=!epReading() && !bookOfReading() && idx>=0 && n>1;
+  [$('#readerPos'),$('#readerMobilePos')].forEach(el=>{ if(!el) return; el.classList.toggle('is-flow',flowOn); el.disabled=!flowOn; });
+  const ef=$('#embedFlow'), ep=$('#embedFlowPos');
+  if(ef){ ef.hidden=!(idx>=0 && n>1); $('#embedPrev').disabled=idx<=0; $('#embedNext').disabled=idx<0||idx>=n-1; if(ep){ ep.textContent=idx>=0?`${idx+1} / ${n}`:''; ep.classList.toggle('is-flow',flowOn); ep.disabled=!flowOn; } }
+  const sf=$('#sgFlow'), sp=$('#sgFlowPos');
+  if(sf){
+    sf.hidden=!(idx>=0 && n>1);
+    const pv=$('#sgFlowPrev'), nx=$('#sgFlowNext');
+    if(pv){ pv.textContent='‹ '+t('flowPrevCard'); pv.disabled=idx<=0; }
+    if(nx){ nx.textContent=t('flowNextCard')+' ›'; nx.disabled=idx<0||idx>=n-1; }
+    if(sp){ sp.textContent=idx>=0?`${idx+1} / ${n}`:''; sp.classList.toggle('is-flow',flowOn); sp.disabled=!flowOn; }
+  }
+}
+function showCardStage(it, push){
+  rememberReaderReturn();
+  state.readingId=it.id; state.flowId=it.id; state.rkind='card'; state.rpdf=false; state.toc=[]; state.tocCur='';
+  const {media, kindLabel, rawImg, source}=flowCardMeta(it), au=media.audio||plAudioOf(it), u=httpUrl(it.url);
+  const imgs=media.images&&media.images.length ? media.images : (rawImg ? [rawImg] : []);
+  $('#readerTitle').textContent=it.title||''; $('#readerProg').style.width='0%'; $('#readerNew').href=u||'#';
+  closePanels(); $('#readerToc').disabled=$('#readerSave').disabled=true;
+  const fr=$('#frame'); fr.hidden=true; fr.removeAttribute('srcdoc'); fr.src='about:blank';
+  const hero=imgs.length ? `<div class="rcard-hero"><img ${fbImgAttr(imgs[0],'')} alt="" referrerpolicy="no-referrer"></div>` : `<div class="rcard-hero">${coverSVG(it)}</div>`;
+  const thumbs=imgs.length>1 ? `<div class="rcard-thumbs">${imgs.slice(0,9).map((s,i)=>`<button type="button" data-flow-thumb="${i}" aria-label="${esc(kindLabel)} ${i+1}"><img ${fbImgAttr(s,'')} alt="" loading="lazy" referrerpolicy="no-referrer"></button>`).join('')}</div>` : '';
+  const dur=au && au.dur ? fmtDur(au.dur) : '';
+  const sumText=String(it.summary||media.summary||'').trim();
+  const canTryRead=!!(feedApi() && it.type==='link' && u && !isNoread(it) && !au);
+  const stage=$('#rCardStage');
+  stage.innerHTML=`<article class="rcard-sheet">${hero}${thumbs}<div class="rcard-body"><div class="rcard-meta"><span class="rcard-kind">${esc(kindLabel)}</span>${source?`<span>${esc(source)}</span>`:''}${it.date?`<span>${esc(it.date)}</span>`:''}${dur?`<span>${esc(dur)}</span>`:''}</div><h1 class="rcard-title">${esc(it.title||'')}</h1>${sumText?`<p class="rcard-sum">${esc(sumText)}</p>`:''}${(it.keywords&&it.keywords.length)?`<div class="rcard-tags">${kwChips(it.keywords,6)}</div>`:''}<div class="rcard-acts">${au?`<button class="btn primary" type="button" data-flow-play>${ICON.play} <span>${esc(t('flowPlay'))}</span></button>`:''}${imgs.length>1?`<button class="btn" type="button" data-flow-gallery>${esc(t('flowGallery'))}</button>`:''}${canTryRead?`<button class="btn" type="button" data-flow-read>${esc(t('flowTryFull'))}</button>`:''}${u?`<a class="btn${au?'':' primary'}" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t('openOriginal'))}</a>`:''}</div></div></article>`;
+  stage.hidden=false; stage.scrollTop=0;
+  $('#reader').hidden=false; document.body.classList.add('reading');
+  syncReader();
+  if(push!==false) history.pushState({read:it.id},'','#read/'+encodeURIComponent(it.id));
+}
+async function flowOpenItem(id, opts={}){
+  const push=opts.push!==false, dlr=$('#rFlowDrawer'); if(dlr && dlr.open) dlr.close();
+  const it=flowResolveItem(id); if(!it) return false;
+  state.flowId=id;
+  const media=it.type==='link' ? shelfMediaOf(it) : null, u=httpUrl(it.url);
+  if(media && media.kind==='gallery' && media.images.length){
+    closeReader('switch'); if($('#embedDlg').open) $('#embedDlg').close();
+    openShelfGallery(id, media.images);
+    return true;
+  }
+  const em=u && embedOf(u);
+  if(em){
+    closeReader('switch'); const sg=$('#shelfGalleryDlg'); if(sg&&sg.open) sg.close();
+    const d=flowItemDir(it);
+    openEmbed({id, title:it.title, url:u, from:it.from||(d&&(state.shelfMap.get(d.shelf)||{}).name)||hostOf(u), body:it.summary}, em);
+    return true;
+  }
+  if($('#embedDlg').open) $('#embedDlg').close();
+  const sg=$('#shelfGalleryDlg'); if(sg&&sg.open) sg.close();
+  if(plAudioOf(it)) return showCardStage(it, push);
+  const d=flowItemDir(it);
+  if(it.type!=='link' || hasText(it)){ return openReader(id, push); }
+  if(d){
+    if(RICH_DETAIL.test(u) && hotBase()) return openReader(richItem({title:d.title,url:u,img:d.image,body:d.summary,from:(state.shelfMap.get(d.shelf)||{}).name||hostOf(u),lang:d.lang,date:d.date}, it2=>richDetail(it2,{url:u,lang:d.lang})).id, push);
+    if(dirReadable(d) && feedApi() && !isNoread(it)) return openLinkReading(it, push);
+    return showCardStage(it, push);
+  }
+  if(canReadHere(it) && !isNoread(it)) return openReader(id, push);
+  return showCardStage(it, push);
+}
+function openFlowDrawer(){
+  if(epReading() || bookOfReading() || state.visible.length<2) return;
+  const dlgF=$('#rFlowDrawer'), list=$('#flowDrawerList'), curId=flowCurrentId(); if(!dlgF||!list) return;
+  $('#flowDrawerTitle').textContent=t('flowDrawerTitle');
+  const idx=state.visible.indexOf(curId);
+  $('#flowDrawerCount').textContent=`${idx>=0?idx+1+' / ':''}${state.visible.length}`;
+  list.innerHTML=state.visible.map((id,i)=>{
+    const it=flowResolveItem(id); if(!it) return '';
+    const {kindLabel, rawImg, source}=flowCardMeta(it);
+    const cv=rawImg ? `<img ${fbImgAttr(rawImg,'')} alt="" loading="lazy" referrerpolicy="no-referrer">` : coverSVG(it);
+    return `<button type="button" class="flow-card" data-flow-pick="${esc(id)}" aria-current="${id===curId}">
+      <span class="flow-card-cv">${cv}<span class="flow-card-kind">${esc(kindLabel)} · ${i+1}</span></span>
+      <span class="flow-card-bd"><span class="flow-card-t">${esc(it.title||'')}</span><span class="flow-card-m">${esc([source,it.date].filter(Boolean).join(' · '))}</span></span>
+    </button>`;
+  }).join('');
+  if(!dlgF.open){ dlgF.tabIndex=-1; dlgF.showModal(); dlgF.focus({preventScroll:true}); }
+  const cur=list.querySelector('[aria-current="true"]'); if(cur) cur.scrollIntoView({block:'center'});
+}
 function step(d){
   const ep=epReading(); if(ep){ epStep(ep,d,false); return; }                                          // (in a book the buttons are about its chapters)
-  const i=state.visible.indexOf(state.readingId), n=state.visible[i+d]; if(!n) return;
+  const curId=flowCurrentId(), i=state.visible.indexOf(curId), n=state.visible[i+d]; if(!n) return;
   const bk=/^tmp:(.+)~(\d+)$/.exec(n);
-  const opened=bk ? openBookChapter(bk[1],+bk[2],false) : n.startsWith('tmp:') ? openDirReader(n.slice(4),false) : openReader(n,false);
-  Promise.resolve(opened).then(()=>{ if(state.readingId===n) history.replaceState({read:n},'','#read/'+encodeURIComponent(n)); });
+  if(bk){ Promise.resolve(openBookChapter(bk[1],+bk[2],false)).then(()=>{ if(state.readingId===n) history.replaceState({read:n},'','#read/'+encodeURIComponent(n)); }); return; }
+  Promise.resolve(flowOpenItem(n, {push:false})).then(()=>{ if(!$('#reader').hidden && state.readingId===n) history.replaceState({read:n},'','#read/'+encodeURIComponent(n)); });
 }
 /* ---- reader: colours and text size, contents, bookmarks ---- */
 function frameDoc(){ try{ const w=$('#frame').contentWindow, d=w.document; return d && d.body && d.documentElement ? {w,d} : null; }catch(e){ return null; } }       // null: another origin, or the browser's PDF viewer
@@ -7314,7 +7529,7 @@ $('#frame').addEventListener('load',()=>{
     const reveal = state.ftOpen && state.ftOpen.id===id ? state.ftOpen : null; state.ftOpen=null;
     if(reveal) setTimeout(()=>ftReveal(fd,reveal),80);
     const it0=itemById(id), bk=it0 && it0.bookOf && it0.bk ? it0 : null;                                  // a chapter of a book: its own place, its own ways on
-    watchSwipe(d,bk || ep00 ? ()=>{} : readerSwipe); d.documentElement.style.overscrollBehaviorX='none'; d.documentElement.style.touchAction='pan-y pinch-zoom'; if(!d.__rich){ d.__rich=1; d.addEventListener('click',richLinkClick); }
+    watchSwipe(d,bk || ep00 ? ()=>{} : readerSwipe); d.documentElement.style.overscrollBehaviorX='none'; d.documentElement.style.touchAction='pan-y pinch-zoom'; if(!d.__rich){ d.__rich=1; d.addEventListener('click',richLinkClick); d.addEventListener('error',e=>{ const im=e.target; if(im&&im.tagName==='IMG'&&im.dataset.o){ const o=im.dataset.o; im.dataset.o=''; im.src=o; } },true); }
     if(bk){
       d.addEventListener('click',e=>{ const a=e.target.closest && e.target.closest('a[data-bk]'); if(a){ e.preventDefault(); e.stopPropagation(); step(a.dataset.bk==='next'?1:-1); } },true);          // the buttons at the end of a chapter
       pagedWatch(fd);
@@ -7511,6 +7726,59 @@ $('#readerPrev').addEventListener('click',()=>step(-1));
 $('#readerNext').addEventListener('click',()=>step(1));
 $('#readerMobilePrev').addEventListener('click',()=>step(-1));
 $('#readerMobileNext').addEventListener('click',()=>step(1));
+$('#readerPos').addEventListener('click',openFlowDrawer);
+$('#readerMobilePos').addEventListener('click',openFlowDrawer);
+$('#rCardStage').addEventListener('click',e=>{
+  const it=itemById(state.readingId); if(!it) return;
+  if(e.target.closest('[data-flow-play]')){ plPlay(it.id); return; }
+  const th=e.target.closest('[data-flow-thumb]');
+  if(th || e.target.closest('[data-flow-gallery]')){
+    const {media, rawImg}=flowCardMeta(it);
+    const imgs=media.images&&media.images.length ? media.images : (rawImg ? [rawImg] : []);
+    if(imgs.length) openShelfGallery(it.id, imgs, th ? +th.dataset.flowThumb : 0);
+    return;
+  }
+  if(e.target.closest('[data-flow-read]')){ openLinkReading(it, false); return; }
+});
+$('#rCardStage').addEventListener('error',e=>{
+  const im=e.target; if(!im||im.tagName!=='IMG') return;
+  if(im.dataset.o){ const o=im.dataset.o; im.dataset.o=''; im.src=o; return; }
+  const it=itemById(state.readingId); if(it) im.outerHTML=coverSVG(it);
+},true);
+watchSwipe($('#rCardStage'), readerSwipe);
+(function watchFlowUp(){
+  const bindUp=(el, guard)=>{
+    if(!el) return; let st=null;
+    el.addEventListener('touchstart',e=>{ if(e.touches.length!==1 || (guard && !guard(e))) { st=null; return; } st={x:e.touches[0].clientX,y:e.touches[0].clientY,t:Date.now()}; },{passive:true});
+    el.addEventListener('touchend',e=>{
+      if(!st) return; const p=e.changedTouches[0], dx=Math.abs(p.clientX-st.x), dy=p.clientY-st.y, dt=Date.now()-st.t; st=null;
+      if(dy<-38 && -dy>dx*1.2 && dt<900) openFlowDrawer();
+    },{passive:true});
+  };
+  bindUp($('#readerMobileNav'));
+  bindUp($('#rCardStage'), e=>{ const s=$('#rCardStage'), p=e.touches[0], r=s.getBoundingClientRect(); return s.scrollTop+s.clientHeight>=s.scrollHeight-24 || p.clientY>=r.bottom-140; });
+  bindUp($('#embedDlg .dlg-foot'));
+})();
+$('#flowDrawerList').addEventListener('click',e=>{
+  const b=e.target.closest('[data-flow-pick]'); if(!b) return;
+  const id=b.dataset.flowPick;
+  if(id===flowCurrentId()){ $('#rFlowDrawer').close(); return; }
+  flowOpenItem(id, {push:false});
+});
+$('#flowDrawerList').addEventListener('error',e=>{
+  const im=e.target; if(!im||im.tagName!=='IMG') return;
+  if(im.dataset.o){ const o=im.dataset.o; im.dataset.o=''; im.src=o; return; }
+  const b=im.closest('[data-flow-pick]'), it=b && flowResolveItem(b.dataset.flowPick);
+  if(it) im.outerHTML=coverSVG(it);
+},true);
+$('#flowDrawerClose').addEventListener('click',()=>$('#rFlowDrawer').close());
+$('#rFlowDrawer').addEventListener('click',e=>{ if(e.target===$('#rFlowDrawer')) $('#rFlowDrawer').close(); });
+(function watchDrawerDown(){
+  const d=$('#rFlowDrawer'); if(!d) return; let s=null;
+  const start=e=>{ if(e.touches.length===1 && !e.target.closest('#flowDrawerList') || ($('#flowDrawerList').scrollTop<=2 && e.touches.length===1)) s={y:e.touches[0].clientY, x:e.touches[0].clientX}; else s=null; };
+  d.addEventListener('touchstart',start,{passive:true});
+  d.addEventListener('touchend',e=>{ if(!s) return; const p=e.changedTouches[0], dy=p.clientY-s.y, dx=Math.abs(p.clientX-s.x); s=null; if(dy>70 && dy>dx*1.3 && $('#flowDrawerList').scrollTop<=4) d.close(); },{passive:true});
+})();
 $('#readerOrig').addEventListener('click',()=>{ const it=itemById(state.readingId); if(!it || !convAvail(it)) return; const m={...convPref()}; if(convReady(it)) m[it.id]='orig'; else delete m[it.id]; LS.set('convView',m); openReader(it.id,false); });
 window.addEventListener('popstate',e=>{
   if(pl.backing){ pl.backing=false; clearTimeout(pl.backT); if(pl.openAfter!==null){ const p=pl.openAfter; pl.openAfter=null; plOpenFull(p); } return; }
@@ -8144,8 +8412,15 @@ const glName = s => state.lang==='en' ? s.en : s.zh;
 /* the relay of the thumbnails (the service of the directory, /api/img): on a network that cannot reach the picture host (wallhaven's thumbnails time out in mainland China) the pictures come through it; the tile and the
    standard picture only, never the high-definition one. Without a relay, or when it does not answer, the picture's own address is used. */
 const GL_RELAY=['th.wallhaven.cc','konachan.net','www.artic.edu'], GL_HD_RELAY=['www.artic.edu'];          // (GL_HD_RELAY: the high-definition picture of these is itself a derived width of the museum's picture (1686 px), so the relay may carry it; the originals of the others never go through it)
-function imgApi(){ const d=state.dirData||{}, s=String(d.submit_api||''), a=typeof d.img_api==='string' ? d.img_api : (/\/submit\/?$/.test(s) ? s.replace(/\/submit\/?$/,'/img') : ''); return /^https:\/\//.test(a) || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(a) ? a : ''; }
+function imgApi(){
+  const d=state.dirData||{}, s=String(d.submit_api||''), f=String(d.feed_api||''), a=typeof d.img_api==='string' ? d.img_api : (/\/submit\/?$/.test(s) ? s.replace(/\/submit\/?$/,'/img') : /\/feed\/?$/.test(f) ? f.replace(/\/feed\/?$/,'/img') : '');
+  if(/^https:\/\//.test(a) || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(a)) return a;
+  const cached=LS.get('imgApi',null);
+  return cached && typeof cached==='object' && cached.cfg===state.dirCfg && (/^https:\/\//.test(cached.url||'') || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(cached.url||'')) ? cached.url : '';
+}
 function glImg(u){ try{ const api=imgApi(), h=new URL(u).hostname; return api && (GL_RELAY.includes(h)||/^img\d\.doubanio\.com$/.test(h)) ? api+'?u='+encodeURIComponent(u) : u; }catch(e){ return u; } }
+function relayImgSrc(raw){ const s=String(raw||''); if(!s) return {src:'', raw:''}; const r=glImg(s); return {src:r, raw:r!==s ? s : ''}; }
+function fbImgAttr(raw, fb){ const r=relayImgSrc(raw); return `src="${esc(r.src)}"${r.raw?` data-o="${esc(r.raw)}"`:''}${fb?` data-fb="${esc(fb)}"`:''}`; }
 const GL_SIZED=['w.wallhaven.cc'], GL_STD_W=1280;                                                       // (the originals of these hosts are made smaller by the relay of the service: wallhaven has nothing between its 432-pixel thumbnail and the original, so this is the "standard picture" of the viewer)
 function glSized(x){ try{ const api=imgApi(); return api && x.hd && x.hd!==x.mid && GL_SIZED.includes(new URL(x.hd).hostname) ? api+'?u='+encodeURIComponent(x.hd)+'&w='+GL_STD_W : ''; }catch(e){ return ''; } }
 function glStd(x){ return glSized(x) || glImg(x.mid); }                                                   // (what the viewer shows first, what is preloaded and what is downloaded; the high-definition original is never asked for through the relay)
@@ -9138,12 +9413,11 @@ plDlg.addEventListener('click',e=>{
    It folds by itself when a finger is put outside of it, and after three minutes without a touch, a scroll or a key. */
 pl.popAt=0;
 plDlg.addEventListener('close',()=>{ $('#plSetSheet').hidden=true; $('#plMore').hidden=true; $('#plMoreBtn').setAttribute('aria-expanded','false'); if(!plDlg.open && pl.hist1){ pl.hist1=false; if(history.state && history.state.plfull){ pl.backing=true; history.back(); clearTimeout(pl.backT); pl.backT=setTimeout(()=>{ if(pl.backing){ pl.backing=false; if(pl.openAfter!==null){ const p=pl.openAfter; pl.openAfter=null; plOpenFull(p); } } },900); } } });          // (the Back key of a phone folds the page, and what was pushed for it is taken away when it is folded another way)
-(function(){                                                                                            // a swipe down from the top or from the cover folds the page; a double tap on the cover goes to the other page (a phone)
-  let s=null, tap=0;
+(function(){                                                                                            // a swipe down from the top or from the cover folds the page (a phone)
+  let s=null;
   const start=e=>{ s=e.touches.length===1 && !e.target.closest('input') && !(e.target.closest('button') && !e.target.closest('.plp-fold')) ? {x:e.touches[0].clientX, y:e.touches[0].clientY} : null; };
   const end=e=>{ if(!s) return; const p=e.changedTouches[0], dy=p.clientY-s.y, dx=Math.abs(p.clientX-s.x); s=null; if(dy>80 && dy>dx*1.5) plDlg.close(); };
   [$('#plTop'),$('#plNow')].forEach(el=>{ el.addEventListener('touchstart',start,{passive:true}); el.addEventListener('touchend',end,{passive:true}); });
-  $('#plNow').addEventListener('click',e=>{ if(plWide() || !e.target.closest('.pl-hero img, .pl-hero .pl-letter')) return; const now=Date.now(); if(now-tap<320){ tap=0; plPage(1,true); } else tap=now; });
   $('#plStage').addEventListener('scroll',()=>{ clearTimeout(plPage.t); plPage.t=setTimeout(()=>{ if(plWide() || Date.now()<pl.noScroll) return; const st=$('#plStage'), n=Math.round(st.scrollLeft/Math.max(1,st.clientWidth)); if(n!==pl.page){ pl.page=n; document.querySelectorAll('#plDots [data-plpage]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.plpage===n))); $('#plListBtn').setAttribute('aria-pressed',String(n===1)); if(n===1){ const cur=$('#plList li.cur'); if(cur) cur.scrollIntoView({block:'center'}); } else { pl.lyrK=-2; plLyrFollow(plCur()); } } },80); },{passive:true});
 })();
 function plClose(){                                                                                    // × : stop, hide the bar, keep the list (the next song played comes into it)
@@ -9301,10 +9575,10 @@ fcDlg.addEventListener('click',e=>{
   fcSync();
 });
 ['play','pause','loadedmetadata','ended'].forEach(ev=>plAudio.addEventListener(ev,fcSync));
-function readerFocus(on){                                                                            // the reader without its bars: the text, and a small pill
+function readerFocus(on){                                                                            // the reader without its bars: the text, and a small pill (sound starts only when the reader presses Play)
   on=!!on && !$('#reader').hidden; const body=document.body; if(on===body.classList.contains('reader-focus')) return;
   body.classList.toggle('reader-focus',on); closePanels();
-  if(on){ if(LS.get('focusAuto',1)) focusEnsure(); $('#rfToggle').focus({preventScroll:true}); }                   // (the sound starts by itself, unless the reader paused it last time)
+  if(on) $('#rfToggle').focus({preventScroll:true});
   else $('#readerFocus').focus({preventScroll:true});
 }
 $('#readerFocus').addEventListener('click',()=>readerFocus(true));
@@ -11589,7 +11863,7 @@ function dirCoverArt(it, mode){                                                 
   const base = hero ? `<rect width="${W}" height="${H}" fill="${ink}"/><rect width="${W}" height="${H}" fill="${mid}" opacity=".22"/><g opacity=".38">${g}</g>` : `<rect width="${W}" height="${H}" fill="${bg}"/>${g}`;
   return `<svg class="xart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${base}${stamp}</svg>`;
 }
-const dirCoverHTML = (it, mode) => { const cover=opsItem(it); return cover && (cover.cover==='preset' || cover.cover==='none') ? dirCoverArt(it,mode) : it.image ? `<img src="${esc(it.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-fb="${mode}">` : dirCoverArt(it, mode); };
+const dirCoverHTML = (it, mode) => { const cover=opsItem(it); return cover && (cover.cover==='preset' || cover.cover==='none') ? dirCoverArt(it,mode) : it.image ? `<img ${fbImgAttr(it.image,mode)} alt="" loading="lazy" referrerpolicy="no-referrer">` : dirCoverArt(it, mode); };
 function dirSummary(it){                                                                          // one line that does not repeat the title; a hot list's "rank · heat" is not a summary
   let s=String(it.summary||'').replace(/^第\s*\d+\s*名\s*[·|:：-]?\s*/,'').trim();
   if(it.rank>0 && /^[\d.,\s万kKwW热度]*$/.test(s) || /^submitted by \/?u\//i.test(s)) return '';
@@ -11661,7 +11935,7 @@ function dirXCoverHTML(it, rec){                                                
   const durTag=(kind==='video'||kind==='music')&&dur?`<span class="xcard-dur">${esc(dur)}</span>`:'';
   const tail=`${fx}${picked ? bookProgHTML(it) : whyHTML(it,rec)}${typeBadge}${durTag}${kind==='video'||kind==='audio'||kind==='music'?dirPlayMark():''}</a>`;
   const fill=(cls,style,inner)=>open.replace('%CLS%',cls).replace('%STYLE%',style)+inner+tail;
-  if(it.image) return fill('', '', `<img src="${esc(it.catalog ? glImg(it.image) : it.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-fb="x">`);
+  if(it.image) return fill('', '', `<img ${fbImgAttr(it.image,'x')} alt="" loading="lazy" referrerpolicy="no-referrer">`);
   if(book) return fill(' bk', `--tb:${bg}`, bookCoverInner(it));
   if(kind==='pdf') return fill(' pdf-cover', `--tb:${bg}`, pdfCoverHTML(it));
   if(kind==='web') return fill(' web-cover', `--tb:${bg};--tm:${mid};--ti:${ink}`, webPreviewHTML(it,q||dirSummary(it),false));
@@ -11692,7 +11966,7 @@ function dirSideHTML(it, saved){                                                
 function dirRowHTML(it, tk, saved, rec, note){                                                         // a light row: type-sized media, title, a short summary and the bookmark
   const kind=dirCardKind(it), book=kind==='book', mockBook=book&&!it.image, sh=state.shelfMap.get(it.shelf), sum=dirSummary(it), play=kind==='video'||kind==='audio'||kind==='music';
   const compactTextCover=!it.image&&['article','note','web'].includes(kind);
-  const thumb=mockBook ? bookCoverInner(it) : it.image ? `<img src="${esc(it.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-fb="thumb">` : kind==='pdf' ? pdfCoverHTML(it,true) : kind==='web' ? webPreviewHTML(it,sum||it.title,true) : kind==='article'||kind==='note' ? shelfTextCoverHTML(it,{summary:sum||it.title,kind}) : dirCoverArt(it,'thumb');
+  const thumb=mockBook ? bookCoverInner(it) : it.image ? `<img ${fbImgAttr(it.image,'thumb')} alt="" loading="lazy" referrerpolicy="no-referrer">` : kind==='pdf' ? pdfCoverHTML(it,true) : kind==='web' ? webPreviewHTML(it,sum||it.title,true) : kind==='article'||kind==='note' ? shelfTextCoverHTML(it,{summary:sum||it.title,kind}) : dirCoverArt(it,'thumb');
   return `<article class="card drow${book?' bkrow':''}${state.dirRead[it.id]?' is-read':''}" data-card-kind="${kind}" data-did="${esc(it.id)}">
     <a class="row-thumb kind-${kind}${book?' bk':''}"${book?` style="--tb:${coverLook(it).pal[0]}"`:''} href="${esc(it.url)}" target="_blank" rel="${REL}" aria-label="${esc(it.title)}" data-dopen="${esc(it.id)}">${thumb}${play?dirPlayMark():''}</a>
     <div class="row-main"><h3 class="card-title"><a href="${esc(it.url)}" target="_blank" rel="${REL}" data-dopen="${esc(it.id)}">${hl(it.title,tk)}</a></h3>${zhSub(it)}${note?`<p class="bk-why">${esc(note)}</p>`:''}${sum&&!compactTextCover?`<p class="sum">${hl(sum,tk)}</p>`:''}<p class="xmeta">${isPickedBook(it)?'':whyHTML(it,rec)}${dirMetaLine(it,sh)}${dirStatsHTML(it,true)}</p></div>
@@ -11733,8 +12007,8 @@ function dirCardHTML(it, tk, saved, rec, note, spot){                           
   if(kind==='audio'){
     const dur=it.audio&&it.audio.dur?fmtDur(it.audio.dur):'';
     const [pcBg,pcMid,pcInk]=coverLook(it).pal;
-    const art=showImg?`<img src="${esc(it.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-fb="x">`:dirCoverArt(it,'card');
-    const stageBg=showImg?`<img class="pc-blur" src="${esc(it.image)}" alt="" aria-hidden="true" loading="lazy" referrerpolicy="no-referrer">`:`<svg class="pc-blur-svg" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${coverPattern(rng(hashStr(it.id)),pcMid,pcInk,320,200)}</svg>`;
+    const art=showImg?`<img ${fbImgAttr(it.image,'x')} alt="" loading="lazy" referrerpolicy="no-referrer">`:dirCoverArt(it,'card');
+    const stageBg=showImg?`<img class="pc-blur" ${fbImgAttr(it.image,'')} alt="" aria-hidden="true" loading="lazy" referrerpolicy="no-referrer">`:`<svg class="pc-blur-svg" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${coverPattern(rng(hashStr(it.id)),pcMid,pcInk,320,200)}</svg>`;
     const waveSVG=`<svg viewBox="0 0 180 20" aria-hidden="true">${[4,9,14,7,17,11,5,15,10,6,18,12,8,14,6,11,16,9,5,12,8,15,7,10].map((h,idx)=>`<rect x="${idx*7.5}" y="${(20-h)/2}" width="3.5" height="${h}" rx="1.75" fill="currentColor"/>`).join('')}</svg>`;
     headHTML=`<div class="pc-head" style="--tb:${pcBg};--tm:${pcMid}">${stageBg}<div class="pc-stage-main"><a class="pc-art" href="${esc(it.url)}" target="_blank" rel="${REL}" aria-label="${esc(it.title)}" data-dopen="${esc(it.id)}">${art}</a><a class="pc-meta" href="${esc(it.url)}" target="_blank" rel="${REL}" data-dopen="${esc(it.id)}"><span class="pc-kicker"><span class="pc-pill">${esc(t('ty_audio'))}</span>${dur?`<span class="pc-dur">${esc(dur)}</span>`:''}${whyHTML(it,rec)}</span><span class="pc-show">${esc(sh?sh.name:hostOf(it.url))}</span></a></div><div class="pc-stage-wave"><button class="media-play-cta pc-stage-cta" type="button" data-dplay="${esc(it.id)}" aria-pressed="${isCurPlay}">${isCurPlay?ICON.pause:ICON.play}<span>${esc(t(isCurPlay?'cardPauseNow':'cardPlayNow'))}</span></button>${waveSVG}</div></div>`;
     playCTA=`<div class="pc-play-row"><button class="media-play-cta" type="button" data-dplay="${esc(it.id)}" aria-pressed="${isCurPlay}">${isCurPlay?ICON.pause:ICON.play}<span>${esc(t(isCurPlay?'cardPauseNow':'cardPlayNow'))}</span></button></div>`;
@@ -13472,6 +13746,7 @@ const RICH_DETAIL=/^https:\/\/(?:www\.v2ex\.com\/t\/\d{3,9}(?:[?#].*)?|daily\.zh
 const RICH_KW=/^https:\/\/(?:s\.weibo\.com\/|www\.douyin\.com\/hot\/|www\.zhihu\.com\/question\/|www\.toutiao\.com\/trending\/)/;                // (a row that is only a phrase: a hot search)
 function openEmbed(o, em){
   if(plPlaying()) plToggle();                                                                      // two sounds at once are noise: the player waits
+  if(o && o.id) state.flowId=o.id;
   const video=em.kind==='video', dlg=$('#embedDlg'); dlg.dataset.kind=video?'video':'media';
   $('#embedTitle').textContent=o.title; $('#embedSub').textContent=[o.from||hostOf(o.url), o.heat, o.note, video?(state.lang==='en'?'Platform playback; sign-in or regional restrictions may apply.':'平台播放器可能受登录或地区限制。'):''].filter(Boolean).join(' · ');
   const box=$('#embedBox'); box.style.height=em.h ? em.h+'px' : ''; box.style.aspectRatio=em.h ? '' : '16 / 9';
@@ -13480,8 +13755,17 @@ function openEmbed(o, em){
   const a=$('#embedOrig'), openOriginal=t('embedOrig',hostOf(o.url)); a.href=httpUrl(o.url)||'#'; a.textContent=video&&matchMedia('(max-width:760px)').matches?(state.lang==='zh'?'原站播放':'Open original'):openOriginal; a.title=openOriginal; a.className=video?'btn primary':'btn';
   const full=$('#embedFull'); full.hidden=!video; full.textContent=state.lang==='zh'?'全屏':'Full screen'; full.title=full.textContent; full.setAttribute('aria-label',full.textContent);
   const done=$('#embedDone'); done.textContent=t('embedDone'); done.className=video?'btn':'btn primary';
+  flowSync();
   if(!dlg.open) dlg.showModal();
 }
+$('#embedPrev').addEventListener('click',()=>step(-1));
+$('#embedNext').addEventListener('click',()=>step(1));
+$('#embedFlowPos').addEventListener('click',openFlowDrawer);
+$('#embedDlg').addEventListener('keydown',e=>{
+  if($('#embedFlow').hidden) return;
+  if(e.key==='ArrowLeft'){ e.preventDefault(); step(-1); }
+  else if(e.key==='ArrowRight'){ e.preventDefault(); step(1); }
+});
 $('#embedFull').addEventListener('click',async()=>{
   const frame=$('#embedBox iframe'); if(!frame) return;
   try{
@@ -13501,7 +13785,7 @@ async function hotGet(kind, val){                                               
 }
 const relatedNews = async words => { try{ return (await hotGet('related',words)).items || []; }catch(e){ return null; } };          // null: could not be asked
 function richCardHTML(o, rel){                                                                     // rel: undefined (not asked), null (could not be asked), [] (nothing), [{title,url,source,date,snippet}]
-  const pic=String(o.img||'').startsWith('https://') ? `<p class="hc-img"><img src="${esc(o.img)}" alt="" loading="lazy" referrerpolicy="no-referrer"></p>` : '';
+  const pic=String(o.img||'').startsWith('https://') ? `<p class="hc-img"><img ${fbImgAttr(o.img,'')} alt="" loading="lazy" referrerpolicy="no-referrer"></p>` : '';
   const body=o.body ? `<p>${esc(o.body)}</p>` : '', note=o.note && !String(o.body||'').includes(o.note) ? `<p class="hc-note">${esc(o.note)}</p>` : '';
   let news='';
   if(rel==='loading') news=`<p class="note">${esc(t('relLoading'))}</p>`;
@@ -13556,7 +13840,7 @@ function richOpen(o){                                                           
 }
 function richFromItem(it){                                                                         // a saved link or a subscribed row: the same, by its address (a hot list's rows count as hot)
   const col=state.cols.find(c=>c.id===it.collection);
-  return richOpen({title:it.title, url:it.url, img:it.image, body:it.summary, from:it.from, lang:it.lang, hot:!!(col && col.feed && /\/api\/hot\?/.test(col.feed.url||''))});
+  return richOpen({id:it.id, title:it.title, url:it.url, img:it.image, body:it.summary, from:it.from, lang:it.lang, hot:!!(col && col.feed && /\/api\/hot\?/.test(col.feed.url||''))});
 }
 function watchFrameClicks(){                                                                       // as soon as the page in the reader exists (not when its pictures and fonts are in): a story or an episode on it opens here
   let n=0; const tm=setInterval(()=>{ const fd=frameDoc(); if(fd && !fd.d.__rich){ fd.d.__rich=1; fd.d.addEventListener('click',richLinkClick); } if(++n>80) clearInterval(tm); },50);
@@ -14102,6 +14386,7 @@ function dirCardMenuClick(e){
     if(!sw) return;
     const {card, dx, lock}=sw; sw=null;
     card.classList.remove('is-swiping'); delete card.dataset.swipeReady;
+    if(lock===1 && dx>16) card._swipedAt=Date.now();
     if(lock===1 && dx>76){ card.style.removeProperty('opacity'); card.style.removeProperty('transform'); dirLessCard(card); return; }
     card.style.removeProperty('transform'); card.style.removeProperty('opacity');
   };
@@ -14113,20 +14398,34 @@ function openDirItemById(did){
   if(di.audio){ dirPlay(di, true); return true; }
   if(bookChs(di) && feedApi()){ openBook(di.id); return true; }
   const sh=state.shelfMap.get(di.shelf);
-  if(richOpen({title:di.title, url:di.url, img:di.image, body:di.summary, from:(sh||{}).name||hostOf(di.url), lang:di.lang, hot:!!(sh && sh.hot), date:di.date})){
+  if(richOpen({id:dirReaderId(di.id), title:di.title, url:di.url, img:di.image, body:di.summary, from:(sh||{}).name||hostOf(di.url), lang:di.lang, hot:!!(sh && sh.hot), date:di.date})){
     statSend('open','item',di.id); markDirRead(di.id); return true;
   }
   if(di.type==='audio' || dirCardKind(di)==='audio' || dirCardKind(di)==='music'){ statSend('open','item',di.id); markDirRead(di.id); return false; }
   if(feedApi()){ openDirReader(di.id); return true; }
   return false;
 }
-function dirOpenClick(e){                                                                         // polymorphic click handler: playable audio -> player, embeddable music/video -> media player, articles -> reader
-  const dop=e.target.closest('a[data-dopen]'); if(!dop) return false;
-  const did=dop.dataset.dopen;
-  if(e.button===0 && !(e.metaKey||e.ctrlKey||e.shiftKey)){
+function dirOpenClick(e){                                                                         // clicking links keeps direct behaviors; clicking any card body enters Card Flow
+  if(e.button!==0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return false;
+  const dop=e.target.closest('a[data-dopen]');
+  const card=e.target.closest('.xcard[data-did],.tcard[data-did],.drow[data-did],.hero[data-did]');
+  if(!dop && !card) return false;
+  if(!dop){
+    if(card._swipedAt && Date.now()-card._swipedAt<450) return false;
+    const sel=window.getSelection && window.getSelection(); if(sel && String(sel).trim().length) return false;
+    if(e.target.closest('button,a,input,select,textarea,label,[role="button"],[data-d],[data-dplay],[data-dshelf],[data-bauthor],[data-bk-go],.ibtn,.acts,.kw,.xcard-detail,.xcard-bm,.xcard-dislike,.media-play-cta,.appeal-btn')) return false;
+  }
+  const did=(dop?dop.dataset.dopen:card.dataset.did)||''; if(!did) return false;
+  if(dop){
     if(openDirItemById(did)){ e.preventDefault(); return true; }
     statSend('open','item',did); markDirRead(did);
+    return true;
   }
+  const di=state.dirData && state.dirData.items.find(x=>x.id===did); if(!di) return false;
+  if(bookChs(di) && feedApi()){ openBook(di.id); return true; }
+  e.preventDefault();
+  statSend('open','item',did); markDirRead(did);
+  flowOpenItem(dirReaderId(did), {push:true});
   return true;
 }
 document.addEventListener('click',e=>{
@@ -14212,7 +14511,7 @@ function dirBuild(d,opsRaw){                                                    
   state.shelfMap=new Map(d.shelves.map(s=>[s.id,s]));
   DIR_COLS=dirColumns(d.columns); d.columns=DIR_COLS; migratePickT();
   dirPrepare(d); d.items.forEach(i=>dirMeta(i,d.topics));
-  state.dirData=d; state.dirState='ok'; state.dirKeys=new Set(d.items.map(i=>urlKey(i.url))); if($('#accountDlg')&&$('#accountDlg').open) accountRender();
+  state.dirData=d; state.dirState='ok'; state.dirKeys=new Set(d.items.map(i=>urlKey(i.url))); { const ia=imgApi(); if(ia && state.dirCfg) LS.set('imgApi',{cfg:state.dirCfg, url:ia}); } if($('#accountDlg')&&$('#accountDlg').open) accountRender();
 }
 async function loadDirectory(force){
   if(!state.dirCfg || state.dirBusy || (state.dirData && !force)) return;
@@ -15522,8 +15821,10 @@ function closeShelfActionMenus(){ document.querySelectorAll('.card.acts-open').f
 document.addEventListener('click',e=>{ if(!e.target.closest('.acts.collapsible')) closeShelfActionMenus(); });          // a tap anywhere else closes the buttons of a card
 window.addEventListener('scroll',()=>{ if(document.querySelector('.card.acts-open')) closeShelfActionMenus(); },{passive:true});
 document.addEventListener('click',e=>{ const a=e.target.closest('.shelf-more a'); if(!a) return; const c=a.closest('.card'); if(c){ c.classList.remove('acts-open'); const b=c.querySelector('[data-act="more"]'); if(b) b.setAttribute('aria-expanded','false'); } });
-function coverFailed(e){                                            // external image failed: books keep drawn fallback, feed cards cleanly become typographic/compact cards
-  const im=e.target; if(!im || im.tagName!=='IMG' || !im.dataset.fb) return;
+function coverFailed(e){                                            // external image failed: try direct URL (data-o) first, then fall back to drawn/typographic cards
+  const im=e.target; if(!im || im.tagName!=='IMG') return;
+  if(im.dataset.o){ const o=im.dataset.o; im.dataset.o=''; im.src=o; return; }
+  if(!im.dataset.fb) return;
   const card=im.closest('.card'), did=card && state.dirData && card.dataset.did, it=card && (did ? state.dirData.items.find(x=>x.id===did) : state.items.find(x=>x.id===card.dataset.id));
   if(!it) return;
   if(!did) im.outerHTML=coverSVG(it);
@@ -15537,7 +15838,17 @@ function coverFailed(e){                                            // external 
 $('#grid').addEventListener('error',coverFailed,true);
 $('#dirReco').addEventListener('error',coverFailed,true);
 $('#grid').addEventListener('click',async e=>{
-  const el=e.target.closest('[data-act]'); if(!el) return;
+  const el=e.target.closest('[data-act]');
+  if(!el){
+    if(dirOn() || e.button!==0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const sel=window.getSelection && window.getSelection(); if(sel && String(sel).trim().length) return;
+    if(e.target.closest('button,a,input,select,textarea,label,[role="button"],.ibtn,.acts,.kw,.chips,.appeal-btn,.shelf-more')) return;
+    const card=e.target.closest('.card[data-id]'); if(!card) return;
+    const it0=state.items.find(x=>x.id===card.dataset.id); if(!it0) return;
+    if(it0.source==='preview'){ toast(state.lang==='zh'?'这是布局预览用的模拟内容':'Demo content for layout preview'); return; }
+    markRead(it0.id,card); flowOpenItem(it0.id, {push:true});
+    return;
+  }
   const card=el.closest('.card'), id=card&&card.dataset.id; if(!id) return;
   const act=el.dataset.act;
   if(act==='more'){ const on=!card.classList.contains('acts-open'); closeShelfActionMenus(); if(on){ card.classList.add('acts-open'); el.setAttribute('aria-expanded','true'); const menu=card.querySelector('.shelf-more'); if(menu){ const width=Math.max(1,Math.min(252,window.innerWidth-24)); menu.style.position='fixed'; menu.style.left='12px'; menu.style.top='12px'; menu.style.right='auto'; menu.style.bottom='auto'; menu.style.width=width+'px'; const phone=document.body.classList.contains('sh-phone'), safeBottom=phone?88:12; menu.style.maxHeight=Math.max(120,window.innerHeight-safeBottom-20)+'px'; menu.style.overflowY='auto'; const r=el.getBoundingClientRect(), h=menu.getBoundingClientRect().height, left=Math.max(12,Math.min(r.right-width,window.innerWidth-width-12)); let top=r.top-h-8; if(top<12) top=Math.min(r.bottom+8,window.innerHeight-safeBottom-h-12); menu.style.left=left+'px'; menu.style.top=Math.max(12,top)+'px'; } } return; }
@@ -15552,13 +15863,13 @@ $('#grid').addEventListener('click',async e=>{
       if(el.tagName==='A'){ if(richFromItem(it0)) e.preventDefault(); return; }
       e.preventDefault();
       if(richFromItem(it0)) return;
-      const target=shelfVideoUrl(it0)||httpUrl(it0.url); if(target) window.open(target,'_blank','noopener,noreferrer');
+      showCardStage(it0, true);
       return;
     }
     if(it0 && it0.type==='link'){
       markRead(id,card);
       if(canReadHere(it0)){ if(el.tagName==='A' && (e.metaKey||e.ctrlKey||e.shiftKey)) return; e.preventDefault(); openReader(id); return; }       // read it here (a modified click still opens the original)
-      if(el.tagName!=='A'){ e.preventDefault(); openReader(id); } return;                                                                   // the service said it cannot be read: the anchor opens the original, and so does the cover
+      if(el.tagName!=='A'){ e.preventDefault(); flowOpenItem(id, {push:true}); } return;                                                                   // cover click enters Card Flow; title anchor keeps opening original when noread
     }
     if(el.tagName==='A' && el.getAttribute('href')!=='#' && (e.metaKey||e.ctrlKey||e.shiftKey)) return; e.preventDefault(); openReader(id);
   }
