@@ -83,12 +83,15 @@ function seedWatchDirectory() {
 
   const dWatch = await J(`(()=>{
     const seg=document.querySelector('#watchSeg');
+    const tabs=document.querySelector('#watchTabs');
     const dirBar=document.querySelector('#dirBar');
-    const cats=[...document.querySelectorAll('.watch-cat')];
+    const cats=[...document.querySelectorAll('#watchTabs .cg-tab')];
     const rs=cats.map(b=>Math.round(b.getBoundingClientRect().height));
     const tops=[...new Set(cats.map(b=>Math.round(b.getBoundingClientRect().top)))];
     return {
       hidden: seg ? seg.hidden : true,
+      tabsHidden: tabs ? tabs.hidden : true,
+      hasDotSeg: !!(seg && seg.querySelector('.gl-seg.dot-seg.l2-quiet')),
       dirBarHidden: dirBar ? dirBar.hidden : true,
       cats: cats.map(b=>b.dataset.wcat),
       labels: cats.map(b=>b.textContent.trim()),
@@ -98,52 +101,52 @@ function seedWatchDirectory() {
       cards: document.querySelectorAll('#dirReco .xcard, #grid .xcard').length
     };
   })()`);
-  ok('desktop /watch/: single row with 视频|图集 + 6 category pills (>=40px), #dirBar hidden',
-    !dWatch.hidden && dWatch.dirBarHidden && dWatch.cats.join(',') === ',ai,doc,anime,science,saved' && dWatch.minH >= 40 && dWatch.rowCount === 1 && dWatch.hasGalleryLink && dWatch.cards >= 8,
+  ok('desktop /watch/: original dot-seg switcher + single-row #watchTabs below (>=40px), #dirBar hidden',
+    !dWatch.hidden && !dWatch.tabsHidden && dWatch.hasDotSeg && dWatch.dirBarHidden && dWatch.cats.join(',') === ',ai,doc,anime,science,saved' && dWatch.minH >= 40 && dWatch.rowCount === 1 && dWatch.hasGalleryLink && dWatch.cards >= 8,
     dWatch);
 
-  await J(`document.querySelector('.watch-cat[data-wcat="ai"]').click()`); await sleep(400);
+  await J(`document.querySelector('#watchTabs .cg-tab[data-wcat="ai"]').click()`); await sleep(400);
   const aiIds = await J(`[...document.querySelectorAll('#grid .xcard')].map(e=>e.dataset.did)`);
-  ok('AI 与科技 pill filters to AI/Tech videos', aiIds.includes('v-ai-1') && aiIds.includes('v-ai-2') && !aiIds.includes('v-doc-1'), aiIds);
+  ok('AI 与科技 tab filters to AI/Tech videos', aiIds.includes('v-ai-1') && aiIds.includes('v-ai-2') && !aiIds.includes('v-doc-1'), aiIds);
 
-  await J(`document.querySelector('.watch-cat[data-wcat="doc"]').click()`); await sleep(400);
+  await J(`document.querySelector('#watchTabs .cg-tab[data-wcat="doc"]').click()`); await sleep(400);
   const docIds = await J(`[...document.querySelectorAll('#grid .xcard')].map(e=>e.dataset.did)`);
-  ok('纪录片 pill filters to Documentary videos', docIds.includes('v-doc-1') && docIds.includes('v-doc-2') && !docIds.includes('v-ai-1'), docIds);
+  ok('纪录片 tab filters to Documentary videos', docIds.includes('v-doc-1') && docIds.includes('v-doc-2') && !docIds.includes('v-ai-1'), docIds);
 
-  await J(`document.querySelector('.watch-cat[data-wcat="anime"]').click()`); await sleep(400);
+  await J(`document.querySelector('#watchTabs .cg-tab[data-wcat="anime"]').click()`); await sleep(400);
   const aniIds = await J(`[...document.querySelectorAll('#grid .xcard')].map(e=>e.dataset.did)`);
-  ok('动画 pill filters to Animation & Vimeo Staff Picks', aniIds.includes('v-ani-1') && aniIds.includes('v-ani-2') && !aniIds.includes('v-doc-1'), aniIds);
+  ok('动画 tab filters to Animation & Vimeo Staff Picks', aniIds.includes('v-ani-1') && aniIds.includes('v-ani-2') && !aniIds.includes('v-doc-1'), aniIds);
 
-  await J(`document.querySelector('.watch-cat[data-wcat="science"]').click()`); await sleep(400);
+  await J(`document.querySelector('#watchTabs .cg-tab[data-wcat="science"]').click()`); await sleep(400);
   const sciIds = await J(`[...document.querySelectorAll('#grid .xcard')].map(e=>e.dataset.did)`);
-  ok('科普人文 pill filters to Science videos', sciIds.includes('v-sci-1') && sciIds.includes('v-sci-2'), sciIds);
+  ok('科普人文 tab filters to Science videos', sciIds.includes('v-sci-1') && sciIds.includes('v-sci-2'), sciIds);
 
-  await J(`state.heat = { items: { 'v-doc-1': { h: 25, l: 12 }, 'v-ani-2': { h: 5, l: 1 } }, shelves: {} }; document.querySelector('.watch-cat[data-wcat="saved"]').click()`); await sleep(400);
+  await J(`state.heat = { items: { 'v-doc-1': { h: 25, l: 12 }, 'v-ani-2': { h: 5, l: 1 } }, shelves: {} }; document.querySelector('#watchTabs .cg-tab[data-wcat="saved"]').click()`); await sleep(400);
   const savedIds = await J(`[...document.querySelectorAll('#grid .xcard')].map(e=>e.dataset.did)`);
-  ok('高收藏 pill surfaces highest-saved/liked item first', savedIds[0] === 'v-doc-1', savedIds);
+  ok('高收藏 tab surfaces highest-saved/liked item first', savedIds[0] === 'v-doc-1', savedIds);
 
-  await J(`document.querySelector('.watch-cat[data-wcat=""]').click()`); await sleep(500);
+  await J(`document.querySelector('#watchTabs .cg-tab[data-wcat=""]').click()`); await sleep(500);
   await c.shot(SHOTS + '/watch_desktop.png');
 
   // -------------------- 2. Mobile Watch Horizontal Strip --------------------
   await c.mobile(390, 844, 2);
   await c.goto(BASE + 'watch/', 2200);
   const mWatch = await J(`(()=>{
-    const seg=document.querySelector('#watchSeg');
-    const cats=[...document.querySelectorAll('.watch-cat')];
-    const sr=seg.getBoundingClientRect();
+    const tabs=document.querySelector('#watchTabs');
+    const cats=[...document.querySelectorAll('#watchTabs .cg-tab')];
+    const tr=tabs.getBoundingClientRect();
     const rs=cats.map(b=>Math.round(b.getBoundingClientRect().height));
     return {
       vw: innerWidth,
       pageOverflow: document.documentElement.scrollWidth - innerWidth,
-      segHeight: Math.round(sr.height),
-      scrollable: seg.scrollWidth > seg.clientWidth,
+      tabsHeight: Math.round(tr.height),
+      scrollable: tabs.scrollWidth > tabs.clientWidth,
       minH: Math.min(...rs),
       dirBarHidden: document.querySelector('#dirBar').hidden
     };
   })()`);
-  ok('mobile 390px /watch/: zero horizontal page overflow, compact single-row swipeable pill rail >=40px',
-    mWatch.pageOverflow <= 1 && mWatch.segHeight <= 56 && mWatch.scrollable && mWatch.minH >= 40 && mWatch.dirBarHidden,
+  ok('mobile 390px /watch/: zero horizontal page overflow, #watchTabs single-row swipeable >=40px',
+    mWatch.pageOverflow <= 1 && mWatch.tabsHeight <= 56 && mWatch.scrollable && mWatch.minH >= 40 && mWatch.dirBarHidden,
     mWatch);
   await c.shot(SHOTS + '/watch_mobile.png');
 

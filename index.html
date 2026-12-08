@@ -583,11 +583,9 @@ body.gl-mature #publicAdRail,body.gl-mature .ad-rail{display:none!important}
 .gl-heart{position:absolute;right:6px;bottom:6px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(0,0,0,.42);color:#fff;font-size:18px;line-height:1;cursor:pointer}
 .gl-heart.on{color:#ff8a65}
 .gl-line{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;margin:0 0 6px}.gl-line .ibtn{width:auto;min-width:40px;height:40px}
-.watch-seg{display:flex;align-items:center;justify-content:flex-start;flex-wrap:nowrap;gap:8px 12px;max-width:1280px;min-height:42px;margin:0 0 10px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}.watch-seg::-webkit-scrollbar{display:none}.watch-seg[hidden]{display:none}.watch-seg .gl-seg{flex:none;margin:0}          /* (视频 | 图集 + 单行横向分类胶囊：零多级折叠，移动端单指顺滑横滑) */
-.watch-cats{display:flex;align-items:center;gap:6px;flex:none}
-.watch-cat{flex:none;min-height:40px;padding:0 14px;border:1px solid var(--rule);border-radius:999px;background:var(--surface);color:var(--ink);font:500 13.5px/1 var(--sans);white-space:nowrap;cursor:pointer;scroll-snap-align:center;transition:background .15s,border-color .15s,color .15s}
-.watch-cat:hover{border-color:var(--ink)}
-.watch-cat[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:600}
+.watch-seg{display:flex;align-items:center;justify-content:center;gap:6px 12px;max-width:1280px;min-height:40px;margin:0 0 8px}.watch-seg[hidden]{display:none}.watch-seg .gl-seg{margin:0}          /* (视频 | 图集: original top switcher) */
+.watch-tabs{max-width:1280px;margin:0 0 10px;padding:2px 0 6px;scroll-snap-type:x proximity}.watch-tabs[hidden]{display:none}
+.watch-tabs .cg-tab{min-height:40px;padding:0 15px;scroll-snap-align:center}
 body.sh-phone .watch-seg .gl-seg a{padding:0 14px}          /* (a phone: the tabs are a row that slides) */
 .dspans[aria-disabled="true"]{opacity:.4;pointer-events:none}
 .gl-tile img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .22s ease}.gl-tile img.ok{opacity:1}
@@ -2616,8 +2614,7 @@ html.ptr{overscroll-behavior-y:contain}
   .hot-mode,.dir-tabs button{min-height:36px;padding-top:0;padding-bottom:0;padding-inline:14px;font-size:13.5px}
 }
 /* ONE segment on every page and every platform: the pill of 视频 | 图集, the same height, the same type (音乐 | 播客); L1 #dTabsMode uses underline tabs to stay distinct from L2 pill chips */
-.watch-seg{display:flex;justify-content:flex-start;margin:0 0 8px}
-body.dir-gallery .watch-seg{justify-content:center}
+.watch-seg{display:flex;justify-content:center;margin:0 0 8px}
 .watch-seg[hidden]{display:none}
 .dot-seg{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;padding:2px 0 6px;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
 .dot-tabs{display:flex;align-items:center;justify-content:center;gap:4px}
@@ -3476,6 +3473,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
     </section>
     <section class="shelf-type-filters" id="shelfTypeFilters" aria-label="内容类型" hidden></section>
     <div class="watch-seg" id="watchSeg" hidden></div>
+    <div class="cg-tabs watch-tabs" id="watchTabs" role="tablist" hidden></div>
     <div class="dir-bar" id="dirBar" hidden>
       <div class="dir-line">
         <div class="seg" id="dTabsMode" role="group"><button type="button" data-dtabs="topic" aria-pressed="true" data-i="dtTopic">领域</button><button type="button" data-dtabs="plat" aria-pressed="false" data-i="dtPlat">平台</button></div>
@@ -6563,7 +6561,7 @@ function render(){
   document.title=dirOn() && publicRouteFromPath() ? publicLabel(publicRouteFromPath())+'｜'+t('brand') : t('siteTitle');
 
   const dirMode = dirOn();
-  if(!dirMode) $('#watchSeg').hidden=true;
+  if(!dirMode){ $('#watchSeg').hidden=true; if($('#watchTabs')) $('#watchTabs').hidden=true; }
   $('#spaceSwitch').hidden = !state.dirCfg;
   document.querySelectorAll('[data-space]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.space===(dirMode?'dir':'mine'))));
   syncTabbar();
@@ -8719,16 +8717,10 @@ function glTile(x, i){
 }
 const WATCH_CATS=[['','watchCatAll'],['ai','watchCatAi'],['doc','watchCatDoc'],['anime','watchCatAnime'],['science','watchCatSci'],['saved','watchCatSaved']];
 function glSegHTML(on){
-  if(on==='gallery' && !state.gl.idx) return '';
-  const hasGl=!!state.gl.idx;
+  if(!state.gl.idx) return '';
   const vTab=`<a href="${PUBLIC_ROUTES.watch}" data-dlanding="watch" role="tab" aria-selected="${on==='watch'}">${esc(state.lang==='en'?'Videos':'视频')}</a>`;
-  const gTab=hasGl?`<a href="${PUBLIC_ROUTES.gallery}" data-dlanding="gallery" role="tab" aria-selected="${on==='gallery'}">${esc(t('glGalleries'))}</a>`:'';
-  if(on==='watch'){
-    const wc=state.wCat||'';
-    const cats=WATCH_CATS.map(([k,i18n])=>`<button type="button" class="watch-cat" role="tab" data-wcat="${k}" aria-selected="${wc===k}">${esc(t(i18n))}</button>`).join('');
-    return `<div class="gl-seg" role="tablist">${vTab}${gTab}</div><div class="watch-cats" role="tablist" aria-label="${esc(state.lang==='en'?'Video topics':'视频分类')}">${cats}</div>`;
-  }
-  const dots=hasGl?`<span class="dot-ind" aria-hidden="true"><i class="${on==='watch'?'on':''}"></i><i class="${on==='gallery'?'on':''}"></i></span>`:'';
+  const gTab=`<a href="${PUBLIC_ROUTES.gallery}" data-dlanding="gallery" role="tab" aria-selected="${on==='gallery'}">${esc(t('glGalleries'))}</a>`;
+  const dots=`<span class="dot-ind" aria-hidden="true"><i class="${on==='watch'?'on':''}"></i><i class="${on==='gallery'?'on':''}"></i></span>`;
   return `<div class="gl-seg dot-seg l2-quiet" role="tablist"><div class="dot-tabs">${vTab}${gTab}</div><button class="l2-dots" type="button" aria-expanded="false" aria-label="${esc(t('l2Switch'))}">${dots}</button></div>`;
 }
 function glPaint(){
@@ -15085,10 +15077,10 @@ function watchCatMatch(it, cat){
   return watchCatOf(it)===cat;
 }
 function watchSegCenter(){
-  const bar=$('#watchSeg'), active=bar && bar.querySelector('.watch-cat[aria-selected="true"]');
+  const bar=$('#watchTabs'), active=bar && bar.querySelector('.cg-tab[aria-selected="true"]');
   if(!bar || !active || bar.scrollWidth<=bar.clientWidth+2) return;
   if(!state.wCat){ bar.scrollLeft=0; return; }
-  const left=active.offsetLeft - (bar.clientWidth - active.offsetWidth)/2;
+  const left=active.offsetLeft - bar.offsetLeft - (bar.clientWidth - active.offsetWidth)/2;
   bar.scrollTo({left:Math.max(0,left), behavior:'smooth'});
 }
 function dirList(skip){
@@ -15148,13 +15140,23 @@ function dirLandingHTML(items){
   return `<section class="dr-sec dr-picks" data-land="${esc(state.dLanding)}"><h2>${esc(title)}</h2>${grid}</section>`;
 }
 function watchSegSync(){                                                                            // 全部 | the platforms | 图集: ONE row, the same on both pages, under the same heading; only what is below it changes
-  const el=$('#watchSeg'), on=state.dLanding==='watch' ? 'watch' : state.dLanding==='gallery' ? 'gallery' : '';
+  const el=$('#watchSeg'), tabs=$('#watchTabs'), on=state.dLanding==='watch' ? 'watch' : state.dLanding==='gallery' ? 'gallery' : '';
   if(on) glIndex();
   const show=!!on;                                                                                 // (the row is there at once: the tab 图集 comes into it when the index of the galleries has been read, at its end, so that nothing moves)
   const html=show ? glSegHTML(on) : '';                                                              // (the tabs and nothing else: no time, no sort, no view)
   if(el.hidden!==!show) el.hidden=!show;
   if(el.dataset.h!==html){ const box=$('#ctlBox'); if(box && el.contains(box)) $('#vhCtl').appendChild(box); el.dataset.h=html; el.innerHTML=html; }          // (the same row is not drawn again: it does not blink; the box of the controls that lives in it is taken out first, or it would go with the old html)
-  if(on==='watch') requestAnimationFrame(watchSegCenter);
+  if(tabs){
+    const showTabs=on==='watch';
+    tabs.hidden=!showTabs;
+    if(showTabs){
+      const wc=state.wCat||'';
+      const th=WATCH_CATS.map(([k,i18n])=>`<button type="button" class="cg-tab" role="tab" data-wcat="${k}" aria-selected="${wc===k}">${esc(t(i18n))}</button>`).join('');
+      tabs.setAttribute('aria-label', state.lang==='en'?'Video topics':'视频分类');
+      if(tabs.dataset.h!==th){ tabs.dataset.h=th; tabs.innerHTML=th; }
+      requestAnimationFrame(watchSegCenter);
+    } else if(tabs.dataset.h){ tabs.dataset.h=''; tabs.innerHTML=''; }
+  }
   shLayout();                                                                                      // (the box of the controls goes into this row on the page of the videos, and back out of it on the others)
 }
 function renderDir(){
@@ -16503,9 +16505,11 @@ const spanClick=e=>{                                                      // a t
   return true;
 };
 $('#ctlBox').addEventListener('click',e=>{ if(spanClick(e)) e.stopPropagation(); });          // (stopped here: the heading's own handler below would take the same tap a second time where the box has not been moved)                              // (the time button of an article page lives in the box of the controls, wherever the layout moves that box)
+if($('#watchTabs')) $('#watchTabs').addEventListener('click',e=>{
+  const wc=e.target.closest('button[data-wcat]'); if(!wc) return;
+  state.wCat=wc.dataset.wcat||''; state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0});
+});
 $('#watchSeg').addEventListener('click',e=>{
-  const wc=e.target.closest('button[data-wcat]');
-  if(wc){ state.wCat=wc.dataset.wcat||''; state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); return; }
   const a=e.target.closest('a[data-dlanding], a[data-wtab]');                                          // the tabs are links, but the page changes inside the page: a link would load it all again, and the page would be drawn as the home first and then as the one that was asked for
   if(a){ if(e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault();
     if(a.dataset.wtab!==undefined){ if(state.dLanding!=='watch') publicGo('watch'); state.dTab=a.dataset.wtab; state.dSub=''; state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); return; }          // (全部 / a platform: the videos, in that platform; from the galleries the page goes to the videos first)
