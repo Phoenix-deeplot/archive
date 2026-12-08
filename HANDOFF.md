@@ -1,5 +1,11 @@
 # 知树阅读：跨 agent 交接
 
+## 2026-12-08 · Antigravity · 阅读器翻译同批去重与提醒展示
+
+- 仓库与分支：`my-archive` 分支 `agy/translate-quota`（worktree `E:\Ztree\wt\agy-translate-quota`），基于 `master@a3dd6f4`；配套后台分支 `shelf-directory` `agy/translate-quota`（worktree `E:\Ztree\wt\agy-translate-quota-sd`）。未合并、未推送、未部署。
+- 改动：`index.html` 的 `trLines` 与 `trRun` 在批量请求 `/api/translate` 前按 `sha` 对同一批未命中缓存的重复文本去重；`trCall` 记录 `d.warnings` 到控制台，并在 `admin` 账号下首次提示。
+- 验证：`devtools/e2e/dup_funcs.py`（1097 个函数无重名）、`devtools/e2e/syntax_check.py`、`git diff --check` 通过；未单独启动浏览器跑 `s_translate.js` 端到端。
+
 ## 2026-12-05 · Codex · Adsterra 位置调整
 
 - 用户反馈真实广告已能显示，要求恢复原预留位置。`codex/adsterra-preview` 的 `index.html` 已改为 ≥1900px 右侧固定广告栏，其余宽度为信息流中原尺寸单卡；只移动一个广告节点，不重复加载脚本。

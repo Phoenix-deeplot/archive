@@ -7734,6 +7734,7 @@ async function trCall(api,to,texts){
   if(!d || !d.ok){ const e=new Error((d && (state.lang==='zh' ? d.message : d.message_en || d.message)) || 'HTTP '+r.status); e.code=(d&&d.error)||''; throw e; }
   if(!Array.isArray(d.texts) || d.texts.length!==texts.length) throw new Error('?');
   if(d.left && typeof d.left.day==='number') TR.left=d.left.day;                                      // (what is left of today's allowance, told in the menu)
+  if(Array.isArray(d.warnings) && d.warnings.length){ console.warn('[translate]', d.warnings); if(state.account && state.account.role==='admin' && !TR.warned){ TR.warned=true; toast(d.warnings[0]); } }
   return d.texts.map(x=>String(x||''));
 }
 /* Short lines (the titles of the contents, the name and summary of a book): asked for together, kept in memory for this visit (language + text -> translation), in this browser's paragraph cache and by the service. */
@@ -7743,14 +7744,14 @@ async function trLines(texts){                                                  
   const to=trTarget(), api=transApi(), out=texts.map(()=>''), need=[];
   texts.forEach((x,i)=>{ const k=to+'\n'+x, m=trMem.get(k); if(m!==undefined) out[i]=m; else if(!x || trIsTarget(to,x)) trMem.set(k,''); else need.push(i); });
   if(!need.length) return out;
-  const shas=await Promise.all(need.map(i=>trSha(to+'\n'+texts[i]))), hit=await trCacheGetMany(to,shas), miss=[];
-  need.forEach((i,k)=>{ if(hit[k]!==null){ out[i]=hit[k]; trMem.set(to+'\n'+texts[i],hit[k]); } else miss.push(k); });
+  const shas=await Promise.all(need.map(i=>trSha(to+'\n'+texts[i]))), hit=await trCacheGetMany(to,shas), missBySha=new Map(), miss=[];
+  need.forEach((i,k)=>{ if(hit[k]!==null){ out[i]=hit[k]; trMem.set(to+'\n'+texts[i],hit[k]); } else { const s=shas[k]; if(!missBySha.has(s)){ missBySha.set(s,[k]); miss.push(k); } else missBySha.get(s).push(k); } });
   for(let q=0;q<miss.length;){
     const idx=[]; let chars=0;
     while(q<miss.length && idx.length<TR_PER && (!idx.length || chars+texts[need[miss[q]]].length<=TR_BATCH)){ idx.push(miss[q]); chars+=texts[need[miss[q]]].length; q++; }
-    const got=await trCall(api,to,idx.map(k=>texts[need[k]]));
-    idx.forEach((k,m)=>{ out[need[k]]=got[m]; trMem.set(to+'\n'+texts[need[k]],got[m]); });
-    await trCachePutMany(to,idx.map((k,m)=>[shas[k],got[m]]));
+    const got=await trCall(api,to,idx.map(k=>texts[need[k]])), pairs=[];
+    idx.forEach((k,m)=>{ const val=got[m]; (missBySha.get(shas[k])||[k]).forEach(kk=>{ out[need[kk]]=val; trMem.set(to+'\n'+texts[need[kk]],val); }); pairs.push([shas[k],val]); });
+    await trCachePutMany(to,pairs);
   }
   return out;
 }
@@ -7791,13 +7792,16 @@ async function trRun(fd, scope){                                                
   try{
     const shas=await Promise.all(pieces.map(p=>trSha(to+'\n'+p))), hit=await trCacheGetMany(to,shas);
     hit.forEach((x,k)=>{ if(x!==null) got[k]=x; }); flush();                                          // (what this browser has translated already is not asked for)
-    const miss=[]; got.forEach((x,k)=>{ if(x===null) miss.push(k); });
+    const missBySha=new Map(), miss=[];
+    got.forEach((x,k)=>{ if(x!==null) return; const s=shas[k]; if(!missBySha.has(s)){ missBySha.set(s,[k]); miss.push(k); } else missBySha.get(s).push(k); });
     for(let q=0; q<miss.length;){
       const idx=[]; let chars=0;
       while(q<miss.length && idx.length<TR_PER && (!idx.length || chars+pieces[miss[q]].length<=TR_BATCH)){ idx.push(miss[q]); chars+=pieces[miss[q]].length; q++; }
       const out=await trCall(api,to,idx.map(j=>pieces[j]));
       if(!alive()) return;
-      idx.forEach((j,m)=>{ got[j]=out[m]; }); await trCachePutMany(to,idx.map((j,m)=>[shas[j],out[m]])); flush();
+      const pairs=[];
+      idx.forEach((j,m)=>{ const val=out[m]; (missBySha.get(shas[j])||[j]).forEach(k=>{ got[k]=val; }); pairs.push([shas[j],val]); });
+      await trCachePutMany(to,pairs); flush();
     }
   }catch(e){ failed=e; }
   if(seq!==TR.seq) return;
