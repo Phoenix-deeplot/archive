@@ -12288,12 +12288,13 @@ document.addEventListener('click',e=>{
   if(e.target.closest('[data-d="save"]')) return;
   recEvent(e.target.closest('[data-d="dislike"]')?'dislike':'click',card);
 },true);
+function currentDaypart(){ const h=new Date().getHours(); return h>=6&&h<12?'morning':h>=12&&h<18?'afternoon':h>=18?'evening':'night'; }
 async function loadHomeRecommendations(){
   const base=state.dirData&&opsApiForDirectory(state.dirData); if(!base||recServer.busy) return;
   recServer.busy=true;
   try{
     recServer.base=base.replace(/\/api\/ops$/,'/api/recommend');
-    const response=await fetch(recServer.base+'?module=featured&limit=40',{cache:'no-store',credentials:'omit'});
+    const response=await fetch(recServer.base+'?module=featured&limit=40&daypart='+currentDaypart(),{cache:'no-store',credentials:'omit'});
     if(!response.ok) return;
     const data=await response.json(); if(!data||!data.ok||!Array.isArray(data.items)) return;
     recServer.ids=data.items.map(x=>String(x.content_key||'').replace(/^dir:/,''));
@@ -14170,16 +14171,35 @@ function trReadProgress(pct){
     }
   }
 }
+const HQ_HALF=30*86400000;
+function trQualityMap(){ const o=LS.get('hotQuality',null); return (o && o.v===1 && o.p && o.t) ? o : {v:1,p:{},t:{}}; }
+function trQualityRecord(plat, topic, w){
+  if(!w || (!plat && !topic)) return;
+  const o=trQualityMap(), now=Date.now();
+  const add=(g,k)=>{ if(!k) return; const e=o[g][k], cur=Array.isArray(e)?e[0]*Math.pow(.5,(now-e[1])/HQ_HALF):0; o[g][k]=[Math.max(-8,Math.min(8,cur+w)), now]; };
+  add('p',plat); add('t',topic);
+  for(const g of ['p','t']){ const ks=Object.keys(o[g]); if(ks.length>150) ks.sort((a,b)=>Math.abs(o[g][a][0])-Math.abs(o[g][b][0])).slice(0,ks.length-150).forEach(k=>delete o[g][k]); }
+  LS.set('hotQuality', o);
+}
+function trQualityScore(plat, topic){
+  const o=trQualityMap(), now=Date.now();
+  const val=(g,k)=>{ const e=k&&o[g][k]; return Array.isArray(e)?e[0]*Math.pow(.5,(now-e[1])/HQ_HALF):0; };
+  return Math.max(-.18, Math.min(.22, (val('p',plat)*.6 + val('t',topic)*.4)*.03));
+}
 function trReadEnd(pct){
   if(!trState.curId || !trState.startAt) return;
   const secs=Math.min(900, Math.max(0, Math.round((Date.now()-trState.startAt)/1000)));
   const finalPct=Math.max(trState.lastPct, Math.round(pct||0));
+  if(secs<3 && trState.sentPct<50) trQualityRecord(trState.curPlat, trState.curTopic, -1.2);
+  else if(secs>=15 || trState.sentPct>=50) trQualityRecord(trState.curPlat, trState.curTopic, 1.5);
   if(trState.sentPct<50 && (secs<3 || secs>=15)){
     trTrack('consume_progress', { module_slug:trState.curPlat?'hot':'reader', content_key:trState.curKey, content_kind:trState.curKind||'article', content_topic:trState.curTopic||null, shelf_id:trState.curShelf||null, platform_id:trState.curPlat||null, progress_pct:secs>=15 ? Math.max(50,finalPct) : 0, active_seconds:secs });
   }
   trState.curId=''; trState.curTopic=''; trState.startAt=0; trState.lastPct=0; trState.sentPct=0;
 }
 function trEngage(detail, extra={}){
+  if(detail==='subscribe'||detail==='like'||detail==='save') trQualityRecord(extra.platform_id||trState.curPlat, extra.content_topic||trState.curTopic, 2.5);
+  else if(detail==='dislike') trQualityRecord(extra.platform_id||trState.curPlat, extra.content_topic||trState.curTopic, -2.5);
   trTrack('engage_action', { action_detail:String(detail).slice(0,48), ...extra });
 }
 let trLastSearch='';
@@ -14308,16 +14328,18 @@ function hotMixBuild(){
       if(ukey) seenUrl.add(ukey); if(titleKey) seenTitle.add(titleKey);
       const dt=Date.parse(String(r.date||'')), itemAge=Number.isFinite(dt)?Math.max(0,(Date.now()-dt)/3600000):null;
       const age=itemAge===null?listAge:itemAge, fresh=age===null ? .45 : 1/(1+age/36);
+      const dp=currentDaypart(), readable=!!(p.read||p.kw||embedOf(url)||RICH_DETAIL.test(url)||String(r.body||'').length>=30);
       const rankScore=p.ranked===false ? .45 : Math.max(0,1-i/n), languageScore=(p.lang===state.lang ? .09 : 0)+(state.lang==='zh'&&r.title_zh ? .06 : 0);
-      const priority=1-sourceIndex/Math.max(1,sources.length), score=rankScore*.65+fresh*.24+languageScore+priority*.04;
+      const qBoost=trQualityScore(p.id, p.col)+(readable ? .06 : 0)+(dp==='morning'&&(p.col==='hot'||p.col==='world'||p.col==='news') ? .04 : dp!=='morning'&&readable ? .03 : 0);
+      const priority=1-sourceIndex/Math.max(1,sources.length), score=rankScore*.62+fresh*.22+languageScore+priority*.04+qBoost;
       rows.push({row:r,platform:p,col:cols.find(c=>c.id===p.col)||null,rank:i+1,displayTitle,sourceAt:d.at||0,score,sourceIndex});
     });
   });
   rows.sort((a,b)=>b.score-a.score || a.sourceIndex-b.sourceIndex || a.rank-b.rank);
   const picked=[], deferred=[], sourceCounts=new Map(), colCounts=new Map();
   rows.forEach(x=>{
-    const sc=sourceCounts.get(x.platform.id)||0, cc=colCounts.get(x.platform.col)||0, early=picked.length<6, sourceCap=early?1:3, columnCap=early?2:7;
-    if(sc<sourceCap && cc<columnCap){ picked.push(x); sourceCounts.set(x.platform.id,sc+1); colCounts.set(x.platform.col,cc+1); }
+    const sc=sourceCounts.get(x.platform.id)||0, cc=colCounts.get(x.platform.col)||0, early=picked.length<6, sourceCap=early?1:3, columnCap=early?2:7, lastCol=picked.length?picked[picked.length-1].platform.col:'';
+    if(sc<sourceCap && cc<columnCap && !(early && x.platform.col===lastCol && picked.length<4)){ picked.push(x); sourceCounts.set(x.platform.id,sc+1); colCounts.set(x.platform.col,cc+1); }
     else deferred.push(x);
   });
   return picked.concat(deferred).slice(0,HOT_MIX_LIMIT);
