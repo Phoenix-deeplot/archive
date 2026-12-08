@@ -2788,7 +2788,7 @@ button.pos.is-flow::after{content:"\2191";font-size:12px;color:var(--accent);fon
   .reader-mobile-tools .tr-fab:not([hidden]){display:inline-flex;width:auto;height:38px;padding:0 12px;border-radius:999px;gap:5px}
   body.pl-folded.reading .reader-mobile-tools{bottom:calc(74px + env(safe-area-inset-bottom,0px))}
   body.m-nav-hide .reader-mobile-nav{display:none!important}
-  body.m-nav-hide .r-wake:not([hidden]){display:inline-flex}
+  body.m-nav-hide #reader:not(.r-touch-on) .r-wake:not([hidden]){display:inline-flex}
   .r-wake{position:absolute;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:5;align-items:center;gap:4px;height:38px;padding:0 12px;border:1px solid var(--rule);border-radius:999px;background:color-mix(in srgb,var(--surface) 90%,transparent);color:var(--ink);font:600 13px/1 var(--sans);box-shadow:0 4px 12px rgba(0,0,0,.16);cursor:pointer;backdrop-filter:blur(6px)}
 }
 #reader:not(.r-touch-on) .reader-mobile-tools,#reader:not(.r-touch-on) .rbook,#reader:not(.r-touch-on) .rvote,#reader:not(.r-touch-on) .tr-fab{opacity:0!important;pointer-events:none!important;visibility:hidden!important}
