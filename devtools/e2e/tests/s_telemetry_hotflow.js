@@ -85,12 +85,12 @@ const waitAnalytics = async (pred, ms = 12000) => {
 
   const mixProbeDom = await J(`(() => {
     const first = document.querySelector('#dirReco .hot-mix-card, #dirReco .hot-mix-row');
-    return first ? { key: first.dataset.analyticsKey || '', plat: first.dataset.platformId || '', kind: first.dataset.contentKind || '', orderLen: (window.__zt.state.visible || []).length } : null;
+    return first ? { key: first.dataset.analyticsKey || '', plat: first.dataset.platformId || '', kind: first.dataset.contentKind || '', topic: first.dataset.contentTopic || '', orderLen: (window.__zt.state.visible || []).length } : null;
   })()`);
-  ok('hot mix cards expose analytics key, platform_id, content_kind, and state.visible order', !!(mixProbeDom && mixProbeDom.key.startsWith('p:') && mixProbeDom.plat && mixProbeDom.kind && mixProbeDom.orderLen >= 3), mixProbeDom);
+  ok('hot mix cards expose analytics key, platform_id, content_kind, content_topic, and state.visible order', !!(mixProbeDom && mixProbeDom.key.startsWith('p:') && mixProbeDom.plat && mixProbeDom.kind && mixProbeDom.topic && mixProbeDom.orderLen >= 3), mixProbeDom);
 
   evs = await waitAnalytics(e => e.event_name === 'item_impression' && e.module_slug === 'hot' && String(e.content_key).startsWith('p:'));
-  ok('hot mix items emit qualified item_impression events with platform_id', evs.some(e => e.event_name === 'item_impression' && e.module_slug === 'hot' && e.platform_id), evs.filter(e => e.event_name === 'item_impression'));
+  ok('hot mix items emit qualified item_impression events with platform_id and content_topic', evs.some(e => e.event_name === 'item_impression' && e.module_slug === 'hot' && e.platform_id && e.content_topic), evs.filter(e => e.event_name === 'item_impression'));
 
   // Click card body (not the <a>) on first mix card to enter Card Flow
   await J(`document.querySelector('#dirReco .hot-mix-card .hot-mix-source, #dirReco .hot-mix-row .hot-mix-num').click()`);
