@@ -12,10 +12,13 @@ function ok(name, cond, extra) {
   else { fail++; console.error('FAIL', name, extra === undefined ? '' : JSON.stringify(extra)); }
 }
 
-async function swipeUp(c, x, y1, y2) {
-  await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: y1 }] });
+async function touchSwipe(c, x1, y1, x2, y2) {
+  await c.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x1, y: y1 }] });
   for (let i = 1; i <= 6; i++) {
-    await c.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: Math.round(y1 + (y2 - y1) * i / 6) }] });
+    await c.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [{ x: Math.round(x1 + (x2 - x1) * i / 6), y: Math.round(y1 + (y2 - y1) * i / 6) }]
+    });
     await sleep(16);
   }
   await c.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
@@ -86,49 +89,96 @@ async function swipeUp(c, x, y1, y2) {
 
   await J(`document.querySelector('#sgFlowNext').click()`);
   await sleep(350);
-  ok('next from gallery opens Embed Dialog cleanly with Card Flow bar', await J(`!document.querySelector('#shelfGalleryDlg')?.open && document.querySelector('#embedDlg').open && !document.querySelector('#embedFlow').hidden && document.querySelector('#embedFlowPos').textContent === '3 / 5'`));
+  ok('next from gallery opens Embed Dialog cleanly with Card Flow bar and item wording', await J(`!document.querySelector('#shelfGalleryDlg')?.open && document.querySelector('#embedDlg').open && !document.querySelector('#embedFlow').hidden && document.querySelector('#embedFlowPos').textContent === '3 / 5' && document.querySelector('#embedNext').textContent.includes('下一个')`));
+  await J(`document.querySelector('#embedFull').click()`);
+  await sleep(250);
+  ok('video fullscreen toggles theater/fullscreen mode with exit label', await J(`(document.querySelector('#embedDlg').classList.contains('is-theater') || !!document.fullscreenElement) && document.querySelector('#embedFull').textContent.includes('退出全屏')`));
+  await J(`document.querySelector('#embedFull').click()`);
+  await sleep(200);
 
   await J(`document.querySelector('#embedNext').click()`);
   await sleep(350);
   ok('next from video embed opens audio Card Stage without auto-playing', await J(`!document.querySelector('#embedDlg').open && !document.querySelector('#reader').hidden && !document.querySelector('#rCardStage').hidden && state.readingId === 'local:cf:aud' && plAudio.paused && !!document.querySelector('#rCardStage [data-flow-play]')`));
   await c.shot(SHOTS + '/card_flow_stage_desktop.png');
 
-  // Open desktop All-Cards Drawer (#rFlowDrawer) by clicking #readerPos
+  // Open desktop All-Cards Drawer (#rFlowDrawer) by clicking #readerPos — verify scrollable title list layout
   await J(`document.querySelector('#readerPos').click()`);
   await sleep(250);
-  const drawerDesk = await J(`({open: document.querySelector('#rFlowDrawer').open, count: document.querySelectorAll('#flowDrawerList .flow-card').length, cur: document.querySelector('#flowDrawerList .flow-card[aria-current="true"]')?.dataset.flowPick})`);
-  ok('desktop clicking position pill opens All-Cards Stream Drawer', drawerDesk.open && drawerDesk.count === 5 && drawerDesk.cur === 'local:cf:aud', drawerDesk);
+  const drawerDesk = await J(`(()=>{ const cards=[...document.querySelectorAll('#flowDrawerList .flow-card')]; const hs=cards.map(x=>Math.round(x.getBoundingClientRect().height)); return {open: document.querySelector('#rFlowDrawer').open, count: cards.length, cur: document.querySelector('#flowDrawerList .flow-card[aria-current="true"]')?.dataset.flowPick, minH: Math.min(...hs), dir: getComputedStyle(document.querySelector('#flowDrawerList')).flexDirection}; })()`);
+  ok('desktop clicking position pill opens scrollable title list Drawer with >=44px rows', drawerDesk.open && drawerDesk.count === 5 && drawerDesk.cur === 'local:cf:aud' && drawerDesk.minH >= 44 && drawerDesk.dir === 'column', drawerDesk);
+  await c.shot(SHOTS + '/card_flow_drawer_desktop.png');
   await J(`document.querySelector('#flowDrawerList .flow-card[data-flow-pick="local:cf:art"]').click()`);
   await sleep(350);
   ok('picking a card in Stream Drawer jumps back to that card', await J(`!document.querySelector('#rFlowDrawer').open && !document.querySelector('#reader').hidden && state.readingId === 'local:cf:art' && document.querySelector('#rCardStage').hidden`));
+  // Verify closing via Back goes home rather than jumping to prior card in history
   await J(`document.querySelector('#readerBack').click()`);
-  await sleep(300);
+  await sleep(350);
+  ok('clicking Back returns cleanly to shelf rather than prior article', await J(`document.querySelector('#reader').hidden && !document.querySelector('#embedDlg').open`));
 
-  // Switch to Discover and verify whole-card click on directory card
+  // Switch to Selected Articles ("精选文章") and verify featured #dirReco cards join Card Flow
   await J(`document.querySelector('[data-space="dir"]').click()`);
   await sleep(700);
-  const dirCheck = await J(`(()=>{ const c=document.querySelector('#dirReco .xcard[data-did], #grid .xcard[data-did]'); if(!c) return null; const t=c.querySelector('.sum, .xbody, .xmeta'); if(!t) return {noTarget:true}; t.click(); return {did:c.dataset.did}; })()`);
+  await J(`document.querySelector('#cats [data-dlanding="articles"]')?.click()`);
   await sleep(600);
-  ok('Discover whole-card body click opens reader/embed/card stage', dirCheck && dirCheck.did && (await J(`!document.querySelector('#reader').hidden || document.querySelector('#embedDlg').open`)), dirCheck);
+  const artCheck = await J(`(()=>{ const p=document.querySelector('#dirReco .dr-picks .xcard[data-did]'); if(!p) return null; const t=p.querySelector('.sum, .xbody, .xmeta, .xtc-quote'); (t||p).click(); return {did:p.dataset.did, vis:state.visible.slice(0,5), n:state.visible.length}; })()`);
+  await sleep(600);
+  ok('Selected Articles featured card click opens in Card Flow with full list order', artCheck && artCheck.n > 1 && (await J(`!document.querySelector('#reader').hidden || document.querySelector('#embedDlg').open`)), artCheck);
   await J(`if(!document.querySelector('#reader').hidden) document.querySelector('#readerBack').click(); if(document.querySelector('#embedDlg').open) document.querySelector('#embedDlg').close();`);
   await sleep(300);
 
-  // Mobile 390x844: verify swipe-up gesture on #readerMobileNav opens #rFlowDrawer
+  // Mobile 390x844: verify horizontal iOS-switcher Drawer + gallery mobile swipe + player vertical push/pull
   await c.mobile(390, 844, 2);
   await J(`document.querySelector('[data-space="mine"]').click()`);
   await sleep(350);
+  await J(`document.querySelector('.card[data-id="local:cf:gal"] .cover').click()`);
+  await sleep(350);
+  const galRect = await J(`(()=>{ const r=document.querySelector('.shelf-gallery-stage').getBoundingClientRect(); return {x:Math.round(r.left+r.width/2), y:Math.round(r.top+r.height/2), before:document.querySelector('[data-gallery-count]').textContent}; })()`);
+  await touchSwipe(c, galRect.x + 80, galRect.y, galRect.x - 90, galRect.y);
+  const galAfter = await J(`document.querySelector('[data-gallery-count]').textContent`);
+  ok('mobile swipe switches gallery photos cleanly', galRect.before === '1 / 2' && galAfter === '2 / 2', { before: galRect.before, after: galAfter });
+  await J(`document.querySelector('#shelfGalleryDlg [data-gallery-act="close"]').click()`);
+  await sleep(300);
+
   await J(`document.querySelector('.card[data-id="local:cf:aud"] .card-body').click()`);
   await sleep(400);
   const mNav = await J(`(() => { const el=document.querySelector('#readerMobileNav'), r=el.getBoundingClientRect(); return {vis:el.offsetParent!==null, pos:document.querySelector('#readerMobilePos').textContent, x:Math.round(r.left+r.width/2), y:Math.round(r.top+r.height/2)}; })()`);
   ok('mobile reader shows Card Flow nav bar with position', mNav.vis && mNav.pos === '4 / 5', mNav);
-  await swipeUp(c, mNav.x, mNav.y, mNav.y - 110);
-  const drawerMob = await J(`({open: document.querySelector('#rFlowDrawer').open, count: document.querySelectorAll('#flowDrawerList .flow-card').length, sw: document.documentElement.scrollWidth, vw: innerWidth})`);
-  ok('mobile upward swipe on nav bar opens All-Cards Stream Drawer cleanly', drawerMob.open && drawerMob.count === 5 && drawerMob.sw <= drawerMob.vw, drawerMob);
+  await touchSwipe(c, mNav.x, mNav.y, mNav.x, mNav.y - 110);
+  const drawerMob = await J(`(()=>{ const ls=document.querySelector('#flowDrawerList'); const cards=[...ls.querySelectorAll('.flow-card')]; const hs=cards.map(x=>Math.round(x.getBoundingClientRect().height)); return {open: document.querySelector('#rFlowDrawer').open, count: cards.length, dir: getComputedStyle(ls).flexDirection, minH: Math.min(...hs), sw: document.documentElement.scrollWidth, vw: innerWidth}; })()`);
+  ok('mobile upward swipe opens horizontal iOS-switcher Card Drawer', drawerMob.open && drawerMob.count === 5 && drawerMob.dir === 'row' && drawerMob.minH >= 280 && drawerMob.sw <= drawerMob.vw, drawerMob);
   await c.shot(SHOTS + '/card_flow_drawer_mobile.png');
 
   await J(`document.querySelector('#flowDrawerList .flow-card[data-flow-pick="local:cf:art"]').click()`);
   await sleep(400);
   ok('tapping card in mobile Stream Drawer switches content and closes drawer', await J(`!document.querySelector('#rFlowDrawer').open && state.readingId === 'local:cf:art' && !document.querySelector('#reader').hidden`));
+  await J(`document.querySelector('#readerBack').click()`);
+  await sleep(350);
+
+  // Also verify mobile video dark theater layout cleanly
+  await J(`document.querySelector('.card[data-id="local:cf:vid"] .cover').click()`);
+  await sleep(350);
+  await c.shot(SHOTS + '/card_flow_video_mobile.png');
+  await J(`document.querySelector('#embedDone')?.click()`);
+  await sleep(300);
+
+  // Verify player vertical push/pull switches prev/next track on mobile
+  const plTest = await J(`(async () => {
+    const cid = state.col;
+    await idb.put({id:'local:cf:aud2', path:'', category:'notes', url:'https://example.org/pod/ep2', title:'播客第二首', summary:'', keywords:[], lang:'zh', date:'2026-12-03', added:50, featured:false, hidden:false, cover:'', collection:cid, type:'link', audio:{url:'https://example.org/ep2.mp3', type:'audio/mpeg', dur:10}});
+    await loadAll(); render();
+    document.querySelector('.card[data-id="local:cf:aud"] [data-act="play"]')?.click();
+    document.querySelector('.card[data-id="local:cf:aud2"] [data-act="enqueue"]')?.click();
+    return { qLen: pl.q.length, idx0: pl.i };
+  })()`);
+  await sleep(300);
+  await J(`document.querySelector('#plCover')?.click()`);
+  await sleep(300);
+  const nowRect = await J(`(()=>{ const r=document.querySelector('#plNow').getBoundingClientRect(); return {x:Math.round(r.left+r.width/2), y:Math.round(r.top+r.height/2)}; })()`);
+  await touchSwipe(c, nowRect.x, nowRect.y + 60, nowRect.x, nowRect.y - 70);
+  const plIdxUp = await J(`({ open: document.querySelector('#plDlg').open, idx: pl.i })`);
+  await touchSwipe(c, nowRect.x, nowRect.y - 60, nowRect.x, nowRect.y + 70);
+  const plIdxDown = await J(`({ open: document.querySelector('#plDlg').open, idx: pl.i })`);
+  ok('mobile player vertical push/pull switches next and previous track', plTest.qLen >= 2 && plIdxUp.open && plIdxUp.idx !== plTest.idx0 && plIdxDown.idx === plTest.idx0, { plTest, plIdxUp, plIdxDown });
 
   console.log(`\n${pass} passed, ${fail} failed`);
   c.close();

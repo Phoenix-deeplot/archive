@@ -611,7 +611,7 @@ body.sh-phone .watch-seg .gl-seg a{padding:0 14px}          /* (a phone: the tab
 #glView{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;inset:0;border:0;border-radius:0;padding:0;overflow:hidden;background:#000;color:#fff}
 #glView[open]{display:flex;flex-direction:column}
 #glView::backdrop{background:#000}
-.gl-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding-top:calc(48px + env(safe-area-inset-top,0px))}
+.gl-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding-top:calc(48px + env(safe-area-inset-top,0px));touch-action:pan-y}
 #glCv{display:block;max-width:100%;max-height:100%;transition:opacity .2s;-webkit-touch-callout:none}
 #glCv.loading{opacity:.7}
 #glView{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
@@ -627,7 +627,7 @@ body.sh-phone .watch-seg .gl-seg a{padding:0 14px}          /* (a phone: the tab
 .gl-acts .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 .gl-like{width:44px;height:44px;border:1px solid rgba(255,255,255,.4);border-radius:50%;background:none;color:#fff;font-size:20px;line-height:1;cursor:pointer}
 .gl-like[aria-pressed="true"]{color:#ff8a65;border-color:#ff8a65}
-@media (max-width:700px){.gl-nav{display:none}}
+@media (max-width:700px){.gl-nav{width:36px;height:48px;margin-top:-24px;font-size:24px;background:rgba(0,0,0,.42)}}
 .gl-home-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .gl-card{display:flex;flex-direction:column;gap:6px;min-width:0;padding:0;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer}
 .gl-mosaic{display:grid;grid-template-columns:1.4fr 1fr;grid-template-rows:1fr 1fr;gap:2px;aspect-ratio:4/3;border-radius:10px;overflow:hidden;background:var(--rule)}
@@ -2208,6 +2208,15 @@ body.pl-music .pl-btn.sk,body.pl-music .pl-btn.pl-rate{display:none}
 .emb-body{margin:12px 0 0;white-space:pre-line;color:var(--muted);font-size:14px;line-height:1.7;max-height:8em;overflow:auto}
 #embedDlg[data-kind="video"] .emb-box{width:min(100%,calc((100dvh - 170px)*16/9));margin-inline:auto;aspect-ratio:16/9}
 #embedDlg[data-kind="video"] .dlg-foot .btn{min-height:44px}
+#embedDlg.is-theater{width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;background:#070a0d!important;color:#eef2f5!important}
+#embedDlg.is-theater .dlg{height:100%;max-height:100dvh;background:transparent}
+#embedDlg.is-theater .dlg-head{padding:10px 16px 6px;border-bottom:1px solid rgba(255,255,255,.1)}
+#embedDlg.is-theater .emb-sub,#embedDlg.is-theater .emb-body{color:rgba(238,242,245,.72)}
+#embedDlg.is-theater .dlg-body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:8px 0;background:#030507}
+#embedDlg.is-theater .emb-box{width:100%!important;height:calc(100dvh - 134px)!important;max-height:none!important;aspect-ratio:auto!important;border-radius:0}
+#embedDlg.is-theater .dlg-foot{background:#070a0d;border-top:1px solid rgba(255,255,255,.1)}
+#embedDlg.is-theater .dlg-foot .btn{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);color:#eef2f5}
+#embedDlg.is-theater .dlg-foot .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 #embedFull[hidden]{display:none!important}
 @media(max-width:760px){
   #embedDlg{width:calc(100vw - 16px);max-height:calc(100dvh - 16px)}
@@ -2216,15 +2225,19 @@ body.pl-music .pl-btn.sk,body.pl-music .pl-btn.pl-rate{display:none}
   #embedDlg .dlg-head h2{font-size:18px;line-height:1.35}
   #embedDlg .dlg-body{padding:6px 10px 10px}
   #embedDlg .dlg-foot{gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
-  #embedDlg .dlg-foot .btn{flex:1;min-width:0;min-height:46px;padding-inline:8px}
-  #embedDlg[data-kind="video"]{width:100vw;height:100dvh;max-width:none;max-height:100dvh;margin:0;border:0;border-radius:0}
-  #embedDlg[data-kind="video"] .dlg{height:100%;max-height:100dvh}
-  #embedDlg[data-kind="video"] .dlg-head{flex:none;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 8px}
-  #embedDlg[data-kind="video"] .dlg-body{display:flex;flex:1;flex-direction:column;justify-content:flex-start;min-height:0;padding:0;overflow:auto}
-  #embedDlg[data-kind="video"] .emb-box{width:min(100%,calc((100dvh - 205px)*16/9));flex:none;border-radius:0}
-  #embedDlg[data-kind="video"] .dlg-foot{flex:none;justify-content:stretch;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
-  #embedDlg[data-kind="video"] #embedOrig{flex:1.5}
-  #embedDlg[data-kind="video"] .dlg-foot .btn{min-height:48px;padding-inline:6px}
+  #embedDlg .dlg-foot .btn{flex:1;min-width:0;min-height:46px;padding-inline:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #embedDlg[data-kind="video"]{width:100vw;height:100dvh;max-width:none;max-height:100dvh;margin:0;border:0;border-radius:0;background:#0a0e12;color:#eff3f6}
+  #embedDlg[data-kind="video"] .dlg{height:100%;max-height:100dvh;background:transparent}
+  #embedDlg[data-kind="video"] .dlg-head{flex:none;padding:calc(12px + env(safe-area-inset-top,0px)) 14px 10px;border-bottom:1px solid rgba(255,255,255,.1)}
+  #embedDlg[data-kind="video"] .emb-sub{color:rgba(239,243,246,.7)}
+  #embedDlg[data-kind="video"] .dlg-body{display:flex;flex:1;flex-direction:column;justify-content:center;min-height:0;padding:10px 0;gap:10px;overflow:auto;background:#040608}
+  #embedDlg[data-kind="video"] .emb-box{width:100%;flex:none;aspect-ratio:16/9;border-radius:0}
+  #embedDlg[data-kind="video"] .emb-body{margin:0;padding:0 14px;color:rgba(239,243,246,.82)}
+  #embedDlg[data-kind="video"] .dlg-foot{flex:none;justify-content:stretch;background:#0a0e12;border-top:1px solid rgba(255,255,255,.1);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+  #embedDlg[data-kind="video"] .dlg-foot .btn{min-height:46px;padding-inline:8px;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);color:#eff3f6}
+  #embedDlg[data-kind="video"] .dlg-foot .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+  #embedDlg[data-kind="video"] .emb-flow .pos.is-flow{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);color:#eff3f6}
+  #embedDlg[data-kind="video"] #embedOrig{flex:1.25}
 }
 #bookDlg{width:min(720px,calc(100vw - 16px))}
 .bo-sum{margin:0 0 10px;line-height:1.75}
@@ -2664,35 +2677,47 @@ button.pos.is-flow::after{content:"\2191";font-size:12px;color:var(--accent);fon
 .rcard-acts .btn{min-height:44px}
 .emb-flow{display:flex;align-items:center;gap:6px;margin-right:auto}
 .emb-flow .btn{min-height:36px;padding:4px 10px;font-size:13px}
-.flow-sheet{width:min(760px,calc(100vw - 24px));max-height:min(82dvh,760px);padding:0;border:1px solid var(--rule);border-radius:18px;background:var(--surface);color:var(--ink);overflow:hidden}
+.flow-sheet{width:min(680px,calc(100vw - 24px));max-height:min(78dvh,720px);padding:0;border:1px solid var(--rule);border-radius:18px;background:var(--surface);color:var(--ink);overflow:hidden}
 .flow-sheet::backdrop{background:rgba(7,11,14,.55);backdrop-filter:blur(4px)}
-.flow-shell{display:flex;flex-direction:column;max-height:min(82dvh,760px)}
+.flow-shell{display:flex;flex-direction:column;max-height:min(78dvh,720px)}
 .flow-grip-row{display:none;justify-content:center;padding:8px 0 2px;touch-action:none}
 .flow-grip{width:38px;height:4px;border-radius:99px;background:var(--rule)}
-.flow-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--rule)}
+.flow-head{display:flex;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--rule);flex:none}
 .flow-head h2{margin:0;font-size:16px;font-weight:700;flex:1;min-width:0}
 .flow-count{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
-.flow-list{flex:1;overflow-y:auto;padding:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;overscroll-behavior:contain}
-.flow-card{display:flex;flex-direction:column;text-align:left;padding:0;border:1.5px solid var(--rule);border-radius:12px;background:var(--bg);color:var(--ink);overflow:hidden;cursor:pointer;transition:border-color .15s}
+.flow-list{flex:1;min-height:0;overflow-y:auto;padding:10px 14px 14px;display:flex;flex-direction:column;gap:6px;overscroll-behavior:contain}
+.flow-card{flex:none;display:flex;flex-direction:row;align-items:center;gap:12px;width:100%;min-height:46px;padding:9px 12px;text-align:left;border:1.5px solid var(--rule);border-radius:11px;background:var(--bg);color:var(--ink);cursor:pointer;transition:border-color .15s,background .15s}
 .flow-card:hover{border-color:var(--muted)}
-.flow-card[aria-current="true"]{border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 26%,transparent)}
-.flow-card-cv{position:relative;width:100%;aspect-ratio:16/9;background:var(--surface);overflow:hidden}
+.flow-card[aria-current="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,var(--surface));box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 28%,transparent)}
+.flow-card-cv{display:none;position:relative;overflow:hidden;background:var(--surface)}
 .flow-card-cv img,.flow-card-cv svg{display:block;width:100%;height:100%;object-fit:cover}
-.flow-card-kind{position:absolute;left:8px;top:8px;padding:2px 7px;border-radius:999px;background:rgba(12,17,20,.72);color:#fff;font-size:11px;font-weight:600;backdrop-filter:blur(4px)}
-.flow-card-bd{padding:10px 11px;display:flex;flex-direction:column;gap:4px;min-width:0}
-.flow-card-t{font-size:14px;font-weight:700;line-height:1.35;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
-.flow-card-m{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flow-card-kind{display:inline-flex;align-items:center;flex:none;padding:2px 8px;border-radius:999px;background:var(--surface);border:1px solid var(--rule);color:var(--accent);font-size:11.5px;font-weight:700}
+.flow-card-row-idx{flex:none;min-width:26px;font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted);font-weight:600}
+.flow-card-bd{flex:1;min-width:0;display:flex;align-items:center;gap:10px}
+.flow-card-t{flex:1;min-width:0;font-size:14.5px;font-weight:600;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flow-card-s{display:none;margin:0;font-size:13px;line-height:1.55;color:var(--muted)}
+.flow-card-m{flex:none;max-width:170px;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:620px){
   .rcard-stage{padding:12px 12px 28px}.rcard-body{padding:16px}
   .reader-mobile-nav button.pos.is-flow{min-height:44px}
   #embedDlg .dlg-foot{flex-wrap:wrap}
   .emb-flow{flex:1 1 100%;justify-content:space-between;margin-right:0}
   .shelf-gallery-flow{flex:1 1 100%;justify-content:space-between}
-  .flow-sheet{width:100vw;max-width:none;height:auto;max-height:84dvh;margin:auto 0 0;border:0;border-top:1px solid var(--rule);border-radius:18px 18px 0 0;animation:flowUp .22s cubic-bezier(.22,1,.36,1)}
+  .flow-sheet{width:100vw;max-width:none;height:auto;max-height:84dvh;margin:auto 0 0;border:0;border-top:1px solid var(--rule);border-radius:20px 20px 0 0;animation:flowUp .22s cubic-bezier(.22,1,.36,1)}
   .flow-shell{max-height:84dvh}
   .flow-grip-row{display:flex}
-  .flow-head{padding:6px 14px 10px}
-  .flow-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:10px 12px calc(16px + env(safe-area-inset-bottom,0px))}
+  .flow-head{padding:6px 16px 10px}
+  .flow-list{flex-direction:row;align-items:stretch;gap:14px;padding:16px 14vw calc(22px + env(safe-area-inset-bottom,0px));overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .flow-list::-webkit-scrollbar{display:none}
+  .flow-card{flex:0 0 72vw;width:72vw;height:min(56dvh,410px);min-height:300px;padding:0;flex-direction:column;align-items:stretch;gap:0;scroll-snap-align:center;scroll-snap-stop:always;border-radius:18px;background:var(--surface);box-shadow:0 12px 28px rgba(0,0,0,.14);overflow:hidden}
+  .flow-card[aria-current="true"]{box-shadow:0 14px 32px color-mix(in srgb,var(--accent) 26%,rgba(0,0,0,.2)),0 0 0 2px var(--accent)}
+  .flow-card-cv{display:block;flex:none;height:48%;width:100%}
+  .flow-card-cv .flow-card-kind{position:absolute;left:10px;top:10px;border:0;background:rgba(12,17,20,.72);color:#fff;backdrop-filter:blur(4px)}
+  .flow-card-row-idx,.flow-card-bd > .flow-card-kind{display:none}
+  .flow-card-bd{flex:1;padding:14px 15px 15px;flex-direction:column;align-items:flex-start;gap:7px;overflow:hidden}
+  .flow-card-t{flex:none;width:100%;white-space:normal;font-size:16px;font-weight:700;line-height:1.38;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+  .flow-card-s{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;flex:none;width:100%}
+  .flow-card-m{max-width:100%;margin-top:auto}
 }
 @keyframes flowUp{from{transform:translateY(28px);opacity:.6}to{transform:none;opacity:1}}
 @media (min-width:861px) and (max-width:1240px){ .rb-right .rbtn .lbl{display:none} .rb-right .rbtn{padding:0 12px} }       /* not enough room for words on every button: icons only, the previous / next ones keep theirs */
@@ -3574,9 +3599,9 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
     <div class="dlg-body"><div class="emb-box" id="embedBox"></div><p class="emb-body" id="embedBody" hidden></p></div>
     <div class="dlg-foot">
       <div class="emb-flow" id="embedFlow" hidden>
-        <button class="btn" type="button" id="embedPrev">‹ <span data-i="flowPrevCard">上一张</span></button>
+        <button class="btn" type="button" id="embedPrev">‹ <span data-i="flowPrevCard">上一个</span></button>
         <button class="pos" type="button" id="embedFlowPos"></button>
-        <button class="btn" type="button" id="embedNext"><span data-i="flowNextCard">下一张</span> ›</button>
+        <button class="btn" type="button" id="embedNext"><span data-i="flowNextCard">下一个</span> ›</button>
       </div>
       <a class="btn" id="embedOrig" target="_blank" rel="noopener noreferrer"></a><button class="btn" id="embedFull" type="button" hidden></button><button class="btn primary" type="button" id="embedDone"></button>
     </div>
@@ -4128,7 +4153,7 @@ const I18N = {
     readerSave:'保存', saveOrigNote:'这是原网页，只能用“打印 / 存为 PDF”保存。',
     cardMore:'更多操作', swipeHint:'左右滑动可以切换上一篇 / 下一篇', swipeFirst:'已经是第一篇了', swipeLast:'已经是最后一篇了',
     sortRecent:'最近添加', sortDate:'发布日期', sortRead:'最近阅读', sortTitle:'标题', add:'添加', back:'返回', prev:'上一篇', next:'下一篇',
-    flowPrevCard:'上一张', flowNextCard:'下一张', flowDrawerTitle:'卡片流 · 全部卡片', flowTryFull:'尝试加载全文', flowPlay:'播放音频', flowGallery:'浏览图集',
+    flowPrevCard:'上一个', flowNextCard:'下一个', flowExitFull:'退出全屏', flowDrawerTitle:'卡片流 · 全部卡片', flowTryFull:'尝试加载全文', flowPlay:'播放音频', flowGallery:'浏览图集',
     pinTip:'置顶', unpinTip:'取消置顶', pinned:'置顶', pinnedToast:t=>`已把《${t}》置顶`, unpinnedToast:t=>`已取消《${t}》的置顶`,
     pinLocalNote:'只在这个浏览器里生效，别的访客看不到。要让所有人看到，站长需在自己电脑上置顶后重新部署。',
     serveOld:'serve.py 还是旧版本，没有保存置顶。请关掉它，重新运行 python serve.py。',
@@ -4330,7 +4355,7 @@ const I18N = {
     readerSave:'Save', saveOrigNote:'This is the original page: it can only be saved with “Print / save as PDF”.',
     cardMore:'More actions', swipeHint:'Swipe left or right for the next / previous article', swipeFirst:'This is the first one', swipeLast:'This is the last one',
     sortRecent:'Recently added', sortDate:'Publication date', sortRead:'Recently read', sortTitle:'Title', add:'Add', back:'Back', prev:'Previous', next:'Next',
-    flowPrevCard:'Prev card', flowNextCard:'Next card', flowDrawerTitle:'Card Stream · All Cards', flowTryFull:'Load full text', flowPlay:'Play audio', flowGallery:'View photos',
+    flowPrevCard:'Previous', flowNextCard:'Next', flowExitFull:'Exit full screen', flowDrawerTitle:'Card Stream · All Cards', flowTryFull:'Load full text', flowPlay:'Play audio', flowGallery:'View photos',
     pinTip:'Pin to top', unpinTip:'Unpin', pinned:'Pinned', pinnedToast:t=>`Pinned “${t}” to the top`, unpinnedToast:t=>`Unpinned “${t}”`,
     pinLocalNote:'This works in this browser only; other visitors do not see it. For everybody, the site owner pins it on their own computer and deploys again.',
     serveOld:'serve.py is an old version and did not save the pin. Stop it and run python serve.py again.',
@@ -6351,10 +6376,16 @@ function shelfGalleryDialog(){
     if(e.key==='ArrowLeft'){ e.preventDefault(); moveShelfGallery(-1); }
     else if(e.key==='ArrowRight'){ e.preventDefault(); moveShelfGallery(1); }
   });
-  const stage=dlg.querySelector('.shelf-gallery-stage'), foot=dlg.querySelector('.shelf-gallery-foot'); let touch=null, ft=null;
-  stage.addEventListener('pointerdown',e=>{ touch={x:e.clientX,y:e.clientY}; });
+  const stage=dlg.querySelector('.shelf-gallery-stage'), foot=dlg.querySelector('.shelf-gallery-foot'); let touch=null, ts=null, ft=null;
+  stage.addEventListener('touchstart',e=>{ ts=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null; },{passive:true});
+  stage.addEventListener('touchend',e=>{
+    if(!ts) return; const p=e.changedTouches[0], dx=p.clientX-ts.x, dy=p.clientY-ts.y; ts=null;
+    if(dy<-48 && -dy>Math.abs(dx)*1.25){ openFlowDrawer(); return; }
+    if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)*1.2) moveShelfGallery(dx<0?1:-1);
+  },{passive:true});
+  stage.addEventListener('pointerdown',e=>{ if(e.pointerType!=='touch') touch={x:e.clientX,y:e.clientY}; });
   stage.addEventListener('pointerup',e=>{
-    if(!touch) return;
+    if(!touch || e.pointerType==='touch') return;
     const dx=e.clientX-touch.x, dy=e.clientY-touch.y; touch=null;
     if(dy<-56 && Math.abs(dy)>Math.abs(dx)*1.3){ openFlowDrawer(); return; }
     if(Math.abs(dx)>48 && Math.abs(dx)>Math.abs(dy)*1.25) moveShelfGallery(dx<0?1:-1);
@@ -6369,6 +6400,7 @@ function shelfGalleryDialog(){
   dlg.addEventListener('close',()=>{
     const im=dlg.querySelector('[data-gallery-image]'); im.dataset.o=''; im.removeAttribute('src'); im.hidden=false;
     dlg.querySelector('.gallery-fallback').hidden=true; shelfGalleryState=null;
+    if(!_flowSwitching && $('#reader').hidden && !$('#embedDlg').open){ state.flowId=null; if(history.state && history.state.read){ readerBackPending=Date.now(); history.back(); } }
   });
   return dlg;
 }
@@ -6816,7 +6848,7 @@ async function openLinkReading(it, push){
   syncReader(); $('#reader').hidden=false; document.body.classList.add('reading');
   const fr=$('#frame'); fr.removeAttribute('src');
   fr.srcdoc=docShell(it.title,`<h1 data-ph>${esc(it.title)}</h1><p>${esc(t('readLoading'))}</p><p><a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t('readOpenOrig'))}</a></p>`,hostOf(u),true);
-  if(push!==false) history.pushState({read:id},'','#read/'+encodeURIComponent(id));
+  flowSyncHistory(id, push);
   try{
     let d; try{ d=await fetchLinkText(it); }catch(e){ if(!it.bookOf || e.reason!=='unreachable' || readSeq!==seq) throw e; await new Promise(r=>setTimeout(r,1200)); d=await fetchLinkText(it); }          // (a chapter of a book: the wiki is asked once more when the first try could not connect)
     await storeText(it,d);
@@ -6870,7 +6902,10 @@ function openDirReader(did, push){                                              
   statSend('open','item',did); markDirRead(did);
   const it=ensureDirTmpItem(did); if(!it) return;
   if(it.source==='local') return openReader(it.id,push);
-  if(!dirReadable(d) || !feedApi()){ window.open(d.url,'_blank','noopener,noreferrer'); return; }
+  if(!dirReadable(d) || !feedApi()){
+    if(d.type==='book' || d.type==='video'){ window.open(d.url,'_blank','noopener,noreferrer'); return; }
+    return showCardStage(it,push);
+  }
   return openReader(it.id,push);
 }
 /* ===== the picked books of the directory ("精选图书"): a book with chapters (ch = {s: site, p: prefix, n: [names]}; chapter i is https://<s>/wiki/<p><n[i]>) opens in a window with its chapters.
@@ -7077,7 +7112,7 @@ async function openReader(id, push){
     toast(t('openFail')+(e.message==='404'?t('notFound'):e.message)); return;
   }
   rememberReaderReturn();
-  state.readingId=id; state.flowId=id; state.rkind = (it.type==='epub'||it.type==='md'||it.type==='txt'||it.type==='link'||convReady(it)) ? 'doc' : 'orig'; state.rpdf = it.type==='pdf' && !convReady(it); state.toc=[]; state.tocCur=''; if(it.type==='epub' && $('#reader').hidden) tocTab='chs';          // (a book of the shelf opens its contents panel on the chapters)
+  state.readingId=id; if(!state.flowId || state.visible.includes(id)) state.flowId=id; state.rkind = (it.type==='epub'||it.type==='md'||it.type==='txt'||it.type==='link'||convReady(it)) ? 'doc' : 'orig'; state.rpdf = it.type==='pdf' && !convReady(it); state.toc=[]; state.tocCur=''; if(it.type==='epub' && $('#reader').hidden) tocTab='chs';          // (a book of the shelf opens its contents panel on the chapters)
   $('#rCardStage').hidden=true; $('#rCardStage').innerHTML=''; $('#frame').hidden=false;
   if(it.unread) markRead(id);
   $('#readerTitle').textContent=it.title; $('#readerProg').style.width='0%';
@@ -7094,15 +7129,19 @@ async function openReader(id, push){
     fr.srcdoc=docShell(it.title, `<h1>${esc(it.title)}</h1><p>${esc(t(touch?'pdfMobile':'pdfNoViewer'))}</p><p><a class="open-pdf" href="${esc(abs)}" target="_blank" rel="noopener">${esc(t('openPdf'))}</a><a class="open-pdf alt" href="${esc(abs)}" download>${esc(t('download'))}</a></p>`, info);
   } else { fr.removeAttribute('srcdoc'); fr.src=url; watchFrameClicks(); }
   if(state.items.includes(it)){ state.lastRead[id]=Date.now(); LS.set('lastRead',state.lastRead); }
-  if(push!==false) history.pushState({read:id},'','#read/'+encodeURIComponent(id));
+  flowSyncHistory(id, push);
 }
-let readerReturnY=0, readerBackPending=0;
+let readerReturnY=0, readerBackPending=0, _flowSwitching=false;
+function flowSyncHistory(id, push){
+  if(push===false || (history.state && history.state.read)) history.replaceState({read:id},'','#read/'+encodeURIComponent(id));
+  else history.pushState({read:id},'','#read/'+encodeURIComponent(id));
+}
 function rememberReaderReturn(){ if($('#reader').hidden) readerReturnY=window.scrollY; }
 function closeReader(fromPop){
   if($('#reader').hidden) return;
   const switching=fromPop==='switch';
-  const cur=itemById(state.readingId), back = !fromPop && cur && cur.back && itemById(cur.back) ? cur.back : '';
-  if(back){ cur.back=''; closePanels(); openReader(back,false); return; }                      // a story opened from a card: back is the card (see richLinkClick)
+  const cur=itemById(state.readingId), back = !fromPop && cur && cur.id && cur.id.startsWith('tmp:rel:') && cur.back && itemById(cur.back) ? cur.back : '';
+  if(back){ cur.back=''; closePanels(); openReader(back,false); return; }                      // a story opened from a hot-search card returns to its parent card (see richLinkClick)
   closePanels(); $('#frame').classList.remove('inv'); $('#tint').style.display='none';
   $('#rCardStage').hidden=true; $('#rCardStage').innerHTML=''; $('#frame').hidden=false;
   $('#reader').hidden=true; document.body.classList.remove('reading','reader-focus'); $('#frame').removeAttribute('srcdoc'); $('#frame').src='about:blank';
@@ -7125,7 +7164,11 @@ function flowResolveItem(id){
   return null;
 }
 function flowCurrentId(){
-  if(!$('#reader').hidden && state.readingId) return state.readingId;
+  if(!$('#reader').hidden){
+    if(state.visible.includes(state.readingId)) return state.readingId;
+    if(state.flowId && state.visible.includes(state.flowId)) return state.flowId;
+    return state.readingId || '';
+  }
   if(($('#embedDlg').open || ($('#shelfGalleryDlg')&&$('#shelfGalleryDlg').open)) && state.flowId) return state.flowId;
   return state.flowId || state.readingId || '';
 }
@@ -7176,37 +7219,40 @@ function showCardStage(it, push){
   stage.hidden=false; stage.scrollTop=0;
   $('#reader').hidden=false; document.body.classList.add('reading');
   syncReader();
-  if(push!==false) history.pushState({read:it.id},'','#read/'+encodeURIComponent(it.id));
+  flowSyncHistory(it.id, push);
 }
 async function flowOpenItem(id, opts={}){
   const push=opts.push!==false, dlr=$('#rFlowDrawer'); if(dlr && dlr.open) dlr.close();
   const it=flowResolveItem(id); if(!it) return false;
   state.flowId=id;
-  const media=it.type==='link' ? shelfMediaOf(it) : null, u=httpUrl(it.url);
-  if(media && media.kind==='gallery' && media.images.length){
-    closeReader('switch'); if($('#embedDlg').open) $('#embedDlg').close();
-    openShelfGallery(id, media.images);
-    return true;
-  }
-  const em=u && embedOf(u);
-  if(em){
-    closeReader('switch'); const sg=$('#shelfGalleryDlg'); if(sg&&sg.open) sg.close();
+  _flowSwitching=true;
+  try{
+    const media=it.type==='link' ? shelfMediaOf(it) : null, u=httpUrl(it.url);
+    if(media && media.kind==='gallery' && media.images.length){
+      closeReader('switch'); if($('#embedDlg').open) $('#embedDlg').close();
+      openShelfGallery(id, media.images);
+      return true;
+    }
+    const em=u && embedOf(u);
+    if(em){
+      closeReader('switch'); const sg=$('#shelfGalleryDlg'); if(sg&&sg.open) sg.close();
+      const d=flowItemDir(it);
+      openEmbed({id, title:it.title, url:u, from:it.from||(d&&(state.shelfMap.get(d.shelf)||{}).name)||hostOf(u), body:it.summary}, em);
+      return true;
+    }
+    if($('#embedDlg').open) $('#embedDlg').close();
+    const sg=$('#shelfGalleryDlg'); if(sg&&sg.open) sg.close();
+    if(plAudioOf(it)) return showCardStage(it, push);
     const d=flowItemDir(it);
-    openEmbed({id, title:it.title, url:u, from:it.from||(d&&(state.shelfMap.get(d.shelf)||{}).name)||hostOf(u), body:it.summary}, em);
-    return true;
-  }
-  if($('#embedDlg').open) $('#embedDlg').close();
-  const sg=$('#shelfGalleryDlg'); if(sg&&sg.open) sg.close();
-  if(plAudioOf(it)) return showCardStage(it, push);
-  const d=flowItemDir(it);
-  if(it.type!=='link' || hasText(it)){ return openReader(id, push); }
-  if(d){
-    if(RICH_DETAIL.test(u) && hotBase()) return openReader(richItem({title:d.title,url:u,img:d.image,body:d.summary,from:(state.shelfMap.get(d.shelf)||{}).name||hostOf(u),lang:d.lang,date:d.date}, it2=>richDetail(it2,{url:u,lang:d.lang})).id, push);
-    if(dirReadable(d) && feedApi() && !isNoread(it)) return openLinkReading(it, push);
+    if(it.type!=='link' || hasText(it)){ return await openReader(id, push); }
+    if(d){
+      if(RICH_DETAIL.test(u) && hotBase()) return await openReader(richItem({title:d.title,url:u,img:d.image,body:d.summary,from:(state.shelfMap.get(d.shelf)||{}).name||hostOf(u),lang:d.lang,date:d.date}, it2=>richDetail(it2,{url:u,lang:d.lang})).id, push);
+      if(dirReadable(d) && feedApi() && !isNoread(it)) return await openLinkReading(it, push);
+      return showCardStage(it, push);
+    }
+    if(canReadHere(it) && !isNoread(it)) return await openReader(id, push);
     return showCardStage(it, push);
-  }
-  if(canReadHere(it) && !isNoread(it)) return openReader(id, push);
-  return showCardStage(it, push);
+  }finally{ _flowSwitching=false; }
 }
 function openFlowDrawer(){
   if(epReading() || bookOfReading() || state.visible.length<2) return;
@@ -7216,15 +7262,18 @@ function openFlowDrawer(){
   $('#flowDrawerCount').textContent=`${idx>=0?idx+1+' / ':''}${state.visible.length}`;
   list.innerHTML=state.visible.map((id,i)=>{
     const it=flowResolveItem(id); if(!it) return '';
-    const {kindLabel, rawImg, source}=flowCardMeta(it);
+    const {media, kindLabel, rawImg, source}=flowCardMeta(it);
     const cv=rawImg ? `<img ${fbImgAttr(rawImg,'')} alt="" loading="lazy" referrerpolicy="no-referrer">` : coverSVG(it);
+    const sumText=String(it.summary||media.summary||'').trim();
     return `<button type="button" class="flow-card" data-flow-pick="${esc(id)}" aria-current="${id===curId}">
       <span class="flow-card-cv">${cv}<span class="flow-card-kind">${esc(kindLabel)} · ${i+1}</span></span>
-      <span class="flow-card-bd"><span class="flow-card-t">${esc(it.title||'')}</span><span class="flow-card-m">${esc([source,it.date].filter(Boolean).join(' · '))}</span></span>
+      <span class="flow-card-row-idx">${i+1}</span>
+      <span class="flow-card-bd"><span class="flow-card-kind">${esc(kindLabel)}</span><span class="flow-card-t">${esc(it.title||'')}</span>${sumText?`<span class="flow-card-s">${esc(cut(sumText,90))}</span>`:''}<span class="flow-card-m">${esc([source,it.date].filter(Boolean).join(' · '))}</span></span>
     </button>`;
   }).join('');
   if(!dlgF.open){ dlgF.tabIndex=-1; dlgF.showModal(); dlgF.focus({preventScroll:true}); }
-  const cur=list.querySelector('[aria-current="true"]'); if(cur) cur.scrollIntoView({block:'center'});
+  const cur=list.querySelector('[aria-current="true"]');
+  if(cur) cur.scrollIntoView(matchMedia('(max-width:620px)').matches ? {inline:'center',block:'nearest'} : {block:'center'});
 }
 function step(d){
   const ep=epReading(); if(ep){ epStep(ep,d,false); return; }                                          // (in a book the buttons are about its chapters)
@@ -7785,7 +7834,10 @@ window.addEventListener('popstate',e=>{
   if(plDlg.open){ pl.hist1=false; plDlg.close(); return; }
   if(NE.open){ neClose(true); return; }
   if(state.hot && (state.hot.openEventId || (e.state && e.state.hotEvent))){ state.hot.openEventId=String(e.state&&e.state.hotEvent||''); paintHot(); window.scrollTo({top:0}); return; }
-  if(e.state && e.state.read){ openReader(e.state.read,false); return; }
+  if(e.state && e.state.read){
+    if(readerBackPending && Date.now()-readerBackPending<1500){ history.back(); return; }
+    openReader(e.state.read,false); return;
+  }
   const leavingReader=!$('#reader').hidden || !!readerBackPending; readerBackPending=0;
   closeReader(true);
   if(leavingReader) return;                                                                     // browser Back from an article returns to the exact list and filters it came from
@@ -8708,9 +8760,11 @@ async function glSubscribe(){                                                   
     if(!d.open){ if((e.key==='Enter' || e.key===' ') && e.target.classList && e.target.classList.contains('gl-tile')){ e.preventDefault(); glOpen(+e.target.dataset.glOpen); } return; }
     if(e.key==='ArrowLeft' && state.gl.view>0){ glOpen(state.gl.view-1); } else if(e.key==='ArrowRight' && state.gl.view<state.gl.list.length-1){ glOpen(state.gl.view+1); }
   });
-  let sx=0, sy=0; const v=$('#glView');
-  v.addEventListener('pointerdown',e=>{ sx=e.clientX; sy=e.clientY; },{passive:true});
-  v.addEventListener('pointerup',e=>{ const dx=e.clientX-sx, dy=e.clientY-sy; if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*1.5){ const G=state.gl; if(dx<0 && G.view<G.list.length-1) glOpen(G.view+1); else if(dx>0 && G.view>0) glOpen(G.view-1); } },{passive:true});
+  let sx=0, sy=0, tx=0, ty=0; const v=$('#glView'), st=$('#glView .gl-stage')||v;
+  st.addEventListener('touchstart',e=>{ if(e.touches.length===1){ tx=e.touches[0].clientX; ty=e.touches[0].clientY; }else tx=0; },{passive:true});
+  st.addEventListener('touchend',e=>{ if(!tx) return; const p=e.changedTouches[0], dx=p.clientX-tx, dy=p.clientY-ty; tx=0; if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)*1.2){ const G=state.gl; if(dx<0 && G.view<G.list.length-1) glOpen(G.view+1); else if(dx>0 && G.view>0) glOpen(G.view-1); } },{passive:true});
+  v.addEventListener('pointerdown',e=>{ if(e.pointerType!=='touch'){ sx=e.clientX; sy=e.clientY; } },{passive:true});
+  v.addEventListener('pointerup',e=>{ if(e.pointerType==='touch') return; const dx=e.clientX-sx, dy=e.clientY-sy; if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*1.5){ const G=state.gl; if(dx<0 && G.view<G.list.length-1) glOpen(G.view+1); else if(dx>0 && G.view>0) glOpen(G.view-1); } },{passive:true});
   v.addEventListener('close',()=>{ $('#glImg').removeAttribute('src'); });
 })();
 /* the way in from the discovery page: three galleries (a few pictures each); pressing one opens the gallery page at that style */
@@ -9413,11 +9467,12 @@ plDlg.addEventListener('click',e=>{
    It folds by itself when a finger is put outside of it, and after three minutes without a touch, a scroll or a key. */
 pl.popAt=0;
 plDlg.addEventListener('close',()=>{ $('#plSetSheet').hidden=true; $('#plMore').hidden=true; $('#plMoreBtn').setAttribute('aria-expanded','false'); if(!plDlg.open && pl.hist1){ pl.hist1=false; if(history.state && history.state.plfull){ pl.backing=true; history.back(); clearTimeout(pl.backT); pl.backT=setTimeout(()=>{ if(pl.backing){ pl.backing=false; if(pl.openAfter!==null){ const p=pl.openAfter; pl.openAfter=null; plOpenFull(p); } } },900); } } });          // (the Back key of a phone folds the page, and what was pushed for it is taken away when it is folded another way)
-(function(){                                                                                            // a swipe down from the top or from the cover folds the page (a phone)
-  let s=null;
-  const start=e=>{ s=e.touches.length===1 && !e.target.closest('input') && !(e.target.closest('button') && !e.target.closest('.plp-fold')) ? {x:e.touches[0].clientX, y:e.touches[0].clientY} : null; };
-  const end=e=>{ if(!s) return; const p=e.changedTouches[0], dy=p.clientY-s.y, dx=Math.abs(p.clientX-s.x); s=null; if(dy>80 && dy>dx*1.5) plDlg.close(); };
-  [$('#plTop'),$('#plNow')].forEach(el=>{ el.addEventListener('touchstart',start,{passive:true}); el.addEventListener('touchend',end,{passive:true}); });
+(function(){                                                                                            // swipe down from #plTop folds the player; push/pull up & down on #plNow switches next/previous track
+  let sTop=null, sNow=null;
+  $('#plTop').addEventListener('touchstart',e=>{ sTop=e.touches.length===1 && !(e.target.closest('button') && !e.target.closest('.plp-fold')) ? {x:e.touches[0].clientX, y:e.touches[0].clientY} : null; },{passive:true});
+  $('#plTop').addEventListener('touchend',e=>{ if(!sTop) return; const p=e.changedTouches[0], dy=p.clientY-sTop.y, dx=Math.abs(p.clientX-sTop.x); sTop=null; if(dy>70 && dy>dx*1.4) plDlg.close(); },{passive:true});
+  $('#plNow').addEventListener('touchstart',e=>{ sNow=e.touches.length===1 && !e.target.closest('input,button,a') ? {x:e.touches[0].clientX, y:e.touches[0].clientY} : null; },{passive:true});
+  $('#plNow').addEventListener('touchend',e=>{ if(!sNow) return; const p=e.changedTouches[0], dy=p.clientY-sNow.y, dx=Math.abs(p.clientX-sNow.x); sNow=null; if(Math.abs(dy)>48 && Math.abs(dy)>dx*1.3){ if(dy<0) plNext(); else plPrev(); } },{passive:true});
   $('#plStage').addEventListener('scroll',()=>{ clearTimeout(plPage.t); plPage.t=setTimeout(()=>{ if(plWide() || Date.now()<pl.noScroll) return; const st=$('#plStage'), n=Math.round(st.scrollLeft/Math.max(1,st.clientWidth)); if(n!==pl.page){ pl.page=n; document.querySelectorAll('#plDots [data-plpage]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.plpage===n))); $('#plListBtn').setAttribute('aria-pressed',String(n===1)); if(n===1){ const cur=$('#plList li.cur'); if(cur) cur.scrollIntoView({block:'center'}); } else { pl.lyrK=-2; plLyrFollow(plCur()); } } },80); },{passive:true});
 })();
 function plClose(){                                                                                    // × : stop, hide the bar, keep the list (the next song played comes into it)
@@ -13744,16 +13799,22 @@ function embedOf(u){                                                            
 }
 const RICH_DETAIL=/^https:\/\/(?:www\.v2ex\.com\/t\/\d{3,9}(?:[?#].*)?|daily\.zhihu\.com\/story\/\d{4,10}|github\.com\/(?!(?:topics|orgs|features|sponsors|settings|login|about|trending|explore|marketplace)\/)[A-Za-z0-9][\w.-]{0,38}\/[\w.-]{1,100}\/?|podcasts\.apple\.com\/[a-z]{2}\/podcast\/[^/?#]*\/id\d{5,12}(?:[?#].*)?)$/;       // (the shapes hotdetail.py knows)
 const RICH_KW=/^https:\/\/(?:s\.weibo\.com\/|www\.douyin\.com\/hot\/|www\.zhihu\.com\/question\/|www\.toutiao\.com\/trending\/)/;                // (a row that is only a phrase: a hot search)
+function embedFullSync(){
+  const dlg=$('#embedDlg'), full=$('#embedFull'); if(!dlg||!full) return;
+  const active=dlg.classList.contains('is-theater') || document.fullscreenElement===dlg || document.fullscreenElement===$('#embedBox iframe');
+  full.textContent=active ? t('flowExitFull') : (state.lang==='zh'?'全屏':'Full screen');
+  full.title=full.textContent; full.setAttribute('aria-label',full.textContent);
+}
 function openEmbed(o, em){
   if(plPlaying()) plToggle();                                                                      // two sounds at once are noise: the player waits
   if(o && o.id) state.flowId=o.id;
-  const video=em.kind==='video', dlg=$('#embedDlg'); dlg.dataset.kind=video?'video':'media';
+  const video=em.kind==='video', dlg=$('#embedDlg'); dlg.dataset.kind=video?'video':'media'; dlg.classList.remove('is-theater');
   $('#embedTitle').textContent=o.title; $('#embedSub').textContent=[o.from||hostOf(o.url), o.heat, o.note, video?(state.lang==='en'?'Platform playback; sign-in or regional restrictions may apply.':'平台播放器可能受登录或地区限制。'):''].filter(Boolean).join(' · ');
   const box=$('#embedBox'); box.style.height=em.h ? em.h+'px' : ''; box.style.aspectRatio=em.h ? '' : '16 / 9';
   box.innerHTML=`<iframe src="${esc(em.src)}" title="${esc(o.title)}" ${EMBED_ATTR}></iframe>`;
   const body=cut(o.body||'',600); $('#embedBody').textContent=body; $('#embedBody').hidden=!body;
   const a=$('#embedOrig'), openOriginal=t('embedOrig',hostOf(o.url)); a.href=httpUrl(o.url)||'#'; a.textContent=video&&matchMedia('(max-width:760px)').matches?(state.lang==='zh'?'原站播放':'Open original'):openOriginal; a.title=openOriginal; a.className=video?'btn primary':'btn';
-  const full=$('#embedFull'); full.hidden=!video; full.textContent=state.lang==='zh'?'全屏':'Full screen'; full.title=full.textContent; full.setAttribute('aria-label',full.textContent);
+  const full=$('#embedFull'); full.hidden=!video; embedFullSync();
   const done=$('#embedDone'); done.textContent=t('embedDone'); done.className=video?'btn':'btn primary';
   flowSync();
   if(!dlg.open) dlg.showModal();
@@ -13766,15 +13827,22 @@ $('#embedDlg').addEventListener('keydown',e=>{
   if(e.key==='ArrowLeft'){ e.preventDefault(); step(-1); }
   else if(e.key==='ArrowRight'){ e.preventDefault(); step(1); }
 });
+document.addEventListener('fullscreenchange',embedFullSync);
 $('#embedFull').addEventListener('click',async()=>{
-  const frame=$('#embedBox iframe'); if(!frame) return;
+  const dlg=$('#embedDlg'), frame=$('#embedBox iframe'); if(!frame) return;
+  if(document.fullscreenElement){ try{ await document.exitFullscreen(); }catch(e){} dlg.classList.remove('is-theater'); embedFullSync(); return; }
+  if(dlg.classList.contains('is-theater')){ dlg.classList.remove('is-theater'); embedFullSync(); return; }
   try{
-    if(document.fullscreenElement) await document.exitFullscreen();
-    else if(frame.requestFullscreen) await frame.requestFullscreen();
+    if(frame.requestFullscreen) await frame.requestFullscreen();
+    else if(dlg.requestFullscreen) await dlg.requestFullscreen();
     else throw new Error('unsupported');
-  }catch(e){ toast(state.lang==='zh'?'当前浏览器不支持网页内全屏，请使用播放器控制或打开原站。':'Fullscreen is unavailable here. Use the player controls or open the original site.'); }
+  }catch(e){ dlg.classList.add('is-theater'); }
+  embedFullSync();
 });
-$('#embedDlg').addEventListener('close',()=>{ $('#embedBox').innerHTML=''; delete $('#embedDlg').dataset.kind; });                  // (the video stops with the window)
+$('#embedDlg').addEventListener('close',()=>{
+  $('#embedBox').innerHTML=''; $('#embedDlg').classList.remove('is-theater'); delete $('#embedDlg').dataset.kind;
+  if(!_flowSwitching && $('#reader').hidden && !($('#shelfGalleryDlg')&&$('#shelfGalleryDlg').open)){ state.flowId=null; if(history.state && history.state.read){ readerBackPending=Date.now(); history.back(); } }
+});
 $('#embedDone').addEventListener('click',()=>$('#embedDlg').close());
 $('#embedDlg').addEventListener('click',e=>{ if(e.target===$('#embedDlg')) $('#embedDlg').close(); });
 async function hotGet(kind, val){                                                                  // what hotdetail.py says about an address (detail) or a phrase (related)
@@ -14397,8 +14465,9 @@ function openDirItemById(did){
   const di=state.dirData && state.dirData.items.find(x=>x.id===did); if(!di) return false;
   if(di.audio){ dirPlay(di, true); return true; }
   if(bookChs(di) && feedApi()){ openBook(di.id); return true; }
-  const sh=state.shelfMap.get(di.shelf);
-  if(richOpen({id:dirReaderId(di.id), title:di.title, url:di.url, img:di.image, body:di.summary, from:(sh||{}).name||hostOf(di.url), lang:di.lang, hot:!!(sh && sh.hot), date:di.date})){
+  const fid=dirReaderId(di.id), sh=state.shelfMap.get(di.shelf);
+  state.flowId=fid;
+  if(richOpen({id:fid, title:di.title, url:di.url, img:di.image, body:di.summary, from:(sh||{}).name||hostOf(di.url), lang:di.lang, hot:!!(sh && sh.hot), date:di.date})){
     statSend('open','item',di.id); markDirRead(di.id); return true;
   }
   if(di.type==='audio' || dirCardKind(di)==='audio' || dirCardKind(di)==='music'){ statSend('open','item',di.id); markDirRead(di.id); return false; }
