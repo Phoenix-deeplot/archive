@@ -583,7 +583,11 @@ body.gl-mature #publicAdRail,body.gl-mature .ad-rail{display:none!important}
 .gl-heart{position:absolute;right:6px;bottom:6px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(0,0,0,.42);color:#fff;font-size:18px;line-height:1;cursor:pointer}
 .gl-heart.on{color:#ff8a65}
 .gl-line{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;margin:0 0 6px}.gl-line .ibtn{width:auto;min-width:40px;height:40px}
-.watch-seg{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;max-width:1280px;min-height:40px;margin:0 0 8px}.watch-seg[hidden]{display:none}.watch-seg .gl-seg{margin:0}          /* (视频 | 图集 at the left, the time tabs at the right: one row, the same on both pages) */
+.watch-seg{display:flex;align-items:center;justify-content:flex-start;flex-wrap:nowrap;gap:8px 12px;max-width:1280px;min-height:42px;margin:0 0 10px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}.watch-seg::-webkit-scrollbar{display:none}.watch-seg[hidden]{display:none}.watch-seg .gl-seg{flex:none;margin:0}          /* (视频 | 图集 + 单行横向分类胶囊：零多级折叠，移动端单指顺滑横滑) */
+.watch-cats{display:flex;align-items:center;gap:6px;flex:none}
+.watch-cat{flex:none;min-height:40px;padding:0 14px;border:1px solid var(--rule);border-radius:999px;background:var(--surface);color:var(--ink);font:500 13.5px/1 var(--sans);white-space:nowrap;cursor:pointer;scroll-snap-align:center;transition:background .15s,border-color .15s,color .15s}
+.watch-cat:hover{border-color:var(--ink)}
+.watch-cat[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:600}
 body.sh-phone .watch-seg .gl-seg a{padding:0 14px}          /* (a phone: the tabs are a row that slides) */
 .dspans[aria-disabled="true"]{opacity:.4;pointer-events:none}
 .gl-tile img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .22s ease}.gl-tile img.ok{opacity:1}
@@ -2612,7 +2616,8 @@ html.ptr{overscroll-behavior-y:contain}
   .hot-mode,.dir-tabs button{min-height:36px;padding-top:0;padding-bottom:0;padding-inline:14px;font-size:13.5px}
 }
 /* ONE segment on every page and every platform: the pill of 视频 | 图集, the same height, the same type (音乐 | 播客); L1 #dTabsMode uses underline tabs to stay distinct from L2 pill chips */
-.watch-seg{display:flex;justify-content:center;margin:0 0 8px}
+.watch-seg{display:flex;justify-content:flex-start;margin:0 0 8px}
+body.dir-gallery .watch-seg{justify-content:center}
 .watch-seg[hidden]{display:none}
 .dot-seg{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;padding:2px 0 6px;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
 .dot-tabs{display:flex;align-items:center;justify-content:center;gap:4px}
@@ -2774,10 +2779,33 @@ button.pos.is-flow::after{content:"\2191";font-size:12px;color:var(--accent);fon
   .rb-right{gap:6px}
   .rbtn{height:38px;padding:0 10px}
   .reader-mobile-nav:not([hidden]){display:flex}
-  .reader-mobile-nav .rbtn{min-height:44px;min-width:96px;justify-content:center}
+  .reader-mobile-nav .rbtn{min-height:44px;min-width:0;padding:0 10px;justify-content:center}
   .reader-mobile-nav .rbtn .lbl{display:inline}
+  .reader-mobile-nav .rbtn.m-tools-btn{flex:none;padding:0 11px;font-size:13.5px}
+  .reader-mobile-nav .rbtn.m-tools-btn[aria-expanded="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .reader-mobile-nav.is-single{justify-content:center}
+  .reader-mobile-nav.is-single #readerMobilePrev,.reader-mobile-nav.is-single #readerMobileNext,.reader-mobile-nav.is-single #readerMobilePos{display:none}
+  #reader:not(.bookmode):not(.m-tools-open) .reader-mobile-tools{display:none}
+  #reader.bookmode:not(.m-tools-open) .rvote{display:none!important}
+  #reader.m-tools-open .reader-mobile-tools{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:6;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:10px 12px;border:1px solid var(--rule);border-radius:16px;background:color-mix(in srgb,var(--surface) 95%,transparent);backdrop-filter:blur(10px);box-shadow:0 10px 28px rgba(0,0,0,.22)}
+  #reader.m-tools-open .reader-mobile-tools .rbook:not([hidden]),
+  #reader.m-tools-open .reader-mobile-tools .rvote:not([hidden]),
+  #reader.m-tools-open .reader-mobile-tools .tr-fab:not([hidden]){position:static;transform:none;opacity:1;box-shadow:none;left:auto;right:auto;bottom:auto;margin:0}
+  #reader.m-tools-open .reader-mobile-tools .rbook:not([hidden]),
+  #reader.m-tools-open .reader-mobile-tools .rvote:not([hidden]){display:flex}
+  #reader.m-tools-open .reader-mobile-tools .tr-fab:not([hidden]){display:inline-flex;width:auto;height:38px;padding:0 12px;border-radius:999px;gap:5px}
+  #reader.m-tools-open .r-mtool-focus{display:inline-flex}
+  body.pl-folded.reading #reader.m-tools-open .reader-mobile-tools{bottom:calc(74px + env(safe-area-inset-bottom,0px))}
+  body.reader-focus .reader-mobile-tools,body.reader-focus .r-wake{display:none!important}
+  body.m-nav-hide .reader-mobile-nav{display:none!important}
+  body.m-nav-hide .r-wake:not([hidden]){display:inline-flex}
+  .r-wake{position:absolute;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:5;align-items:center;gap:4px;height:38px;padding:0 12px;border:1px solid var(--rule);border-radius:999px;background:color-mix(in srgb,var(--surface) 90%,transparent);color:var(--ink);font:600 13px/1 var(--sans);box-shadow:0 4px 12px rgba(0,0,0,.16);cursor:pointer;backdrop-filter:blur(6px)}
 }
-.reader-mobile-nav{display:none;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--rule);background:var(--bg)}
+.reader-mobile-tools{display:contents}
+.r-mtool-focus{display:none;align-items:center;gap:5px;height:38px;padding:0 12px;border:1px solid var(--rule);border-radius:999px;background:var(--bg);color:var(--ink);font:600 13.5px/1 var(--sans);cursor:pointer}
+.r-mtool-focus .icon,.r-wake .icon{width:16px;height:16px}
+.r-wake{display:none}
+.reader-mobile-nav{display:none;align-items:center;justify-content:space-between;gap:6px;padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--rule);background:var(--bg)}
 .reader-mobile-nav .pos{flex:1;min-width:0}
 body.reader-focus .reader-mobile-nav{display:none!important}
 @media (max-width:340px){ .rbtn,.rbtn.ico{padding:0 6px} .rb-right{gap:4px} }
@@ -3492,7 +3520,6 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
       <button class="rbtn ico" type="button" id="readerTrans" hidden data-i-aria="trTip"><svg class="icon" viewBox="0 0 24 24"><path d="M4 5h9M8.5 3v2M6 5c.4 3.8 3 6.6 7 8M12 5c-.6 3.6-3.4 6.6-7.5 8.5M13 20l4-9 4 9M14.5 17h5"/></svg><span class="lbl" id="readerTransLbl" data-i="trBtn">翻译</span></button>
       <button class="rbtn ico" type="button" id="readerToc" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="lbl" data-i="tocTab">目录</span></button>
       <button class="rbtn ico" type="button" id="readerSave" aria-expanded="false"><svg class="icon" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 19h14"/></svg><span class="lbl" data-i="readerSave">保存</span></button>
-      <button class="rbtn ico" type="button" id="readerShare" data-i-aria="shareBtn"><svg class="icon" viewBox="0 0 24 24"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.3 10.9l7.4-4.7M8.3 13.1l7.4 4.7"/></svg><span class="lbl" data-i="shareBtn">分享</span></button>
       <a class="rbtn" id="readerNew" target="_blank" rel="noopener"><svg class="icon" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg><span class="lbl" data-i="newTab">新标签打开</span></a>
       <button class="rbtn ico" type="button" id="readerEye"><svg class="icon" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/></svg><span class="eye" aria-hidden="true"></span><span class="lbl" data-i="eyeLbl">护眼</span></button>
     </div>
@@ -3505,17 +3532,22 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
     <div class="rback" id="rBack" hidden></div>
     <button type="button" class="redge l" id="rEdgeL" data-i-aria="pgPrev"><svg class="icon" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
     <button type="button" class="redge r" id="rEdgeR" data-i-aria="pgNext"><svg class="icon" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
-    <div class="rbook" id="rBook" hidden role="group" data-i-aria="rbarTip">
-      <button type="button" class="rb-ch" id="rbPrev" data-i-aria="prevCh"><svg class="icon" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
-      <button type="button" id="rbFsM" data-i-aria="fsSmaller">A−</button>
-      <output id="rbInfo" aria-live="polite"></output>
-      <button type="button" id="rbFsP" data-i-aria="fsBigger">A+</button>
-      <button type="button" class="rb-ch" id="rbNext" data-i-aria="nextCh"><svg class="icon" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    <div class="reader-mobile-tools" id="readerMobileTools">
+      <div class="rbook" id="rBook" hidden role="group" data-i-aria="rbarTip">
+        <button type="button" class="rb-ch" id="rbPrev" data-i-aria="prevCh"><svg class="icon" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+        <button type="button" id="rbFsM" data-i-aria="fsSmaller">A−</button>
+        <output id="rbInfo" aria-live="polite"></output>
+        <button type="button" id="rbFsP" data-i-aria="fsBigger">A+</button>
+        <button type="button" class="rb-ch" id="rbNext" data-i-aria="nextCh"><svg class="icon" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+      </div>
+      <div class="rvote" id="rVote" hidden>
+        <button type="button" id="rLike" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg><span id="rLikeN"></span></button>
+        <button type="button" id="rDislike" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24"><path d="M7 13V4H4v9zM7 13l4 7c1.5 0 2.5-1 2.5-2.5V15H19a1.5 1.5 0 0 0 1.5-1.7l-1-7A2 2 0 0 0 17.5 4.5H7"/></svg><span id="rDislikeN"></span></button>
+      </div>
+      <button type="button" class="tr-fab" id="trFab" hidden data-i-aria="trTip"></button>
+      <button type="button" class="r-mtool-focus" id="readerFocusMobile" data-i-aria="focusReadTip"><svg class="icon" viewBox="0 0 24 24"><path d="M20 14.3A8 8 0 0 1 9.7 4a8 8 0 1 0 10.3 10.3z"/><path d="M17.2 3.2v3.2M15.6 4.8h3.2"/></svg><span data-i="focusRead">专注阅读</span></button>
     </div>
-    <div class="rvote" id="rVote" hidden>
-      <button type="button" id="rLike" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg><span id="rLikeN"></span></button>
-      <button type="button" id="rDislike" aria-pressed="false"><svg class="icon" viewBox="0 0 24 24"><path d="M7 13V4H4v9zM7 13l4 7c1.5 0 2.5-1 2.5-2.5V15H19a1.5 1.5 0 0 0 1.5-1.7l-1-7A2 2 0 0 0 17.5 4.5H7"/></svg><span id="rDislikeN"></span></button>
-    </div>
+    <button type="button" class="r-wake" id="readerWakeBtn" hidden data-i-aria="rWakeBar"><svg class="icon" viewBox="0 0 24 24"><path d="M6 14l6-6 6 6"/></svg><span data-i="rWakeBar">工具</span></button>
     <div class="rpanel" id="rSavePanel" hidden>
       <div class="rrow col"><span data-i="saveThis">保存这一篇</span><div class="themes"><button type="button" id="rSaveHtml" data-i="saveHtml">下载网页（HTML）</button><button type="button" id="rPrint" data-i="savePdf">打印 / 存为 PDF</button></div></div>
       <p class="rnote" id="rSaveNote" data-i="saveOrigNote" hidden></p>
@@ -3527,7 +3559,6 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
       <button type="button" class="tr-act" data-tr="cycle" id="trMenuCycle" hidden></button>
       <p class="rnote" id="trLeft" hidden></p>
     </div>
-    <button type="button" class="tr-fab" id="trFab" hidden data-i-aria="trTip"></button>
     <div class="rpanel rside" id="rTocPanel" hidden role="complementary" aria-label="目录">
       <div class="rtabs" role="tablist"><button type="button" role="tab" data-tab="chs" aria-selected="false" data-i="bkTab" hidden>章节</button><button type="button" role="tab" data-tab="toc" aria-selected="true" data-i="tocTab">目录</button></div>
       <div class="rbody" id="rTocBody"></div>
@@ -3537,6 +3568,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
   <div class="reader-mobile-nav" id="readerMobileNav" hidden>
     <button class="rbtn nav" type="button" id="readerMobilePrev"><svg class="icon" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg><span class="lbl" data-i="prev">上一篇</span></button>
     <button class="pos" type="button" id="readerMobilePos" aria-live="polite"></button>
+    <button class="rbtn ico m-tools-btn" type="button" id="readerToolsBtn" aria-expanded="false" aria-controls="readerMobileTools" data-i-aria="rTools"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span class="lbl" data-i="rTools">工具</span></button>
     <button class="rbtn nav" type="button" id="readerMobileNext"><span class="lbl" data-i="next">下一篇</span><svg class="icon" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
   </div>
 </div>
@@ -4290,7 +4322,8 @@ const I18N = {
     cardPlayNow:'立即收听', cardPauseNow:'暂停播放', cardOpenPlayer:'打开播放器', cardMenuTip:'更多选项', cardLessLike:'减少此类推荐', cardOpenOrig:'打开原站链接', cardDetailShort:'导读', cardDetailLink:'查看独立导读与收录页', mCardSingle:'大卡流', mCardDual:'双列', mHintSingle:'沉浸大卡 · 所见即所得', mHintDual:'双列紧凑浏览', mSwipeDislikeTip:'右滑不喜欢', mSwipeDropDislike:'不喜欢', railAudioTitle:'速听精选', railColsTitle:'聚焦领域', railSubsTitle:'值得订阅',
     srcDir:(h,d)=>`公共目录数据来自 <b>${h}</b>${d?`，更新于 ${d}`:''}。只记标题、摘要和链接；点开文章在这里读，读不了的页面、视频和仓库去原站`,
     saveToShelf:'收藏到我的书架', savedTip:'已收藏，点击取消', savedToast:t=>`已把《${t}》收藏到“我的书架”（只保存在这个浏览器里）`, savedFirstToast:t=>`已把《${t}》离线存到「我的书架」，断网也能读；在个人空间登录后可跨设备同步`, unsavedToast:t=>`已取消收藏《${t}》`,
-    shareBtn:'分享', shareList:'分享书单', shareCopied:'链接已复制，可直接转发给朋友',
+    shareBtn:'分享', shareList:'分享书单', shareCopied:'链接已复制，可直接转发给朋友', rTools:'工具', rWakeBar:'底栏',
+    watchCatAll:'全部', watchCatAi:'AI 与科技', watchCatDoc:'纪录片', watchCatAnime:'动画', watchCatSci:'科普人文', watchCatSaved:'高收藏',
     badgeLink:'收藏的链接', openOriginal:'打开原文', showMore:'显示更多', clearTag:'取消筛选', moreTags:n=>`展开其余 ${n} 个`, visitSite:'访问原站',
     submit:'收录', submitTitle:'收录一个网址', submitHint:'贴一个网址就够了：博客或网站首页、RSS / Atom 订阅源、文章、视频、GitHub 仓库、Gist 都行。提交后会先自动检查，审核通过才会收录（订阅源收录后，它的新文章会每天自动进目录）。目录只记标题、摘要和链接，不保存正文；读者点开文章时，页面会临时去读原文来显示，读不了的才跳到原站。',
     submitUrl:'网址', submitRights:'我有权发布这些内容（我是作者或所有者，或已获授权）', submitGo:'在 GitHub 上提交', submitNoRepo:'这个目录还没有设置收录入口，暂时不能在线提交。',
@@ -4491,7 +4524,8 @@ const I18N = {
     cardPlayNow:'Listen now', cardPauseNow:'Pause', cardOpenPlayer:'Open player', cardMenuTip:'More options', cardLessLike:'Show less like this', cardOpenOrig:'Open original', cardDetailShort:'Page', cardDetailLink:'Open summary & permalink', mCardSingle:'Large', mCardDual:'2-Col', mHintSingle:'Focus cards · WYSIWYG', mHintDual:'Compact 2-column grid', mSwipeDislikeTip:'Swipe right to dislike', mSwipeDropDislike:'Dislike', railAudioTitle:'Listen now', railColsTitle:'Topics', railSubsTitle:'Worth following',
     srcDir:(h,d)=>`Directory data from <b>${h}</b>${d?`, updated ${d}`:''}. Only titles, summaries and links are kept; an article opens here to read, and pages that cannot be read, videos and repositories go to the original site`,
     saveToShelf:'Save to my shelf', savedTip:'Saved; click to remove', savedToast:t=>`Saved “${t}” to My shelf (kept in this browser only)`, savedFirstToast:t=>`Saved “${t}” offline to My shelf (works offline too; sign in from Personal space to sync across devices)`, unsavedToast:t=>`Removed “${t}” from your saved links`,
-    shareBtn:'Share', shareList:'Share list', shareCopied:'Link copied to clipboard',
+    shareBtn:'Share', shareList:'Share list', shareCopied:'Link copied to clipboard', rTools:'Tools', rWakeBar:'Bar',
+    watchCatAll:'All', watchCatAi:'AI & Tech', watchCatDoc:'Documentary', watchCatAnime:'Animation', watchCatSci:'Science', watchCatSaved:'Top Saved',
     badgeLink:'Saved link', openOriginal:'Open the original', showMore:'Show more', clearTag:'Clear this filter', moreTags:n=>`Show ${n} more`, visitSite:'Visit the site',
     submit:'Submit', submitTitle:'Submit an address', submitHint:'One address is enough: a blog or site home page, an RSS / Atom feed, an article, a video, a GitHub repository or a gist. It is checked automatically and listed only after it has been reviewed (for a feed, its new articles then join the directory every day). The directory keeps only titles, summaries and links, never the text; when a reader opens an article the page reads the original for the moment to show it, and only what cannot be read opens the original site.',
     submitUrl:'Address', submitRights:'I have the right to publish this content (I am the author or owner, or I have permission)', submitGo:'Submit on GitHub', submitNoRepo:'This directory has no submission address set up yet.',
@@ -4619,7 +4653,7 @@ const state = {
   visible:[], readingId:null, blobUrl:null, pending:[], dirOpen:new Set(),
   mediaFilter:LS.get('mediaFilter','all'), pubReq:LS.get('pubReq',{}),          // content-form filter of my own shelf; publish requests (id -> time)
   space:LS.get('space','mine'), dirCfg:'', dirData:null, dirState:'idle', dirErr:'', dirBusy:false, dirSrc:null, dirAt:0, dirRefreshing:false, shelfMap:new Map(), dirKeys:null, dirOps:null,   // 'mine' | 'dir' (the public directory, read-only)
-  dType:'all', dShelf:'', dLimit:60
+  dType:'all', dShelf:'', dLimit:60, wCat:''
 };
 Object.assign(I18N.zh,{shelfMediaHeading:'内容筛选',shelfMediaAll:'全部',shelfMediaSubscribed:'已订阅',shelfMediaArticle:'图文',shelfMediaBook:'书籍',shelfMediaNote:'笔记',shelfMediaPdf:'PDF／资料',shelfMediaAudio:'音频',shelfMediaVideo:'视频',shelfMediaGallery:'图集',shelfMediaWeb:'网页',shelfMediaEmpty:'当前筛选下没有内容。',sideDataSettings:'设置与数据',accountOpen:'个人空间'});
 Object.assign(I18N.en,{shelfMediaHeading:'Browse',shelfMediaAll:'All',shelfMediaSubscribed:'Subscribed',shelfMediaArticle:'Photo & text',shelfMediaBook:'Books',shelfMediaNote:'Notes',shelfMediaPdf:'PDF & files',shelfMediaAudio:'Audio',shelfMediaVideo:'Video',shelfMediaGallery:'Galleries',shelfMediaWeb:'Web pages',shelfMediaEmpty:'No items match this filter.',sideDataSettings:'Settings & data',accountOpen:'My space'});
@@ -6816,18 +6850,24 @@ function syncReader(){
   const curId=flowCurrentId(), idx=state.visible.indexOf(curId), n=state.visible.length;
   $('#readerPrev').disabled = idx<=0; $('#readerNext').disabled = idx<0 || idx>=n-1;
   $('#readerPos').textContent = idx>=0 ? `${idx+1} / ${n}` : '';
-  $('#readerMobileNav').hidden=idx<0 || n<2;
+  const hasFlowNav=idx>=0 && n>=2;
   $('#readerMobilePrev').disabled=idx<=0; $('#readerMobileNext').disabled=idx<0 || idx>=n-1;
   $('#readerMobilePos').textContent=$('#readerPos').textContent;
   const eb=epReading();
   if(eb){                                                                                                     // a book of the shelf: the buttons go from chapter to chapter (one with no text is passed by)
     const pv=!epHas(eb,-1), nx=!epHas(eb,1);
     $('#readerPrev').disabled=pv; $('#readerNext').disabled=nx; $('#readerPos').textContent=`${eb.c} / ${eb.n}`;
-    $('#readerMobileNav').hidden=eb.n<2; $('#readerMobilePrev').disabled=pv; $('#readerMobileNext').disabled=nx; $('#readerMobilePos').textContent=$('#readerPos').textContent;
+    $('#readerMobilePrev').disabled=pv; $('#readerMobileNext').disabled=nx; $('#readerMobilePos').textContent=$('#readerPos').textContent;
   }
   const bookNow=!!it.bookOf || !!eb;                                                                                  // (in a book the buttons are about chapters)
   [['#readerPrev .lbl','prev'],['#readerNext .lbl','next'],['#readerMobilePrev .lbl','prev'],['#readerMobileNext .lbl','next']].forEach(([sel,k])=>{ const el=$(sel); if(el) el.textContent=t(bookNow?k+'Ch':k); });
   const docNow=state.rkind==='doc'; $('#reader').classList.toggle('bookmode',bookNow); $('#reader').classList.toggle('readmode',docNow); $('#rBook').hidden=!docNow; eyeSync(); rbSync();          // (a text: the bar at the foot and the eye-care button; a picked book: no saving either, and its chapters are gone to from the bar)
+  const navFlowOn=eb ? eb.n>=2 : hasFlowNav;
+  const hasTools=docNow || !$('#rVote').hidden || !$('#trFab').hidden;
+  $('#readerMobileNav').hidden=!(navFlowOn || hasTools);
+  $('#readerMobileNav').classList.toggle('is-single', !navFlowOn && hasTools);
+  if($('#readerToolsBtn')){ $('#readerToolsBtn').hidden=!hasTools; $('#readerToolsBtn').setAttribute('aria-expanded','false'); }
+  $('#reader').classList.remove('m-tools-open'); setMobileNavHidden(false);
   pinSync();
   flowSync();
 }
@@ -7186,7 +7226,7 @@ function closeReader(fromPop){
   if(back){ cur.back=''; closePanels(); openReader(back,false); return; }                      // a story opened from a hot-search card returns to its parent card (see richLinkClick)
   closePanels(); $('#frame').classList.remove('inv'); $('#tint').style.display='none';
   $('#rCardStage').hidden=true; $('#rCardStage').innerHTML=''; $('#frame').hidden=false;
-  $('#reader').hidden=true; document.body.classList.remove('reading','reader-focus'); $('#frame').removeAttribute('srcdoc'); $('#frame').src='about:blank';
+  $('#reader').hidden=true; document.body.classList.remove('reading','reader-focus','m-nav-hide'); $('#reader').classList.remove('m-tools-open'); if($('#readerWakeBtn')) $('#readerWakeBtn').hidden=true; $('#frame').removeAttribute('srcdoc'); $('#frame').src='about:blank';
   if(state.blobUrl){ URL.revokeObjectURL(state.blobUrl); state.blobUrl=null; }
   const id=state.readingId; state.readingId=null;
   if(switching) return;
@@ -7637,13 +7677,15 @@ $('#frame').addEventListener('load',()=>{
       pagedWatch(fd);
       setTimeout(()=>{ if(state.readingId===id) bookPrefetch(bk); },20000);
     } else if(ep00){ pagedWatch(fd); d.addEventListener('click',epLinkClick,true); }                      // (a book of the shelf: turned like a picked book; its own links go to a chapter)
-    if(state.rkind==='doc') d.addEventListener('click',e=>{                                          // single tap: side pages turn; center toggles focus chrome; ignore double-tap to prevent accidental player activation
+    if(state.rkind==='doc') d.addEventListener('click',e=>{                                          // side edge taps turn pages in paged mode; never wake Focus Mode on single tap inside text
       if(e.detail>1 || panelsOpen() || (e.target.closest && e.target.closest('a,button,input,select,textarea'))) return;
       const sel=w.getSelection && w.getSelection(); if(sel && String(sel).length) return;
-      const x=e.clientX/w.innerWidth, coarse=matchMedia('(pointer:coarse)').matches, mid=()=>readerFocus(!document.body.classList.contains('reader-focus'));
-      if(!coarse) return;                                                                            // (a PC turns the page with the arrows, the keys and the wheel: a click on the text does nothing)
-      if(PGD.on){ if(x<.3) pagedStep(-1); else if(x>.7) pagedStep(1); else mid(); }
-      else if(x>.28 && x<.72) mid();
+      const x=e.clientX/w.innerWidth, coarse=matchMedia('(pointer:coarse)').matches;
+      if(!coarse) return;
+      if(PGD.on){ if(x<.3){ pagedStep(-1); return; } if(x>.7){ pagedStep(1); return; } }
+      if(document.body.classList.contains('reader-focus')){ readerFocus(false); return; }
+      if(document.body.classList.contains('m-nav-hide')) setMobileNavHidden(false);
+      else if($('#reader').classList.contains('m-tools-open')) toggleMobileTools(false);
     });
     if(!bk && !ep00 && matchMedia('(pointer:coarse)').matches && state.visible.length>1 && !LS.get('swipeHint',0)){ LS.set('swipeHint',1); toast(t('swipeHint')); }
     const toLast=state.pgJump==='last'; state.pgJump='';                                                // (back from the first page of a chapter: the end of the one before)
@@ -7651,8 +7693,13 @@ $('#frame').addEventListener('load',()=>{
     if(PGD.on) pagedGoPct(fd, toLast ? 100 : saved, toLast);
     else if(!reveal && saved>3 && saved<95) setTimeout(()=>{ const max=d.documentElement.scrollHeight-w.innerHeight; w.scrollTo(0,max*saved/100); },120);
     if(ep00 && state.epCur.anchor){ const an=state.epCur.anchor; state.epCur.anchor=''; setTimeout(()=>{ const el=d.getElementById(an); if(el){ if(PGD.on) pagedToEl(el); else el.scrollIntoView(); } },60); }          // (a link of the book that came from another chapter: to the place it names)
-    let tick=false;
+    let tick=false, lastY=w.scrollY||0;
     w.addEventListener('scroll',()=>{ if(PGD.on || tick) return; tick=true; requestAnimationFrame(()=>{ tick=false;
+      const y=w.scrollY||0, dy=y-lastY; lastY=y;
+      if(matchMedia('(max-width:620px)').matches && !document.body.classList.contains('reader-focus')){
+        if(y>48 && dy>14) setMobileNavHidden(true);
+        else if(dy<-14 || y<=16) setMobileNavHidden(false);
+      }
       const pct=scrollPct(fd);
       $('#readerProg').style.width=pct+'%'; rbSync(); trReadProgress(pct);
       if(bk){ bookSave(bk.bookOf,bk.bk.c,pct); if(pct>=60) bookPrefetch(bk); } else if(ep00){ epSave(ep00.it,ep00.c,pct); } else if(!id.startsWith('tmp:')){ state.progress[id]={pct,at:Date.now()}; LS.set('progress',state.progress); }
@@ -7772,9 +7819,14 @@ async function trOnLoad(){                                                      
   const ok=await trAvailable(), fd=frameDoc(), can=!!(ok && fd && !state.rpdf && state.rkind==='doc' && trBlocks(fd.d).length>0);
   $('#readerTrans').hidden=!can;
   $('#trFab').hidden=!can;                                                                            // (a phone: a small round button at the corner of the page)
+  if(state.readingId){
+    const hasTools=state.rkind==='doc' || !$('#rVote').hidden || can;
+    if($('#readerToolsBtn')) $('#readerToolsBtn').hidden=!hasTools;
+    if(hasTools && $('#readerMobileNav').hidden){ $('#readerMobileNav').hidden=false; $('#readerMobileNav').classList.add('is-single'); }
+  }
 }
 $('#frame').addEventListener('load',trOnLoad);
-$('#trFab').innerHTML=$('#readerTrans').querySelector('svg').outerHTML;
+$('#trFab').innerHTML=$('#readerTrans').querySelector('svg').outerHTML+`<span class="lbl">${esc(t('trBtn'))}</span>`;
 function trMenuSync(){                                                                              // the menu of a chapter of a book: this screen, this chapter, the contents; what is shown now; what is left of the day
   const book=bookOfReading(), cyc=$('#trMenuCycle'), left=$('#trLeft');
   cyc.hidden=TR.mode==='off'; if(!cyc.hidden) cyc.textContent=t('trMenuCycle',t({both:'trBoth',only:'trOnly',orig:'trOrig'}[TR.mode]));
@@ -7816,14 +7868,34 @@ $('#bookTrBtn').addEventListener('click',async()=>{
   const did=$('#bookDlg').dataset.did, d=state.dirData && state.dirData.items.find(x=>x.id===did); if(!d || !await trConsent()) return;
   try{ const out=await trLines([d.title,d.summary||'']); const tr=$('#bookTr'); tr.textContent=out.filter(Boolean).join('\n'); tr.hidden=!tr.textContent; if(tr.hidden) toast(t('trSame')); else $('#bookTrBtn').hidden=true; }catch(e){ toast(t('trFailed',e.message)); }
 });
+function setMobileNavHidden(hide){
+  hide=!!hide && matchMedia('(max-width:620px)').matches && !$('#reader').hidden && !$('#readerMobileNav').hidden;
+  document.body.classList.toggle('m-nav-hide', hide);
+  if(hide) toggleMobileTools(false);
+  const w=$('#readerWakeBtn'); if(w) w.hidden=!hide;
+}
+function toggleMobileTools(on){
+  const r=$('#reader'), b=$('#readerToolsBtn');
+  if(!r) return;
+  const next = on===undefined ? !r.classList.contains('m-tools-open') : !!on;
+  r.classList.toggle('m-tools-open', next);
+  if(b) b.setAttribute('aria-expanded', String(next));
+  if(next) setMobileNavHidden(false);
+}
 $('#readerBack').addEventListener('click',()=>closeReader());
-$('#readerShare').addEventListener('click',()=>{
-  const it=state.readingId ? itemById(state.readingId) : null;
-  if(!it) return;
-  const route=publicRouteFromPath() ? location.pathname : (it.id.startsWith('tmp:') ? PUBLIC_ROUTES.discover : location.pathname);
-  const url=it.source==='static' && !it.id.startsWith('tmp:') ? new URL(directHref(it), document.baseURI).href : new URL(route+'#read/'+encodeURIComponent(it.id), location.origin).href;
-  sharePageLink(it.title, url);
-});
+if($('#readerToolsBtn')) $('#readerToolsBtn').addEventListener('click',()=>toggleMobileTools());
+if($('#readerFocusMobile')) $('#readerFocusMobile').addEventListener('click',()=>{ toggleMobileTools(false); readerFocus(true); });
+if($('#readerWakeBtn')) $('#readerWakeBtn').addEventListener('click',()=>{ setMobileNavHidden(false); });
+{
+  let cy=0, ctick=false;
+  $('#rCardStage').addEventListener('scroll',()=>{ if(ctick) return; ctick=true; requestAnimationFrame(()=>{ ctick=false;
+    const s=$('#rCardStage'), y=s.scrollTop||0, dy=y-cy; cy=y;
+    if(matchMedia('(max-width:620px)').matches && !document.body.classList.contains('reader-focus')){
+      if(y>40 && dy>14) setMobileNavHidden(true);
+      else if(dy<-14 || y<=12) setMobileNavHidden(false);
+    }
+  }); },{passive:true});
+}
 $('#readerPrev').addEventListener('click',()=>step(-1));
 $('#readerNext').addEventListener('click',()=>step(1));
 $('#readerMobilePrev').addEventListener('click',()=>step(-1));
@@ -8645,11 +8717,18 @@ function glTile(x, i){
   const hue=poolHue(x.st||x.id), ratio=x.w>0 && x.h>0 ? Math.min(2.2,Math.max(0.45,x.w/x.h)) : 1.3, liked=!!state.gl.likes[x.id];
   return `<div class="gl-tile" role="button" tabindex="0" data-gl-open="${i}" style="--r:${ratio.toFixed(3)};--hue:${hue}" aria-label="${esc(x.title||x.st)}"><img src="${esc(glImg(x.src))}" data-o="${esc(x.src)}" alt="" draggable="false" loading="lazy" decoding="async" referrerpolicy="no-referrer"><button class="gl-heart${liked?' on':''}" type="button" data-gl-like="${i}" aria-pressed="${liked}" aria-label="${esc(t(liked?'glLiked':'glLike'))}">${liked?'♥':'♡'}</button></div>`;
 }
+const WATCH_CATS=[['','watchCatAll'],['ai','watchCatAi'],['doc','watchCatDoc'],['anime','watchCatAnime'],['science','watchCatSci'],['saved','watchCatSaved']];
 function glSegHTML(on){
-  if(!state.gl.idx) return '';
+  if(on==='gallery' && !state.gl.idx) return '';
+  const hasGl=!!state.gl.idx;
   const vTab=`<a href="${PUBLIC_ROUTES.watch}" data-dlanding="watch" role="tab" aria-selected="${on==='watch'}">${esc(state.lang==='en'?'Videos':'视频')}</a>`;
-  const gTab=`<a href="${PUBLIC_ROUTES.gallery}" data-dlanding="gallery" role="tab" aria-selected="${on==='gallery'}">${esc(t('glGalleries'))}</a>`;
-  const dots=`<span class="dot-ind" aria-hidden="true"><i class="${on==='watch'?'on':''}"></i><i class="${on==='gallery'?'on':''}"></i></span>`;
+  const gTab=hasGl?`<a href="${PUBLIC_ROUTES.gallery}" data-dlanding="gallery" role="tab" aria-selected="${on==='gallery'}">${esc(t('glGalleries'))}</a>`:'';
+  if(on==='watch'){
+    const wc=state.wCat||'';
+    const cats=WATCH_CATS.map(([k,i18n])=>`<button type="button" class="watch-cat" role="tab" data-wcat="${k}" aria-selected="${wc===k}">${esc(t(i18n))}</button>`).join('');
+    return `<div class="gl-seg" role="tablist">${vTab}${gTab}</div><div class="watch-cats" role="tablist" aria-label="${esc(state.lang==='en'?'Video topics':'视频分类')}">${cats}</div>`;
+  }
+  const dots=hasGl?`<span class="dot-ind" aria-hidden="true"><i class="${on==='watch'?'on':''}"></i><i class="${on==='gallery'?'on':''}"></i></span>`:'';
   return `<div class="gl-seg dot-seg l2-quiet" role="tablist"><div class="dot-tabs">${vTab}${gTab}</div><button class="l2-dots" type="button" aria-expanded="false" aria-label="${esc(t('l2Switch'))}">${dots}</button></div>`;
 }
 function glPaint(){
@@ -11552,6 +11631,8 @@ function applyPublicParams(){
   }
   const ev=p.get('event')||'';
   if(state.dHot && ev && state.hot) state.hot.openEventId=ev;
+  const wc=p.get('wcat')||'';
+  state.wCat = (state.dLanding==='watch' && ['ai','doc','anime','science','saved'].includes(wc)) ? wc : '';
   const itemDeep=p.get('item')||'';
   if(itemDeep) state.pendingDeepItem=itemDeep;
 }
@@ -11571,6 +11652,7 @@ function syncPublicUrl(){
     else if(state.dBk==='lists' || state.dBk==='audio') next.set('bk',state.dBk);
   }
   if(state.dHot && state.hot && state.hot.openEventId) next.set('event',state.hot.openEventId);
+  if(state.dLanding==='watch' && state.wCat) next.set('wcat',state.wCat);
   const qs=next.toString();
   const url=location.pathname+(qs?'?'+qs:'')+location.hash;
   if(url!==location.pathname+location.search+location.hash) history.replaceState(history.state||{},'',url);
@@ -11640,18 +11722,18 @@ function migratePickT(){                                                        
   const same=ids.length===state.dPickT.size && ids.every(id=>state.dPickT.has(id));
   if(!same){ state.dPickT=new Set(ids); LS.set('dirPickT',[...state.dPickT]); }
 }
-const PLATFORMS_OF=[['youtube',/(^|\.)(youtube\.com|youtu\.be)$/,'YouTube'],['github',/(^|\.)github\.(com|io)$/,'GitHub'],['bilibili',/(^|\.)(bilibili\.com|b23\.tv)$/,'B站'],['zhihu',/(^|\.)zhihu\.com$/,'知乎'],['weibo',/(^|\.)weibo\.(com|cn)$/,'微博'],
+const PLATFORMS_OF=[['youtube',/(^|\.)(youtube\.com|youtu\.be)$/,'YouTube'],['vimeo',/(^|\.)vimeo\.com$/,'Vimeo'],['github',/(^|\.)github\.(com|io)$/,'GitHub'],['bilibili',/(^|\.)(bilibili\.com|b23\.tv)$/,'B站'],['zhihu',/(^|\.)zhihu\.com$/,'知乎'],['weibo',/(^|\.)weibo\.(com|cn)$/,'微博'],
   ['douban',/(^|\.)douban\.com$/,'豆瓣'],['wechat',/(^|\.)(weixin\.qq\.com|wechat2rss\.[a-z.]+)$/,'微信公众号'],['xhs',/(^|\.)(xiaohongshu\.com|xhslink\.com)$/,'小红书'],['douyin',/(^|\.)douyin\.com$/,'抖音'],['x',/(^|\.)(twitter\.com|x\.com)$/,'X'],
   ['reddit',/(^|\.)reddit\.com$/,'Reddit'],['hn',/(^|\.)(ycombinator\.com|hnrss\.org)$/,'Hacker News'],['producthunt',/(^|\.)producthunt\.com$/,'Product Hunt'],['lobsters',/(^|\.)lobste\.rs$/,'Lobsters'],['juejin',/(^|\.)juejin\.cn$/,'掘金'],
   ['v2ex',/(^|\.)v2ex\.com$/,'V2EX'],['netease',/(^|\.)music\.163\.com$/,'网易云音乐'],['toutiao',/(^|\.)toutiao\.com$/,'今日头条'],['baidu',/(^|\.)baidu\.com$/,'百度'],['medium',/(^|\.)medium\.com$/,'Medium'],['substack',/(^|\.)substack\.com$/,'Substack'],
   ['qqmusic',/(^|\.)y\.qq\.com$/,'QQ 音乐'],['devto',/(^|\.)dev\.to$/,'DEV'],['wikipedia',/(^|\.)wikipedia\.org$/,'维基百科'],['google',/(^|\.)google\.com$/,'Google']];
-const HOT_PLAT={github:'github',juejin:'juejin',v2ex:'v2ex',bilibili:'bilibili',netease:'netease',zhihu:'zhihu',weibo:'weibo',baidu:'baidu',toutiao:'toutiao',douyin:'douyin',wechat:'wechat',xiaohongshu:'xhs',hackernews:'hn',lobsters:'lobsters',producthunt:'producthunt',youtube:'youtube',
+const HOT_PLAT={github:'github',juejin:'juejin',v2ex:'v2ex',bilibili:'bilibili',bilibili_know:'bilibili',bilibili_tech:'bilibili',bilibili_anime:'bilibili',bilibili_doc:'bilibili',bilibili_film:'bilibili',netease:'netease',zhihu:'zhihu',weibo:'weibo',baidu:'baidu',toutiao:'toutiao',douyin:'douyin',wechat:'wechat',xiaohongshu:'xhs',hackernews:'hn',lobsters:'lobsters',producthunt:'producthunt',youtube:'youtube',
   devto:'devto',wikipedia:'wikipedia',wikipedia_zh:'wikipedia',gtrends:'google',qqmusic:'qqmusic',zhihu_daily:'zhihu',apple_pod_cn:'podcast',apple_pod_us:'podcast'};            // the lists of the directory's own service -> the platform they come from
 const hotOfPlat = k => Object.keys(HOT_PLAT).find(id=>HOT_PLAT[id]===k) || '';                           // the hot list of a platform (the first one there is)
 const platFromHost = h => { h=String(h||'').toLowerCase().replace(/^www\./,''); for(const [k,re] of PLATFORMS_OF) if(re.test(h)) return k; return ''; };
 const PLAT_LAST=['blog','video','podcast'];
 function shelfPlat(s){                                                                       // "" = not a platform of its own (a blog or site, or a mixed shelf of links)
-  const m=String(s.feed||'').match(/\/api\/hot\?(?:[^#]*&)?p=([a-z0-9]+)/); if(m && HOT_PLAT[m[1]]) return HOT_PLAT[m[1]];
+  const m=String(s.feed||'').match(/\/api\/hot\?(?:[^#]*&)?p=([a-z0-9_]+)/); if(m && HOT_PLAT[m[1]]) return HOT_PLAT[m[1]];
   return platFromHost(hostOf(s.home)) || platFromHost(hostOf(s.feed));
 }
 const platformOf = it => {
@@ -14106,6 +14188,7 @@ function trTopicOf(it){
   if(it._hot && it._hot.p && it._hot.p.col) return String(it._hot.p.col).slice(0,64);
   const d=(typeof flowItemDir==='function' && flowItemDir(it)) || it._dir || it;
   if(d && Array.isArray(d.topics) && d.topics[0]) return String(d.topics[0]).slice(0,64);
+  if(d && typeof watchCatOf==='function' && dirCardKind(d)==='video'){ const wc=watchCatOf(d); if(wc && wc!=='saved') return wc; }
   if(d && d.col) return String(d.col).slice(0,64);
   if(d && typeof colOf==='function'){ const c=colOf(d); if(c) return String(c).slice(0,64); }
   if(it.keywords && it.keywords[0]) return String(it.keywords[0]).slice(0,64);
@@ -14959,12 +15042,62 @@ async function dirRefresh(){
 function updNoteSync(){                                                                                   // (the line "updated 12:30 ↻" is gone: what is left is that the public space pulls down to look again by itself, so the browser's own pull to reload is off there)
   document.documentElement.classList.toggle('ptr',dirOn());
 }
+const WATCH_SHELF_MAP={
+  'hot-bilibili-tech':'ai', 'hot-bilibili-know':'science', 'hot-bilibili-anime':'anime', 'hot-bilibili-film':'anime', 'hot-bilibili-doc':'doc',
+  'yt-twominutepapers':'ai', 'yt-fireship':'ai', 'yt-3blue1brown':'ai', 'yt-dw-doc':'doc', 'yt-kurzgesagt':'anime', 'vimeo-staffpicks':'anime', 'yt-veritasium':'science', 'yt-ted':'science'
+};
+function watchCatOf(it){
+  if(!it) return '';
+  const sh=it.shelf||'';
+  if(WATCH_SHELF_MAP[sh]) return WATCH_SHELF_MAP[sh];
+  const tp=Array.isArray(it.topics)?it.topics:[];
+  if(tp.includes('documentary')) return 'doc';
+  if(tp.includes('anime')) return 'anime';
+  if(tp.includes('ai') || tp.includes('tech') || tp.includes('dev')) return 'ai';
+  if(tp.includes('science') || tp.includes('education')) return 'science';
+  const text=String([it.title||'',it.summary||'',(it.tags||[]).join(' ')].join(' ')).toLowerCase();
+  if(/documentary|docuseries|纪录片|纪实|探索自然|人文历史/.test(text)) return 'doc';
+  if(/anime|animation|short film|stop motion|番剧|动画|国创|短片|手书/.test(text)) return 'anime';
+  if(/\b(ai|llm|gpt|agent|model|ml|neural|robotics|code|coding|tech|paper)\b|人工智能|大模型|算法|科技|芯片|编程|数码|机器人/.test(text)) return 'ai';
+  if(/science|physics|math|biology|universe|cosmos|ted|lecture|科普|科学|物理|宇宙|数学|历史|公开课/.test(text)) return 'science';
+  return '';
+}
+function watchSaveScore(it){
+  if(!it) return 0;
+  const saved=state.items.some(x=>x.id==='local:link:'+it.id) ? 120 : 0;
+  const lk=likesOf(it)*6, ht=heatOf(it)*2;
+  const sh=state.shelfMap.get(it.shelf), feat=sh && sh.featured ? 18 : 0;
+  const curated=WATCH_SHELF_MAP[it.shelf] ? 12 : 0;
+  const dt=Date.parse(it.date||''); const recency=isFinite(dt) ? Math.max(0, 10 - Math.floor((Date.now()-dt)/86400000)/10) : 0;
+  return saved + lk + ht + feat + curated + recency;
+}
+function watchCatMatch(it, cat){
+  if(!cat) return true;
+  if(cat==='saved') return likesOf(it)>0 || heatOf(it)>0 || state.items.some(x=>x.id==='local:link:'+it.id) || !!WATCH_SHELF_MAP[it.shelf] || !!((state.shelfMap.get(it.shelf)||{}).featured);
+  if(WATCH_SHELF_MAP[it.shelf]===cat) return true;
+  if(cat==='science' && ['hot-bilibili-know','yt-3blue1brown','yt-kurzgesagt'].includes(it.shelf)) return true;
+  if(cat==='ai' && ['hot-bilibili-know'].includes(it.shelf)) return true;
+  const tp=Array.isArray(it.topics)?it.topics:[];
+  if(cat==='ai' && (tp.includes('ai') || tp.includes('tech') || tp.includes('dev'))) return true;
+  if(cat==='doc' && (tp.includes('documentary') || tp.includes('world'))) return watchCatOf(it)==='doc' || tp.includes('documentary');
+  if(cat==='anime' && tp.includes('anime')) return true;
+  if(cat==='science' && (tp.includes('science') || tp.includes('education') || tp.includes('culture'))) return true;
+  return watchCatOf(it)===cat;
+}
+function watchSegCenter(){
+  const bar=$('#watchSeg'), active=bar && bar.querySelector('.watch-cat[aria-selected="true"]');
+  if(!bar || !active || bar.scrollWidth<=bar.clientWidth+2) return;
+  if(!state.wCat){ bar.scrollLeft=0; return; }
+  const left=active.offsetLeft - (bar.clientWidth - active.offsetWidth)/2;
+  bar.scrollTo({left:Math.max(0,left), behavior:'smooth'});
+}
 function dirList(skip){
   const tk=tokens(), subs=state.dView==='subs' ? new Set(subCols().map(c=>urlKey(c.feed.url))) : null;
   const bkp=booksPage(), bkIds=bkp && state.dList ? bookListIds(state.dList) : null;          // (the picked-books page does not take part in the filters of the other pages: programs, platforms, domains; it has its own: a book list, a genre, an author)
   return state.dirData.items.filter(it=>{
     if(dirUnplayableMedia(it)) return false;
     if(state.dLanding==='articles' && !['article','note','pdf','web'].includes(dirCardKind(it))) return false;
+    if(state.dLanding==='watch' && state.wCat && skip!=='wcat' && !watchCatMatch(it, state.wCat)) return false;
     const lf=dirLf(); if(lf==='zh' && it.lang==='en') return false; if(lf==='en' && it.lang==='zh') return false;
     if(skip!=='type' && state.dType!=='all' && dirTypeOf(it)!==state.dType) return false;
     if(bkp && skip!=='type'){                                                                          // (the numbers beside the sidebar's types do not change with a book list, a genre or an author)
@@ -14998,7 +15131,7 @@ function interleaveDays(list){                                                  
   return out;
 }
 const dirIsHome=()=>!tokens().length && !state.dShelf && state.dType==='all' && state.dView==='all' && !state.dTab && dirLf()==='all' && !pickOn();          // no filter, no search
-function dirGoHome(){ state.dHot=false; state.dListen=false; state.dLanding=''; state.dGenre=''; state.dBk=''; state.dList=''; state.dAuthor=''; state.dTab=''; state.dSub=''; state.dType='all'; state.dView='all'; state.lf='all'; state.q=''; $('#q').value=''; state.dShelf=''; state.dBrowse=false; state.bkMode=''; }
+function dirGoHome(){ state.dHot=false; state.dListen=false; state.dLanding=''; state.wCat=''; state.dGenre=''; state.dBk=''; state.dList=''; state.dAuthor=''; state.dTab=''; state.dSub=''; state.dType='all'; state.dView='all'; state.lf='all'; state.q=''; $('#q').value=''; state.dShelf=''; state.dBrowse=false; state.bkMode=''; }
 function dirLandingHTML(items){
   if(state.dLanding==='watch') glIndex();
   if(!items.length || !['articles','watch'].includes(state.dLanding)) return '';
@@ -15021,6 +15154,7 @@ function watchSegSync(){                                                        
   const html=show ? glSegHTML(on) : '';                                                              // (the tabs and nothing else: no time, no sort, no view)
   if(el.hidden!==!show) el.hidden=!show;
   if(el.dataset.h!==html){ const box=$('#ctlBox'); if(box && el.contains(box)) $('#vhCtl').appendChild(box); el.dataset.h=html; el.innerHTML=html; }          // (the same row is not drawn again: it does not blink; the box of the controls that lives in it is taken out first, or it would go with the old html)
+  if(on==='watch') requestAnimationFrame(watchSegCenter);
   shLayout();                                                                                      // (the box of the controls goes into this row on the page of the videos, and back out of it on the others)
 }
 function renderDir(){
@@ -15074,7 +15208,8 @@ function renderDir(){
   renderDirBar();
   if(bkp && state.dGenre==='audio'){ renderAudioPage(); return; }                                      // (the tab "有声书": the audiobooks, not the books of the directory)
   const found=dirList(), byDate=(a,b)=>String(b.date||'').localeCompare(String(a.date||'')), key=state.dView==='hot' ? 'heat' : 'mix'; let list=found.slice();          // (the public pages have no sort button: the composite order)
-  if(key==='title') list.sort((a,b)=>a.title.localeCompare(b.title,state.lang==='zh'?'zh-Hans-CN':'en'));
+  if(state.dLanding==='watch' && state.wCat==='saved') list.sort((a,b)=>watchSaveScore(b)-watchSaveScore(a) || byDate(a,b));
+  else if(key==='title') list.sort((a,b)=>a.title.localeCompare(b.title,state.lang==='zh'?'zh-Hans-CN':'en'));
   else if(key==='read') list.sort((a,b)=>(state.dirRead[b.id]||0)-(state.dirRead[a.id]||0) || byDate(a,b));                 // what was opened here last comes first
   else if(key==='heat' && heatAvailable()) list.sort((a,b)=>heatOf(b)-heatOf(a) || byDate(a,b));
   else if(key==='mix' && !bkp && !tk.length) list=dirMixOrder(list);
@@ -15084,10 +15219,10 @@ function renderDir(){
     else list.sort((a,b)=>Number(isReaderBook(a))-Number(isReaderBook(b)) || (b.lang===state.lang)-(a.lang===state.lang) || heatOf(b)-heatOf(a) || byT(a,b));
   }
   else list=interleaveDays(list.sort(byDate));
-  if(!bkp && !tk.length) list=dirLangFirst(list);                                                      // (the page's own language first, the other one after: nothing is hidden; a tag on a card does that)
+  if(!bkp && !tk.length && !(state.dLanding==='watch' && state.wCat==='saved')) list=dirLangFirst(list);                                                      // (the page's own language first, the other one after: nothing is hidden; a tag on a card does that)
   const bkNotes = curList ? new Map(curList.books.map(b=>[b.id,bkText(b.why)])) : null;
   if(curList){ const ord=new Map(curList.books.map((b,i)=>[b.id,i])); list.sort((a,b)=>ord.get(a.id)-ord.get(b.id)); }          // (a book list is read in the order that its maker gave)
-  const spanKind = !bkp && !curList && !tk.length && !state.dShelf ? (state.dLanding==='articles' ? 'article' : state.dLanding==='watch' ? 'video' : !state.dLanding && state.dBrowse && state.dType==='all' ? 'all' : '') : '';
+  const spanKind = !bkp && !curList && !tk.length && !state.dShelf && !(state.dLanding==='watch' && state.wCat==='saved') ? (state.dLanding==='articles' ? 'article' : state.dLanding==='watch' ? 'video' : !state.dLanding && state.dBrowse && state.dType==='all' ? 'all' : '') : '';
   let spanHTML='';
   if(spanKind){                                                                                    // the time span of the page: its own (no button), widened by one step while it holds fewer than 12
     const want=DIR_SPAN_DEFAULT[spanKind], within=n=>n==='all' ? list : list.filter(it=>{ const a=dirAge(it); return a!==null && a<DIR_SPAN_AGE[n]; });
@@ -15112,7 +15247,7 @@ function renderDir(){
   { const pr=dirProfile(); state.dirInt = pr.n>=3 ? new Set([...pr.col].filter(([,w])=>w>=2).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0])) : new Set(); }          // (the columns this browser has really read, saved, liked or followed: said on a recommendation, never made up)
   state.subKeys=new Set(subCols().map(c=>urlKey(c.feed.url)));                                    // (the programs this browser follows: "you follow it" on a card)
   const saved=new Set(state.items.filter(x=>x.type==='link').map(x=>x.id)); state.dirAbove=null;
-  const landingHome=['articles','watch'].includes(state.dLanding) && !tk.length && !state.dShelf && state.dView==='all' && !state.dTab && !state.dSub && dirLf()==='all' && !pickOn() && !topicPickOn();
+  const landingHome=['articles','watch'].includes(state.dLanding) && !tk.length && !state.dShelf && state.dView==='all' && !state.dTab && !state.dSub && !(state.dLanding==='watch' && state.wCat) && dirLf()==='all' && !pickOn() && !topicPickOn();
   const slug=state.dLanding==='articles'?'selected':'featured';
   const curatedPicks=landingHome ? moduleCap(found.filter(canRecommend).sort((a,b)=>Number(hasPlacement(b,slug))-Number(hasPlacement(a,slug)) || moduleScore(b,slug)-moduleScore(a,slug) || byDate(a,b)),slug,6) : [];
   const picks=landingHome && state.dLanding==='watch'
@@ -16369,6 +16504,8 @@ const spanClick=e=>{                                                      // a t
 };
 $('#ctlBox').addEventListener('click',e=>{ if(spanClick(e)) e.stopPropagation(); });          // (stopped here: the heading's own handler below would take the same tap a second time where the box has not been moved)                              // (the time button of an article page lives in the box of the controls, wherever the layout moves that box)
 $('#watchSeg').addEventListener('click',e=>{
+  const wc=e.target.closest('button[data-wcat]');
+  if(wc){ state.wCat=wc.dataset.wcat||''; state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); return; }
   const a=e.target.closest('a[data-dlanding], a[data-wtab]');                                          // the tabs are links, but the page changes inside the page: a link would load it all again, and the page would be drawn as the home first and then as the one that was asked for
   if(a){ if(e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault();
     if(a.dataset.wtab!==undefined){ if(state.dLanding!=='watch') publicGo('watch'); state.dTab=a.dataset.wtab; state.dSub=''; state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); return; }          // (全部 / a platform: the videos, in that platform; from the galleries the page goes to the videos first)
