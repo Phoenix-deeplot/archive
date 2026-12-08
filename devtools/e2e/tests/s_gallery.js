@@ -139,9 +139,9 @@ const writeGal = () => {
   ok('...and a small number is not shown', await J(`document.querySelector('#glStats').textContent===''`));
   const n0 = await nSubs();
   await click('#glSub'); await sleep(1800);
-  ok('"订阅这个风格" subscribes to the static feed of the gallery; the button says so', await nSubs() === n0 + 1 && await J(`document.querySelector('#glSub').textContent`) === '✓ 已订阅这个风格' && await J(`state.cols.some(x=>x.feed && /gal-wallhaven-landscape\\.xml$/.test(x.feed.url))`));
+  ok('"订阅" subscribes to the static feed of the gallery; the button says so', await nSubs() === n0 + 1 && await J(`document.querySelector('#glSub').textContent`) === '✓ 已订阅' && await J(`state.cols.some(x=>x.feed && /gal-wallhaven-landscape\\.xml$/.test(x.feed.url))`));
   await click('#glSub'); await sleep(1500);
-  ok('the same button again unsubscribes', await nSubs() === n0 && await J(`document.querySelector('#glSub').textContent`) === '订阅这个风格');
+  ok('the same button again unsubscribes', await nSubs() === n0 && await J(`document.querySelector('#glSub').textContent`) === '订阅');
   await click('#glClose');
   ok('the viewer closes', await J(`!document.querySelector('#glView').open`));
   ok('the views are counted: an "open" of kind pic for every picture that was looked at', (await posts()).includes('"t":"open","k":"pic","id":"wh-landscape0"'));

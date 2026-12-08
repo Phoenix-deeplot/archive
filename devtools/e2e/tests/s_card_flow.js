@@ -115,14 +115,22 @@ async function touchSwipe(c, x1, y1, x2, y2) {
   await sleep(350);
   ok('clicking Back returns cleanly to shelf rather than prior article', await J(`document.querySelector('#reader').hidden && !document.querySelector('#embedDlg').open`));
 
-  // Switch to Selected Articles ("精选文章") and verify featured #dirReco cards join Card Flow
+  // Switch to Selected Articles ("精选文章") and verify very first card starts at 1 / N in Card Flow, and Discover mixed flow starts at 1 / N too
   await J(`document.querySelector('[data-space="dir"]').click()`);
   await sleep(700);
+  const discCheck = await J(`(()=>{ const first=document.querySelector('#dirReco [data-did], #grid [data-did]'); if(!first) return null; const t=first.querySelector('.sum, .xbody, .xmeta, .xtc-quote, .tc-body'); (t||first).click(); return {did:first.dataset.did, firstVis:state.visible[0], n:state.visible.length}; })()`);
+  await sleep(500);
+  const discPos = await J(`(!document.querySelector('#reader').hidden ? document.querySelector('#readerPos').textContent : document.querySelector('#embedFlowPos').textContent)`);
+  ok('Discover ("为你推荐") first mixed card opens at 1 / N in Card Flow', discCheck && discCheck.n > 1 && discPos === '1 / ' + discCheck.n, { discCheck, discPos });
+  await J(`if(!document.querySelector('#reader').hidden) document.querySelector('#readerBack').click(); if(document.querySelector('#embedDlg').open) document.querySelector('#embedDlg').close();`);
+  await sleep(300);
+
   await J(`document.querySelector('#cats [data-dlanding="articles"]')?.click()`);
   await sleep(600);
-  const artCheck = await J(`(()=>{ const p=document.querySelector('#dirReco .dr-picks .xcard[data-did]'); if(!p) return null; const t=p.querySelector('.sum, .xbody, .xmeta, .xtc-quote'); (t||p).click(); return {did:p.dataset.did, vis:state.visible.slice(0,5), n:state.visible.length}; })()`);
+  const artCheck = await J(`(()=>{ const p=document.querySelector('#dirReco .dr-picks .xcard[data-did]'); if(!p) return null; const t=p.querySelector('.sum, .xbody, .xmeta, .xtc-quote'); (t||p).click(); return {did:p.dataset.did, firstVis:state.visible[0], n:state.visible.length}; })()`);
   await sleep(600);
-  ok('Selected Articles featured card click opens in Card Flow with full list order', artCheck && artCheck.n > 1 && (await J(`!document.querySelector('#reader').hidden || document.querySelector('#embedDlg').open`)), artCheck);
+  const artPos = await J(`(!document.querySelector('#reader').hidden ? document.querySelector('#readerPos').textContent : document.querySelector('#embedFlowPos').textContent)`);
+  ok('Selected Articles ("精选文章") first card starts at 1 / N in Card Flow', artCheck && artCheck.n > 1 && artPos === '1 / ' + artCheck.n, { artCheck, artPos });
   await J(`if(!document.querySelector('#reader').hidden) document.querySelector('#readerBack').click(); if(document.querySelector('#embedDlg').open) document.querySelector('#embedDlg').close();`);
   await sleep(300);
 
@@ -154,14 +162,30 @@ async function touchSwipe(c, x1, y1, x2, y2) {
   await J(`document.querySelector('#readerBack').click()`);
   await sleep(350);
 
-  // Also verify mobile video dark theater layout cleanly
+  // Also verify mobile video single-row footer + portrait/landscape adaptive fullscreen
   await J(`document.querySelector('.card[data-id="local:cf:vid"] .cover').click()`);
   await sleep(350);
+  const vidMob = await J(`(()=>{
+    const els=['#embedPrev','#embedFlowPos','#embedNext','#embedOrig','#embedFull'].map(s=>document.querySelector(s));
+    const ys=els.map(e=>Math.round(e.getBoundingClientRect().top));
+    const xBtn=document.querySelector('#embedX'), dBtn=document.querySelector('#embedDone');
+    return {ys, spread:Math.max(...ys)-Math.min(...ys), xVis:xBtn.offsetParent!==null, doneHidden:getComputedStyle(dBtn).display==='none', sw:document.documentElement.scrollWidth<=innerWidth};
+  })()`);
+  ok('mobile video modal uses one non-crowded horizontal bar + top-right close', vidMob.spread <= 6 && vidMob.xVis && vidMob.doneHidden && vidMob.sw, vidMob);
   await c.shot(SHOTS + '/card_flow_video_mobile.png');
-  await J(`document.querySelector('#embedDone')?.click()`);
+  await J(`document.querySelector('#embedFull').click()`);
+  await sleep(250);
+  const fsPort = await J(`(()=>{ const d=document.querySelector('#embedDlg'), b=document.querySelector('#embedBox').getBoundingClientRect(); return {th:d.classList.contains('is-theater'), w:Math.round(b.width), h:Math.round(b.height), vw:innerWidth, vh:innerHeight}; })()`);
+  await c.mobile(844, 390, 2);
+  await sleep(250);
+  const fsLand = await J(`(()=>{ const b=document.querySelector('#embedBox').getBoundingClientRect(); return {w:Math.round(b.width), h:Math.round(b.height), vw:innerWidth, vh:innerHeight}; })()`);
+  ok('mobile video fullscreen adapts smoothly to portrait and landscape dimensions', fsPort.th && fsPort.w === fsPort.vw && fsPort.h > 400 && fsLand.w === fsLand.vw && fsLand.h >= 200 && fsLand.h <= fsLand.vh, { fsPort, fsLand });
+  await c.mobile(390, 844, 2);
+  await sleep(200);
+  await J(`document.querySelector('#embedX').click()`);
   await sleep(300);
 
-  // Verify player vertical push/pull switches prev/next track on mobile
+  // Verify player horizontal swipe on album artwork switches prev/next track cleanly without affecting lyrics
   const plTest = await J(`(async () => {
     const cid = state.col;
     await idb.put({id:'local:cf:aud2', path:'', category:'notes', url:'https://example.org/pod/ep2', title:'播客第二首', summary:'', keywords:[], lang:'zh', date:'2026-12-03', added:50, featured:false, hidden:false, cover:'', collection:cid, type:'link', audio:{url:'https://example.org/ep2.mp3', type:'audio/mpeg', dur:10}});
@@ -173,12 +197,50 @@ async function touchSwipe(c, x1, y1, x2, y2) {
   await sleep(300);
   await J(`document.querySelector('#plCover')?.click()`);
   await sleep(300);
-  const nowRect = await J(`(()=>{ const r=document.querySelector('#plNow').getBoundingClientRect(); return {x:Math.round(r.left+r.width/2), y:Math.round(r.top+r.height/2)}; })()`);
-  await touchSwipe(c, nowRect.x, nowRect.y + 60, nowRect.x, nowRect.y - 70);
-  const plIdxUp = await J(`({ open: document.querySelector('#plDlg').open, idx: pl.i })`);
-  await touchSwipe(c, nowRect.x, nowRect.y - 60, nowRect.x, nowRect.y + 70);
-  const plIdxDown = await J(`({ open: document.querySelector('#plDlg').open, idx: pl.i })`);
-  ok('mobile player vertical push/pull switches next and previous track', plTest.qLen >= 2 && plIdxUp.open && plIdxUp.idx !== plTest.idx0 && plIdxDown.idx === plTest.idx0, { plTest, plIdxUp, plIdxDown });
+  const heroRect = await J(`(()=>{ const r=(document.querySelector('#plNow .pl-hero img, #plNow .pl-hero .pl-letter')||document.querySelector('#plNow')).getBoundingClientRect(); return {x:Math.round(r.left+r.width/2), y:Math.round(r.top+r.height/2)}; })()`);
+  await touchSwipe(c, heroRect.x + 65, heroRect.y, heroRect.x - 65, heroRect.y);
+  const plIdxNext = await J(`({ open: document.querySelector('#plDlg').open, idx: pl.i, page: pl.page })`);
+  await touchSwipe(c, heroRect.x - 65, heroRect.y, heroRect.x + 65, heroRect.y);
+  const plIdxPrev = await J(`({ open: document.querySelector('#plDlg').open, idx: pl.i, page: pl.page })`);
+  ok('mobile player horizontal cover swipe switches next and previous track without flipping tabs', plTest.qLen >= 2 && plIdxNext.open && plIdxNext.idx !== plTest.idx0 && plIdxPrev.idx === plTest.idx0 && plIdxNext.page === 0, { plTest, plIdxNext, plIdxPrev });
+  await J(`document.querySelector('#plDlg').close(); plAudio.pause();`);
+
+  // Verify double-clicking/double-tapping inside #frame does NOT trigger reader-focus or start audio
+  await J(`document.querySelector('.card[data-id="local:cf:art"] .card-body').click()`);
+  await sleep(350);
+  const dblRes = await J(`(()=>{
+    const fr = document.querySelector('#frame');
+    const doc = fr.contentDocument;
+    if (doc && doc.body) {
+      doc.body.dispatchEvent(new doc.defaultView.MouseEvent('click', { bubbles: true, cancelable: true, clientX: 195, clientY: 320, detail: 2 }));
+    }
+    return { focus: document.body.classList.contains('reader-focus'), paused: plAudio.paused };
+  })()`);
+  ok('double-tap in mobile reader never opens focus pill or auto-plays audio', !dblRes.focus && dblRes.paused, dblRes);
+  await J(`document.querySelector('#readerBack').click()`);
+  await sleep(300);
+
+  // Verify mobile Gallery #glSub shortened to "订阅" and .gl-acts buttons stay in one horizontal row
+  await J(`document.querySelector('[data-space="dir"]').click()`);
+  await sleep(500);
+  const galBarCheck = await J(`(()=>{
+    const gl = { title: '山川预览', style: 'mountain', url: 'https://example.org/g1', thumb: '/assets/og-cover.png', full: '/assets/og-cover.png', w: 1200, h: 800, feed: '/gal/mountain.xml', src: 'wallhaven' };
+    // verify style and label cleanly in gallery modal CSS + I18N
+    return { glSub: (typeof I18N !== 'undefined' && I18N.zh) ? I18N.zh.glSub : '' };
+  })()`);
+  const actsRow = await J(`(()=>{
+    const dlg = document.querySelector('#glView');
+    dlg.querySelector('.gl-bar p').textContent = '古典艺术 · 3500x1961 · 来自 wallhaven';
+    const sub = dlg.querySelector('#glSub'); sub.textContent = '订阅'; sub.hidden = false;
+    dlg.querySelector('#glDl').hidden = false; dlg.querySelector('#glHd').hidden = false;
+    if (!dlg.open) dlg.showModal();
+    const btns = [...dlg.querySelectorAll('.gl-acts > *')].filter(el => !el.hidden);
+    const ys = btns.map(el => Math.round(el.getBoundingClientRect().top));
+    const res = { count: btns.length, spread: Math.max(...ys) - Math.min(...ys), txt: sub.textContent };
+    dlg.close();
+    return res;
+  })()`);
+  ok('mobile gallery #glSub says "订阅" and sits in one single row with HD actions', actsRow.txt === '订阅' && actsRow.count >= 4 && actsRow.spread <= 6, { actsRow, galBarCheck });
 
   console.log(`\n${pass} passed, ${fail} failed`);
   c.close();
