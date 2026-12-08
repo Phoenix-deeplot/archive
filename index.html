@@ -2510,17 +2510,28 @@ dialog#plDlg.plp{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margi
 .plp-pg{flex:0 0 100%;min-width:0;min-height:0;scroll-snap-align:start;display:flex;flex-direction:column;padding:0 20px}
 .plp-p1{overflow-y:auto;scrollbar-width:none}
 .plp-p1 .plp-qh{border-top:0;margin-top:0}
-#plDlg .pl-now{flex:none}
-#plDlg .plp-p0:not(.has-lyr) .pl-now{flex:1;display:grid;align-content:center;overflow-y:auto}
+#plDlg .pl-now{flex:none;transition:transform .2s ease,opacity .2s ease;cursor:pointer}
+#plDlg .plp-p0:is(:not(.has-lyr),.is-cover) .pl-now{flex:1;display:grid;align-content:center;overflow-y:auto}
 #plDlg .pl-hero{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"cv cv" "t like";justify-items:center;align-items:center;column-gap:8px;row-gap:12px;margin:4px 0 8px}
 #plDlg .pl-hero img,#plDlg .pl-hero .pl-letter{grid-area:cv;width:min(58vw,300px);height:min(58vw,300px);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
-#plDlg .plp-p0.has-lyr .pl-hero img,#plDlg .plp-p0.has-lyr .pl-hero .pl-letter{width:min(34vw,150px);height:min(34vw,150px)}
-#plDlg .pl-hero-t{grid-area:t;justify-self:stretch;text-align:left}
+#plDlg .plp-p0.has-lyr:not(.is-cover) .pl-hero{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"cv t like";justify-items:start;column-gap:12px;row-gap:2px;margin:4px 0 6px}
+#plDlg .plp-p0.has-lyr:not(.is-cover) .pl-hero img,#plDlg .plp-p0.has-lyr:not(.is-cover) .pl-hero .pl-letter{width:48px;height:48px;border-radius:10px;box-shadow:0 3px 10px rgba(0,0,0,.14)}
+#plDlg .plp-p0.has-lyr:not(.is-cover) .pl-hero-t b{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+#plDlg .plp-p0.has-lyr:not(.is-cover) .pl-notes,#plDlg .plp-p0.has-lyr:not(.is-cover) .pl-notes-act{display:none}
+#plDlg .pl-hero-t{grid-area:t;justify-self:stretch;text-align:left;min-width:0}
 #plDlg .pl-hero-t b{font-size:19px}
 #plDlg .plp-like{grid-area:like}
-#plDlg .pl-lyr{flex:1;min-height:0;max-height:none;margin:0;position:relative;scrollbar-width:none;padding:18vh 0;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)}
+#plDlg .pl-lyr{flex:1;min-height:0;max-height:none;margin:0;position:relative;scrollbar-width:none;padding:18vh 0;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent);cursor:pointer}
 #plDlg .pl-lyr p{font-size:17px;padding:9px 10px}
 #plDlg .pl-lyr p.on{font-size:20px}
+.pl-cue{flex:none;display:flex;align-items:center;justify-content:center;gap:6px;margin:0;padding:4px 12px 10px;font-size:12px;color:var(--muted);opacity:.56;letter-spacing:.02em;user-select:none;pointer-events:none}
+.pl-cue[hidden]{display:none}
+.pl-cue-arw{display:inline-block;font-size:13px;animation:plCueFloat 2.8s ease-in-out infinite}
+@keyframes plCueFloat{0%,100%{transform:translateY(0);opacity:.6}50%{transform:translateY(-2px);opacity:1}}
+@media(prefers-reduced-motion:reduce){.pl-cue-arw{animation:none}}
+.plp-p0{position:relative}
+.pl-tip{position:absolute;left:50%;bottom:54px;transform:translateX(-50%);z-index:5;padding:7px 14px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:13px;white-space:nowrap;pointer-events:none;box-shadow:0 4px 16px rgba(0,0,0,.22)}
+.pl-tip[hidden]{display:none}
 .plp-dots{display:flex;justify-content:center;gap:6px;flex:none}
 .plp-dots button{width:24px;height:24px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer}
 .plp-dots button::after{content:'';width:7px;height:7px;border-radius:50%;background:var(--rule)}
@@ -2538,9 +2549,9 @@ dialog#plDlg.plp{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margi
   .plp-pg{padding:0;flex:none}
   .plp-p1{order:-1}
   #plDlg .pl-hero{grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"cv t like";justify-items:start;column-gap:18px;margin:8px 0 10px}
-  #plDlg .pl-hero img,#plDlg .pl-hero .pl-letter,#plDlg .plp-p0.has-lyr .pl-hero img,#plDlg .plp-p0.has-lyr .pl-hero .pl-letter{width:120px;height:120px}
-  #plDlg .plp-p0:not(.has-lyr) .pl-hero{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"cv cv" "t like";justify-items:center}
-  #plDlg .plp-p0:not(.has-lyr) .pl-hero img,#plDlg .plp-p0:not(.has-lyr) .pl-hero .pl-letter{width:300px;height:300px}
+  #plDlg .pl-hero img,#plDlg .pl-hero .pl-letter,#plDlg .plp-p0.has-lyr:not(.is-cover) .pl-hero img,#plDlg .plp-p0.has-lyr:not(.is-cover) .pl-hero .pl-letter{width:96px;height:96px}
+  #plDlg .plp-p0:is(:not(.has-lyr),.is-cover) .pl-hero{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"cv cv" "t like";justify-items:center}
+  #plDlg .plp-p0:is(:not(.has-lyr),.is-cover) .pl-hero img,#plDlg .plp-p0:is(:not(.has-lyr),.is-cover) .pl-hero .pl-letter{width:300px;height:300px}
   #plDlg .pl-lyr p{font-size:20px;padding:10px 12px}
   #plDlg .pl-lyr p.on{font-size:26px}
   .plp-dots,.plp-listbtn{display:none}
@@ -3730,6 +3741,8 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
       <section class="plp-pg plp-p0" id="plP0">
         <div class="pl-now" id="plNow"></div>
         <div class="pl-lyr" id="plLyr" hidden></div>
+        <p class="pl-cue" id="plCue" hidden></p>
+        <div class="pl-tip" id="plTip" role="status" hidden></div>
       </section>
       <section class="plp-pg plp-p1" id="plP1">
         <div class="plp-qh"><h3 class="plp-qt" data-i="plNext">播放列表</h3><span class="plp-qn" id="plQn"></span><button class="plp-clear" type="button" id="plClear"><svg class="icon" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg><span data-i="plClearS">清空</span></button></div>
@@ -4662,8 +4675,8 @@ Object.assign(I18N.zh,{sortBy:v=>`排序：${v}`, sortBooks:'推荐'});
 Object.assign(I18N.en,{sortBy:v=>`Sort: ${v}`, sortBooks:'Picks'});
     Object.assign(I18N.zh,{lpPK_scene:'场景', lpPK_style:'风格', lpPK_list:'歌单'});
     Object.assign(I18N.en,{lpPK_scene:'SCENE', lpPK_style:'STYLE', lpPK_list:'PLAYLIST'});
-    Object.assign(I18N.zh,{plBuffering:'正在缓冲…', plQL:'音质', plQD:'一首歌：标准约 4 MB，高约 10 MB，无损约 30–50 MB；手机流量下打开“省流量”时一律用标准', plQ_low:'标准 128k', plQ_high:'高 320k', plQ_lossless:'无损', plFinding:'正在找音源…', lsWholeS:'整首', lsmBigS:'约 30 MB', plLyrT:'歌词', plLyrL:'显示歌词', plLyrD:'有歌词的歌，在播放列表旁边多一格“歌词”', plLyrFrom:v=>`歌词来自 ${v}`, lpSearch:'搜索', lpSearchPh:'搜索歌曲或歌手', lpSearchHint:'输入歌名或歌手，至少两个字；每首会标出是整首还是试听', lpSearching:'搜索中…', lpSearchErr:'搜索暂时不可用', lpSearchNone:v=>`没有找到“${v}”`, lpSearchPartial:'有些来源没有及时回应，先给你看这些', lpSearchHist:'搜索历史', lpSearchClear:'清除', lsmWhole:'找整首', lsmSrc:'换音源', lsmFinding:'正在找整首…', lsmNoWhole:'没找到整首', lsmWholeDone:'已换成整首', lsmSrcDone:v=>`已换成 ${v}`, lsmNoSrc:'这首歌暂时只有一个音源', lsmFindMore:'再找找其他音源', lsmBusy:'正在找音源…', srcN_bodian:'波点音乐', srcN_netease:'网易云音乐', srcN_audius:'Audius', srcN_jamendo:'Jamendo', srcN_apple:'Apple Music', srcN_deezer:'Deezer', lpAskT:'你爱听什么？', lpAskD:'选几个，推荐会更准。只记在这台设备上。', lpAskGo:'好了', lpAskSkip:'先不用', askPop:'流行', askRock:'摇滚', askHiphop:'说唱', askElec:'电子', askJazz:'爵士', askClassic:'古典', askFolk:'民谣', askCn:'华语', askJpKr:'日韩', askWest:'欧美'});
-    Object.assign(I18N.en,{plBuffering:'Buffering…', plQL:'Quality', plQD:'Per song: standard about 4 MB, high about 10 MB, lossless 30–50 MB; on mobile data with “spare data” on, always standard', plQ_low:'Standard 128k', plQ_high:'High 320k', plQ_lossless:'Lossless', plFinding:'Finding a sound…', lsWholeS:'Full', lsmBigS:'about 30 MB', plLyrT:'Lyrics', plLyrL:'Show lyrics', plLyrD:'For songs that have lyrics, a “Lyrics” tab next to the queue', plLyrFrom:v=>`Lyrics from ${v}`, lpSearch:'Search', lpSearchPh:'Search songs or artists', lpSearchHint:'Type a song or an artist, two letters at least; each result says whether it is a full song or a preview', lpSearching:'Searching…', lpSearchErr:'Search is not available right now', lpSearchNone:v=>`Nothing found for “${v}”`, lpSearchPartial:'Some sources did not answer in time; here is what came in', lpSearchHist:'Recent searches', lpSearchClear:'Clear', lsmWhole:'Find the full song', lsmSrc:'Change source', lsmFinding:'Looking for the full song…', lsmNoWhole:'No full song found', lsmWholeDone:'Switched to the full song', lsmSrcDone:v=>`Switched to ${v}`, lsmNoSrc:'This song has only one source for now', lsmFindMore:'Look for other sources', lsmBusy:'Looking for sources…', srcN_bodian:'Bodian', srcN_netease:'NetEase Cloud Music', srcN_audius:'Audius', srcN_jamendo:'Jamendo', srcN_apple:'Apple Music', srcN_deezer:'Deezer', lpAskT:'What do you like to hear?', lpAskD:'Pick a few and the picks get better. Kept on this device only.', lpAskGo:'Done', lpAskSkip:'Not now', askPop:'Pop', askRock:'Rock', askHiphop:'Hip-hop', askElec:'Electronic', askJazz:'Jazz', askClassic:'Classical', askFolk:'Folk', askCn:'Chinese', askJpKr:'Japan & Korea', askWest:'Western'});
+    Object.assign(I18N.zh,{plBuffering:'正在缓冲…', plQL:'音质', plQD:'一首歌：标准约 4 MB，高约 10 MB，无损约 30–50 MB；手机流量下打开“省流量”时一律用标准', plQ_low:'标准 128k', plQ_high:'高 320k', plQ_lossless:'无损', plFinding:'正在找音源…', lsWholeS:'整首', lsmBigS:'约 30 MB', plLyrT:'歌词', plLyrL:'显示歌词', plLyrD:'有歌词的歌，在播放列表旁边多一格“歌词”', plLyrFrom:v=>`歌词来自 ${v}`, plNoLyrics:'这首歌暂无歌词', plLyrOffTip:'歌词显示已在设置中关闭', plCoverSwipeCue:'上下推拉切换歌曲', plTapLyrCue:'点击切换歌词', lpSearch:'搜索', lpSearchPh:'搜索歌曲或歌手', lpSearchHint:'输入歌名或歌手，至少两个字；每首会标出是整首还是试听', lpSearching:'搜索中…', lpSearchErr:'搜索暂时不可用', lpSearchNone:v=>`没有找到“${v}”`, lpSearchPartial:'有些来源没有及时回应，先给你看这些', lpSearchHist:'搜索历史', lpSearchClear:'清除', lsmWhole:'找整首', lsmSrc:'换音源', lsmFinding:'正在找整首…', lsmNoWhole:'没找到整首', lsmWholeDone:'已换成整首', lsmSrcDone:v=>`已换成 ${v}`, lsmNoSrc:'这首歌暂时只有一个音源', lsmFindMore:'再找找其他音源', lsmBusy:'正在找音源…', srcN_bodian:'波点音乐', srcN_netease:'网易云音乐', srcN_audius:'Audius', srcN_jamendo:'Jamendo', srcN_apple:'Apple Music', srcN_deezer:'Deezer', lpAskT:'你爱听什么？', lpAskD:'选几个，推荐会更准。只记在这台设备上。', lpAskGo:'好了', lpAskSkip:'先不用', askPop:'流行', askRock:'摇滚', askHiphop:'说唱', askElec:'电子', askJazz:'爵士', askClassic:'古典', askFolk:'民谣', askCn:'华语', askJpKr:'日韩', askWest:'欧美'});
+    Object.assign(I18N.en,{plBuffering:'Buffering…', plQL:'Quality', plQD:'Per song: standard about 4 MB, high about 10 MB, lossless 30–50 MB; on mobile data with “spare data” on, always standard', plQ_low:'Standard 128k', plQ_high:'High 320k', plQ_lossless:'Lossless', plFinding:'Finding a sound…', lsWholeS:'Full', lsmBigS:'about 30 MB', plLyrT:'Lyrics', plLyrL:'Show lyrics', plLyrD:'For songs that have lyrics, a “Lyrics” tab next to the queue', plLyrFrom:v=>`Lyrics from ${v}`, plNoLyrics:'No lyrics for this track', plLyrOffTip:'Lyrics are turned off in settings', plCoverSwipeCue:'Swipe up/down to switch track', plTapLyrCue:'Tap to show lyrics', lpSearch:'Search', lpSearchPh:'Search songs or artists', lpSearchHint:'Type a song or an artist, two letters at least; each result says whether it is a full song or a preview', lpSearching:'Searching…', lpSearchErr:'Search is not available right now', lpSearchNone:v=>`Nothing found for “${v}”`, lpSearchPartial:'Some sources did not answer in time; here is what came in', lpSearchHist:'Recent searches', lpSearchClear:'Clear', lsmWhole:'Find the full song', lsmSrc:'Change source', lsmFinding:'Looking for the full song…', lsmNoWhole:'No full song found', lsmWholeDone:'Switched to the full song', lsmSrcDone:v=>`Switched to ${v}`, lsmNoSrc:'This song has only one source for now', lsmFindMore:'Look for other sources', lsmBusy:'Looking for sources…', srcN_bodian:'Bodian', srcN_netease:'NetEase Cloud Music', srcN_audius:'Audius', srcN_jamendo:'Jamendo', srcN_apple:'Apple Music', srcN_deezer:'Deezer', lpAskT:'What do you like to hear?', lpAskD:'Pick a few and the picks get better. Kept on this device only.', lpAskGo:'Done', lpAskSkip:'Not now', askPop:'Pop', askRock:'Rock', askHiphop:'Hip-hop', askElec:'Electronic', askJazz:'Jazz', askClassic:'Classical', askFolk:'Folk', askCn:'Chinese', askJpKr:'Japan & Korea', askWest:'Western'});
     Object.assign(I18N.zh,{plDataL:'手机流量下小字提示', plDataD:'用手机流量放大文件（无损约 30–50 MB）时，播放条上写一句；这首歌有小文件的音源就先用它', plCellular:v=>`手机流量 · ${v}`});
     Object.assign(I18N.en,{plDataL:'Say so on mobile data', plDataD:'When a big file (lossless, 30–50 MB) plays on mobile data the bar says so in small letters; a small source of the song, if there is one, comes first', plCellular:v=>`Mobile data · ${v}`});
     Object.assign(I18N.zh,{lsmDeadS:'放不出来', lsmPickFail:(a,b)=>`“${a}”放不出来，先用“${b}”`});
@@ -9308,12 +9321,13 @@ function plEnqueue(id){
   pl.q.push(id); if(pl.i<0){ pl.i=pl.q.length-1; pl.want=0; }                                        // an empty player: it waits in the bar, paused
   toast(t('plEnqToast',cut(it.title,28))); plRender(); plSave(); if(plDlg.open) plSheet();
 }
-function plSheet(){                                                                                  // the "now playing" page: the cover, what it is about, the controls, speed, sleep timer, the list
-  const it=plCur();
+function plSheet(){                                                                                  // the "now playing" page: lyrics by default when present, big cover otherwise; tap center to toggle
+  const it=plCur(), cid=it ? it.id : '';
+  if(pl.p0Id!==cid){ pl.p0Id=cid; pl.p0Mode='auto'; const tip=$('#plTip'); if(tip) tip.hidden=true; clearTimeout(plTipTimer); }
   if(it){
     const raw=it.content ? plPlain(it.content) : '', notes=(raw.length>40 ? raw : (it.summary||raw||'')).slice(0,900), more=raw.length>900 || !!it.content || !!httpUrl(it.url);
     $('#plNow').innerHTML=`<div class="pl-hero">${String(it.image||'').startsWith('https://') ? `<img src="${esc(it.image)}" alt="" referrerpolicy="no-referrer">` : `<span class="pl-letter">${esc(String(plShow(it)).slice(0,1)||'♪')}</span>`}<div class="pl-hero-t"><b>${esc(it.title)}</b><span>${esc(plShow(it))}${it.date?' · '+esc(String(it.date).slice(0,10)):''}</span>${(c=>c && plIsMusic(it) && state.lp.v2 && pl.loaded===it.id ? `<button class="ls-pv pl-srcb${c.k==='preview'?'':' ls-wh'}" type="button" data-pl-src="${esc(it.id.slice(7))}" title="${esc(t('lsmSrc'))}">${esc(lpSrcName(c.p||'')+' · '+t(c.k==='preview'?'lsPreviewS':'lsWholeS'))} ▾</button>` : '')(pl.cands[pl.ci])}</div>${plIsMusic(it) ? `<button class="plp-ic plp-like" type="button" data-ls-like="${esc(it.id.slice(7))}" aria-pressed="${lpIsLiked(it.id.slice(7))}" title="${esc(t(lpIsLiked(it.id.slice(7))?'lsLiked':'lsLike'))}" aria-label="${esc(t(lpIsLiked(it.id.slice(7))?'lsLiked':'lsLike'))}">${ICON.heart}</button>` : ''}</div>`
-      + (notes ? `<p class="pl-notes">${esc(notes)}${notes.length>=900?'…':''}</p>` : '') + (more ? `<p><button class="btn" type="button" data-pl="notes">${esc(t('plNotes'))}</button></p>` : '');
+      + (notes ? `<p class="pl-notes">${esc(notes)}${notes.length>=900?'…':''}</p>` : '') + (more ? `<p class="pl-notes-act"><button class="btn" type="button" data-pl="notes">${esc(t('plNotes'))}</button></p>` : '');
   } else $('#plNow').innerHTML='';
   $('#plRates').innerHTML=PL_RATES.map(r=>`<button type="button" data-plrate="${r}" aria-pressed="${r===pl.rate}">${r}×</button>`).join('');
   $('#plSleeps').innerHTML=PL_SLEEPS.map(m=>`<button type="button" data-plsleep="${m}" aria-pressed="${m===pl.sleepMin}">${esc(m===0?t('plSleepOff'):m<0?t('plSleepEnd'):t('plSleepMin',m))}</button>`).join('');
@@ -9340,19 +9354,33 @@ function lpLrc(text){                                                           
 }
 const plLyrOn=it=>!!it && plIsMusic(it) && plSet.lyr && state.lp.v2;
 function plLyrLines(it){ if(!it || !it.lyrics) return []; if(!it.lyrLines || it.lyrLines.src!==it.lyrics) { const a=lpLrc(it.lyrics.text); a.src=it.lyrics; it.lyrLines=a; } return it.lyrLines; }
-pl.lyrAsked=new Set(); pl.lyrK=-2;
+pl.lyrAsked=new Set(); pl.lyrK=-2; pl.p0Mode='auto'; pl.p0Id=''; pl.swipedAt=0;
+let plTipTimer=0;
+function plTipShow(msg){
+  const el=$('#plTip'); if(!el || !msg) return;
+  el.textContent=msg; el.hidden=false; clearTimeout(plTipTimer);
+  plTipTimer=setTimeout(()=>{ el.hidden=true; },2200);
+}
 function plLyrAsk(it){                                                                                // a song that plays has no words yet: the service is asked once (its sources may have them)
   if(!plLyrOn(it) || it.lyrics!==undefined || pl.lyrAsked.has(it.id)) return; pl.lyrAsked.add(it.id);
   const x=lpSeen.get(it.id.slice(7)); if(!x) return;
   lpResolve(x).then(r=>{ if(r) lpApplyResolve(x,it,r); else { it.lyrics=null; x.lyrics=null; } if(plDlg.open) plSheet(); });
 }
-function plLyrPaint(it){                                                                              // the words of the song under its cover (the first page); the page has no words when the song has none: the cover is big then
-  const lines=plLyrOn(it) ? plLyrLines(it) : [], have=lines.length>0, ly=$('#plLyr');
-  $('#plP0').classList.toggle('has-lyr',have); ly.hidden=!have;
+function plLyrPaint(it){                                                                              // lyrics default when present; cover mode centers artwork & shows implicit vertical swipe cue
+  const lines=plLyrOn(it) ? plLyrLines(it) : [], have=lines.length>0, showLyr=have && pl.p0Mode!=='cover', ly=$('#plLyr'), p0=$('#plP0'), cue=$('#plCue');
+  p0.classList.toggle('has-lyr',have); p0.classList.toggle('is-cover',!showLyr); ly.hidden=!showLyr;
+  if(cue){
+    const canSwipe=!showLyr && pl.q.length>1, canLyr=!showLyr && have;
+    cue.hidden=!(canSwipe || canLyr);
+    if(!cue.hidden){
+      const msg=canSwipe ? t('plCoverSwipeCue')+(canLyr ? ' · '+t('plTapLyrCue') : '') : t('plTapLyrCue');
+      cue.innerHTML=(canSwipe ? '<span class="pl-cue-arw" aria-hidden="true">⇅</span>' : '')+`<span>${esc(msg)}</span>`;
+    }
+  }
   if(!have){ ly.innerHTML=''; pl.lyrK=-2; ly.dataset.id=''; return; }
   if(ly.dataset.id!==it.id+'|'+lines.length){ ly.dataset.id=it.id+'|'+lines.length; pl.lyrK=-2; ly.scrollTop=0;
     ly.innerHTML=lines.map(l=>`<p${l.t>=0 ? ` data-lt="${l.t}"` : ''}>${esc(l.x)}</p>`).join('') + (it.lyrics.from ? `<small>${esc(t('plLyrFrom',it.lyrics.from))}</small>` : ''); }
-  plLyrFollow(it);
+  if(showLyr) plLyrFollow(it);
 }
 function plLyrFollow(it){                                                                             // the line that is sung now is lit and kept in the middle; a click on a line goes there
   const ly=$('#plLyr'); if(!plDlg.open || ly.hidden || !it || (pl.page===1 && !plWide())) return; const ls=plLyrLines(it); if(!ls.length || ls[0].t<0) return;
@@ -9482,33 +9510,45 @@ plDlg.addEventListener('click',e=>{
   if(s){ const m=+s.dataset.plsleep; pl.sleepMin=m; pl.sleepAt=m>0?Date.now()+m*60000:0; pl.sleepEnd=m<0; plSheet(); if(m) toast(t('plSleepSet',m)); return; }
   const g=e.target.closest('[data-plgo]'); if(g){ const k=pl.q.indexOf(g.dataset.plgo); if(k>=0 && k!==pl.i) plLoadUser(k,true); else if(k===pl.i) plToggle(); return; }
   const x=e.target.closest('[data-plrm]'); if(x){ plRemove(x.dataset.plrm); if(!pl.q.length) plDlg.close(); return; }
+  if(e.target.closest('#plP0') && !e.target.closest('button,a,input,select,textarea') && !(pl.swipedAt && Date.now()-pl.swipedAt<380)){
+    const it=plCur(); if(!it) return;
+    const have=plLyrOn(it) && plLyrLines(it).length>0;
+    if(have){ pl.p0Mode=pl.p0Mode==='cover'?'auto':'cover'; plLyrPaint(it); }
+    else plTipShow(t(plSet.lyr ? 'plNoLyrics' : 'plLyrOffTip'));
+  }
 });
 /* the popup: the player itself (no page of its own). ⌄ folds it (the sound goes on), × closes the player (the sound stops, the bar goes, the list is kept), "clear" empties the list (and can be taken back).
    It folds by itself when a finger is put outside of it, and after three minutes without a touch, a scroll or a key. */
 pl.popAt=0;
 plDlg.addEventListener('close',()=>{ $('#plSetSheet').hidden=true; $('#plMore').hidden=true; $('#plMoreBtn').setAttribute('aria-expanded','false'); if(!plDlg.open && pl.hist1){ pl.hist1=false; if(history.state && history.state.plfull){ pl.backing=true; history.back(); clearTimeout(pl.backT); pl.backT=setTimeout(()=>{ if(pl.backing){ pl.backing=false; if(pl.openAfter!==null){ const p=pl.openAfter; pl.openAfter=null; plOpenFull(p); } } },900); } } });          // (the Back key of a phone folds the page, and what was pushed for it is taken away when it is folded another way)
-(function(){                                                                                            // swipe down from #plTop folds the player; horizontal swipe on .pl-hero cover switches tracks without interfering with lyrics scroll
-  let sTop=null, sArt=null, sEl=null;
-  const resetArt=()=>{ if(sEl){ sEl.style.transition='transform .18s ease'; sEl.style.transform=''; sEl=null; } };
+(function(){                                                                                            // swipe down from #plTop folds the player; vertical swipe on #plP0 in Cover Mode switches next/prev track without conflicting with lyrics scroll
+  let sTop=null, sCover=null;
+  const resetNow=()=>{ const el=$('#plNow'); if(el){ el.style.transition=''; el.style.transform=''; el.style.opacity=''; } };
+  const inCover=()=>!$('#plP0').classList.contains('has-lyr') || $('#plP0').classList.contains('is-cover');
   $('#plTop').addEventListener('touchstart',e=>{ sTop=e.touches.length===1 && !(e.target.closest('button') && !e.target.closest('.plp-fold')) ? {x:e.touches[0].clientX, y:e.touches[0].clientY} : null; },{passive:true});
   $('#plTop').addEventListener('touchend',e=>{ if(!sTop) return; const p=e.changedTouches[0], dy=p.clientY-sTop.y, dx=Math.abs(p.clientX-sTop.x); sTop=null; if(dy>70 && dy>dx*1.4) plDlg.close(); },{passive:true});
-  $('#plNow').addEventListener('touchstart',e=>{
-    const art=e.touches.length===1 && e.target.closest ? e.target.closest('.pl-hero img, .pl-hero .pl-letter') : null;
-    if(art){ sArt={x:e.touches[0].clientX, y:e.touches[0].clientY, lock:0}; sEl=art; sEl.style.transition='none'; }
-    else { sArt=null; sEl=null; }
+  $('#plP0').addEventListener('touchstart',e=>{
+    if(inCover() && e.touches.length===1 && !e.target.closest('button,a,input,select,textarea')){
+      sCover={x:e.touches[0].clientX, y:e.touches[0].clientY, lock:0};
+      const el=$('#plNow'); if(el) el.style.transition='none';
+    } else sCover=null;
   },{passive:true});
-  $('#plNow').addEventListener('touchmove',e=>{
-    if(!sArt || e.touches.length!==1) return;
-    const dx=e.touches[0].clientX-sArt.x, dy=e.touches[0].clientY-sArt.y;
-    if(!sArt.lock && (Math.abs(dx)>10 || Math.abs(dy)>10)) sArt.lock=Math.abs(dx)>Math.abs(dy)*1.2 ? 1 : -1;
-    if(sArt.lock===1){ e.preventDefault(); e.stopPropagation(); if(sEl) sEl.style.transform=`translateX(${Math.max(-72,Math.min(72,dx*0.45))}px)`; }
+  $('#plP0').addEventListener('touchmove',e=>{
+    if(!sCover || e.touches.length!==1) return;
+    const dx=e.touches[0].clientX-sCover.x, dy=e.touches[0].clientY-sCover.y;
+    if(!sCover.lock && (Math.abs(dx)>10 || Math.abs(dy)>10)) sCover.lock=Math.abs(dy)>Math.abs(dx)*1.15 ? 1 : -1;
+    if(sCover.lock===1){
+      e.preventDefault(); e.stopPropagation();
+      const el=$('#plNow');
+      if(el){ el.style.transform=`translateY(${Math.max(-76,Math.min(76,dy*0.42))}px)`; el.style.opacity=String(Math.max(0.55,1-Math.abs(dy)/260)); }
+    }
   },{passive:false});
-  $('#plNow').addEventListener('touchcancel',()=>{ sArt=null; resetArt(); },{passive:true});
-  $('#plNow').addEventListener('touchend',e=>{
-    if(!sArt) return; const st=sArt; sArt=null; resetArt();
+  $('#plP0').addEventListener('touchcancel',()=>{ sCover=null; resetNow(); },{passive:true});
+  $('#plP0').addEventListener('touchend',e=>{
+    if(!sCover) return; const st=sCover; sCover=null; resetNow();
     if(st.lock===-1) return;
-    const p=e.changedTouches[0], dx=p.clientX-st.x, dy=Math.abs(p.clientY-st.y);
-    if(Math.abs(dx)>44 && Math.abs(dx)>dy*1.3){ e.stopPropagation(); if(dx<0) plNext(); else plPrev(); }
+    const p=e.changedTouches[0], dy=p.clientY-st.y, dx=Math.abs(p.clientX-st.x);
+    if(Math.abs(dy)>48 && Math.abs(dy)>dx*1.2){ pl.swipedAt=Date.now(); e.stopPropagation(); if(dy<0) plNext(); else plPrev(); }
   },{passive:true});
   $('#plStage').addEventListener('scroll',()=>{ clearTimeout(plPage.t); plPage.t=setTimeout(()=>{ if(plWide() || Date.now()<pl.noScroll) return; const st=$('#plStage'), n=Math.round(st.scrollLeft/Math.max(1,st.clientWidth)); if(n!==pl.page){ pl.page=n; document.querySelectorAll('#plDots [data-plpage]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.plpage===n))); $('#plListBtn').setAttribute('aria-pressed',String(n===1)); if(n===1){ const cur=$('#plList li.cur'); if(cur) cur.scrollIntoView({block:'center'}); } else { pl.lyrK=-2; plLyrFollow(plCur()); } } },80); },{passive:true});
 })();

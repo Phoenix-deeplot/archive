@@ -185,7 +185,7 @@ async function touchSwipe(c, x1, y1, x2, y2) {
   await J(`document.querySelector('#embedX').click()`);
   await sleep(300);
 
-  // Verify player horizontal swipe on album artwork switches prev/next track cleanly without affecting lyrics
+  // Verify Cover Mode default (no lyrics) + implicit vertical swipe cue + tap tip + vertical push/pull + Lyrics/Cover toggle
   const plTest = await J(`(async () => {
     const cid = state.col;
     await idb.put({id:'local:cf:aud2', path:'', category:'notes', url:'https://example.org/pod/ep2', title:'播客第二首', summary:'', keywords:[], lang:'zh', date:'2026-12-03', added:50, featured:false, hidden:false, cover:'', collection:cid, type:'link', audio:{url:'https://example.org/ep2.mp3', type:'audio/mpeg', dur:10}});
@@ -197,12 +197,42 @@ async function touchSwipe(c, x1, y1, x2, y2) {
   await sleep(300);
   await J(`document.querySelector('#plCover')?.click()`);
   await sleep(300);
-  const heroRect = await J(`(()=>{ const r=(document.querySelector('#plNow .pl-hero img, #plNow .pl-hero .pl-letter')||document.querySelector('#plNow')).getBoundingClientRect(); return {x:Math.round(r.left+r.width/2), y:Math.round(r.top+r.height/2)}; })()`);
-  await touchSwipe(c, heroRect.x + 65, heroRect.y, heroRect.x - 65, heroRect.y);
-  const plIdxNext = await J(`({ open: document.querySelector('#plDlg').open, idx: pl.i, page: pl.page })`);
-  await touchSwipe(c, heroRect.x - 65, heroRect.y, heroRect.x + 65, heroRect.y);
-  const plIdxPrev = await J(`({ open: document.querySelector('#plDlg').open, idx: pl.i, page: pl.page })`);
-  ok('mobile player horizontal cover swipe switches next and previous track without flipping tabs', plTest.qLen >= 2 && plIdxNext.open && plIdxNext.idx !== plTest.idx0 && plIdxPrev.idx === plTest.idx0 && plIdxNext.page === 0, { plTest, plIdxNext, plIdxPrev });
+  const coverState = await J(`(()=>{ const p0=document.querySelector('#plP0'), cue=document.querySelector('#plCue'); return { isCover:p0.classList.contains('is-cover'), lyrHidden:document.querySelector('#plLyr').hidden, cueVis:!cue.hidden, cueTxt:cue.textContent }; })()`);
+  ok('track without lyrics opens in Cover Mode with implicit swipe cue', coverState.isCover && coverState.lyrHidden && coverState.cueVis && /上下推拉/.test(coverState.cueTxt), coverState);
+  await c.shot(SHOTS + '/card_flow_player_cover.png');
+  await J(`document.querySelector('#plNow .pl-hero')?.click()`);
+  await sleep(200);
+  const noLyrTip = await J(`(()=>{ const el=document.querySelector('#plTip'); return { vis:!el.hidden, txt:el.textContent }; })()`);
+  ok('tapping center without lyrics prompts no-lyrics notice without leaving Cover Mode', noLyrTip.vis && /暂无歌词/.test(noLyrTip.txt) && await J(`document.querySelector('#plP0').classList.contains('is-cover')`), noLyrTip);
+
+  const p0Rect = await J(`(()=>{ const r=document.querySelector('#plP0').getBoundingClientRect(); return {x:Math.round(r.left+r.width/2), y:Math.round(r.top+r.height/2)}; })()`);
+  await touchSwipe(c, p0Rect.x, p0Rect.y + 70, p0Rect.x, p0Rect.y - 70);
+  const plIdxNext = await J(`({ open: document.querySelector('#plDlg').open, idx: pl.i })`);
+  await touchSwipe(c, p0Rect.x, p0Rect.y - 70, p0Rect.x, p0Rect.y + 70);
+  const plIdxPrev = await J(`({ open: document.querySelector('#plDlg').open, idx: pl.i })`);
+  ok('Cover Mode vertical push/pull switches next and previous track smoothly', plTest.qLen >= 2 && plIdxNext.open && plIdxNext.idx !== plTest.idx0 && plIdxPrev.idx === plTest.idx0, { plTest, plIdxNext, plIdxPrev });
+
+  // Verify track WITH lyrics defaults to Lyrics Mode and tapping center toggles Lyrics <-> Cover
+  const lyrFlow = await J(`(()=>{
+    state.lp.v2 = true;
+    const tid = 'tmp:ls:cf-song1';
+    state.tmp.set(tid, {id:tid, source:'tmp', type:'link', url:'https://example.org/s1', title:'夜航星', summary:'', keywords:[], lang:'zh', date:'2026-12-08', category:'notes', from:'乐队', audio:{url:'https://example.org/s1.mp3', type:'audio/mpeg', dur:120}, lyrics:{fmt:'lrc', text:'[00:01.00]第一句歌词\\n[00:05.00]第二句歌词\\n[00:10.00]第三句歌词', from:'波点音乐'}});
+    pl.q = [tid, 'local:cf:aud']; pl.i = 0; pl.p0Id = '';
+    const {plSheet} = window.__zt || {}; if (typeof plSheet === 'function') plSheet(); else { document.querySelector('#plDlg').close(); document.querySelector('#plCover')?.click(); }
+    return {
+      defLyr: !document.querySelector('#plP0').classList.contains('is-cover') && !document.querySelector('#plLyr').hidden,
+      cueHiddenDef: document.querySelector('#plCue').hidden
+    };
+  })()`);
+  await sleep(250);
+  await c.shot(SHOTS + '/card_flow_player_lyrics.png');
+  await J(`document.querySelector('#plNow')?.click()`);
+  await sleep(200);
+  const toggledToCover = await J(`({ isCover:document.querySelector('#plP0').classList.contains('is-cover'), lyrHidden:document.querySelector('#plLyr').hidden, cueVis:!document.querySelector('#plCue').hidden, cueTxt:document.querySelector('#plCue').textContent })`);
+  await J(`document.querySelector('#plNow')?.click()`);
+  await sleep(200);
+  const toggledBackLyr = await J(`({ isCover:document.querySelector('#plP0').classList.contains('is-cover'), lyrShown:!document.querySelector('#plLyr').hidden })`);
+  ok('track with lyrics defaults to Lyrics Mode and center tap toggles Lyrics <-> Cover', lyrFlow.defLyr && lyrFlow.cueHiddenDef && toggledToCover.isCover && toggledToCover.lyrHidden && toggledToCover.cueVis && !toggledBackLyr.isCover && toggledBackLyr.lyrShown, { lyrFlow, toggledToCover, toggledBackLyr });
   await J(`document.querySelector('#plDlg').close(); plAudio.pause();`);
 
   // Verify double-clicking/double-tapping inside #frame does NOT trigger reader-focus or start audio
