@@ -9321,9 +9321,9 @@ function plEnqueue(id){
   pl.q.push(id); if(pl.i<0){ pl.i=pl.q.length-1; pl.want=0; }                                        // an empty player: it waits in the bar, paused
   toast(t('plEnqToast',cut(it.title,28))); plRender(); plSave(); if(plDlg.open) plSheet();
 }
-function plSheet(){                                                                                  // the "now playing" page: lyrics by default when present, big cover otherwise; tap center to toggle
+function plSheet(){                                                                                  // the "now playing" page: defaults to cover mode; tap center to toggle lyrics when available
   const it=plCur(), cid=it ? it.id : '';
-  if(pl.p0Id!==cid){ pl.p0Id=cid; pl.p0Mode='auto'; const tip=$('#plTip'); if(tip) tip.hidden=true; clearTimeout(plTipTimer); }
+  if(pl.p0Id!==cid){ pl.p0Id=cid; pl.p0Mode='cover'; const tip=$('#plTip'); if(tip) tip.hidden=true; clearTimeout(plTipTimer); }
   if(it){
     const raw=it.content ? plPlain(it.content) : '', notes=(raw.length>40 ? raw : (it.summary||raw||'')).slice(0,900), more=raw.length>900 || !!it.content || !!httpUrl(it.url);
     $('#plNow').innerHTML=`<div class="pl-hero">${String(it.image||'').startsWith('https://') ? `<img src="${esc(it.image)}" alt="" referrerpolicy="no-referrer">` : `<span class="pl-letter">${esc(String(plShow(it)).slice(0,1)||'♪')}</span>`}<div class="pl-hero-t"><b>${esc(it.title)}</b><span>${esc(plShow(it))}${it.date?' · '+esc(String(it.date).slice(0,10)):''}</span>${(c=>c && plIsMusic(it) && state.lp.v2 && pl.loaded===it.id ? `<button class="ls-pv pl-srcb${c.k==='preview'?'':' ls-wh'}" type="button" data-pl-src="${esc(it.id.slice(7))}" title="${esc(t('lsmSrc'))}">${esc(lpSrcName(c.p||'')+' · '+t(c.k==='preview'?'lsPreviewS':'lsWholeS'))} ▾</button>` : '')(pl.cands[pl.ci])}</div>${plIsMusic(it) ? `<button class="plp-ic plp-like" type="button" data-ls-like="${esc(it.id.slice(7))}" aria-pressed="${lpIsLiked(it.id.slice(7))}" title="${esc(t(lpIsLiked(it.id.slice(7))?'lsLiked':'lsLike'))}" aria-label="${esc(t(lpIsLiked(it.id.slice(7))?'lsLiked':'lsLike'))}">${ICON.heart}</button>` : ''}</div>`
@@ -9354,7 +9354,7 @@ function lpLrc(text){                                                           
 }
 const plLyrOn=it=>!!it && plIsMusic(it) && plSet.lyr && state.lp.v2;
 function plLyrLines(it){ if(!it || !it.lyrics) return []; if(!it.lyrLines || it.lyrLines.src!==it.lyrics) { const a=lpLrc(it.lyrics.text); a.src=it.lyrics; it.lyrLines=a; } return it.lyrLines; }
-pl.lyrAsked=new Set(); pl.lyrK=-2; pl.p0Mode='auto'; pl.p0Id=''; pl.swipedAt=0;
+pl.lyrAsked=new Set(); pl.lyrK=-2; pl.p0Mode='cover'; pl.p0Id=''; pl.swipedAt=0;
 let plTipTimer=0;
 function plTipShow(msg){
   const el=$('#plTip'); if(!el || !msg) return;
@@ -9366,11 +9366,11 @@ function plLyrAsk(it){                                                          
   const x=lpSeen.get(it.id.slice(7)); if(!x) return;
   lpResolve(x).then(r=>{ if(r) lpApplyResolve(x,it,r); else { it.lyrics=null; x.lyrics=null; } if(plDlg.open) plSheet(); });
 }
-function plLyrPaint(it){                                                                              // lyrics default when present; cover mode centers artwork & shows implicit vertical swipe cue
-  const lines=plLyrOn(it) ? plLyrLines(it) : [], have=lines.length>0, showLyr=have && pl.p0Mode!=='cover', ly=$('#plLyr'), p0=$('#plP0'), cue=$('#plCue');
+function plLyrPaint(it){                                                                              // defaults to cover mode with tap-for-lyrics & vertical swipe cue; center tap toggles lyrics view
+  const lines=plLyrOn(it) ? plLyrLines(it) : [], have=lines.length>0, showLyr=have && pl.p0Mode==='lyrics', ly=$('#plLyr'), p0=$('#plP0'), cue=$('#plCue');
   p0.classList.toggle('has-lyr',have); p0.classList.toggle('is-cover',!showLyr); ly.hidden=!showLyr;
   if(cue){
-    const canSwipe=!showLyr && pl.q.length>1, canLyr=!showLyr && have;
+    const canSwipe=!showLyr && pl.q.length>1, canLyr=!showLyr && (have || plLyrOn(it));
     cue.hidden=!(canSwipe || canLyr);
     if(!cue.hidden){
       const msg=canSwipe ? t('plCoverSwipeCue')+(canLyr ? ' · '+t('plTapLyrCue') : '') : t('plTapLyrCue');
@@ -9513,7 +9513,7 @@ plDlg.addEventListener('click',e=>{
   if(e.target.closest('#plP0') && !e.target.closest('button,a,input,select,textarea') && !(pl.swipedAt && Date.now()-pl.swipedAt<380)){
     const it=plCur(); if(!it) return;
     const have=plLyrOn(it) && plLyrLines(it).length>0;
-    if(have){ pl.p0Mode=pl.p0Mode==='cover'?'auto':'cover'; plLyrPaint(it); }
+    if(have){ pl.p0Mode=pl.p0Mode==='lyrics'?'cover':'lyrics'; plLyrPaint(it); }
     else plTipShow(t(plSet.lyr ? 'plNoLyrics' : 'plLyrOffTip'));
   }
 });
