@@ -206,6 +206,28 @@ class TestSeoPipeline(unittest.TestCase):
             self.assertNotIn('tok_must_not_leak', err_buf.getvalue())
             self.assertFalse(state_tmp.exists())
 
+    def test_seo_moved_redirect_has_noindex_and_core_descriptions_are_rich(self):
+        import re
+        moved_html = seo._moved('https://books.zhitree.cn/books/n-1.html', '/books/n-1.html')
+        self.assertIn('content="noindex, follow"', moved_html)
+        for rel, _, _, desc, indexed in seo.PUBLIC_SECTIONS:
+            if indexed:
+                self.assertGreaterEqual(len(desc), 55, f'section {rel} description too short')
+        for fn in ('index.html', 'en/index.html', 'privacy.html', 'library/tools/supplychain/index.html'):
+            raw = (ROOT / fn).read_text(encoding='utf-8')
+            m = re.search(r'<meta\s+name=["\']description["\']\s+content=["\']([^"\']*)["\']', raw, re.I)
+            self.assertIsNotNone(m, f'{fn} missing meta description')
+            self.assertGreaterEqual(len(m.group(1)), 55, f'{fn} meta description too short')
+
+    def test_vercel_redirects_normalize_directory_trailing_slashes(self):
+        cfg = json.loads((ROOT / 'vercel.json').read_text(encoding='utf-8'))
+        self.assertNotIn('trailingSlash', cfg)
+        pairs = {(r['source'], r['destination'], r['statusCode']) for r in cfg.get('redirects', [])}
+        self.assertIn(('/en', '/en/', 301), pairs)
+        self.assertIn(('/en/index.html', '/en/', 301), pairs)
+        self.assertIn(('/discover', '/discover/', 301), pairs)
+        self.assertIn(('/hot', '/hot/', 301), pairs)
+
     def test_seo_publish_externalizes_assets_and_adds_sitelinks_and_geo(self):
         import shutil
         from unittest import mock

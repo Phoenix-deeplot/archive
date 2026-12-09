@@ -35,13 +35,13 @@ FEED_TOC = {}                           # item id -> the headings of its content
 FEED_TOC_MAX, FEED_TOC_TITLE = 30, 60
 CONVERTED = 'converted'                # the readable HTML / data of PDFs and articles (convert.py): copied per published item, never as a whole folder
 PUBLIC_SECTIONS = (
-    ('discover', 'discover', '为你推荐', '为你推荐聚合全网精选 RSS 订阅、科技人文长文、音频与视频推荐，按主题与热度发现优质内容。', True),
-    ('hot', 'hot', '今日精选与平台热榜', '汇集全网主流平台热榜与今日焦点事件脉络，结合 AI 结构化梳理快速了解科技、财经与国际要闻。', True),
-    ('listen', 'listen', '听什么', '聚合高质量中文与英文播客节目、音乐推荐与歌单，支持边浏览边收听。', True),
-    ('picks/books', 'books', '精选读物', '收录经典公版电子书（支持站内直接阅读）与豆瓣高分书目书单，查看简介、评分与阅读入口。', True),
-    ('picks/articles', 'articles', '精选文章', '汇集高质量博客订阅、技术深读与网页长文精选，支持站内舒适排版阅读与收藏。', True),
-    ('watch', 'watch', '看什么', '聚合 B站UP主、入站必刷、YouTube 科普/AI 频道、Vimeo 与 PeerTube 精选视频，支持分类浏览与站内播放。', True),
-    ('watch/gallery', 'gallery', '图集', '收录风景、插画、建筑与视觉摄影图集，支持瀑布流浏览与大图查看。', True),
+    ('discover', 'discover', '为你推荐', '发现来自不同订阅源的技术文章、图文故事、播客节目、音乐歌单与精选视频内容，浏览公共目录中的每日更新与编辑推荐，支持站内直接阅读、试听与播放。', True),
+    ('hot', 'hot', '今日精选与平台热榜', '实时查看国内外主流平台热榜与今日精选话题，涵盖科技工程、开源动态、财经商业、影音娱乐与国际时事热点，支持快速跳转原文及站内导读查看。', True),
+    ('listen', 'listen', '听什么', '浏览每日音乐推荐、精选歌单与中文和英文播客节目，支持按主题筛选与站内连续播放，在知树阅读发现值得循环收听的声音内容与节目更新。', True),
+    ('picks/books', 'books', '精选读物', '浏览知树阅读精选的中文图书、公版电子书、PDF 文档与深度读书笔记书单；公版书支持站内全文直接阅读，豆瓣高分书目可查看评价并跳转详情。', True),
+    ('picks/articles', 'articles', '精选文章', '浏览精选博客文章、RSS 订阅更新、行业深度长文与技术专栏内容，方便按主题快速检索、查看摘要导读并阅读可站内打开的完整正文。', True),
+    ('watch', 'watch', '看什么', '发现精选短视频、纪录片片段、科技演讲与创作者视频更新，涵盖 B站UP主、入站必刷及 YouTube、Vimeo、PeerTube 精选内容，支持站内直看与来源跳转。', True),
+    ('watch/gallery', 'gallery', '图集', '浏览摄影作品、艺术插画、城市人文与视觉图文专题合集，支持大图画廊浏览、配文阅读与来源追溯，发现值得收藏的高质量视觉内容。', True),
 )
 
 
@@ -366,7 +366,8 @@ def _moved(canonical, target):
     """The page left at an address a page used to have: it sends the browser (and says to search engines, with the canonical address) where it is now.
     The browser is sent to the address without the host, so it works on any domain this build is served from."""
     c, t = esc(canonical), esc(target)
-    return ('<!DOCTYPE html>\n<html lang="zh-CN"><head><meta charset="utf-8"><title>页面已移动</title><link rel="canonical" href="%s">'
+    return ('<!DOCTYPE html>\n<html lang="zh-CN"><head><meta charset="utf-8"><title>页面已移动</title>'
+            '<meta name="robots" content="noindex, follow"><link rel="canonical" href="%s">'
             '<meta http-equiv="refresh" content="0; url=%s"><script>location.replace(%s)</script></head>'
             '<body><p>这个页面已经移到：<a href="%s">%s</a></p></body></html>\n' % (c, t, json.dumps(target).replace('</', '<\\/'), t, c))
 
