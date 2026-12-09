@@ -35,13 +35,13 @@ FEED_TOC = {}                           # item id -> the headings of its content
 FEED_TOC_MAX, FEED_TOC_TITLE = 30, 60
 CONVERTED = 'converted'                # the readable HTML / data of PDFs and articles (convert.py): copied per published item, never as a whole folder
 PUBLIC_SECTIONS = (
-    ('discover', 'discover', '为你推荐', '发现来自不同订阅源的文章、图文、视频与音频内容，浏览公共目录中的精选推荐。', True),
-    ('hot', 'hot', '今日精选与平台热榜', '查看国内外平台榜单与今日精选，快速发现社交、科技、财经和国际时事热点。', True),
-    ('listen', 'listen', '听什么', '浏览音乐推荐、歌单与播客节目，查看曲目来源和节目更新，在知树阅读发现每天值得听的内容。', True),
-    ('picks/books', 'books', '精选读物', '浏览知树阅读精选的中文图书、电子书与阅读书单；公版书可以在站内直接读，豆瓣书目可以查看评分并跳转。', True),
-    ('picks/articles', 'articles', '精选文章', '浏览精选文章、订阅更新与值得阅读的网页内容，查看来源、主题和可用的站内正文。', True),
-    ('watch', 'watch', '看什么', '发现精选视频与创作者更新；支持站内播放的内容可直接观看，其余可前往来源平台。', True),
-    ('watch/gallery', 'gallery', '图集', '浏览图片与图文合集，查看图片、说明和来源，发现风景、插画、人像等视觉内容。', True),
+    ('discover', 'discover', '为你推荐', '发现来自不同订阅源的技术文章、图文故事、播客节目、音乐歌单与精选视频内容，浏览公共目录中的每日更新与编辑推荐，支持站内直接阅读、试听与播放。', True),
+    ('hot', 'hot', '今日精选与平台热榜', '实时查看国内外主流平台热榜与今日精选话题，涵盖科技工程、开源动态、财经商业、影音娱乐与国际时事热点，支持快速跳转原文及站内导读查看。', True),
+    ('listen', 'listen', '听什么', '浏览每日音乐推荐、精选歌单与中文和英文播客节目，支持按主题筛选与站内连续播放，在知树阅读发现值得循环收听的声音内容与节目更新。', True),
+    ('picks/books', 'books', '精选读物', '浏览知树阅读精选的中文图书、公版电子书、PDF 文档与深度读书笔记书单；公版书支持站内全文直接阅读，豆瓣高分书目可查看评价并跳转详情。', True),
+    ('picks/articles', 'articles', '精选文章', '浏览精选博客文章、RSS 订阅更新、行业深度长文与技术专栏内容，方便按主题快速检索、查看摘要导读并阅读可站内打开的完整正文。', True),
+    ('watch', 'watch', '看什么', '发现精选短视频、纪录片片段、科技演讲与创作者视频更新；支持站内直接播放的内容可即点即看，其余内容可一键前往原视频平台观看完整版。', True),
+    ('watch/gallery', 'gallery', '图集', '浏览摄影作品、艺术插画、城市人文与视觉图文专题合集，支持大图画廊浏览、配文阅读与来源追溯，发现值得收藏的高质量视觉内容。', True),
 )
 
 
@@ -366,7 +366,8 @@ def _moved(canonical, target):
     """The page left at an address a page used to have: it sends the browser (and says to search engines, with the canonical address) where it is now.
     The browser is sent to the address without the host, so it works on any domain this build is served from."""
     c, t = esc(canonical), esc(target)
-    return ('<!DOCTYPE html>\n<html lang="zh-CN"><head><meta charset="utf-8"><title>页面已移动</title><link rel="canonical" href="%s">'
+    return ('<!DOCTYPE html>\n<html lang="zh-CN"><head><meta charset="utf-8"><title>页面已移动</title>'
+            '<meta name="robots" content="noindex, follow"><link rel="canonical" href="%s">'
             '<meta http-equiv="refresh" content="0; url=%s"><script>location.replace(%s)</script></head>'
             '<body><p>这个页面已经移到：<a href="%s">%s</a></p></body></html>\n' % (c, t, json.dumps(target).replace('</', '<\\/'), t, c))
 

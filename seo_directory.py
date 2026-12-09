@@ -368,7 +368,7 @@ def render_item_page(it, base, brand, shelf=None, related=(), enriched=None):
 
 def _hub(rows, base, brand):
     title = '全部精选条目 · %s' % brand
-    desc = '知树阅读收录并已生成结构化导读的 %d 条高质量内容：文章、播客、视频、音乐专题、图集与书籍。' % len(rows)
+    desc = '知树阅读收录并已生成结构化导读的 %d 条高质量内容索引，涵盖精选文章、播客节目、视频更新、音乐专题、视觉图集与读书笔记，支持查看摘要与原出处。' % len(rows)
     url = base + '/c/' if base else '/c/'
     head = [
         '<meta charset="utf-8">',
