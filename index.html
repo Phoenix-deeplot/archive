@@ -6755,7 +6755,7 @@ function feedBody(it){
   if(window.DOMPurify) html=window.DOMPurify.sanitize(html,{FORBID_TAGS:['style','form','input','button','iframe','svg','math'],FORBID_ATTR:['style']});
   const doc=new DOMParser().parseFromString(`<div id="r">${html}</div>`,'text/html'), root=doc.getElementById('r');
   root.querySelectorAll('a[href]').forEach(a=>{ if(httpUrl(a.getAttribute('href'))){ a.setAttribute('target','_blank'); a.setAttribute('rel','noopener noreferrer nofollow'); } else a.removeAttribute('href'); });
-  root.querySelectorAll('img').forEach(im=>{ const s=im.getAttribute('src'); if(!picOk(s)) im.remove(); else { const r=relayImgSrc(s); im.setAttribute('src',r.src); if(r.raw) im.setAttribute('data-o',r.raw); im.setAttribute('loading','lazy'); im.setAttribute('referrerpolicy','no-referrer'); } });
+  root.querySelectorAll('img').forEach(im=>{ const s=im.getAttribute('src'); if(!picOk(s)) im.remove(); else { const r=relayImgSrc(s,true); im.setAttribute('src',r.src); if(r.raw) im.setAttribute('data-o',r.raw); im.setAttribute('loading','lazy'); im.setAttribute('referrerpolicy','no-referrer'); } });
   root.querySelectorAll('table').forEach(tb=>{ const w=doc.createElement('div'); w.className='tbl'; tb.replaceWith(w); w.appendChild(tb); });
   const u=httpUrl(it.url);
   return `${it.bare?'':`<h1>${esc(it.h1||it.title)}</h1>`}${root.innerHTML}${it.contentCut?`<p class="note">${esc(t('contentCut'))}</p>`:''}${bookEndHTML(it)}${it.lic && licName(it.lic) && u ? `<p class="doc-lic">${esc(t('bookLicLine',licName(it.lic),hostOf(u),it.bkTier?t('bookTier',it.bkTier):''))}</p>` : ''}<p class="doc-src">${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t('readOriginal'))} · ${esc(hostOf(u))}</a>`:''}</p>`;
@@ -6936,6 +6936,19 @@ async function prefetchTexts(){                                                 
   } finally{ prefetching=false; if(changed) render(); }
 }
 let prefetching=false;
+const dirPrefetchSeen=new Set();
+async function prefetchDirNext(curId){
+  if(!feedApi() || navigator.onLine===false || !Array.isArray(state.visible) || !state.visible.length) return;
+  const idx=state.visible.indexOf(curId); if(idx<0) return;
+  const nextIds=state.visible.slice(idx+1, idx+4); let done=0;
+  for(const nid of nextIds){
+    if(done>=2 || document.visibilityState!=='visible') break;
+    const it=itemById(nid) || (nid.startsWith('tmp:') ? ensureDirTmpItem(nid.slice(4)) : null);
+    if(!it || it.type!=='link' || hasText(it) || isNoread(it) || !httpUrl(it.url) || dirPrefetchSeen.has(it.url) || RICH_DETAIL.test(it.url)) continue;
+    dirPrefetchSeen.add(it.url); done++;
+    try{ const d=await fetchLinkText(it); await storeText(it,d); }catch(e){}
+  }
+}
 function dirReadable(d){
   return !!d && (d.type==='article' || d.type==='note' || (d.type==='book' && !!httpUrl(d.url) && d.readable===true));
 }
@@ -8600,14 +8613,15 @@ const glName = s => state.lang==='en' ? s.en : s.zh;
 /* the relay of the thumbnails (the service of the directory, /api/img): on a network that cannot reach the picture host (wallhaven's thumbnails time out in mainland China) the pictures come through it; the tile and the
    standard picture only, never the high-definition one. Without a relay, or when it does not answer, the picture's own address is used. */
 const GL_RELAY=['th.wallhaven.cc','konachan.net','www.artic.edu'], GL_HD_RELAY=['www.artic.edu'];          // (GL_HD_RELAY: the high-definition picture of these is itself a derived width of the museum's picture (1686 px), so the relay may carry it; the originals of the others never go through it)
+const GL_READER_RELAY=new Set(['miro.medium.com','cdn-images-1.medium.com','substackcdn.com','substack-post-media.s3.amazonaws.com','pbs.twimg.com','i.guim.co.uk','cdn.theatlantic.com','www.economist.com','assets.aeon.co','pic1.zhimg.com','pic2.zhimg.com','pic3.zhimg.com','pic4.zhimg.com','picx.zhimg.com','pica.zhimg.com']);
 function imgApi(){
   const d=state.dirData||{}, s=String(d.submit_api||''), f=String(d.feed_api||''), a=typeof d.img_api==='string' ? d.img_api : (/\/submit\/?$/.test(s) ? s.replace(/\/submit\/?$/,'/img') : /\/feed\/?$/.test(f) ? f.replace(/\/feed\/?$/,'/img') : '');
   if(/^https:\/\//.test(a) || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(a)) return a;
   const cached=LS.get('imgApi',null);
   return cached && typeof cached==='object' && cached.cfg===state.dirCfg && (/^https:\/\//.test(cached.url||'') || /^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//.test(cached.url||'')) ? cached.url : '';
 }
-function glImg(u){ try{ const api=imgApi(), h=new URL(u).hostname; return api && (GL_RELAY.includes(h)||/^img\d\.doubanio\.com$/.test(h)) ? api+'?u='+encodeURIComponent(u) : u; }catch(e){ return u; } }
-function relayImgSrc(raw){ const s=String(raw||''); if(!s) return {src:'', raw:''}; const r=glImg(s); return {src:r, raw:r!==s ? s : ''}; }
+function glImg(u, forReader){ try{ const api=imgApi(), h=new URL(u).hostname; return api && (GL_RELAY.includes(h)||/^img\d\.doubanio\.com$/.test(h)||(forReader && GL_READER_RELAY.has(h))) ? api+'?u='+encodeURIComponent(u) : u; }catch(e){ return u; } }
+function relayImgSrc(raw, forReader){ const s=String(raw||''); if(!s) return {src:'', raw:''}; const r=glImg(s, forReader); return {src:r, raw:r!==s ? s : ''}; }
 function fbImgAttr(raw, fb){ const r=relayImgSrc(raw); return `src="${esc(r.src)}"${r.raw?` data-o="${esc(r.raw)}"`:''}${fb?` data-fb="${esc(fb)}"`:''}`; }
 const GL_SIZED=['w.wallhaven.cc'], GL_STD_W=1280;                                                       // (the originals of these hosts are made smaller by the relay of the service: wallhaven has nothing between its 432-pixel thumbnail and the original, so this is the "standard picture" of the viewer)
 function glSized(x){ try{ const api=imgApi(); return api && x.hd && x.hd!==x.mid && GL_SIZED.includes(new URL(x.hd).hostname) ? api+'?u='+encodeURIComponent(x.hd)+'&w='+GL_STD_W : ''; }catch(e){ return ''; } }
@@ -12007,12 +12021,55 @@ function dirLangFirst(list){                                                    
   return rest.length && own.length ? own.concat(rest) : list;
 }
 function dirNewestDate(items){ let best=''; for(const it of items){ const d=String(it.date||'').slice(0,10); if(d>best && !isNaN(Date.parse(d))) best=d; } return best; }
+const HOT_NOISE_SHELVES=new Set(['weibo','douyin','toutiao','baidu','xiaohongshu','bilibili-hot','gtrends']);
+function hasReadableSubstance(it){
+  if(!it) return false;
+  const sum=String(it.summary||'').trim();
+  if(RICH_DETAIL.test(String(it.url||''))) return true;
+  if(sum.length>=60) return true;
+  if(dirReadable(it) && !HOT_NOISE_SHELVES.has(it.shelf)) return true;
+  return false;
+}
+const recSignals={map:{}, loaded:false, busy:false};
+function sessionColdBoost(it){
+  if(!it) return 0;
+  try{
+    const c=JSON.parse(sessionStorage.getItem('zt_cold_cols')||'{}');
+    const s=JSON.parse(sessionStorage.getItem('zt_cold_shelves')||'{}');
+    const cw=Number(c[it.col]||0), sw=Number(s[it.shelf]||0);
+    return Math.min(1.2, cw*0.4 + sw*0.6);
+  }catch(e){ return 0; }
+}
+function recordColdSignal(it){
+  if(!it) return;
+  try{
+    if(it.col){ const c=JSON.parse(sessionStorage.getItem('zt_cold_cols')||'{}'); c[it.col]=Math.min(5,(Number(c[it.col])||0)+1); sessionStorage.setItem('zt_cold_cols',JSON.stringify(c)); }
+    if(it.shelf){ const s=JSON.parse(sessionStorage.getItem('zt_cold_shelves')||'{}'); s[it.shelf]=Math.min(5,(Number(s[it.shelf])||0)+1); sessionStorage.setItem('zt_cold_shelves',JSON.stringify(s)); }
+  }catch(e){}
+}
+function capHotNoise(list, maxFrac=0.25){
+  if(!Array.isArray(list) || list.length<2) return list;
+  const maxHot=Math.max(1, Math.floor(list.length*maxFrac));
+  const out=[], extra=[]; let hotN=0;
+  for(const it of list){
+    const bare=HOT_NOISE_SHELVES.has(it.shelf) && !hasReadableSubstance(it);
+    if(bare){ if(hotN<maxHot){ hotN++; out.push(it); } else extra.push(it); }
+    else out.push(it);
+  }
+  return out.length>=Math.min(list.length,3) ? out : out.concat(extra);
+}
 function dirScore(it){                                                                          // how much an entry deserves a place up front: heat (log), freshness (halves in 3 days), the owner's pick, likes; a place on a hot list; dislikes count against it
   const sh=state.shelfMap.get(it.shelf)||{}, h=(state.heat && state.heat.items[it.id]) || {}, ts=Date.parse(String(it.date||'').slice(0,10)), age=isNaN(ts) ? 365 : Math.max(0,(Date.now()-ts)/86400000);
   let s=Math.log2(1+heatOf(it)) + 2*Math.pow(.5,age/3) + (sh.featured?1.2:0) + .8*Math.log2(1+(h.l||0));
   if(h.d) s-=Math.min(2,h.d/Math.max(1,(h.l||0)+(h.o||0)/5))*.5;
   if(it.rank) s+=Math.max(0,6-it.rank)*.25;
   s+=opsWeight(it)*.25;
+  if(hasReadableSubstance(it)) s+=1.4;
+  if(String(it.summary||'').trim().length>=80) s+=0.8;
+  if(HOT_NOISE_SHELVES.has(it.shelf) && !hasReadableSubstance(it)) s-=2.2;
+  const sig=recSignals.map && recSignals.map[it.shelf];
+  if(sig && sig.clicks>=3) s+=Math.min(1.5,(sig.engaged_rate||0)*2.0) - Math.min(1.8,(sig.quick_bounce_rate||0)*2.2);
+  s+=sessionColdBoost(it);
   if(moduleOn('featured') && hasPlacement(it,'featured')) s+=3; else if(moduleOn('selected') && hasPlacement(it,'selected')) s+=2; else if(moduleOn('personalized') && hasPlacement(it,'personalized')) s+=1.5; else if(moduleOn('trending') && hasPlacement(it,'trending')) s+=1;
   if(dirLf()==='all' && it.lang && it.lang===state.lang) s+=state.lang==='zh' ? 1.8 : .7;        // the page's own language comes first, a Chinese page's Chinese by a clear margin (nothing is hidden: the filter "中 / EN" does that)
   return s;
@@ -12395,8 +12452,21 @@ document.addEventListener('click',e=>{
   recEvent(e.target.closest('[data-d="dislike"]')?'dislike':'click',card);
 },true);
 function currentDaypart(){ const h=new Date().getHours(); return h>=6&&h<12?'morning':h>=12&&h<18?'afternoon':h>=18?'evening':'night'; }
+async function loadRecSignals(){
+  const base=state.dirData&&opsApiForDirectory(state.dirData); if(!base||recSignals.loaded||recSignals.busy) return;
+  recSignals.busy=true;
+  try{
+    const url=base.replace(/\/api\/ops$/,'/api/recommend')+'?signals=1';
+    const r=await fetch(url,{cache:'default',credentials:'omit'});
+    if(!r.ok) return;
+    const d=await r.json();
+    if(d&&d.ok&&d.programs&&typeof d.programs==='object'){ recSignals.map=d.programs; recSignals.loaded=true; }
+  }catch(e){}
+  finally{ recSignals.busy=false; }
+}
 async function loadHomeRecommendations(){
   const base=state.dirData&&opsApiForDirectory(state.dirData); if(!base||recServer.busy) return;
+  loadRecSignals();
   recServer.busy=true;
   try{
     recServer.base=base.replace(/\/api\/ops$/,'/api/recommend');
@@ -12446,9 +12516,10 @@ function dirHomeHTML(){
       return sec('dr-col', colName(c.id), '', list.length ? grid(list,'dr-mix') : '', `<button class="btn dr-act more" type="button" data-dr-colmore="${esc(c.id)}">${esc(t('colMore'))}</button>`);
     }).join('');
   } else if(moduleOn('selected')) {
-    const N=Math.min(12,moduleLimit('selected',6)), pool=mixTop(dirGroups(selectedScore,above,selectedItems),5,30,0), start=pool.length>N ? (state.mixSeed*N)%pool.length : 0; let picks=[];
+    const N=Math.min(12,moduleLimit('selected',6)), pool=capHotNoise(mixTop(dirGroups(selectedScore,above,selectedItems),5,30,0)), start=pool.length>N ? (state.mixSeed*N)%pool.length : 0; let picks=[];
     for(let i=0;i<Math.min(N,pool.length);i++) picks.push(pool[(start+i)%pool.length]);
     picks=whole(moduleCap(picks,'selected',N));
+    if(picks.length>=4) picks=dirSpread(picks,1);
     if(dirEditorialOn() && picks.length>=2 && picks.length%2===0 && pool.length>picks.length){
       const visCnt=picks.filter(dirIsEditorialCover).length;
       if(visCnt%2===1){
@@ -14009,8 +14080,8 @@ function embedOf(u){                                                            
   if(h==='open.spotify.com' && (m=p.match(/^\/(track|episode|album|playlist|show)\/(\w{22})/))) return {src:'https://open.spotify.com/embed/'+m[1]+'/'+m[2], h:m[1]==='track'||m[1]==='episode'?152:352};
   return null;
 }
-const RICH_DETAIL=/^https:\/\/(?:www\.v2ex\.com\/t\/\d{3,9}(?:[?#].*)?|daily\.zhihu\.com\/story\/\d{4,10}|github\.com\/(?!(?:topics|orgs|features|sponsors|settings|login|about|trending|explore|marketplace)\/)[A-Za-z0-9][\w.-]{0,38}\/[\w.-]{1,100}\/?|podcasts\.apple\.com\/[a-z]{2}\/podcast\/[^/?#]*\/id\d{5,12}(?:[?#].*)?)$/;       // (the shapes hotdetail.py knows)
-const RICH_KW=/^https:\/\/(?:s\.weibo\.com\/|www\.douyin\.com\/hot\/|www\.zhihu\.com\/question\/|www\.toutiao\.com\/trending\/)/;                // (a row that is only a phrase: a hot search)
+const RICH_DETAIL=/^https:\/\/(?:www\.v2ex\.com\/t\/\d{3,9}(?:[?#].*)?|daily\.zhihu\.com\/story\/\d{4,10}|www\.zhihu\.com\/question\/\d{4,14}(?:[/?#].*)?|zhuanlan\.zhihu\.com\/p\/\d{4,14}(?:[?#].*)?|news\.ycombinator\.com\/item\?id=\d{3,12}(?:[#&].*)?|github\.com\/(?!(?:topics|orgs|features|sponsors|settings|login|about|trending|explore|marketplace)\/)[A-Za-z0-9][\w.-]{0,38}\/[\w.-]{1,100}\/?|podcasts\.apple\.com\/[a-z]{2}\/podcast\/[^/?#]*\/id\d{5,12}(?:[?#].*)?)$/;       // (the shapes hotdetail.py knows)
+const RICH_KW=/^https:\/\/(?:s\.weibo\.com\/|www\.douyin\.com\/hot\/|www\.toutiao\.com\/trending\/)/;                // (a row that is only a phrase: a hot search)
 function embedFullSync(){
   const dlg=$('#embedDlg'), full=$('#embedFull'); if(!dlg||!full) return;
   const active=dlg.classList.contains('is-theater') || document.fullscreenElement===dlg || document.fullscreenElement===$('#embedBox iframe');
@@ -14903,15 +14974,16 @@ function dirCardMenuClick(e){
 })();
 function openDirItemById(did){
   const di=state.dirData && state.dirData.items.find(x=>x.id===did); if(!di) return false;
+  recordColdSignal(di);
   if(di.audio){ dirPlay(di, true); return true; }
   if(bookChs(di) && feedApi()){ openBook(di.id); return true; }
   const fid=dirReaderId(di.id), sh=state.shelfMap.get(di.shelf);
   state.flowId=fid;
   if(richOpen({id:fid, title:di.title, url:di.url, img:di.image, body:di.summary, from:(sh||{}).name||hostOf(di.url), lang:di.lang, hot:!!(sh && sh.hot), date:di.date})){
-    statSend('open','item',di.id); markDirRead(di.id); return true;
+    statSend('open','item',di.id); markDirRead(di.id); prefetchDirNext(fid); return true;
   }
   if(di.type==='audio' || dirCardKind(di)==='audio' || dirCardKind(di)==='music'){ statSend('open','item',di.id); markDirRead(di.id); return false; }
-  if(feedApi()){ openDirReader(di.id); return true; }
+  if(feedApi()){ openDirReader(di.id); prefetchDirNext(fid); return true; }
   return false;
 }
 function dirOpenClick(e){                                                                         // clicking title links keeps direct behaviors; clicking any card body or cover enters Card Flow
@@ -14933,8 +15005,11 @@ function dirOpenClick(e){                                                       
   const di=state.dirData && state.dirData.items.find(x=>x.id===did); if(!di) return false;
   if(bookChs(di) && feedApi()){ e.preventDefault(); openBook(di.id); return true; }
   e.preventDefault();
+  recordColdSignal(di);
   statSend('open','item',did); markDirRead(did);
-  flowOpenItem(dirReaderId(did), {push:true});
+  const fid=dirReaderId(did);
+  flowOpenItem(fid, {push:true});
+  prefetchDirNext(fid);
   return true;
 }
 document.addEventListener('click',e=>{
@@ -14945,7 +15020,7 @@ document.addEventListener('click',e=>{
 });
 $('#feedRail').addEventListener('click',e=>{
   if(dirPlayBtnClick(e)) return;
-  const ex=e.target.closest('[data-dr-explore]'); if(ex){ state.dTabs='topic'; LS.set('dirTabs','topic'); state.dTab=state.dTab==='col:'+ex.dataset.drExplore?'':'col:'+ex.dataset.drExplore; state.dSub=''; state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); return; }
+  const ex=e.target.closest('[data-dr-explore]'); if(ex){ recordColdSignal({col:ex.dataset.drExplore}); state.dTabs='topic'; LS.set('dirTabs','topic'); state.dTab=state.dTab==='col:'+ex.dataset.drExplore?'':'col:'+ex.dataset.drExplore; state.dSub=''; state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); return; }
   const sh=e.target.closest('[data-dr-shelf]'); if(sh){ e.preventDefault(); state.dShelf=sh.dataset.drShelf; state.dView='all'; state.dTab=''; state.dLimit=DIR_PAGE; render(); window.scrollTo({top:0}); return; }
   dirOpenClick(e);
 });
@@ -15123,6 +15198,7 @@ function dirList(skip){
   return state.dirData.items.filter(it=>{
     if(dirUnplayableMedia(it)) return false;
     if(state.dLanding==='articles' && !['article','note','pdf','web'].includes(dirCardKind(it))) return false;
+    if(state.dLanding==='articles' && HOT_NOISE_SHELVES.has(it.shelf) && !hasReadableSubstance(it)) return false;
     if(state.dLanding==='watch' && state.wCat && skip!=='wcat' && !watchCatMatch(it, state.wCat)) return false;
     const lf=dirLf(); if(lf==='zh' && it.lang==='en') return false; if(lf==='en' && it.lang==='zh') return false;
     if(skip!=='type' && state.dType!=='all' && dirTypeOf(it)!==state.dType) return false;
