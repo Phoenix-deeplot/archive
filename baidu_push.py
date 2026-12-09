@@ -87,22 +87,95 @@ def _collect_local_sitemap(dist_dir):
     return list(dict.fromkeys(urls))
 
 
-def push_urls(urls, site, token, dry_run=False):
-    if dry_run or not urls:
-        return {'pushed': len(urls), 'dry_run': dry_run, 'remain': None}
-    endpoint = 'http://data.zz.baidu.com/urls?site=%s&token=%s' % (
-        urllib.parse.quote(site, safe=''),
-        urllib.parse.quote(token, safe=''),
+class BaiduPushError(RuntimeError):
+    """Error returned by the Baidu Search Resource push API (never includes the token)."""
+
+    def __init__(self, status, payload):
+        self.status = status
+        self.payload = payload if isinstance(payload, dict) else {'message': str(payload)}
+        msg = self.payload.get('message') or str(self.payload)
+        super().__init__(f'Baidu push failed ({status}): {msg}')
+
+
+def _build_endpoint(site, token):
+    clean_site = str(site or '').strip().rstrip('/')
+    return 'http://data.zz.baidu.com/urls?site=%s&token=%s' % (
+        # Baidu rejects percent-encoded "://", so keep scheme delimiters unescaped.
+        urllib.parse.quote(clean_site, safe=':/'),
+        urllib.parse.quote(str(token or '').strip(), safe=''),
     )
+
+
+def _post_batch(urls, site, token):
+    endpoint = _build_endpoint(site, token)
     req = urllib.request.Request(
         endpoint,
         data=('\n'.join(urls) + '\n').encode('utf-8'),
         headers={'Content-Type': 'text/plain'},
         method='POST',
     )
-    with urllib.request.urlopen(req, timeout=20) as resp:
-        res = json.loads(resp.read().decode('utf-8', 'replace'))
-    return {'pushed': int(res.get('success') or len(urls)), 'remain': res.get('remain'), 'raw': res}
+    try:
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            raw = resp.read().decode('utf-8', 'replace')
+            return resp.status, json.loads(raw)
+    except urllib.error.HTTPError as e:
+        raw = e.read().decode('utf-8', 'replace')
+        try:
+            payload = json.loads(raw)
+        except ValueError:
+            payload = {'error': e.code, 'message': raw[:300] or e.reason}
+        return e.code, payload
+
+
+def _accepted_from_response(batch, res):
+    bad = set(res.get('not_same_site') or []) | set(res.get('not_valid') or [])
+    candidates = [u for u in batch if u not in bad]
+    try:
+        success = int(res.get('success') or 0)
+    except (TypeError, ValueError):
+        success = 0
+    return candidates[:max(0, success)]
+
+
+def _is_over_quota(status, payload):
+    return status == 400 and 'over quota' in str((payload or {}).get('message') or '').lower()
+
+
+def push_urls(urls, site, token, dry_run=False):
+    if dry_run or not urls:
+        return {'pushed': len(urls), 'dry_run': dry_run, 'remain': None, 'accepted': []}
+    status, res = _post_batch(urls, site, token)
+    if status == 200:
+        accepted = _accepted_from_response(urls, res)
+        return {
+            'pushed': int(res.get('success') or len(accepted)),
+            'remain': res.get('remain'),
+            'accepted': accepted,
+            'raw': res,
+        }
+    if not _is_over_quota(status, res):
+        raise BaiduPushError(status, res)
+    if len(urls) == 1:
+        return {'pushed': 0, 'remain': 0, 'quota_exhausted': True, 'accepted': [], 'raw': res}
+
+    # Probe remaining daily quota with 1 URL, then send up to remain URLs.
+    st1, res1 = _post_batch(urls[:1], site, token)
+    if _is_over_quota(st1, res1):
+        return {'pushed': 0, 'remain': 0, 'quota_exhausted': True, 'accepted': [], 'raw': res1}
+    if st1 != 200:
+        raise BaiduPushError(st1, res1)
+    accepted = _accepted_from_response(urls[:1], res1)
+    remain = int(res1.get('remain') or 0)
+    raw = res1
+    if remain > 0:
+        tail = urls[1:1 + remain]
+        st2, res2 = _post_batch(tail, site, token)
+        if st2 != 200:
+            raise BaiduPushError(st2, res2)
+        accepted.extend(_accepted_from_response(tail, res2))
+        remain = res2.get('remain')
+        raw = res2
+    return {'pushed': len(accepted), 'remain': remain, 'quota_capped': True, 'accepted': accepted, 'raw': raw}
 
 
 def main(argv=None, environ=None, env_folder=None):
@@ -130,10 +203,16 @@ def main(argv=None, environ=None, env_folder=None):
     if not args.dry_run and not token:
         print('baidu_push: BAIDU_PUSH_TOKEN not set; skipping (%d pending urls)' % len(todo))
         return 0
-    out = push_urls(todo, site, token, dry_run=args.dry_run)
-    print('baidu_push:', out)
-    if not args.dry_run:
-        prev.update(todo)
+    try:
+        out = push_urls(todo, site, token, dry_run=args.dry_run)
+    except BaiduPushError as exc:
+        print('baidu_push:', exc, file=sys.stderr)
+        return 1
+    summary = {k: v for k, v in out.items() if k != 'accepted'}
+    print('baidu_push:', summary)
+    done_urls = out.get('accepted') if isinstance(out.get('accepted'), list) else todo[:int(out.get('pushed') or 0)]
+    if not args.dry_run and done_urls:
+        prev.update(done_urls)
         with open(STATE_FILE, 'w', encoding='utf-8', newline='\n') as f:
             json.dump(sorted(prev), f, ensure_ascii=False, indent=2)
     return 0

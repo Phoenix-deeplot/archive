@@ -148,6 +148,64 @@ class TestSeoPipeline(unittest.TestCase):
             self.assertEqual(rc, 0)
             self.assertEqual(seen, [(['https://books.zhitree.cn/c/art1234'], 'https://books.zhitree.cn', 'tok_from_dotenv', False)])
 
+    def test_baidu_push_endpoint_preserves_scheme_delimiters(self):
+        ep = baidu_push._build_endpoint('https://books.zhitree.cn/', 'tok_123')
+        self.assertEqual(ep, 'http://data.zz.baidu.com/urls?site=https://books.zhitree.cn&token=tok_123')
+
+    def test_baidu_push_handles_over_quota_and_records_only_accepted(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / '.env').write_text('baidu_token=tok_secret\n', encoding='utf-8')
+            urls = [f'https://books.zhitree.cn/c/item{i}' for i in range(5)]
+            (Path(tmp) / 'sitemap.xml').write_text(
+                '<?xml version="1.0" encoding="UTF-8"?>\n'
+                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                + ''.join(f'  <url><loc>{u}</loc></url>\n' for u in urls)
+                + '</urlset>\n',
+                encoding='utf-8',
+            )
+            calls = []
+
+            def fake_post(batch, site, tok):
+                calls.append(list(batch))
+                if len(batch) == 5:
+                    return 400, {'error': 400, 'message': 'over quota'}
+                if len(batch) == 1:
+                    return 200, {'remain': 2, 'success': 1}
+                return 200, {'remain': 0, 'success': len(batch)}
+
+            state_tmp = Path(tmp) / '.baidu-state.json'
+            with mock.patch.object(baidu_push, 'STATE_FILE', str(state_tmp)), \
+                 mock.patch.object(baidu_push, '_post_batch', side_effect=fake_post):
+                rc = baidu_push.main(['--dist', tmp], environ={}, env_folder=tmp)
+            self.assertEqual(rc, 0)
+            self.assertEqual(calls, [urls, urls[:1], urls[1:3]])
+            self.assertEqual(json.loads(state_tmp.read_text(encoding='utf-8')), urls[:3])
+
+    def test_baidu_push_reports_http_error_without_leaking_token(self):
+        import io
+        from contextlib import redirect_stderr
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / '.env').write_text('baidu_token=tok_must_not_leak\n', encoding='utf-8')
+            (Path(tmp) / 'sitemap.xml').write_text(
+                '<?xml version="1.0" encoding="UTF-8"?>\n'
+                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                '  <url><loc>https://books.zhitree.cn/c/art1234</loc></url>\n'
+                '</urlset>\n',
+                encoding='utf-8',
+            )
+            state_tmp = Path(tmp) / '.baidu-state.json'
+            err_buf = io.StringIO()
+            with mock.patch.object(baidu_push, 'STATE_FILE', str(state_tmp)), \
+                 mock.patch.object(baidu_push, '_post_batch', return_value=(400, {'error': 400, 'message': 'site init fail'})), \
+                 redirect_stderr(err_buf):
+                rc = baidu_push.main(['--dist', tmp], environ={}, env_folder=tmp)
+            self.assertEqual(rc, 1)
+            self.assertIn('site init fail', err_buf.getvalue())
+            self.assertNotIn('tok_must_not_leak', err_buf.getvalue())
+            self.assertFalse(state_tmp.exists())
+
 
 if __name__ == '__main__':
     unittest.main()
