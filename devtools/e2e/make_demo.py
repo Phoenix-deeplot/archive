@@ -82,14 +82,19 @@ def main():
     n = 0
     for folder, _, names in os.walk(dist):                       # the page itself and every page the build made from it (the pages of the sections of the directory open the same application)
         for name in names:
-            if not name.endswith('.html'):
-                continue
             page = os.path.join(folder, name)
-            text = open(page, encoding='utf-8', newline='').read()
-            i = text.rfind(end)
-            if i >= 0 and 'const I18N' in text:
-                open(page, 'w', encoding='utf-8', newline='').write(text[:i] + hook + text[i:])
-                n += 1
+            if name.endswith('.html'):
+                text = open(page, encoding='utf-8', newline='').read()
+                i = text.rfind(end)
+                if i >= 0 and 'const I18N' in text:
+                    open(page, 'w', encoding='utf-8', newline='').write(text[:i] + hook + text[i:])
+                    n += 1
+            elif name.startswith('app.') and name.endswith('.js'):
+                text = open(page, encoding='utf-8', newline='').read()
+                i = text.rfind('\n})();')
+                if i >= 0 and 'const I18N' in text:
+                    open(page, 'w', encoding='utf-8', newline='').write(text[:i] + hook + text[i:])
+                    n += 1
     if not os.path.isfile(os.path.join(dist, 'index.html')) or n == 0:
         sys.exit('the end of the script of index.html was not found: the hook for the tests cannot be put in')
     print('demo built from %s -> %s (the hook is in %d pages)' % (src, dist, n))

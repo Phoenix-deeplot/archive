@@ -4,7 +4,7 @@
    - documents that were opened (HTML, Markdown / TXT pages, small PDFs): kept as they are read, the newest 120;
    - never kept: anything with a Range request (the browser's PDF viewer), /api/, other sites, big files.
    Change VERSION when this file changes in a way that old kept copies must go. */
-const VERSION = 'v3';
+const VERSION = 'v4';
 const SHELL = 'shell-' + VERSION, DOCS = 'docs-' + VERSION;
 const INBOX = 'inbox';                                  // what other apps shared to this one, until the page has taken it: not tied to a version, so an update never loses it
 const MAX_DOCS = 120, MAX_BYTES = 15 * 1024 * 1024, WAIT = 4000;
@@ -126,7 +126,7 @@ self.addEventListener('fetch', event => {
   if (req.method !== 'GET' || url.origin !== self.location.origin || req.headers.has('range')) return;
   const path = url.pathname;
   if (path.startsWith('/api/') || path === '/sw.js' || path === '/sitemap.xml' || path === '/robots.txt' || path.startsWith('/feed') || path.startsWith('/converted/')) return;     // (the texts of a search must not push the books out of the offline copies)
-  if (path.startsWith('/vendor/') || path.startsWith('/icons/')) { event.respondWith(cacheFirst(event, SHELL)); return; }
+  if (path.startsWith('/vendor/') || path.startsWith('/icons/') || /^\/app\.[0-9a-f]+\.(?:css|js)$/.test(path)) { event.respondWith(cacheFirst(event, SHELL)); return; }
   const key = shellKey(url);
   if (key && (req.mode === 'navigate' || path === '/manifest.js')) { event.respondWith(shellFirst(event, key)); return; }
   if (req.mode === 'navigate' || path === '/' || /(^|\/)(index\.html|manifest\.(json|js|webmanifest)|all\.html)$/.test(path)) { event.respondWith(networkFirst(event, SHELL)); return; }

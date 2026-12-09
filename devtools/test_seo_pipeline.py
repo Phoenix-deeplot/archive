@@ -206,6 +206,48 @@ class TestSeoPipeline(unittest.TestCase):
             self.assertNotIn('tok_must_not_leak', err_buf.getvalue())
             self.assertFalse(state_tmp.exists())
 
+    def test_seo_publish_externalizes_assets_and_adds_sitelinks_and_geo(self):
+        import shutil
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / 'site'
+            root.mkdir()
+            for fn in ('index.html', 'manifest.json', 'manifest.js', 'sw.js'):
+                src = ROOT / fn
+                if src.is_file():
+                    shutil.copy2(src, root / fn)
+            lib = root / 'library'
+            (lib / 'notes').mkdir(parents=True)
+            (lib / 'notes' / 'intro.md').write_text('# 测试笔记\n\n一段用于索引的简要说明文字。\n', encoding='utf-8')
+            (root / 'site.json').write_text(json.dumps({'name': '知树阅读', 'directory': 'https://adminbook.zhitree.cn/'}), encoding='utf-8')
+            items = [{'id': 'notes/intro.md', 'path': 'library/notes/intro.md', 'category': 'notes', 'title': '测试笔记', 'summary': '一段简要说明', 'lang': 'zh', 'type': 'md', 'date': '2026-12-09'}]
+            def fake_write_manifest(pub_items, target_dir):
+                (Path(target_dir) / 'manifest.json').write_text(json.dumps({'items': pub_items}), encoding='utf-8')
+            with mock.patch.object(seo.seo_directory, 'load', side_effect=RuntimeError('offline')):
+                res = seo.publish(items, 'https://books.zhitree.cn', str(root), str(lib), lambda *a: ({}, ''), fake_write_manifest, 'dist')
+            dist = root / 'dist'
+            css_files = list(dist.glob('app.*.css'))
+            js_files = list(dist.glob('app.*.js'))
+            self.assertEqual(len(css_files), 1)
+            self.assertEqual(len(js_files), 1)
+            home_html = (dist / 'index.html').read_text(encoding='utf-8')
+            watch_html = (dist / 'watch' / 'index.html').read_text(encoding='utf-8')
+            self.assertLess(len(home_html.encode('utf-8')), 120 * 1024)
+            self.assertLess(len(watch_html.encode('utf-8')), 120 * 1024)
+            self.assertLess(home_html.find('<body'), 8192)
+            self.assertLess(watch_html.find('<body'), 8192)
+            self.assertIn(css_files[0].name, home_html)
+            self.assertIn(js_files[0].name, home_html)
+            for href in ('/discover/', '/hot/', '/listen/', '/picks/books/', '/picks/articles/', '/watch/'):
+                self.assertIn(f'href="{href}"', home_html)
+                self.assertIn(f'href="{href}"', watch_html)
+            self.assertIn('SiteNavigationElement', home_html)
+            self.assertIn('SearchAction', home_html)
+            self.assertIn('FAQPage', home_html)
+            llms = (dist / 'llms.txt').read_text(encoding='utf-8')
+            self.assertIn('GEO 核心问答', llms)
+            self.assertEqual(res['verify'], [])
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -35,13 +35,13 @@ FEED_TOC = {}                           # item id -> the headings of its content
 FEED_TOC_MAX, FEED_TOC_TITLE = 30, 60
 CONVERTED = 'converted'                # the readable HTML / data of PDFs and articles (convert.py): copied per published item, never as a whole folder
 PUBLIC_SECTIONS = (
-    ('discover', 'discover', '为你推荐', '发现来自不同订阅源的文章、图文、视频与音频内容，浏览公共目录中的精选推荐。', True),
-    ('hot', 'hot', '今日精选与平台热榜', '查看国内外平台榜单与今日精选，快速发现社交、科技、财经和国际时事热点。', True),
-    ('listen', 'listen', '听什么', '浏览音乐推荐、歌单与播客节目，查看曲目来源和节目更新，在知树阅读发现每天值得听的内容。', True),
-    ('picks/books', 'books', '精选读物', '浏览知树阅读精选的中文图书、电子书与阅读书单；公版书可以在站内直接读，豆瓣书目可以查看评分并跳转。', True),
-    ('picks/articles', 'articles', '精选文章', '浏览精选文章、订阅更新与值得阅读的网页内容，查看来源、主题和可用的站内正文。', True),
-    ('watch', 'watch', '看什么', '发现精选视频与创作者更新；支持站内播放的内容可直接观看，其余可前往来源平台。', True),
-    ('watch/gallery', 'gallery', '图集', '浏览图片与图文合集，查看图片、说明和来源，发现风景、插画、人像等视觉内容。', True),
+    ('discover', 'discover', '为你推荐', '为你推荐聚合全网精选 RSS 订阅、科技人文长文、音频与视频推荐，按主题与热度发现优质内容。', True),
+    ('hot', 'hot', '今日精选与平台热榜', '汇集全网主流平台热榜与今日焦点事件脉络，结合 AI 结构化梳理快速了解科技、财经与国际要闻。', True),
+    ('listen', 'listen', '听什么', '聚合高质量中文与英文播客节目、音乐推荐与歌单，支持边浏览边收听。', True),
+    ('picks/books', 'books', '精选读物', '收录经典公版电子书（支持站内直接阅读）与豆瓣高分书目书单，查看简介、评分与阅读入口。', True),
+    ('picks/articles', 'articles', '精选文章', '汇集高质量博客订阅、技术深读与网页长文精选，支持站内舒适排版阅读与收藏。', True),
+    ('watch', 'watch', '看什么', '聚合 B站UP主、入站必刷、YouTube 科普/AI 频道、Vimeo 与 PeerTube 精选视频，支持分类浏览与站内播放。', True),
+    ('watch/gallery', 'gallery', '图集', '收录风景、插画、建筑与视觉摄影图集，支持瀑布流浏览与大图查看。', True),
 )
 
 
@@ -755,7 +755,69 @@ def _inject(text, name, content):
     return pat.sub(lambda m: m.group(1) + '\n' + (content + '\n' if content else '') + m.group(3), text, count=1)
 
 
-def _public_section_page(home, rel, title, desc, indexable, base, brand, items=None):
+SECTION_DOT_COLORS = {
+    'discover': 'var(--accent)',
+    'hot': 'var(--heat)',
+    'listen': 'var(--c-featured)',
+    'books': 'var(--c-books)',
+    'articles': 'var(--c-notes)',
+    'watch': 'var(--c-featured)',
+    'gallery': 'var(--c-other)',
+}
+
+
+def _externalize_app_assets(html, out):
+    """Move inline CSS inside <head> and the main SPA <script> into content-hashed external files in dist/
+    so HTML documents stay small (~60 KB) for search crawlers and share browser/CDN cache."""
+    if not html:
+        return html
+    head_end = html.find('</head>')
+    if head_end > 0:
+        head = html[:head_end]
+        css_parts = [m.group(1) for m in re.finditer(r'<style\b[^>]*>\s*([\s\S]*?)</style>', head)]
+        if css_parts:
+            css_text = '\n'.join(css_parts) + '\n'
+            css_name = 'app.%s.css' % hashlib.sha1(css_text.encode('utf-8')).hexdigest()[:10]
+            _write_if_changed(os.path.join(out, css_name), css_text)
+            replaced = False
+
+            def _sub_style(m):
+                nonlocal replaced
+                if not replaced:
+                    replaced = True
+                    return '<link rel="stylesheet" href="%s">' % css_name
+                return ''
+
+            head = re.sub(r'<style\b[^>]*>[\s\S]*?</style>\s*', _sub_style, head)
+            html = head + html[head_end:]
+
+    m_js = re.search(r'<script>\s*(\(function\(\)\{\s*[\'"]use strict[\'"];[\s\S]*?\}\)\(\);)\s*</script>', html)
+    if m_js:
+        js_text = m_js.group(1) + '\n'
+        js_name = 'app.%s.js' % hashlib.sha1(js_text.encode('utf-8')).hexdigest()[:10]
+        _write_if_changed(os.path.join(out, js_name), js_text)
+        html = html[:m_js.start()] + '<script src="%s"></script>' % js_name + html[m_js.end():]
+    return html
+
+
+def _prefill_cats_nav(html, active_rel='', dir_sections=None):
+    """Populate static <nav class="cats" id="cats"> links in built HTML so crawlers
+    immediately see crawlable <a href> column navigation before JS hydrates."""
+    links = []
+    for rel, key, title, desc, indexed in PUBLIC_SECTIONS:
+        if not indexed:
+            continue
+        color = SECTION_DOT_COLORS.get(key, 'var(--c-other)')
+        cur = 'true' if rel == active_rel else 'false'
+        cnt = len((dir_sections or {}).get(rel) or [])
+        n_html = '<span class="n">%d</span>' % cnt if cnt else ''
+        links.append('<a class="cat-btn" href="/%s/" title="%s" aria-current="%s"><span class="dot" style="background:%s"></span><span>%s</span>%s</a>'
+                     % (rel, esc(desc), cur, color, esc(title, quote=False), n_html))
+    return html.replace('<nav class="cats" id="cats" aria-label="Categories"></nav>',
+                        '<nav class="cats" id="cats" aria-label="Categories">%s</nav>' % ''.join(links), 1)
+
+
+def _public_section_page(home, rel, title, desc, indexable, base, brand, items=None, dir_sections=None):
     """Use the existing app shell while giving each public route its own search metadata."""
     url = base + '/' + rel + '/' if base else '/' + rel + '/'
     page = re.sub(r'<title>.*?</title>', '<title>%s｜%s</title>' % (esc(title, quote=False), esc(brand, quote=False)), home, count=1, flags=re.S)
@@ -784,13 +846,14 @@ def _public_section_page(home, rel, title, desc, indexable, base, brand, items=N
         head.append('<script type="application/ld+json">%s</script>' % json.dumps(crumbs, ensure_ascii=False).replace('</', '<\\/'))
     page = _inject(page, 'head', '\n'.join(head))
 
-    links = ''.join('<li><a href="/%s/">%s</a></li>' % (p, esc(n, quote=False)) for p, _, n, _, indexed in PUBLIC_SECTIONS if indexed)
+    links = ''.join('<li><a href="/%s/">%s</a> — %s</li>' % (p, esc(n, quote=False), esc(d, quote=False)) for p, _, n, d, indexed in PUBLIC_SECTIONS if indexed)
     more = ''
     if items:                                                                                  # the items of this section, each with a page of its own
         more = '<h2>%s（%d）</h2><ul>%s</ul><p><a href="/c/">查看全部条目</a></p>' % (
             esc(title, quote=False), len(items), ''.join('<li><a href="%s">%s</a></li>' % (esc(x['url']), esc(x['title'], quote=False)) for x in items[:200]))
-    fallback = '<noscript><main><h1>%s</h1><p>%s</p>%s<nav aria-label="公共栏目"><ul>%s</ul></nav><p><a href="/all.html">浏览全部公开内容</a> · <a href="/">%s</a></p></main></noscript>' % (esc(title, quote=False), esc(desc, quote=False), more, links, esc(brand, quote=False))
+    fallback = '<noscript><main><h1>%s</h1><p>%s</p>%s<nav aria-label="公共栏目"><h2>全站栏目导览</h2><ul>%s</ul></nav><p><a href="/all.html">浏览全部公开内容</a> · <a href="/">%s</a></p></main></noscript>' % (esc(title, quote=False), esc(desc, quote=False), more, links, esc(brand, quote=False))
     page = _inject(page, 'body', fallback)
+    page = _prefill_cats_nav(page, active_rel=rel, dir_sections=dir_sections)
     page = page.replace('<h1 id="viewTitle">全部</h1>', '<h1 id="viewTitle">%s</h1>' % esc(title, quote=False), 1)
     page = page.replace('<p id="viewSub"></p>', '<p id="viewSub">%s</p>' % esc(desc, quote=False), 1)
     return page
@@ -1077,6 +1140,7 @@ def publish(items, base, root, library, front_matter, write_manifest, out_name='
     brand = str(cfg.get('name') or '').strip() or re.split(r'\s*[｜|]\s*|\s+[-–—·]\s+', site_title)[0]       # the short name: 知树阅读｜个人数字图书馆 -> 知树阅读 (page titles end with it)
     brand_en = str(cfg.get('name_en') or '').strip() or brand                                       # the name an English page carries (og:site_name, structured data)
     site_kw = {'zh': _words(cfg.get('keywords')), 'en': _words(cfg.get('keywords_en'))}             # words for every page, on top of its own and its category's
+    index = _externalize_app_assets(index, out)
 
     # --- a page with the full text for every Markdown / TXT article
     pages = {}
@@ -1270,9 +1334,8 @@ def publish(items, base, root, library, front_matter, write_manifest, out_name='
     if index:
         for rel, _, title, desc, indexed in PUBLIC_SECTIONS:
             n = len(dir_sections.get(rel) or [])
-            if n:
-                desc = desc.rstrip('。') + '（已收录 %d 条）' % n                     # (each section says how much is in it: no two pages share one description)
-            _write_if_changed(os.path.join(out, *rel.split('/'), 'index.html'), _public_section_page(index, rel, title, desc, indexed, base, brand, dir_sections.get(rel)))
+            sec_desc = desc.rstrip('。') + '（已收录 %d 条）' % n if n else desc             # (each section says how much is in it: no two pages share one description)
+            _write_if_changed(os.path.join(out, *rel.split('/'), 'index.html'), _public_section_page(index, rel, title, sec_desc, indexed, base, brand, dir_sections.get(rel), dir_sections))
 
     # --- sharded sitemap.xml + robots.txt + llms.txt
     if base:
@@ -1351,12 +1414,23 @@ def publish(items, base, root, library, front_matter, write_manifest, out_name='
             '',
             '> %s' % site_desc,
             '',
-            '## 主要公共栏目',
+            '## 核心栏目与功能说明',
         ]
         for rel, _, sec_t, sec_d, indexed in PUBLIC_SECTIONS:
             if indexed:
                 llms_lines.append('- [%s](%s/%s/): %s' % (sec_t, base, rel, sec_d))
-        llms_lines += ['', '## 结构化内容索引', '- [全部精选条目总目录](%s/c/): 收录文章、播客单集、视频、音乐专题、图集与书籍导读页' % base]
+        llms_lines += [
+            '',
+            '## 网站能做什么（GEO 核心问答）',
+            '- **知树阅读是什么？**：一个集 RSS 订阅阅读、公共内容发现、视频与播客聚合、电子书（公版书直读/豆瓣书目）及本地个人数字书架于一体的知识工具平台。',
+            '- **看什么栏目有什么内容？**：聚合 B站科技/知识/纪录片/动画分区、B站入站必刷高收藏与精选 UP主、YouTube AI/科普/开源/公开课频道、Vimeo Staff Picks 与 Blender PeerTube 开源视频，按领域筛选并支持站内播放。',
+            '- **听什么与精选读物有什么内容？**：听什么收录热门中文与英文播客、歌单与音乐推荐；精选读物提供经典公版书站内直接阅读，以及豆瓣高分书籍与书单整理。',
+            '- **需要登录才能使用吗？**：无需登录即可免费浏览所有公共栏目、订阅 RSS、在线阅读电子书或导入本地文件；登录可选用于多端云同步。',
+            '',
+            '## 结构化内容索引',
+            '- [全部精选条目总目录](%s/c/): 收录文章、播客单集、视频、音乐专题、图集与书籍导读页' % base,
+            '- [全站静态索引](%s/all.html): 列出站内公开页面与书目入口' % base,
+        ]
         for r in [x for x in dir_rows if x.get('kind') == 'programme'][:25]:
             llms_lines.append('- [%s](%s)' % (r['title'], r['url']))
         _write_if_changed(os.path.join(out, 'llms.txt'), '\n'.join(llms_lines) + '\n')
@@ -1391,25 +1465,48 @@ def publish(items, base, root, library, front_matter, write_manifest, out_name='
                 head.append('<meta name="%s" content="%s">' % (name, esc(os.environ[env].strip())))
         if base:
             listing = [{'@type': 'ListItem', 'position': n, 'url': base + '/' + _quote(public(i)), 'name': i['title']} for n, i in enumerate(entries[:100], 1)]
-            site = {'@type': 'WebSite', 'name': brand, 'url': base + '/', 'description': site_desc}
+            sec_nodes = [{'@type': 'SiteNavigationElement', 'position': idx, 'name': sec_t, 'description': sec_d, 'url': '%s/%s/' % (base, rel)}
+                         for idx, (rel, _, sec_t, sec_d, indexed) in enumerate((s for s in PUBLIC_SECTIONS if s[4]), 1)]
+            site = {
+                '@type': 'WebSite', 'name': brand, 'url': base + '/', 'description': site_desc,
+                'potentialAction': {
+                    '@type': 'SearchAction',
+                    'target': {'@type': 'EntryPoint', 'urlTemplate': base + '/?q={search_term_string}'},
+                    'query-input': 'required name=search_term_string',
+                },
+                'hasPart': [{'@type': 'CollectionPage', 'name': sec_t, 'description': sec_d, 'url': '%s/%s/' % (base, rel)}
+                            for rel, _, sec_t, sec_d, indexed in PUBLIC_SECTIONS if indexed],
+            }
             names = _dedupe([site_title if site_title != brand else '', brand_en if brand_en != brand else ''] + _words(cfg.get('alternate_names')), 8)
             if names:                                                     # other names the site is known by: the full title, the English name, spellings people type (site.json "alternate_names")
                 site['alternateName'] = names
             site['inLanguage'] = ['zh-CN', 'en'] if home_alt else 'zh-CN'
             if owner:
                 site['publisher'] = {'@type': 'Person', 'name': owner}
-            head.append('<script type="application/ld+json">%s</script>' % json.dumps({'@context': 'https://schema.org', '@graph': [site, {'@type': 'ItemList', 'itemListElement': listing}]}, ensure_ascii=False).replace('</', '<\\/'))
+            faq = {
+                '@type': 'FAQPage',
+                'mainEntity': [
+                    {'@type': 'Question', 'name': '%s可以做什么？' % brand,
+                     'acceptedAnswer': {'@type': 'Answer', 'text': '%s聚合 RSS 订阅、精选文章、电子书（支持公版书直接在线读与豆瓣书目）、播客音乐收听及多平台优质视频推荐，无需登录即可使用全部核心阅读与发现功能。' % brand}},
+                    {'@type': 'Question', 'name': '各主要栏目分别提供什么内容？',
+                     'acceptedAnswer': {'@type': 'Answer', 'text': '「看什么」聚合 B站UP主、入站必刷及 YouTube/Vimeo/PeerTube 精选视频；「听什么」汇集播客与音乐歌单；「精选读物」与「精选文章」聚焦电子书与长文深读；「今日精选与平台热榜」结合 AI 梳理焦点事件；「为你推荐」提供跨平台个性推荐。'}},
+                    {'@type': 'Question', 'name': '是否支持个人书架与 RSS 订阅？',
+                     'acceptedAnswer': {'@type': 'Answer', 'text': '支持在浏览器本地管理个人书架（PDF、EPUB、Markdown、HTML 与书签笔记），也可一键订阅喜欢的网站或创作者更新，并按需开启多端同步。'}},
+                ],
+            }
+            head.append('<script type="application/ld+json">%s</script>' % json.dumps({'@context': 'https://schema.org', '@graph': [site, {'@type': 'ItemList', 'name': '主要栏目导航', 'itemListElement': sec_nodes}, {'@type': 'ItemList', 'itemListElement': listing}, faq]}, ensure_ascii=False).replace('</', '<\\/'))
         body = ['<noscript>', '<h1>%s</h1>' % esc(site_title, quote=False), '<p>%s</p>' % esc(site_desc, quote=False)]
         if home_alt:
             body.append('<p lang="en"><a href="en/" hreflang="en">%s</a>: English introduction</p>' % esc(brand_en, quote=False))
-        body.append('<ul>')
-        for rel, _, title, _, _ in PUBLIC_SECTIONS:
-            body.append('<li><a href="/%s/">%s</a></li>' % (rel, esc(title, quote=False)))
+        body.append('<h2>核心栏目与功能</h2><ul>')
+        for rel, _, title, desc, _ in PUBLIC_SECTIONS:
+            body.append('<li><a href="/%s/">%s</a> — %s</li>' % (rel, esc(title, quote=False), esc(desc, quote=False)))
+        body.append('</ul><h2>公开目录与文章索引</h2><ul>')
         for it in listed:
             body.append('<li><a href="%s">%s</a>%s</li>' % (esc(_quote(public(it))), esc(it['title'], quote=False),
                                                            ' — ' + esc(it['summary'], quote=False) if it.get('summary') else ''))
         body += ['</ul>', '<p>%s</p>' % LEGAL_LINKS.replace('href="/', 'href="'), '</noscript>']
-        home = _inject(_inject(index, 'head', '\n'.join(head)), 'body', '\n'.join(body))
+        home = _prefill_cats_nav(_inject(_inject(index, 'head', '\n'.join(head)), 'body', '\n'.join(body)), active_rel='', dir_sections=dir_sections)
         _write_if_changed(index_path, home)
 
     return {'converted': conv_copied, 'urls': len(entries) + 2 + sum(indexed for _, _, _, _, indexed in PUBLIC_SECTIONS) + len(legal) + len(alt_rows) + len(dir_rows) + (1 if dir_rows else 0) if base else 0, 'alternates': n_alt, 'moved': moved, 'pages': len(pages), 'patched': patched, 'skipped': skipped,
