@@ -49,10 +49,7 @@ def _read_env_file(path):
 def _load_env(environ=None, folder=None, env_file=None):
     """Return merged env dict: shell env > --env-file > .env.local > .env (non-empty shell values win)."""
     env = {k: v for k, v in (os.environ if environ is None else environ).items() if str(v).strip()}
-    folders = []
-    for d in (folder or ROOT, os.getcwd()):
-        if d and d not in folders:
-            folders.append(d)
+    folders = [folder] if folder else [ROOT] + ([os.getcwd()] if os.getcwd() != ROOT else [])
     candidates = [env_file] if env_file else [os.path.join(d, name) for d in folders for name in ('.env.local', '.env')]
     for p in candidates:
         if p and os.path.isfile(p):
