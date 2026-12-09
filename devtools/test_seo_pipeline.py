@@ -270,6 +270,86 @@ class TestSeoPipeline(unittest.TestCase):
             self.assertIn('GEO 核心问答', llms)
             self.assertEqual(res['verify'], [])
 
+    def test_sw_avoids_redirected_responses_and_index_precache(self):
+        import shutil
+        import subprocess
+        node = shutil.which('node')
+        self.assertIsNotNone(node, 'node required to verify sw.js')
+        sw_path = ROOT / 'sw.js'
+        script = r"""
+const fs = require('fs');
+const vm = require('vm');
+const assert = require('assert');
+const code = fs.readFileSync(process.argv[1], 'utf8');
+class FakeResponse {
+  constructor(body, init = {}) {
+    this._body = body;
+    this.status = init.status !== undefined ? init.status : 200;
+    this.statusText = init.statusText || 'OK';
+    this.headers = init.headers || new Map();
+    this.redirected = !!init.redirected;
+    this.type = init.type || 'basic';
+  }
+  clone() {
+    return new FakeResponse(this._body, { status: this.status, statusText: this.statusText, headers: this.headers, redirected: this.redirected, type: this.type });
+  }
+  async blob() { return this._body; }
+}
+FakeResponse.error = () => new FakeResponse('', { status: 0, type: 'error' });
+FakeResponse.redirect = (u, s) => new FakeResponse('', { status: s || 302 });
+class FakeRequest { constructor(u) { this.url = typeof u === 'string' ? u : u.url; } }
+const listeners = {};
+const puts = [];
+const sandbox = {
+  URL,
+  Map,
+  setTimeout,
+  clearTimeout,
+  Response: FakeResponse,
+  Request: FakeRequest,
+  self: {
+    location: { origin: 'https://books.zhitree.cn' },
+    clients: { matchAll: async () => [], claim: async () => {} },
+    skipWaiting: async () => {},
+    addEventListener: (ev, fn) => { listeners[ev] = fn; },
+  },
+  caches: {
+    open: async () => ({
+      put: async (k, v) => { puts.push([typeof k === 'string' ? k : k.url, v]); },
+      match: async () => undefined,
+      keys: async () => [],
+    }),
+    match: async () => undefined,
+    keys: async () => [],
+  },
+  fetch: async () => new FakeResponse('<html>ok</html>', { status: 200, redirected: true }),
+  crypto: { subtle: { digest: async () => new ArrayBuffer(4) } },
+};
+sandbox.self.caches = sandbox.caches;
+const ctx = vm.createContext(sandbox);
+vm.runInContext(code, ctx, { filename: 'sw.js' });
+(async () => {
+  assert.strictEqual(vm.runInContext('VERSION', ctx), 'v5');
+  const precache = vm.runInContext('PRECACHE', ctx);
+  assert(!precache.includes('index.html'), 'PRECACHE must not directly add index.html');
+  const shellFetchUrl = vm.runInContext('shellFetchUrl', ctx);
+  assert.strictEqual(shellFetchUrl(new FakeRequest('https://books.zhitree.cn/index.html')), 'https://books.zhitree.cn/');
+  const redir = new FakeResponse('ok', { status: 200, redirected: true });
+  const cleaned = await ctx.plain(redir);
+  assert.strictEqual(cleaned.redirected, false);
+  const opaque = new FakeResponse('', { status: 0, type: 'opaqueredirect', redirected: false });
+  assert.strictEqual(await ctx.plain(opaque), opaque);
+  const nfRes = await ctx.networkFirst({ request: { url: 'https://books.zhitree.cn/en', mode: 'navigate', headers: new Map() } }, 'shell-v5');
+  assert.strictEqual(nfRes.redirected, false);
+  assert.strictEqual(nfRes.status, 200);
+  const sfRes = await ctx.shellFirst({ request: new FakeRequest('https://books.zhitree.cn/index.html'), waitUntil: () => {} }, new FakeRequest('https://books.zhitree.cn/index.html'));
+  assert.strictEqual(sfRes.redirected, false);
+  assert.strictEqual(sfRes.status, 200);
+})().catch(e => { console.error(e); process.exit(1); });
+"""
+        proc = subprocess.run([node, '-e', script, str(sw_path)], capture_output=True, text=True, check=False)
+        self.assertEqual(proc.returncode, 0, proc.stderr or proc.stdout)
+
 
 if __name__ == '__main__':
     unittest.main()
