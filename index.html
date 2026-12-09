@@ -6085,7 +6085,7 @@ function shelfMediaOf(it){
     const u=new URL(httpUrl(it&&it.url)||'');
     const h=u.hostname.replace(/^www\./,'');
     videoPage=(h==='youtu.be'&&/^\/[\w-]{11}$/.test(u.pathname))||((h==='youtube.com'||h==='m.youtube.com')&&(/^\/watch$/.test(u.pathname)||/^\/(?:shorts|embed|live)\/[\w-]{11}/.test(u.pathname)))
-      ||/(^|\.)bilibili\.com$/.test(h)&&/^\/video\/(?:BV\w{10}|av\d+)/i.test(u.pathname)||h==='vimeo.com'&&/^\/\d{6,12}$/.test(u.pathname);
+      ||/(^|\.)bilibili\.com$/.test(h)&&/^\/video\/(?:BV\w{10}|av\d+)/i.test(u.pathname)||h==='vimeo.com'&&/^\/\d{6,12}$/.test(u.pathname)||h==='video.blender.org'&&/^\/w\/[A-Za-z0-9-]+$/.test(u.pathname);
   }catch(e){}
   const imageKind=images.length>1?(imageStory.hasArticleText?'link':'gallery'):images.length?'image':'';
   const kind=audio?'audio':(video||videoPage)?'video':imageKind||
@@ -11741,12 +11741,12 @@ function migratePickT(){                                                        
   const same=ids.length===state.dPickT.size && ids.every(id=>state.dPickT.has(id));
   if(!same){ state.dPickT=new Set(ids); LS.set('dirPickT',[...state.dPickT]); }
 }
-const PLATFORMS_OF=[['youtube',/(^|\.)(youtube\.com|youtu\.be)$/,'YouTube'],['vimeo',/(^|\.)vimeo\.com$/,'Vimeo'],['github',/(^|\.)github\.(com|io)$/,'GitHub'],['bilibili',/(^|\.)(bilibili\.com|b23\.tv)$/,'B站'],['zhihu',/(^|\.)zhihu\.com$/,'知乎'],['weibo',/(^|\.)weibo\.(com|cn)$/,'微博'],
+const PLATFORMS_OF=[['youtube',/(^|\.)(youtube\.com|youtu\.be)$/,'YouTube'],['vimeo',/(^|\.)vimeo\.com$/,'Vimeo'],['peertube',/(^|\.)video\.blender\.org$/,'PeerTube'],['github',/(^|\.)github\.(com|io)$/,'GitHub'],['bilibili',/(^|\.)(bilibili\.com|b23\.tv)$/,'B站'],['zhihu',/(^|\.)zhihu\.com$/,'知乎'],['weibo',/(^|\.)weibo\.(com|cn)$/,'微博'],
   ['douban',/(^|\.)douban\.com$/,'豆瓣'],['wechat',/(^|\.)(weixin\.qq\.com|wechat2rss\.[a-z.]+)$/,'微信公众号'],['xhs',/(^|\.)(xiaohongshu\.com|xhslink\.com)$/,'小红书'],['douyin',/(^|\.)douyin\.com$/,'抖音'],['x',/(^|\.)(twitter\.com|x\.com)$/,'X'],
   ['reddit',/(^|\.)reddit\.com$/,'Reddit'],['hn',/(^|\.)(ycombinator\.com|hnrss\.org)$/,'Hacker News'],['producthunt',/(^|\.)producthunt\.com$/,'Product Hunt'],['lobsters',/(^|\.)lobste\.rs$/,'Lobsters'],['juejin',/(^|\.)juejin\.cn$/,'掘金'],
   ['v2ex',/(^|\.)v2ex\.com$/,'V2EX'],['netease',/(^|\.)music\.163\.com$/,'网易云音乐'],['toutiao',/(^|\.)toutiao\.com$/,'今日头条'],['baidu',/(^|\.)baidu\.com$/,'百度'],['medium',/(^|\.)medium\.com$/,'Medium'],['substack',/(^|\.)substack\.com$/,'Substack'],
   ['qqmusic',/(^|\.)y\.qq\.com$/,'QQ 音乐'],['devto',/(^|\.)dev\.to$/,'DEV'],['wikipedia',/(^|\.)wikipedia\.org$/,'维基百科'],['google',/(^|\.)google\.com$/,'Google']];
-const HOT_PLAT={github:'github',juejin:'juejin',v2ex:'v2ex',bilibili:'bilibili',bilibili_know:'bilibili',bilibili_tech:'bilibili',bilibili_anime:'bilibili',bilibili_doc:'bilibili',bilibili_film:'bilibili',netease:'netease',zhihu:'zhihu',weibo:'weibo',baidu:'baidu',toutiao:'toutiao',douyin:'douyin',wechat:'wechat',xiaohongshu:'xhs',hackernews:'hn',lobsters:'lobsters',producthunt:'producthunt',youtube:'youtube',
+const HOT_PLAT={github:'github',juejin:'juejin',v2ex:'v2ex',bilibili:'bilibili',bilibili_know:'bilibili',bilibili_tech:'bilibili',bilibili_anime:'bilibili',bilibili_doc:'bilibili',bilibili_film:'bilibili',bilibili_precious:'bilibili',bili_up_yingshi:'bilibili',bili_up_limu:'bilibili',bili_up_geekerwan:'bilibili',bili_up_he:'bilibili',bili_up_bidao:'bilibili',bili_up_fangsitafu:'bilibili',bili_up_xiaolin:'bilibili',bili_up_luoxiang:'bilibili',bili_up_guojierui:'bilibili',netease:'netease',zhihu:'zhihu',weibo:'weibo',baidu:'baidu',toutiao:'toutiao',douyin:'douyin',wechat:'wechat',xiaohongshu:'xhs',hackernews:'hn',lobsters:'lobsters',producthunt:'producthunt',youtube:'youtube',
   devto:'devto',wikipedia:'wikipedia',wikipedia_zh:'wikipedia',gtrends:'google',qqmusic:'qqmusic',zhihu_daily:'zhihu',apple_pod_cn:'podcast',apple_pod_us:'podcast'};            // the lists of the directory's own service -> the platform they come from
 const hotOfPlat = k => Object.keys(HOT_PLAT).find(id=>HOT_PLAT[id]===k) || '';                           // the hot list of a platform (the first one there is)
 const platFromHost = h => { h=String(h||'').toLowerCase().replace(/^www\./,''); for(const [k,re] of PLATFORMS_OF) if(re.test(h)) return k; return ''; };
@@ -12175,7 +12175,7 @@ function dirCardKind(it){
   let videoPage=false;
   try{
     const u=new URL(httpUrl(it&&it.url)||''), h=u.hostname.replace(/^www\./,'');
-    videoPage=(h==='youtu.be'&&/^\/[\w-]{11}/.test(u.pathname))||((h==='youtube.com'||h==='m.youtube.com')&&(/^\/watch$/.test(u.pathname)||/^\/(?:shorts|embed|live)\/[\w-]{11}/.test(u.pathname)))||/(^|\.)bilibili\.com$/.test(h)&&/^\/video\/(?:BV\w{10}|av\d+)/i.test(u.pathname)||h==='vimeo.com'&&/^\/\d{6,12}$/.test(u.pathname);
+    videoPage=(h==='youtu.be'&&/^\/[\w-]{11}/.test(u.pathname))||((h==='youtube.com'||h==='m.youtube.com')&&(/^\/watch$/.test(u.pathname)||/^\/(?:shorts|embed|live)\/[\w-]{11}/.test(u.pathname)))||/(^|\.)bilibili\.com$/.test(h)&&/^\/video\/(?:BV\w{10}|av\d+)/i.test(u.pathname)||h==='vimeo.com'&&/^\/\d{6,12}$/.test(u.pathname)||h==='video.blender.org'&&/^\/w\/[A-Za-z0-9-]+$/.test(u.pathname);
   }catch(e){}
   if(videoPage||shelfVideoUrl(it)) return 'video';
   if(type==='video') return it&&it.summary?'article':'web';
@@ -14003,6 +14003,7 @@ function embedOf(u){                                                            
     if(/^[\w-]{11}$/.test(id)) return {src:'https://www.youtube-nocookie.com/embed/'+id+'?rel=0&playsinline=1',kind:'video'};
   }
   if(h==='vimeo.com' && (m=p.match(/^\/(\d{6,12})$/))) return {src:'https://player.vimeo.com/video/'+m[1],kind:'video'};
+  if(h==='video.blender.org' && (m=p.match(/^\/w\/([A-Za-z0-9-]+)$/))) return {src:'https://video.blender.org/videos/embed/'+m[1],kind:'video'};
   if(h==='music.163.com' && /song/.test(x.hash+p) && (m=(x.hash+x.search).match(/(?:\/song\?|[?&])id=(\d+)/))) return {src:'https://music.163.com/outchain/player?type=2&id='+m[1]+'&auto=0&height=66', h:86};
   if(h==='music.163.com' && (m=(p+x.hash+x.search).match(/\/playlist\?(?:[^#]*&)?id=(\d+)/))) return {src:'https://music.163.com/outchain/player?type=0&id='+m[1]+'&auto=0&height=430', h:450};
   if(h==='open.spotify.com' && (m=p.match(/^\/(track|episode|album|playlist|show)\/(\w{22})/))) return {src:'https://open.spotify.com/embed/'+m[1]+'/'+m[2], h:m[1]==='track'||m[1]==='episode'?152:352};
@@ -15062,8 +15063,13 @@ function updNoteSync(){                                                         
   document.documentElement.classList.toggle('ptr',dirOn());
 }
 const WATCH_SHELF_MAP={
-  'hot-bilibili-tech':'ai', 'hot-bilibili-know':'science', 'hot-bilibili-anime':'anime', 'hot-bilibili-film':'anime', 'hot-bilibili-doc':'doc',
-  'yt-twominutepapers':'ai', 'yt-fireship':'ai', 'yt-3blue1brown':'ai', 'yt-dw-doc':'doc', 'yt-kurzgesagt':'anime', 'vimeo-staffpicks':'anime', 'yt-veritasium':'science', 'yt-ted':'science'
+  'hot-bilibili-tech':'ai', 'hot-bilibili-know':'science', 'hot-bilibili-anime':'anime', 'hot-bilibili-film':'anime', 'hot-bilibili-doc':'doc', 'hot-bilibili-precious':'saved',
+  'bili-up-yingshi':'ai', 'bili-up-limu':'ai', 'bili-up-geekerwan':'ai', 'bili-up-he':'ai',
+  'bili-up-bidao':'science', 'bili-up-fangsitafu':'science', 'bili-up-xiaolin':'science', 'bili-up-luoxiang':'science', 'bili-up-guojierui':'doc',
+  'peertube-blender':'anime',
+  'yt-twominutepapers':'ai', 'yt-fireship':'ai', 'yt-3blue1brown':'ai', 'yt-computerphile':'ai', 'yt-bytebytego':'ai',
+  'yt-dw-doc':'doc', 'yt-natgeo':'doc', 'yt-kurzgesagt':'anime', 'yt-teded':'anime', 'vimeo-staffpicks':'anime',
+  'yt-veritasium':'science', 'yt-ted':'science', 'yt-mit-ocw':'science'
 };
 function watchCatOf(it){
   if(!it) return '';
@@ -15086,16 +15092,17 @@ function watchSaveScore(it){
   const saved=state.items.some(x=>x.id==='local:link:'+it.id) ? 120 : 0;
   const lk=likesOf(it)*6, ht=heatOf(it)*2;
   const sh=state.shelfMap.get(it.shelf), feat=sh && sh.featured ? 18 : 0;
+  const precious=it.shelf==='hot-bilibili-precious' ? 24 : 0;
   const curated=WATCH_SHELF_MAP[it.shelf] ? 12 : 0;
   const dt=Date.parse(it.date||''); const recency=isFinite(dt) ? Math.max(0, 10 - Math.floor((Date.now()-dt)/86400000)/10) : 0;
-  return saved + lk + ht + feat + curated + recency;
+  return saved + lk + ht + feat + precious + curated + recency;
 }
 function watchCatMatch(it, cat){
   if(!cat) return true;
   if(cat==='saved') return likesOf(it)>0 || heatOf(it)>0 || state.items.some(x=>x.id==='local:link:'+it.id) || !!WATCH_SHELF_MAP[it.shelf] || !!((state.shelfMap.get(it.shelf)||{}).featured);
   if(WATCH_SHELF_MAP[it.shelf]===cat) return true;
-  if(cat==='science' && ['hot-bilibili-know','yt-3blue1brown','yt-kurzgesagt'].includes(it.shelf)) return true;
-  if(cat==='ai' && ['hot-bilibili-know'].includes(it.shelf)) return true;
+  if(cat==='science' && ['hot-bilibili-know','yt-3blue1brown','yt-kurzgesagt','yt-teded','bili-up-limu'].includes(it.shelf)) return true;
+  if(cat==='ai' && ['hot-bilibili-know','yt-mit-ocw'].includes(it.shelf)) return true;
   const tp=Array.isArray(it.topics)?it.topics:[];
   if(cat==='ai' && (tp.includes('ai') || tp.includes('tech') || tp.includes('dev'))) return true;
   if(cat==='doc' && (tp.includes('documentary') || tp.includes('world'))) return watchCatOf(it)==='doc' || tp.includes('documentary');
