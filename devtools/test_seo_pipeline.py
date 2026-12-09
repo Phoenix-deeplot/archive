@@ -120,6 +120,34 @@ class TestSeoPipeline(unittest.TestCase):
         self.assertIn('https://books.zhitree.cn/c/fresh88', html)
         self.assertIn('/listen/?item=fresh88', html)
 
+    def test_baidu_push_reads_dotenv_and_supports_baidu_token_alias(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            env_path = Path(tmp) / '.env'
+            env_path.write_text('\ufeff# baidu config\nbaidu_token="tok_from_dotenv" # inline\nBAIDU_PUSH_SITE=\'https://books.zhitree.cn\'\n', encoding='utf-8')
+            loaded = baidu_push._load_env(environ={}, folder=tmp)
+            self.assertEqual(loaded['baidu_token'], 'tok_from_dotenv')
+            self.assertEqual(loaded['BAIDU_PUSH_SITE'], 'https://books.zhitree.cn')
+            # Shell env overrides .env
+            over = baidu_push._load_env(environ={'BAIDU_PUSH_TOKEN': 'tok_shell'}, folder=tmp)
+            self.assertEqual(over['BAIDU_PUSH_TOKEN'], 'tok_shell')
+
+            # End-to-end main() picks up baidu_token from .env and calls push_urls
+            (Path(tmp) / 'sitemap.xml').write_text(
+                '<?xml version="1.0" encoding="UTF-8"?>\n'
+                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+                '  <url><loc>https://books.zhitree.cn/c/art1234</loc></url>\n'
+                '</urlset>\n',
+                encoding='utf-8',
+            )
+            seen = []
+            state_tmp = str(Path(tmp) / '.baidu-state.json')
+            with mock.patch.object(baidu_push, 'STATE_FILE', state_tmp), \
+                 mock.patch.object(baidu_push, 'push_urls', side_effect=lambda urls, site, tok, dry_run=False: (seen.append((urls, site, tok, dry_run)), {'pushed': len(urls)})[1]):
+                rc = baidu_push.main(['--dist', tmp, '--all'], environ={}, env_folder=tmp)
+            self.assertEqual(rc, 0)
+            self.assertEqual(seen, [(['https://books.zhitree.cn/c/art1234'], 'https://books.zhitree.cn', 'tok_from_dotenv', False)])
+
 
 if __name__ == '__main__':
     unittest.main()
