@@ -1,5 +1,25 @@
 # 知树阅读：跨 agent 交接
 
+## 2026-12-10 · Codex · 目录资源上下架与软删除
+
+- 分支/工作树：`my-archive` `codex/admin-streamline`（`E:\Ztree\wt\codex-admin-streamline`），配套 `shelf-directory` 同名分支（`E:\Ztree\wt\codex-admin-streamline-sd`）。未合并、未推送、未部署。
+- 后台：`docs/admin/admin.js` 的「听什么」改为三个真实清单（音乐歌单与榜单 / 播客榜单 / 播客节目），「精选书籍」拆成书籍 / 书单 / 有声书；每行只有上架/下架，书籍三类另有删除/恢复；去掉了这些资源的推荐开关。节目保存会带 `group_id`，删除为软删除墓碑，恢复后先保持下架。
+- 前台：`index.html` 读取 `/api/ops?public=1` 的 `data.catalog`，按 `book`（bid）与 `booklist` 过滤公共目录，下架/删除不再展示；私人书架与播放记录不受影响。
+- 测试：后台浏览器验收 80 项通过（含新增 `admin_catalog_flows.js`：下架/上架、节目从读者组消失、书/书单删除与恢复、有声书下架、无残留推荐开关）；`syntax_check`、`dup_funcs`（1104 函数）、`node --check` 通过。后端 `tests.test_catalog_lifecycle tests.test_opsapi` 36 项通过，其余回归由后端同批完成。
+- 图表现状：四象限保留（有真实点击/完读事件才可用），增加样本不足提示（<200 次点击不建议据此停推）；未新增图表。资源生命周期不再与推荐权重混用。
+
+## 2026-12-10 · Codex · 后台补充模拟验收
+
+- 沿用两个 `codex/admin-streamline` 工作树，接续 `bfad542` / `ff90bd60`。新增项与接口约定见本主题规划第 7 节。
+- 模拟接口集中在 `devtools/e2e/fixtures/admin_simulation.js`，启动说明见 `devtools/e2e/README.md`；所有写入仅在本地进程内存。`admin_simulation_flows.js` 验证七模块完整操作，和原验收共 72 项通过。
+- 后端暂停与恢复不再重置订阅去向，公共节目可见性按公共开关与暂停状态共同计算；新增回归测试，四组共 94 项通过。未合并、未推送、未部署。
+
+## 2026-12-10 · Codex · 后台精简续作
+
+- 前台 `E:/Ztree/wt/codex-admin-streamline`，后台 `E:/Ztree/wt/codex-admin-streamline-sd`，均为 `codex/admin-streamline`。配置约定、验证证据和未部署状态见 [任务记录](docs/work/2026-12-10-admin-streamline.md)。
+- 读者端沿用原有布局。热榜消费分类、顺序、精选启用和人工权重；事件详情按公开字段显示 AI 研判；广告按模块和配置间隔插入。
+- 页面语法、函数重名和三组 E2E 验证通过。尚待合并和发布。
+
 ## 2026-12-10 · Antigravity · 播放器关闭图标、全部平台入口与热榜深度影响展示
 
 - 仓库与分支：`my-archive` 分支 `agy/ux-readability`（worktree `E:\Ztree\wt\agy-ux-readability`，基于 `master@be1fe48`）；配套服务端分支 `shelf-directory` `agy/ux-readability`。已提交本地分支，未合并、未推送、未部署。

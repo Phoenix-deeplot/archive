@@ -1,5 +1,21 @@
 # Browser tests (end to end)
 
+## Stateful admin preview
+
+Run from this repository in PowerShell (point `SHELF_DIRECTORY` at the backend checkout being reviewed):
+
+```powershell
+$env:SHELF_DIRECTORY='E:\Ztree\wt\codex-admin-streamline-sd'
+$env:E2E_ADMIN_PORT='8965'
+$env:E2E_FAKEGH_PORT='8964'
+node devtools/e2e/tests/s_admin_streamline.js --preview
+```
+
+Open `http://127.0.0.1:8965/admin/?repo=o/r`, password `fixture-password`.
+All seven modules use `fixtures/admin_simulation.js`: edits survive page reloads in process memory. The top reset button restores the seed data. Restarting the server also resets it. Model probes, collection workflows and activation codes are simulated; there are no external API, database or GitHub writes.
+
+For automated flows, run the same command without `--preview`, with separate ports `E2E_ADMIN_PORT=8963`, `E2E_FAKEGH_PORT=8962`, and a dedicated test browser on `E2E_CDP_PORT=9456`. It covers source and content review, subscription CRUD and switches, hot boards, recommendation rules, listening, books, analytics governance, ads, feedback, translation and invites.
+
 Headless Edge, driven over the DevTools protocol (`cdp.js`, Node 22+, nothing to install), against a demo build of the page and a few fake services. Meant to be used by every agent that changes the page.
 
 ```

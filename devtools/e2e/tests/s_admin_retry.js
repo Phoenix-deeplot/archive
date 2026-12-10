@@ -61,7 +61,7 @@ const web = http.createServer((req, res) => {
 
 (async () => {
   await new Promise(r => fakeGithub.listen(API_PORT, '127.0.0.1', r)); await new Promise(r => web.listen(WEB_PORT, '127.0.0.1', r));
-  const c = await connect(9444);
+  const c = await connect(+(process.env.E2E_CDP_PORT || 9444));
   c.autoDialog(true);
   const J = expr => c.js(expr);
   const URL0 = `http://127.0.0.1:${WEB_PORT}/admin/?api=${encodeURIComponent('http://127.0.0.1:' + API_PORT)}&repo=o/r`;
