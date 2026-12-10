@@ -1,5 +1,15 @@
 # 知树阅读：跨 agent 交接
 
+## 2026-12-09 · Antigravity · 多 Agent 自动化流水线与发布前置脚本
+
+- 仓库与分支：`my-archive` 分支 `agy/auto-workflows`（worktree `E:\Ztree\wt\agy-auto-workflows`，基于 `master@f150b6a`）；配套服务端分支 `shelf-directory` `agy/auto-workflows`（worktree `E:\Ztree\wt\agy-auto-workflows-sd`，基于 `master@fb739f4f`）。已提交本地分支，未合并、未推送、未部署。
+- 新增工具：
+  - `devtools/wt.py`：双仓库 Worktree 建树（`new`）、版本遗漏/未合分支/游离目录巡检（`audit`）以及带主干保护 stash 与门禁检验的合并清理（`land`）。
+  - `devtools/gate.py`：基于变更文件路由的统一质量门禁（密钥/红线拦截、`syntax_check`、`dup_funcs`、`test_seo_pipeline`、`test_automation`、服务端对应 `tests/test_*.py`、`node --check`）。
+  - `devtools/release_prep.py`：发布前双仓串联核对脚本。
+  - `.github/workflows/seo-build-push.yml`：主干 SEO 校验、静态构建、`baidu_push.py`（自动按日额度上限）与可选 `indexnow.py` 自动工作流（待合入推送及配置 GitHub Secret `BAIDU_PUSH_TOKEN` 后生效）。
+- 验证：`devtools.test_automation` + `devtools.test_seo_pipeline` 共 12 项通过；`gate.py` 与 `release_prep.py` 实跑通过；`git diff --check` 通过。
+
 ## 2026-12-08 · Antigravity · 阅读器翻译同批去重与提醒展示
 
 - 仓库与分支：`my-archive` 分支 `agy/translate-quota`（worktree `E:\Ztree\wt\agy-translate-quota`），基于 `master@a3dd6f4`；配套后台分支 `shelf-directory` `agy/translate-quota`（worktree `E:\Ztree\wt\agy-translate-quota-sd`）。未合并、未推送、未部署。
