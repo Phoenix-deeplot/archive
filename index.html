@@ -3368,7 +3368,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
   <aside class="side" id="side" aria-label="Sidebar">
     <div class="side-head">
       <div class="brand-row">
-        <img class="logo" src="icons/zhishishu-icon.svg" alt="" aria-hidden="true">
+        <img class="logo" src="icons/zhishishu-icon.svg" alt="知树阅读标志" aria-hidden="true">
         <div class="brand-copy">
           <p class="brand" data-i="brand">知树阅读</p>
           <p class="brand-sub" data-i="brandSub">个人数字图书馆</p>
@@ -3642,7 +3642,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
 </dialog>
 <dialog id="glView" aria-label="图集">
   <button class="gl-x" type="button" id="glClose" aria-label="关闭">✕</button>
-  <div class="gl-stage"><canvas id="glCv" role="img" aria-label=""></canvas><img id="glImg" alt="" hidden></div>
+  <div class="gl-stage"><canvas id="glCv" role="img" aria-label="图集大图画布"></canvas><img id="glImg" alt="图集大图预览" hidden></div>
   <button class="gl-nav prev" type="button" id="glPrev" aria-label="上一张">‹</button><button class="gl-nav next" type="button" id="glNext" aria-label="下一张">›</button>
   <div class="gl-bar"><p id="glCap"></p><p class="gl-stats" id="glStats"></p><div class="gl-acts"><button class="gl-like" type="button" id="glLike" aria-pressed="false">♡</button><button class="btn" type="button" id="glDl"></button><button class="btn" type="button" id="glHd" aria-pressed="false"></button><button class="btn primary" type="button" id="glSub" hidden></button></div></div>
 </dialog>
@@ -4727,6 +4727,11 @@ Object.assign(I18N.zh,{bkTabAll:'全部', bkTabBooks:'书籍', bkTabAudio:'有�
 Object.assign(I18N.en,{bkTabAll:'All', bkTabBooks:'Books', bkTabAudio:'Audiobooks', bkTabLists:'Book lists', bkBackLists:'‹ Book lists', bkBackReading:'‹ Reading picks', bkListsAll:n=>`All ${n} book lists ›`, bkAllMore:'All ›', lpTab_pod:'Podcasts', psOpenShow:'All episodes of this show', psShowNone:n=>`Could not find the show “${n}”`, psContinue:n=>`Carry on: ${n}`, psLatest:'Play the newest episode', psMoreEps:'More episodes', psResumeT:'Carry on listening', psHistT:'Listening history', psContB:'Carry on', psDoneB:'Heard', psPct:n=>`${n}% heard`, psHistEmpty:'Nothing heard yet', psHistClear:'Clear', psLastT:n=>`Carry on: ${n}`, lpPG_mine:'Mine', psMenuShow:'All episodes of this show', psMenuFirst:'Listen from the start', psMenuSub:'Follow this show', lpPG_top:'Top', lpPG_story:'Stories', lpPG_chart:'Charts', lpPG_dir:'Directory', lpPG_cat:'Categories', psLatestN:n=>`Newest · episode ${n}`, psFirst:'From the start · episode 1', psFirstBusy:'Getting all the episodes…', psTotal:n=>n===1 ? '1 episode' : `${n} episodes`, psPartial:n=>`Only the newest ${n} are got`, psSubNone:'This show’s feed is not open to sites; it can only be heard here for now', psTooLong:'This show is too long: its first episode cannot be got', psNoSource:'The episodes of this show were not found'});
 const t = (k,...a) => { const v=(I18N[state.lang]||I18N.zh)[k]; return typeof v==='function'?v(...a):(v==null?k:v); };
 const esc = s => String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const imgAlt = (title, suffix) => {
+  const clean=String(title||'').replace(/\s+/g,' ').trim(), base=clean.length>64?clean.slice(0,64)+'…':clean, tag=String(suffix||'').trim();
+  if(base && tag) return `${base} · ${tag}`;
+  return base || tag || (state.lang==='en'?'ZhiTree illustration':'知树阅读配图');
+};
 const catName = c => (['all','featured','books','tools','notes','hidden'].includes(c)? t(c) : c);
 const catClass = c => (BASE_CATS.includes(c)? c : 'other');
 const encPath = p => p.split('/').map(encodeURIComponent).join('/');
@@ -6155,13 +6160,13 @@ function coverHTML(it, noImg, media){
   media=media||shelfMediaOf(it);
   let inner;
   if(!noImg && media.kind==='gallery' && media.images.length>1){
-    const tiles=media.images.slice(0,3).map((src,i)=>`<span class="cover-gallery-cell cell-${i+1}"><img ${fbImgAttr(src,'1')} alt="" loading="lazy" referrerpolicy="no-referrer"></span>`).join('');
+    const tiles=media.images.slice(0,3).map((src,i)=>`<span class="cover-gallery-cell cell-${i+1}"><img ${fbImgAttr(src,'1')} alt="${esc(imgAlt(it.title,(state.lang==='en'?'Gallery photo ':'图集配图 ')+(i+1)))}" loading="lazy" referrerpolicy="no-referrer"></span>`).join('');
     inner=`<span class="cover-gallery">${tiles}</span><span class="media-count">${media.images.length} ${state.lang==='zh'?'张':'photos'}</span>`;
   } else if(!noImg && media.images.length){
-    inner=`<img ${fbImgAttr(media.images[0],'1')} alt="" loading="lazy" referrerpolicy="no-referrer">`;
+    inner=`<img ${fbImgAttr(media.images[0],'1')} alt="${esc(imgAlt(it.title,it.from||media.kindLabel||(state.lang==='en'?'Cover image':'内容配图')))}" loading="lazy" referrerpolicy="no-referrer">`;
   } else if(!noImg && it.cover && (it.source==='server'||it.source==='static'||(it.source==='preview'&&it.cover.startsWith('https://'))||(it.source==='local'&&it.type==='epub'&&/^data:image\/jpeg;base64,/.test(it.cover)))){
     const src=/^(https?:|data:|\/)/.test(it.cover)?it.cover:encPath(it.path.replace(/[^/]*$/,'')+it.cover);
-    inner=`<img src="${esc(src)}" alt="" loading="lazy">`;
+    inner=`<img src="${esc(src)}" alt="${esc(imgAlt(it.title,it.type==='epub'||it.type==='book'?(state.lang==='en'?'Book cover':'书籍封面'):(state.lang==='en'?'Cover image':'内容封面')))}" loading="lazy">`;
   } else if(it.type==='pdf'){
     inner=pdfCoverHTML(it);
   } else if(media.kind==='book'){
@@ -6425,7 +6430,7 @@ function shelfGalleryDialog(){
   let dlg=$('#shelfGalleryDlg');
   if(dlg) return dlg;
   dlg=document.createElement('dialog'); dlg.id='shelfGalleryDlg'; dlg.className='shelf-gallery-dialog';
-  dlg.innerHTML='<div class="shelf-gallery-shell"><header class="shelf-gallery-head"><div class="shelf-gallery-heading"><strong data-gallery-title></strong><small data-gallery-source></small></div><button class="ibtn" type="button" data-gallery-act="close" aria-label="Close">×</button></header><div class="shelf-gallery-stage"><button class="gallery-nav prev" type="button" data-gallery-act="prev" aria-label="Previous image">‹</button><img data-gallery-image alt=""><span class="gallery-fallback" hidden></span><button class="gallery-nav next" type="button" data-gallery-act="next" aria-label="Next image">›</button></div><p class="shelf-gallery-caption" data-gallery-caption aria-live="polite"></p><footer class="shelf-gallery-foot"><span data-gallery-count></span><div class="shelf-gallery-flow" id="sgFlow" hidden><button class="btn" type="button" id="sgFlowPrev"></button><button class="pos" type="button" id="sgFlowPos"></button><button class="btn" type="button" id="sgFlowNext"></button></div><a data-gallery-origin target="_blank" rel="noopener noreferrer"></a></footer></div>';
+  dlg.innerHTML='<div class="shelf-gallery-shell"><header class="shelf-gallery-head"><div class="shelf-gallery-heading"><strong data-gallery-title></strong><small data-gallery-source></small></div><button class="ibtn" type="button" data-gallery-act="close" aria-label="Close">×</button></header><div class="shelf-gallery-stage"><button class="gallery-nav prev" type="button" data-gallery-act="prev" aria-label="Previous image">‹</button><img data-gallery-image alt="图集大图预览"><span class="gallery-fallback" hidden></span><button class="gallery-nav next" type="button" data-gallery-act="next" aria-label="Next image">›</button></div><p class="shelf-gallery-caption" data-gallery-caption aria-live="polite"></p><footer class="shelf-gallery-foot"><span data-gallery-count></span><div class="shelf-gallery-flow" id="sgFlow" hidden><button class="btn" type="button" id="sgFlowPrev"></button><button class="pos" type="button" id="sgFlowPos"></button><button class="btn" type="button" id="sgFlowNext"></button></div><a data-gallery-origin target="_blank" rel="noopener noreferrer"></a></footer></div>';
   document.body.append(dlg);
   dlg.addEventListener('click',e=>{
     if(e.target===dlg){ dlg.close(); return; }
@@ -6479,7 +6484,7 @@ function paintShelfGallery(){
   im.hidden=false;
   dlg.querySelector('.gallery-fallback').hidden=true;
   im.dataset.o=rel.raw; im.src=rel.src;
-  im.alt=it.title||'';
+  im.alt=imgAlt(it.title, `${g.index+1}/${g.images.length}`);
   dlg.querySelector('[data-gallery-caption]').textContent=shelfGalleryCaption(it,g.index,src);
   dlg.querySelector('[data-gallery-count]').textContent=`${g.index+1} / ${g.images.length}`;
   const origin=dlg.querySelector('[data-gallery-origin]'); origin.href=it.source==='preview'?'#':httpUrl(it.url)||'#'; origin.textContent=it.source==='preview'?(state.lang==='zh'?'模拟内容':'Demo item'):(state.lang==='zh'?'打开原文':'Open original');
@@ -6760,7 +6765,7 @@ function feedBody(it){
   if(window.DOMPurify) html=window.DOMPurify.sanitize(html,{FORBID_TAGS:['style','form','input','button','iframe','svg','math'],FORBID_ATTR:['style']});
   const doc=new DOMParser().parseFromString(`<div id="r">${html}</div>`,'text/html'), root=doc.getElementById('r');
   root.querySelectorAll('a[href]').forEach(a=>{ if(httpUrl(a.getAttribute('href'))){ a.setAttribute('target','_blank'); a.setAttribute('rel','noopener noreferrer nofollow'); } else a.removeAttribute('href'); });
-  root.querySelectorAll('img').forEach(im=>{ const s=im.getAttribute('src'); if(!picOk(s)) im.remove(); else { const r=relayImgSrc(s,true); im.setAttribute('src',r.src); if(r.raw) im.setAttribute('data-o',r.raw); im.setAttribute('loading','lazy'); im.setAttribute('referrerpolicy','no-referrer'); } });
+  root.querySelectorAll('img').forEach(im=>{ const s=im.getAttribute('src'); if(!picOk(s)) im.remove(); else { const r=relayImgSrc(s,true); im.setAttribute('src',r.src); if(r.raw) im.setAttribute('data-o',r.raw); if(!String(im.getAttribute('alt')||'').trim()) im.setAttribute('alt',imgAlt(it.title||it.from||'',state.lang==='en'?'Article image':'文章配图')); im.setAttribute('loading','lazy'); im.setAttribute('referrerpolicy','no-referrer'); } });
   root.querySelectorAll('table').forEach(tb=>{ const w=doc.createElement('div'); w.className='tbl'; tb.replaceWith(w); w.appendChild(tb); });
   const u=httpUrl(it.url);
   const txtLen=(root.textContent||'').replace(/\s+/g,'').length;
@@ -7122,7 +7127,7 @@ const bkListCard=(l,bm,full)=>{                                                 
 function bkAudioStrip(){                                                                           // the audiobooks of 全部: one row of covers (the hottest first, in the language that is chosen), the rest is a tap away
   const A=state.ab, lf=dirLf(); if(!A.idx) return '';
   const books=A.idx.books.filter(b=>lf==='all' || b.lang===lf).slice().sort((a,b)=>(a.hot||1e6)-(b.hot||1e6)).slice(0,24); if(!books.length) return '';          // (one row that slides, on every side)
-  return `<section class="bkp-aud" aria-label="${esc(t('abTab'))}"><h2 class="bkp-h"><span>${esc(t('abTab'))}</span>${rowAllHTML('data-bktab="audio"', t('abTab'))}</h2><div class="lp-rowwrap">${lpArrow(-1)}<div class="bkp-ar">${books.map(b=>`<button class="bkp-ab" type="button" data-bk-ab="${esc(b.id)}"><span class="ab-cv">${b.cover ? `<img src="${esc(b.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-lp-fb="${esc(b.id)}">` : lpNoteCover(b.id)}</span><span class="bkp-abt">${esc(abTitle(b))}</span></button>`).join('')}</div>${lpArrow(1)}</div></section>`;
+  return `<section class="bkp-aud" aria-label="${esc(t('abTab'))}"><h2 class="bkp-h"><span>${esc(t('abTab'))}</span>${rowAllHTML('data-bktab="audio"', t('abTab'))}</h2><div class="lp-rowwrap">${lpArrow(-1)}<div class="bkp-ar">${books.map(b=>`<button class="bkp-ab" type="button" data-bk-ab="${esc(b.id)}"><span class="ab-cv">${b.cover ? `<img src="${esc(b.cover)}" alt="${esc(imgAlt(abTitle(b),[b.author,t('abTab')].filter(Boolean).join(' · ')))}" loading="lazy" referrerpolicy="no-referrer" data-lp-fb="${esc(b.id)}">` : lpNoteCover(b.id)}</span><span class="bkp-abt">${esc(abTitle(b))}</span></button>`).join('')}</div>${lpArrow(1)}</div></section>`;
 }
 function dirBooksHeadHTML(){                                                                       // above the books: the way back out of a list, the book lists and the audiobooks of 全部 (all the lists in 书单), an author
   const lists=bookLists(), cur=state.dList ? lists.find(l=>l.id===state.dList) : null, bm=new Map(state.dirData.items.map(i=>[i.id,i])), tab=bkTab();
@@ -7305,8 +7310,8 @@ function showCardStage(it, push){
   $('#readerTitle').textContent=it.title||''; $('#readerProg').style.width='0%'; $('#readerNew').href=u||'#';
   closePanels(); $('#readerToc').disabled=$('#readerSave').disabled=true;
   const fr=$('#frame'); fr.hidden=true; fr.removeAttribute('srcdoc'); fr.src='about:blank';
-  const hero=imgs.length ? `<div class="rcard-hero"><img ${fbImgAttr(imgs[0],'')} alt="" referrerpolicy="no-referrer"></div>` : `<div class="rcard-hero">${coverSVG(it)}</div>`;
-  const thumbs=imgs.length>1 ? `<div class="rcard-thumbs">${imgs.slice(0,9).map((s,i)=>`<button type="button" data-flow-thumb="${i}" aria-label="${esc(kindLabel)} ${i+1}"><img ${fbImgAttr(s,'')} alt="" loading="lazy" referrerpolicy="no-referrer"></button>`).join('')}</div>` : '';
+  const hero=imgs.length ? `<div class="rcard-hero"><img ${fbImgAttr(imgs[0],'')} alt="${esc(imgAlt(it.title,[kindLabel,source].filter(Boolean).join(' · ')))}" referrerpolicy="no-referrer"></div>` : `<div class="rcard-hero">${coverSVG(it)}</div>`;
+  const thumbs=imgs.length>1 ? `<div class="rcard-thumbs">${imgs.slice(0,9).map((s,i)=>`<button type="button" data-flow-thumb="${i}" aria-label="${esc(kindLabel)} ${i+1}"><img ${fbImgAttr(s,'')} alt="${esc(imgAlt(it.title,`${kindLabel} ${i+1}`))}" loading="lazy" referrerpolicy="no-referrer"></button>`).join('')}</div>` : '';
   const dur=au && au.dur ? fmtDur(au.dur) : '';
   const sumText=String(it.summary||media.summary||'').trim();
   const canTryRead=!!(feedApi() && it.type==='link' && u && !isNoread(it) && !au);
@@ -7369,7 +7374,7 @@ function openFlowDrawer(){
   list.innerHTML=state.visible.map((id,i)=>{
     const it=flowResolveItem(id); if(!it) return '';
     const {media, kindLabel, rawImg, source}=flowCardMeta(it);
-    const cv=rawImg ? `<img ${fbImgAttr(rawImg,'')} alt="" loading="lazy" referrerpolicy="no-referrer">` : coverSVG(it);
+    const cv=rawImg ? `<img ${fbImgAttr(rawImg,'')} alt="${esc(imgAlt(it.title,[kindLabel,source].filter(Boolean).join(' · ')))}" loading="lazy" referrerpolicy="no-referrer">` : coverSVG(it);
     const sumText=String(it.summary||media.summary||'').trim();
     return `<button type="button" class="flow-card" data-flow-pick="${esc(id)}" aria-current="${id===curId}">
       <span class="flow-card-cv">${cv}<span class="flow-card-kind">${esc(kindLabel)} · ${i+1}</span></span>
@@ -8450,8 +8455,9 @@ Object.assign(I18N.en,{
 });
 const poolHue = s => { let h=0; for(const c of String(s)) h=(h*31+c.codePointAt(0))%360; return h; };
 function poolThumb(r){                                                                                   // the picture of a source, or a tile of one colour with its first letter (also when the picture does not load)
-  const ini=(Array.from(String(recoName(r)||'?').trim())[0]||'?').toUpperCase(), hue=poolHue(r.name);
-  return r.img ? `<img class="rc-img" src="${esc(r.img)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="48" height="48" data-ph="${esc(ini)}" data-hue="${hue}">` : `<span class="rc-img rc-ph" style="--hue:${hue}" aria-hidden="true">${esc(ini)}</span>`;
+  const name=recoName(r), ini=(Array.from(String(name||'?').trim())[0]||'?').toUpperCase(), hue=poolHue(r.name);
+  const tag=r.pod ? (state.lang==='en'?'Podcast icon':'播客图标') : (state.lang==='en'?'Source icon':'订阅源图标');
+  return r.img ? `<img class="rc-img" src="${esc(r.img)}" alt="${esc(imgAlt(name,tag))}" loading="lazy" decoding="async" referrerpolicy="no-referrer" width="48" height="48" data-ph="${esc(ini)}" data-hue="${hue}">` : `<span class="rc-img rc-ph" style="--hue:${hue}" aria-hidden="true">${esc(ini)}</span>`;
 }
 document.addEventListener('error',e=>{
   const im=e.target; if(!im || im.tagName!=='IMG' || !im.classList.contains('rc-img')) return;
@@ -8528,8 +8534,8 @@ function poolHitsSync(){
 /* the preview of a source: what the catalogue kept of it at once, the latest items from the service (the same "discover" as in 添加 → 订阅) a moment later */
 let poolPrevSeq=0, poolPrevId='';
 function poolPrevItems(list, stored){
-  const box=$('#rcPrevList');
-  box.innerHTML=list.map(i=>`<li class="rcp-it">${i.image?`<img src="${esc(i.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" width="64" height="64">`:''}<div>${i.url?`<a class="rcp-t" href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">${esc(i.title)}</a>`:`<span class="rcp-t">${esc(i.title)}</span>`}${i.date?`<span class="rcp-d">${esc(i.date)}</span>`:''}${i.summary?`<p>${esc(i.summary)}</p>`:''}</div></li>`).join('');
+  const box=$('#rcPrevList'), src=$('#rcPrevTitle')?$('#rcPrevTitle').textContent:'';
+  box.innerHTML=list.map(i=>`<li class="rcp-it">${i.image?`<img src="${esc(i.image)}" alt="${esc(imgAlt(i.title,src))}" loading="lazy" referrerpolicy="no-referrer" width="64" height="64">`:''}<div>${i.url?`<a class="rcp-t" href="${esc(i.url)}" target="_blank" rel="noopener noreferrer">${esc(i.title)}</a>`:`<span class="rcp-t">${esc(i.title)}</span>`}${i.date?`<span class="rcp-d">${esc(i.date)}</span>`:''}${i.summary?`<p>${esc(i.summary)}</p>`:''}</div></li>`).join('');
   box.classList.toggle('stored',!!stored);
 }
 async function poolPrevOpen(id){
@@ -8754,7 +8760,9 @@ async function glLoadList(){                                                    
 }
 function glTile(x, i){
   const hue=poolHue(x.st||x.id), ratio=x.w>0 && x.h>0 ? Math.min(2.2,Math.max(0.45,x.w/x.h)) : 1.3, liked=!!state.gl.likes[x.id];
-  return `<div class="gl-tile" role="button" tabindex="0" data-gl-open="${i}" style="--r:${ratio.toFixed(3)};--hue:${hue}" aria-label="${esc(x.title||x.st)}"><img src="${esc(glImg(x.src))}" data-o="${esc(x.src)}" alt="" draggable="false" loading="lazy" decoding="async" referrerpolicy="no-referrer"><button class="gl-heart${liked?' on':''}" type="button" data-gl-like="${i}" aria-pressed="${liked}" aria-label="${esc(t(liked?'glLiked':'glLike'))}">${liked?'♥':'♡'}</button></div>`;
+  const sty=state.gl.idx && state.gl.idx.styles && state.gl.idx.styles.find(s=>s.id===x.st), rawTtl=/^(\d+\s*[x×]\s*\d+|score\s*\d+)$/i.test(x.title||'')?'':x.title;
+  const alt=imgAlt(rawTtl||(sty?glName(sty):x.st), state.lang==='en'?'Gallery artwork':'图集精选作品');
+  return `<div class="gl-tile" role="button" tabindex="0" data-gl-open="${i}" style="--r:${ratio.toFixed(3)};--hue:${hue}" aria-label="${esc(alt)}"><img src="${esc(glImg(x.src))}" data-o="${esc(x.src)}" alt="${esc(alt)}" draggable="false" loading="lazy" decoding="async" referrerpolicy="no-referrer"><button class="gl-heart${liked?' on':''}" type="button" data-gl-like="${i}" aria-pressed="${liked}" aria-label="${esc(t(liked?'glLiked':'glLike'))}">${liked?'♥':'♡'}</button></div>`;
 }
 const WATCH_CATS=[['','watchCatAll'],['ai','watchCatAi'],['doc','watchCatDoc'],['anime','watchCatAnime'],['science','watchCatSci'],['saved','watchCatSaved']];
 function glSegHTML(on){
@@ -8825,7 +8833,7 @@ function glOpen(i){
   const G=state.gl, x=G.list[i]; if(!x) return;
   G.view=i; const d=$('#glView'); if(!d.open) d.showModal();
   const sty=G.idx && G.idx.styles.find(s=>s.id===x.st) || glAllStyles().find(s=>s.id==='m:'+x.st), adapter={wh:'wallhaven',kc:'konachan',nasa:'nasa',dt:'duitang',ai:'artic'}[x.id.split('-')[0]], src=G.idx && G.idx.sources.find(s=>s.id===adapter);
-  const img=$('#glImg'), cv=$('#glCv'), seq=++glOpenSeq; img.referrerPolicy='no-referrer'; glLast=null; cv.getContext('2d').clearRect(0,0,cv.width,cv.height); cv.classList.add('loading'); cv.setAttribute('aria-label',x.title||'');
+  const img=$('#glImg'), cv=$('#glCv'), seq=++glOpenSeq; img.referrerPolicy='no-referrer'; glLast=null; cv.getContext('2d').clearRect(0,0,cv.width,cv.height); cv.classList.add('loading'); const glAlt=imgAlt(x.title||(sty?glName(sty):x.st),state.lang==='en'?'Gallery image':'图集大图'); cv.setAttribute('aria-label',glAlt); img.alt=glAlt;
   const tile=new Image(); tile.referrerPolicy='no-referrer'; tile.onload=()=>{ if(seq===glOpenSeq && !glLast) glDraw(tile); }; tile.onerror=()=>{ if(glImg(x.src)!==x.src){ tile.onerror=null; tile.src=x.src; } }; tile.src=glImg(x.src);          // (the tile's own picture at once, enlarged; the big one replaces it when it has come: a big picture can take its time; through the relay of the service where there is one, the picture's own address when that does not answer)
   const tries=[glSized(x), glImg(x.mid), x.mid].filter((u,k,a)=>u && a.indexOf(u)===k); let ti=0;          // (the standard picture: the original made smaller by the relay; if that does not answer the thumbnail through the relay; then the picture's own address)
   img.onload=()=>{ if(seq===glOpenSeq){ glDraw(img); cv.classList.remove('loading'); } }; img.onerror=()=>{ if(seq!==glOpenSeq) return; if(++ti<tries.length){ img.src=tries[ti]; return; } cv.classList.remove('loading'); }; img.dataset.o=''; img.src=tries[0];          // (the picture is only ever painted on the canvas: there is no picture on the page for the browser to "save as")
@@ -8935,7 +8943,7 @@ async function glSubscribe(){                                                   
 /* the way in from the discovery page: three galleries (a few pictures each); pressing one opens the gallery page at that style */
 function glHomeHTML(){
   const G=state.gl; if(!G.idx || !G.home || !G.home.length) return '';
-  return `<section class="dr-sec gl-home"><h2>${esc(t('glHome'))}<button class="btn dr-act more" type="button" data-gl-home-more>${esc(t('glHomeMore'))}</button></h2><div class="gl-home-row">${G.home.map(h=>`<button class="gl-card" type="button" data-gl-home="${esc(h.id)}"><span class="gl-mosaic">${h.pics.map(p=>`<img src="${esc(glImg(p))}" data-o="${esc(p)}" alt="" loading="lazy" referrerpolicy="no-referrer">`).join('')}</span><span class="gl-card-t">${esc(h.name)}</span></button>`).join('')}</div></section>`;
+  return `<section class="dr-sec gl-home"><h2>${esc(t('glHome'))}<button class="btn dr-act more" type="button" data-gl-home-more>${esc(t('glHomeMore'))}</button></h2><div class="gl-home-row">${G.home.map(h=>`<button class="gl-card" type="button" data-gl-home="${esc(h.id)}"><span class="gl-mosaic">${h.pics.map((p,idx)=>`<img src="${esc(glImg(p))}" data-o="${esc(p)}" alt="${esc(imgAlt(h.name,(state.lang==='en'?'Gallery preview ':'图集精选 ')+(idx+1)))}" loading="lazy" referrerpolicy="no-referrer">`).join('')}</span><span class="gl-card-t">${esc(h.name)}</span></button>`).join('')}</div></section>`;
 }
 async function glHomeSync(){                                                                         // the three: the first of these styles that the index has; their first pictures
   const G=state.gl; if(G.home!==undefined || !poolBase()) return; G.home=null;
@@ -9201,7 +9209,7 @@ function plRender(){
   if(it && !had && !pl.mini && !$('#reader').hidden) plFold(true,true);                              // a sound starts while a text is open: the bar comes folded (it unfolds when the reader closes)
   if(!it){ pl.shown=''; plMarkCards(); return; }
   $('#plTitle').textContent=it.title; $('#plRate').textContent=pl.rate+'×'; $('#plMiniOpen').title=t('plExpand')+' · '+it.title;
-  if(pl.shown!==it.id){ pl.shown=it.id; const cv=String(it.image||'').startsWith('https://') ? `<img src="${esc(it.image)}" alt="" referrerpolicy="no-referrer">` : `<span class="pl-letter">${esc(String(plShow(it)).slice(0,1)||'♪')}</span>`; $('#plCover').innerHTML=cv; $('#plMiniOpen').innerHTML=cv; $('#plSeek').value=0; $('#plSeekD').value=0; }
+  if(pl.shown!==it.id){ pl.shown=it.id; const cv=String(it.image||'').startsWith('https://') ? `<img src="${esc(it.image)}" alt="${esc(imgAlt(it.title,plShow(it)))}" referrerpolicy="no-referrer">` : `<span class="pl-letter">${esc(String(plShow(it)).slice(0,1)||'♪')}</span>`; $('#plCover').innerHTML=cv; $('#plMiniOpen').innerHTML=cv; $('#plSeek').value=0; $('#plSeekD').value=0; }
   plToggleIcon(); plTick(); plNav(); plMarkCards();
 }
 function plSession(it){
@@ -9458,7 +9466,7 @@ function plSheet(){                                                             
   if(pl.p0Id!==cid){ pl.p0Id=cid; pl.p0Mode='cover'; const tip=$('#plTip'); if(tip) tip.hidden=true; clearTimeout(plTipTimer); }
   if(it){
     const raw=it.content ? plPlain(it.content) : '', notes=(raw.length>40 ? raw : (it.summary||raw||'')).slice(0,900), more=raw.length>900 || !!it.content || !!httpUrl(it.url);
-    $('#plNow').innerHTML=`<div class="pl-hero">${String(it.image||'').startsWith('https://') ? `<img src="${esc(it.image)}" alt="" referrerpolicy="no-referrer">` : `<span class="pl-letter">${esc(String(plShow(it)).slice(0,1)||'♪')}</span>`}<div class="pl-hero-t"><b>${esc(it.title)}</b><span>${esc(plShow(it))}${it.date?' · '+esc(String(it.date).slice(0,10)):''}</span>${(c=>c && plIsMusic(it) && state.lp.v2 && pl.loaded===it.id ? `<button class="ls-pv pl-srcb${c.k==='preview'?'':' ls-wh'}" type="button" data-pl-src="${esc(it.id.slice(7))}" title="${esc(t('lsmSrc'))}">${esc(lpSrcName(c.p||'')+' · '+t(c.k==='preview'?'lsPreviewS':'lsWholeS'))} ▾</button>` : '')(pl.cands[pl.ci])}</div>${plIsMusic(it) ? `<button class="plp-ic plp-like" type="button" data-ls-like="${esc(it.id.slice(7))}" aria-pressed="${lpIsLiked(it.id.slice(7))}" title="${esc(t(lpIsLiked(it.id.slice(7))?'lsLiked':'lsLike'))}" aria-label="${esc(t(lpIsLiked(it.id.slice(7))?'lsLiked':'lsLike'))}">${ICON.heart}</button>` : ''}</div>`
+    $('#plNow').innerHTML=`<div class="pl-hero">${String(it.image||'').startsWith('https://') ? `<img src="${esc(it.image)}" alt="${esc(imgAlt(it.title,plShow(it)))}" referrerpolicy="no-referrer">` : `<span class="pl-letter">${esc(String(plShow(it)).slice(0,1)||'♪')}</span>`}<div class="pl-hero-t"><b>${esc(it.title)}</b><span>${esc(plShow(it))}${it.date?' · '+esc(String(it.date).slice(0,10)):''}</span>${(c=>c && plIsMusic(it) && state.lp.v2 && pl.loaded===it.id ? `<button class="ls-pv pl-srcb${c.k==='preview'?'':' ls-wh'}" type="button" data-pl-src="${esc(it.id.slice(7))}" title="${esc(t('lsmSrc'))}">${esc(lpSrcName(c.p||'')+' · '+t(c.k==='preview'?'lsPreviewS':'lsWholeS'))} ▾</button>` : '')(pl.cands[pl.ci])}</div>${plIsMusic(it) ? `<button class="plp-ic plp-like" type="button" data-ls-like="${esc(it.id.slice(7))}" aria-pressed="${lpIsLiked(it.id.slice(7))}" title="${esc(t(lpIsLiked(it.id.slice(7))?'lsLiked':'lsLike'))}" aria-label="${esc(t(lpIsLiked(it.id.slice(7))?'lsLiked':'lsLike'))}">${ICON.heart}</button>` : ''}</div>`
       + (notes ? `<p class="pl-notes">${esc(notes)}${notes.length>=900?'…':''}</p>` : '') + (more ? `<p class="pl-notes-act"><button class="btn" type="button" data-pl="notes">${esc(t('plNotes'))}</button></p>` : '');
   } else $('#plNow').innerHTML='';
   $('#plRates').innerHTML=PL_RATES.map(r=>`<button type="button" data-plrate="${r}" aria-pressed="${r===pl.rate}">${r}×</button>`).join('');
@@ -12159,7 +12167,7 @@ function renderFeedRail(){
   const audHTML=audPicks.length ? `<section class="rail-box"><h3><span>${esc(t('railAudioTitle'))}</span></h3><div class="rail-aud-list">${audPicks.map(it=>{
     const sh=state.shelfMap.get(it.shelf), dur=it.audio&&it.audio.dur?fmtDur(it.audio.dur):'';
     const me=!!curId && (curId==='tmp:'+it.id || curId==='local:link:'+it.id), playing=me&&on;
-    const art=it.image?`<img src="${esc(it.image)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:dirCoverArt(it,'thumb');
+    const art=it.image?`<img src="${esc(it.image)}" alt="${esc(imgAlt(it.title,[sh?sh.name:hostOf(it.url),t('ty_audio')].filter(Boolean).join(' · ')))}" loading="lazy" referrerpolicy="no-referrer">`:dirCoverArt(it,'thumb');
     return `<div class="rail-aud-row${me?' is-playing':''}" data-did="${esc(it.id)}"><button class="rail-aud-play" type="button" data-dplay="${esc(it.id)}" title="${esc(t(playing?'cardPauseNow':'cardPlayNow'))}" aria-label="${esc(t(playing?'cardPauseNow':'cardPlayNow'))}">${art}<span class="rail-ov">${playing?ICON.pause:ICON.play}</span></button><div class="rail-aud-txt"><a class="rail-aud-t" href="${esc(it.url)}" target="_blank" rel="${REL}" data-dopen="${esc(it.id)}">${esc(it.title)}</a><span class="rail-aud-s">${esc(sh?sh.name:hostOf(it.url))}${dur?' · '+esc(dur):''}</span></div></div>`;
   }).join('')}</div></section>` : '';
   const cnt=new Map(); d.items.forEach(it=>{ dirMeta(it); if(it.col) cnt.set(it.col,(cnt.get(it.col)||0)+1); });
@@ -12203,7 +12211,12 @@ function dirCoverArt(it, mode){                                                 
   const base = hero ? `<rect width="${W}" height="${H}" fill="${ink}"/><rect width="${W}" height="${H}" fill="${mid}" opacity=".22"/><g opacity=".38">${g}</g>` : `<rect width="${W}" height="${H}" fill="${bg}"/>${g}`;
   return `<svg class="xart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${base}${stamp}</svg>`;
 }
-const dirCoverHTML = (it, mode) => { const cover=opsItem(it); return cover && (cover.cover==='preset' || cover.cover==='none') ? dirCoverArt(it,mode) : it.image ? `<img ${fbImgAttr(it.image,mode)} alt="" loading="lazy" referrerpolicy="no-referrer">` : dirCoverArt(it, mode); };
+const dirImgAlt = (it, extra) => {
+  const k=dirCardKind(it), sh=state.shelfMap.get(it.shelf), src=sh?sh.name:(it.author||hostOf(it.url)||'');
+  const typeTag=state.lang==='en'?(k==='book'?'Book cover':k==='video'?'Video thumbnail':k==='audio'||k==='music'?'Audio cover':'Cover image'):(k==='book'?'图书封面':k==='video'?'视频封面':k==='audio'||k==='music'?'音频封面':'文章配图');
+  return imgAlt(it.title, [src, extra||typeTag].filter(Boolean).join(' · '));
+};
+const dirCoverHTML = (it, mode) => { const cover=opsItem(it); return cover && (cover.cover==='preset' || cover.cover==='none') ? dirCoverArt(it,mode) : it.image ? `<img ${fbImgAttr(it.image,mode)} alt="${esc(dirImgAlt(it))}" loading="lazy" referrerpolicy="no-referrer">` : dirCoverArt(it, mode); };
 function dirSummary(it){                                                                          // one line that does not repeat the title; a hot list's "rank · heat" is not a summary
   let s=String(it.summary||'').replace(/^第\s*\d+\s*名\s*[·|:：-]?\s*/,'').trim();
   if(it.rank>0 && /^[\d.,\s万kKwW热度]*$/.test(s) || /^submitted by \/?u\//i.test(s)) return '';
@@ -12275,7 +12288,7 @@ function dirXCoverHTML(it, rec){                                                
   const durTag=(kind==='video'||kind==='music')&&dur?`<span class="xcard-dur">${esc(dur)}</span>`:'';
   const tail=`${fx}${picked ? bookProgHTML(it) : whyHTML(it,rec)}${typeBadge}${durTag}${kind==='video'||kind==='audio'||kind==='music'?dirPlayMark():''}</a>`;
   const fill=(cls,style,inner)=>open.replace('%CLS%',cls).replace('%STYLE%',style)+inner+tail;
-  if(it.image) return fill('', '', `<img ${fbImgAttr(it.image,'x')} alt="" loading="lazy" referrerpolicy="no-referrer">`);
+  if(it.image) return fill('', '', `<img ${fbImgAttr(it.image,'x')} alt="${esc(dirImgAlt(it))}" loading="lazy" referrerpolicy="no-referrer">`);
   if(book) return fill(' bk', `--tb:${bg}`, bookCoverInner(it));
   if(kind==='pdf') return fill(' pdf-cover', `--tb:${bg}`, pdfCoverHTML(it));
   if(kind==='web') return fill(' web-cover', `--tb:${bg};--tm:${mid};--ti:${ink}`, webPreviewHTML(it,q||dirSummary(it),false));
@@ -12306,7 +12319,7 @@ function dirSideHTML(it, saved){                                                
 function dirRowHTML(it, tk, saved, rec, note){                                                         // a light row: type-sized media, title, a short summary and the bookmark
   const kind=dirCardKind(it), book=kind==='book', mockBook=book&&!it.image, sh=state.shelfMap.get(it.shelf), sum=dirSummary(it), play=kind==='video'||kind==='audio'||kind==='music';
   const compactTextCover=!it.image&&['article','note','web'].includes(kind);
-  const thumb=mockBook ? bookCoverInner(it) : it.image ? `<img ${fbImgAttr(it.image,'thumb')} alt="" loading="lazy" referrerpolicy="no-referrer">` : kind==='pdf' ? pdfCoverHTML(it,true) : kind==='web' ? webPreviewHTML(it,sum||it.title,true) : kind==='article'||kind==='note' ? shelfTextCoverHTML(it,{summary:sum||it.title,kind}) : dirCoverArt(it,'thumb');
+  const thumb=mockBook ? bookCoverInner(it) : it.image ? `<img ${fbImgAttr(it.image,'thumb')} alt="${esc(dirImgAlt(it))}" loading="lazy" referrerpolicy="no-referrer">` : kind==='pdf' ? pdfCoverHTML(it,true) : kind==='web' ? webPreviewHTML(it,sum||it.title,true) : kind==='article'||kind==='note' ? shelfTextCoverHTML(it,{summary:sum||it.title,kind}) : dirCoverArt(it,'thumb');
   return `<article class="card drow${book?' bkrow':''}${state.dirRead[it.id]?' is-read':''}" data-card-kind="${kind}" data-did="${esc(it.id)}">
     <a class="row-thumb kind-${kind}${book?' bk':''}"${book?` style="--tb:${coverLook(it).pal[0]}"`:''} href="${esc(it.url)}" target="_blank" rel="${REL}" aria-label="${esc(it.title)}" data-dopen="${esc(it.id)}">${thumb}${play?dirPlayMark():''}</a>
     <div class="row-main"><h3 class="card-title"><a href="${esc(it.url)}" target="_blank" rel="${REL}" data-dopen="${esc(it.id)}">${hl(it.title,tk)}</a></h3>${zhSub(it)}${note?`<p class="bk-why">${esc(note)}</p>`:''}${sum&&!compactTextCover?`<p class="sum">${hl(sum,tk)}</p>`:''}<p class="xmeta">${isPickedBook(it)?'':whyHTML(it,rec)}${dirMetaLine(it,sh)}${dirStatsHTML(it,true)}</p></div>
@@ -12347,8 +12360,8 @@ function dirCardHTML(it, tk, saved, rec, note, spot){                           
   if(kind==='audio'){
     const dur=it.audio&&it.audio.dur?fmtDur(it.audio.dur):'';
     const [pcBg,pcMid,pcInk]=coverLook(it).pal;
-    const art=showImg?`<img ${fbImgAttr(it.image,'x')} alt="" loading="lazy" referrerpolicy="no-referrer">`:dirCoverArt(it,'card');
-    const stageBg=showImg?`<img class="pc-blur" ${fbImgAttr(it.image,'')} alt="" aria-hidden="true" loading="lazy" referrerpolicy="no-referrer">`:`<svg class="pc-blur-svg" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${coverPattern(rng(hashStr(it.id)),pcMid,pcInk,320,200)}</svg>`;
+    const art=showImg?`<img ${fbImgAttr(it.image,'x')} alt="${esc(dirImgAlt(it))}" loading="lazy" referrerpolicy="no-referrer">`:dirCoverArt(it,'card');
+    const stageBg=showImg?`<img class="pc-blur" ${fbImgAttr(it.image,'')} alt="${esc(dirImgAlt(it,state.lang==='en'?'Backdrop':'背景图'))}" aria-hidden="true" loading="lazy" referrerpolicy="no-referrer">`:`<svg class="pc-blur-svg" viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${coverPattern(rng(hashStr(it.id)),pcMid,pcInk,320,200)}</svg>`;
     const waveSVG=`<svg viewBox="0 0 180 20" aria-hidden="true">${[4,9,14,7,17,11,5,15,10,6,18,12,8,14,6,11,16,9,5,12,8,15,7,10].map((h,idx)=>`<rect x="${idx*7.5}" y="${(20-h)/2}" width="3.5" height="${h}" rx="1.75" fill="currentColor"/>`).join('')}</svg>`;
     headHTML=`<div class="pc-head" style="--tb:${pcBg};--tm:${pcMid}">${stageBg}<div class="pc-stage-main"><a class="pc-art" href="${esc(it.url)}" target="_blank" rel="${REL}" aria-label="${esc(it.title)}" data-dopen="${esc(it.id)}">${art}</a><a class="pc-meta" href="${esc(it.url)}" target="_blank" rel="${REL}" data-dopen="${esc(it.id)}"><span class="pc-kicker"><span class="pc-pill">${esc(t('ty_audio'))}</span>${dur?`<span class="pc-dur">${esc(dur)}</span>`:''}${whyHTML(it,rec)}</span><span class="pc-show">${esc(sh?sh.name:hostOf(it.url))}</span></a></div><div class="pc-stage-wave"><button class="media-play-cta pc-stage-cta" type="button" data-dplay="${esc(it.id)}" aria-pressed="${isCurPlay}">${isCurPlay?ICON.pause:ICON.play}<span>${esc(t(isCurPlay?'cardPauseNow':'cardPlayNow'))}</span></button>${waveSVG}</div></div>`;
     playCTA=`<div class="pc-play-row"><button class="media-play-cta" type="button" data-dplay="${esc(it.id)}" aria-pressed="${isCurPlay}">${isCurPlay?ICON.pause:ICON.play}<span>${esc(t(isCurPlay?'cardPauseNow':'cardPlayNow'))}</span></button></div>`;
@@ -12773,7 +12786,7 @@ function lpFollowItems(){                                                       
 function lpFollowHTML(){ const items=lpFollowItems(); return items.length ? `<div class="lp-secbar"><h3 class="lp-h">${esc(t('lpFollowH'))}</h3></div><ol class="ls-rows lp-rows lp-follow">${lpItemsHTML(items,0,items.length,true)}</ol>` : ''; }
 function lpArtistsHTML(){
   const H=state.lp.home; if(!H || !H.artists.length) return '';
-  return `<div class="lp-secbar"><h3 class="lp-h">${esc(t('lpArtistsH'))}</h3></div><div class="lp-artists">${H.artists.map(a=>`<button class="lp-ab" type="button" data-lp-artist="${esc(a.a)}"><span class="lp-abv">${a.c ? `<img src="${esc(a.c)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span>${esc(Array.from(a.a)[0]||'♪')}</span>`}</span><span class="lp-abn">${esc(a.a)}</span></button>`).join('')}</div>`;
+  return `<div class="lp-secbar"><h3 class="lp-h">${esc(t('lpArtistsH'))}</h3></div><div class="lp-artists">${H.artists.map(a=>`<button class="lp-ab" type="button" data-lp-artist="${esc(a.a)}"><span class="lp-abv">${a.c ? `<img src="${esc(a.c)}" alt="${esc(imgAlt(a.a,state.lang==='en'?'Artist avatar':'歌手头像'))}" loading="lazy" referrerpolicy="no-referrer">` : `<span>${esc(Array.from(a.a)[0]||'♪')}</span>`}</span><span class="lp-abn">${esc(a.a)}</span></button>`).join('')}</div>`;
 }
 const LP_LANG_BTNS=['','zh','yue','en','ja','ko'];
 const lpLangHTML=()=>`<div class="dr-pickcols lp-langs" role="group" aria-label="${esc(t('lpForYou'))}">${LP_LANG_BTNS.map(k=>`<button class="dr-chip" type="button" data-lp-lang="${k}" aria-pressed="${state.lp.lf===k}">${esc(t('lpLang_'+(k||'all')))}</button>`).join('')}</div>`;
@@ -13089,7 +13102,7 @@ const LP_TONES=[['#1f5f55','#d2a96a'],['#2c2f6e','#d98a9c'],['#4a2a5e','#e3a65a'
 const LP_NOTES=['<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6.5l10-2V16"/><path d="M9 10.5l10-2"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg>', '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17V4l5.5 2.5"/><circle cx="9.5" cy="17" r="2.5"/></svg>'];
 function lpTone(seed){ const h=hashStr(String(seed)); return {c:LP_TONES[h%LP_TONES.length], n:LP_NOTES[(h>>>4)%LP_NOTES.length]}; }
 const lpNoteCover=seed=>{ const k=lpTone(seed); return `<span class="lp-nc" style="--c1:${k.c[0]};--c2:${k.c[1]}">${k.n}</span>`; };          // (a song without a picture: a note on a colour of its own)
-const lpSongCover=x=>x.cover ? `<img src="${esc(x.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : x.pod ? `<span>${esc(String(x.artist||x.title).slice(0,1)||'♪')}</span>` : lpNoteCover(x.id);
+const lpSongCover=x=>{ const k=x.pod?(state.lang==='en'?'Podcast cover':'播客封面'):(state.lang==='en'?'Album cover':'专辑封面'); return x.cover ? `<img src="${esc(x.cover)}" alt="${esc(imgAlt(x.title,[x.artist,k].filter(Boolean).join(' · ')))}" loading="lazy" referrerpolicy="no-referrer">` : x.pod ? `<span>${esc(String(x.artist||x.title).slice(0,1)||'♪')}</span>` : lpNoteCover(x.id); };
 document.addEventListener('error',e=>{                                                                // a picture of a song / audiobook that cannot be loaded: the generated cover takes its place
   const im=e.target; if(!im || im.tagName!=='IMG') return;
   if(im.dataset.lpFb){ im.insertAdjacentHTML('afterend', lpNoteCover(im.dataset.lpFb)); im.remove(); return; }
@@ -13142,7 +13155,7 @@ function lpPoster(g){                                                           
   return `<span class="lp-poster" data-theme-icon="${th.icon}" style="--c1:${th.c[0]};--c2:${th.c[1]}"><svg class="deco" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${LP_DECO[th.deco]}</svg>${lpIcon(th.icon)}<span class="nm">${esc(state.lang==='en' ? nm.toUpperCase() : nm)}</span><span class="kd">${esc(kd)}${g.n ? ' · '+g.n : ''}</span></span>`;
 }
 function lpMyPoster(id, n){ const m=LP_MINE[id]; return `<span class="lp-poster lp-mypost" data-theme-icon="${m[3]}" style="--c1:${m[0]};--c2:${m[1]}"><svg class="deco" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${LP_DECO[m[2]]}</svg>${lpIcon(m[3])}<b class="big">${n}</b></span>`; }
-function lpGcCard(g){ const h=Math.abs(hashStr(g.id))%360; return `<button class="lp-gc" type="button" ${g.virtual ? 'data-lp-my' : 'data-lp-g'}="${esc(g.id)}" style="--h:${h}"><span class="lp-gcv">${g.cover ? `<img src="${esc(g.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : lpPoster(g)}</span><span class="lp-gct">${esc(lpName(g))}</span></button>`; }
+function lpGcCard(g){ const h=Math.abs(hashStr(g.id))%360, nm=lpName(g); return `<button class="lp-gc" type="button" ${g.virtual ? 'data-lp-my' : 'data-lp-g'}="${esc(g.id)}" style="--h:${h}"><span class="lp-gcv">${g.cover ? `<img src="${esc(g.cover)}" alt="${esc(imgAlt(nm,state.lang==='en'?'Playlist cover':'歌单封面'))}" loading="lazy" referrerpolicy="no-referrer">` : lpPoster(g)}</span><span class="lp-gct">${esc(nm)}</span></button>`; }
 const LP_STYLE_PICK=['pop','hiphop','rock','electronic','acg','chill','focus','sleep','workout','study'];
 function lpStyleCover(g,all){
   if(g.cover) return g.cover;
@@ -13159,7 +13172,7 @@ function lpStyleCarouselHTML(all){
   if(!picks.length) return '';
   const cards=picks.slice(0,10).map(g=>{
     const th=lpTheme(g), cover=lpStyleCover(g,all);
-    const art=cover ? `<img src="${esc(cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="lp-style-poster" style="--c1:${th.c[0]};--c2:${th.c[1]}"><svg class="deco" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${LP_DECO[th.deco]}</svg>${lpIcon(th.icon)}</span>`;
+    const art=cover ? `<img src="${esc(cover)}" alt="${esc(imgAlt(lpName(g),state.lang==='en'?'Music style':'音乐风格'))}" loading="lazy" referrerpolicy="no-referrer">` : `<span class="lp-style-poster" style="--c1:${th.c[0]};--c2:${th.c[1]}"><svg class="deco" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${LP_DECO[th.deco]}</svg>${lpIcon(th.icon)}</span>`;
     return `<button class="lp-style-card" type="button" data-lp-g="${esc(g.id)}" aria-label="${esc(lpName(g))}"><span class="lp-style-art">${art}</span><span class="lp-style-shade" aria-hidden="true"></span><span class="lp-style-name">${esc(lpName(g))}</span></button>`;
   }).join('');
   return `<section class="lp-style-row"><div class="lp-style-track" id="lpStyleTrack" tabindex="0">${cards}</div></section>`;
@@ -13222,9 +13235,9 @@ function lpEntries(all){                                                        
 }
 const lpEAttr=e=>e.kind==='group' || (e.kind==='last' && e.g) ? 'data-lp-g' : 'data-lp-my';
 function lpEntryPoster(e){
-  if(e.kind==='last') return (e.cover ? `<img src="${esc(e.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : lpPoster(e.g || {id:e.id, name:e.name, name_en:e.name, kind:e.id.startsWith('art:') ? 'art' : 'lang'}))+`<i class="lp-lastmark" aria-hidden="true">${ICON.play}</i>`;
+  if(e.kind==='last') return (e.cover ? `<img src="${esc(e.cover)}" alt="${esc(imgAlt(e.name,state.lang==='en'?'Recently played':'最近播放'))}" loading="lazy" referrerpolicy="no-referrer">` : lpPoster(e.g || {id:e.id, name:e.name, name_en:e.name, kind:e.id.startsWith('art:') ? 'art' : 'lang'}))+`<i class="lp-lastmark" aria-hidden="true">${ICON.play}</i>`;
   if(e.kind==='mine') return lpMyPoster(e.id, e.n);
-  if(e.cover) return `<img src="${esc(e.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">`;
+  if(e.cover) return `<img src="${esc(e.cover)}" alt="${esc(imgAlt(e.name,state.lang==='en'?'Music collection':'精选歌单'))}" loading="lazy" referrerpolicy="no-referrer">`;
   return lpPoster(e.g || {id:e.id, name:e.name, name_en:e.name, kind:e.kind});
 }
 function lpInterestHTML(all){                                                                         // the first row: my things and the languages / kinds of music / scenes, one after the other, swiped by hand
@@ -13237,13 +13250,13 @@ function lpFeaturedHTML(all){                                                   
   if(!out.length) return '';
   const cards=out.map(e=>{
     const th=e.g ? lpTheme(e.g) : {c:['#3a3f5c','#8b93c4'], deco:'dots', icon:'note1'};
-    const art=e.cover ? `<img src="${esc(e.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="lp-style-poster" style="--c1:${th.c[0]};--c2:${th.c[1]}"><svg class="deco" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${LP_DECO[th.deco]}</svg>${e.kind==='art' ? `<b class="lp-fa">${esc(Array.from(e.name)[0]||'♪')}</b>` : lpIcon(th.icon)}</span>`;
+    const art=e.cover ? `<img src="${esc(e.cover)}" alt="${esc(imgAlt(e.name,e.kind==='art'?(state.lang==='en'?'Featured artist':'推荐歌手'):(state.lang==='en'?'Featured playlist':'推荐歌单')))}" loading="lazy" referrerpolicy="no-referrer">` : `<span class="lp-style-poster" style="--c1:${th.c[0]};--c2:${th.c[1]}"><svg class="deco" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${LP_DECO[th.deco]}</svg>${e.kind==='art' ? `<b class="lp-fa">${esc(Array.from(e.name)[0]||'♪')}</b>` : lpIcon(th.icon)}</span>`;
     return `<button class="lp-style-card" type="button" ${lpEAttr(e)}="${esc(e.id)}" aria-label="${esc(e.name)}"><span class="lp-style-art">${art}</span><span class="lp-style-shade" aria-hidden="true"></span>${e.kind==='art' ? `<i class="lp-style-tag">${esc(t('lpPK_art'))}</i>` : ''}<span class="lp-style-name">${esc(e.name)}</span></button>`;
   }).join('');
   return `<div class="lp-secbar"><h3 class="lp-h">${esc(t('lpFeatH'))}</h3><span class="lp-secacts"><button class="row-all lp-shuf" type="button" data-lp-shuffle aria-label="${esc(t('lpShuffle'))}" title="${esc(t('lpShuffle'))}">${ICON.cycle}</button>${out.length>10 ? rowAllHTML('data-lp-allopen', t('lpAllT')) : ''}</span></div><section class="lp-style-row"><div class="lp-rowwrap">${lpArrow(-1)}<div class="lp-style-track" id="lpStyleTrack" tabindex="0">${cards}</div>${lpArrow(1)}</div></section>`;
 }
 function lpSideV(e){
-  if(e.cover) return `<img src="${esc(e.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">`;
+  if(e.cover) return `<img src="${esc(e.cover)}" alt="${esc(imgAlt(e.name,state.lang==='en'?'Collection':'歌单封面'))}" loading="lazy" referrerpolicy="no-referrer">`;
   const m=LP_MINE[e.id], th=m ? {c:[m[0],m[1]], icon:m[3]} : e.kind==='rec' ? {c:['#7d1d3b','#ff7f8f'], icon:'star'} : e.kind==='art' ? {c:['#3a3f5c','#8b93c4'], icon:''} : lpTheme(e.g || {id:e.id, name:e.name, name_en:e.name});
   return `<span class="lp-svb" style="--c1:${th.c[0]};--c2:${th.c[1]}">${th.icon ? lpIcon(th.icon) : esc(Array.from(e.name)[0]||'♪')}</span>`;
 }
@@ -13274,7 +13287,7 @@ function lpAllOpen(kind){                                                       
     });
   }
   lpAllDlg.querySelector('h2').textContent=t(kind==='chart' ? 'lpAllChartT' : 'lpAllT');
-  if(kind==='chart') lpAllDlg.querySelector('.lpa-body').innerHTML=lpChartAll().map(([r,list])=>`<section class="lpa-g"><h3>${esc(t('lpR_'+r))}</h3><div class="lpa-grid">${list.map(g=>`<button class="lp-gc" type="button" data-lp-cgb="${esc(g.id)}"><span class="lp-gcv">${g.cover ? `<img src="${esc(g.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : lpPoster(g)}</span><span class="lp-gct">${esc(lpName(g))}</span></button>`).join('')}</div></section>`).join('');
+  if(kind==='chart') lpAllDlg.querySelector('.lpa-body').innerHTML=lpChartAll().map(([r,list])=>`<section class="lpa-g"><h3>${esc(t('lpR_'+r))}</h3><div class="lpa-grid">${list.map(g=>`<button class="lp-gc" type="button" data-lp-cgb="${esc(g.id)}"><span class="lp-gcv">${g.cover ? `<img src="${esc(g.cover)}" alt="${esc(imgAlt(lpName(g),[t('lpR_'+r),t('lpTab_chart')].filter(Boolean).join(' · ')))}" loading="lazy" referrerpolicy="no-referrer">` : lpPoster(g)}</span><span class="lp-gct">${esc(lpName(g))}</span></button>`).join('')}</div></section>`).join('');
   else lpAllDlg.querySelector('.lpa-body').innerHTML=lpEntriesGrouped(lpGroups()).map(([k,list])=>`<section class="lpa-g"><h3>${esc(t('lpG_'+k))}</h3><div class="lpa-grid">${list.map(e=>`<button class="lp-gc" type="button" ${lpEAttr(e)}="${esc(e.id)}"><span class="lp-gcv">${lpEntryPoster(e)}</span><span class="lp-gct">${esc(e.name)}</span></button>`).join('')}</div></section>`).join('');
   if(!lpAllDlg.open) lpAllDlg.showModal();
 }
@@ -13362,7 +13375,7 @@ function lpChartHTML(all){                                                      
   const L=state.lp, ar=lpChartAll(); if(!ar.length) return `<p class="hot-state">${esc(L.err||t('lpLoading'))}</p>`;
   const c=lpChartCur();
   if(!L.cOpen){
-    const tiles=ar.map(([r,list])=>list.map(g=>{ const h=Math.abs(hashStr(g.id))%360; return `<button class="lp-gc" type="button" data-lp-cgb="${esc(g.id)}" aria-current="${!!c.g && g.id===c.g.id}" style="--h:${h}"><span class="lp-gcv">${g.cover ? `<img src="${esc(g.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : lpPoster(g)}</span><span class="lp-gct">${esc(lpName(g))}</span><span class="lp-gcs">${esc(t('lpR_'+r))}</span></button>`; }).join('')).join('');
+    const tiles=ar.map(([r,list])=>list.map(g=>{ const h=Math.abs(hashStr(g.id))%360, nm=lpName(g); return `<button class="lp-gc" type="button" data-lp-cgb="${esc(g.id)}" aria-current="${!!c.g && g.id===c.g.id}" style="--h:${h}"><span class="lp-gcv">${g.cover ? `<img src="${esc(g.cover)}" alt="${esc(imgAlt(nm,[t('lpR_'+r),t('lpTab_chart')].filter(Boolean).join(' · ')))}" loading="lazy" referrerpolicy="no-referrer">` : lpPoster(g)}</span><span class="lp-gct">${esc(nm)}</span><span class="lp-gcs">${esc(t('lpR_'+r))}</span></button>`; }).join('')).join('');
     const n=ar.reduce((k,x)=>k+x[1].length,0);
     return `<div class="lp-secbar"><h3 class="lp-h">${esc(t('lpTab_chart'))}</h3>${n>10 ? rowAllHTML('data-lp-callopen', t('lpAllChartT')) : ''}</div><div class="lp-rowwrap">${lpArrow(-1)}<div class="lp-shelf lp-cgrow" aria-label="${esc(t('lpTab_chart'))}">${tiles}</div>${lpArrow(1)}</div>${c.g ? lpSongsHTML(c.g.id, all) : ''}`;
   }
@@ -13380,13 +13393,13 @@ function lpHistHTML(h){
 }
 function lpArtistHTML(a, now){                                                                          // the artist of a search: a card (name, the other names, play all, save as a play list), the best songs, the play lists that go with the name
   const L=state.lp, S=L.sart && L.sart.name===a.name ? L.sart : null, songs=S && S.state==='ok' ? S.songs : [];
-  const cv=a.cover ? `<img src="${esc(a.cover)}" alt="" referrerpolicy="no-referrer">` : esc(Array.from(a.name)[0]||'♪');
+  const cv=a.cover ? `<img src="${esc(a.cover)}" alt="${esc(imgAlt(a.name,state.lang==='en'?'Artist cover':'歌手封面'))}" referrerpolicy="no-referrer">` : esc(Array.from(a.name)[0]||'♪');
   const names=S && S.names && S.names.length>1 ? `<span class="lp-art-n">${esc(S.names.filter(n=>n!==a.name).slice(0,4).join(' · '))}</span>` : '';
   const fl=!!lpFollows()[a.name], acts=`<span class="lp-art-acts"><button class="btn dr-act primary" type="button" data-lp-artplay>${esc(t('lpArtistPlay'))}</button><button class="btn dr-act" type="button" data-lp-follow="${esc(a.name)}" aria-pressed="${fl}">${esc(t(fl?'lpFollowed':'lpFollow'))}</button><button class="btn dr-act" type="button" data-lp-artsave>${esc(t('lpArtistSave'))}</button></span>`;
   const head=`<section class="lp-art"><span class="lp-art-cv">${cv}</span><span class="lp-art-tx"><b>${esc(a.name)}</b>${names}</span>${acts}</section>`;
   if(S && S.state==='ok'){
     const rows=songs.map(x=>listenRowHTML(x, !!now && now==='tmp:ls:'+x.id, true)).join('');
-    const lists=S.lists.length ? `<h3 class="lp-art-h">${esc(t('lpArtistLists'))}</h3><div class="lp-art-ls">${S.lists.map(l=>`<button class="lp-gc" type="button" data-lp-pl="${esc(l.id)}" data-lp-plname="${esc(l.name)}"><span class="lp-gcv">${l.cover ? `<img src="${esc(l.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : lpNoteCover(l.id)}</span><span class="lp-gct">${esc(l.name)}</span></button>`).join('')}</div>` : '';
+    const lists=S.lists.length ? `<h3 class="lp-art-h">${esc(t('lpArtistLists'))}</h3><div class="lp-art-ls">${S.lists.map(l=>`<button class="lp-gc" type="button" data-lp-pl="${esc(l.id)}" data-lp-plname="${esc(l.name)}"><span class="lp-gcv">${l.cover ? `<img src="${esc(l.cover)}" alt="${esc(imgAlt(l.name,[a.name,state.lang==='en'?'Playlist':'歌单'].filter(Boolean).join(' · ')))}" loading="lazy" referrerpolicy="no-referrer">` : lpNoteCover(l.id)}</span><span class="lp-gct">${esc(l.name)}</span></button>`).join('')}</div>` : '';
     return head+`<h3 class="lp-art-h">${esc(t('lpArtistTop'))}</h3><ol class="ls-rows lp-rows lp-srrows">${rows}</ol>`+lists;
   }
   return head+(S && S.state==='err' ? `<p class="dr-note">${esc(t('lpArtistErr'))}</p>` : `<p class="hot-state" aria-busy="true">${esc(t('lpArtistLoading'))}</p>`);
@@ -13418,7 +13431,7 @@ function lpPodSearchResHTML(){                                                  
   if(r.state==='err') return `<p class="hot-state">${esc(t('psErr'))}<br><button class="btn" type="button" data-lp-sretry>${esc(t('dirRetry'))}</button></p>${lpWideHTML(q)}`;
   if(!r.shows.length) return `<p class="hot-state">${esc(t('psNone',cut(q,30)))}</p>${lpWideHTML(q)}`;
   const can=!!feedApi();
-  return `<ul class="ps-rows">${r.shows.map((x,i)=>`<li class="ps-row"><span class="ps-cv${can ? ' ps-open' : ''}"${can ? ` data-ps-eps="${i}"` : ''}>${x.cover ? `<img src="${esc(x.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</span><span class="ps-tx${can ? ' ps-open' : ''}"${can ? ` data-ps-eps="${i}" role="link" title="${esc(t('psOpenShow'))}"` : ''}><b title="${esc(x.name)}">${esc(x.name)}</b><span class="ps-m">${esc([x.artist, x.n ? t('psN',x.n) : ''].filter(Boolean).join(' · '))}</span></span>${can ? `<span class="ps-acts"><button class="btn rc-play" type="button" data-ps-play="${i}">${ICON.play}<span>${esc(t('psListen'))}</span></button><button class="btn" type="button" data-ps-sub="${i}">${esc(t('psSub'))}</button></span>` : ''}</li>`).join('')}</ul>${lpWideHTML(q)}`;
+  return `<ul class="ps-rows">${r.shows.map((x,i)=>`<li class="ps-row"><span class="ps-cv${can ? ' ps-open' : ''}"${can ? ` data-ps-eps="${i}"` : ''}>${x.cover ? `<img src="${esc(x.cover)}" alt="${esc(imgAlt(x.name,[x.artist,state.lang==='en'?'Podcast cover':'播客封面'].filter(Boolean).join(' · ')))}" loading="lazy" referrerpolicy="no-referrer">` : ''}</span><span class="ps-tx${can ? ' ps-open' : ''}"${can ? ` data-ps-eps="${i}" role="link" title="${esc(t('psOpenShow'))}"` : ''}><b title="${esc(x.name)}">${esc(x.name)}</b><span class="ps-m">${esc([x.artist, x.n ? t('psN',x.n) : ''].filter(Boolean).join(' · '))}</span></span>${can ? `<span class="ps-acts"><button class="btn rc-play" type="button" data-ps-play="${i}">${ICON.play}<span>${esc(t('psListen'))}</span></button><button class="btn" type="button" data-ps-sub="${i}">${esc(t('psSub'))}</button></span>` : ''}</li>`).join('')}</ul>${lpWideHTML(q)}`;
 }
 let lpSrT=0, lpSrAbort=null, lpPsAbort=null;
 function lpSearchPaintRes(){ const el=$('#lpSrRes'); if(el){ el.innerHTML=lpSearchResHTML(); const h=document.querySelector('.lp-sq'); if(h) h.textContent=lpSqText(); listenMark(); } }
@@ -13651,7 +13664,7 @@ function lpPodRecordHTML(){                                                     
 function lpShowHTML(){
   const L=state.lp, P=L.ps, s=P.s, items=P.items.slice(0,P.shown), now=plPlaying() && pl.i>=0 ? pl.q[pl.i] : '', res=P.state==='ok' ? psResume(P) : null, total=psTotal(P);
   const plat=s.plat || psPlat(s.feed) || psPlat((P.items[0]||{}).audio), sub=psSubAddr(s);
-  const cv=s.cover ? `<img src="${esc(s.cover)}" alt="" referrerpolicy="no-referrer">` : esc(Array.from(s.name)[0]||'♪');
+  const cv=s.cover ? `<img src="${esc(s.cover)}" alt="${esc(imgAlt(s.name,[plat,s.artist,state.lang==='en'?'Podcast cover':'播客封面'].filter(Boolean).join(' · ')))}" referrerpolicy="no-referrer">` : esc(Array.from(s.name)[0]||'♪');
   const part=P.state==='ok' && total>P.items.length && !P.more ? t('psPartial',P.items.length) : '';          // (a long show: only the newest are got, and the page says so)
   const head=`<header class="lp-songs-h lp-show-h"><button class="plp-ic lp-back" type="button" data-ps-back aria-label="${esc(t('lpBack'))}">${LP_BACK}</button><span class="ps-cv">${cv}</span><span class="ps-tx"><b title="${esc(s.name)}">${esc(s.name)}</b><span class="ps-m">${esc([plat, s.artist, total ? t('psTotal',total) : ''].filter(Boolean).join(' · '))}</span>${part ? `<span class="ps-m ps-part">${esc(part)}</span>` : ''}</span></header>`;
   if(P.state==='find' || (P.state==='load' && !P.items.length)) return `<section class="lp-songs lp-show" aria-busy="true">${head}${lpSkelHTML()}</section>`;
@@ -13976,7 +13989,7 @@ function abPlay(id, n, fromStart){
 }
 function abMeta(b, chs){ const n=chs.length || b.n, secs=chs.reduce((a,c)=>a+c.dur,0) || b.secs; return [n ? t('abChapters',n) : '', secs ? abHours(secs) : ''].filter(Boolean).join(' · '); }
 function abCardHTML(b){
-  const cover=b.cover ? `<img src="${esc(b.cover)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-lp-fb="${esc(b.id)}">` : lpNoteCover(b.id), last=abLast()[b.id];
+  const cover=b.cover ? `<img src="${esc(b.cover)}" alt="${esc(imgAlt(abTitle(b),[b.author,t('abTab')].filter(Boolean).join(' · ')))}" loading="lazy" referrerpolicy="no-referrer" data-lp-fb="${esc(b.id)}">` : lpNoteCover(b.id), last=abLast()[b.id];
   return `<button class="ab-card" type="button" data-ab-open="${esc(b.id)}"><span class="ab-cv">${cover}${b.hot>0 && b.hot<=3 ? `<em class="ab-hot">${esc(t('abHot'))}</em>` : ''}</span><span class="ab-t"><b>${esc(abTitle(b))}</b><span class="ab-by">${esc([b.author,b.narrator].filter(Boolean).join(' · '))}</span><span class="ab-m">${esc(abMeta(b,[]))}${last ? ' · '+esc(t('abAt',last.n)) : ''}${b.net==='global' ? `<em class="ab-gl" title="${esc(t('abGlobalTip'))}">${esc(t('abGlobal'))}</em>` : ''}</span></span></button>`;
 }
 function abListHTML(){
@@ -13990,7 +14003,7 @@ function abListHTML(){
 function abBookHTML(id){
   const A=state.ab, meta=A.idx.books.find(b=>b.id===id); if(!meta){ A.open=''; return abListHTML(); }
   const e=A.books.get(id) || {state:'load', chapters:[]}, chs=e.chapters || [], last=abLast()[id], cur=pl.q[pl.i] || '', on=plPlaying();
-  const cover=meta.cover ? `<img src="${esc(meta.cover)}" alt="" referrerpolicy="no-referrer" data-lp-fb="${esc(meta.id)}">` : lpNoteCover(meta.id);
+  const cover=meta.cover ? `<img src="${esc(meta.cover)}" alt="${esc(imgAlt(abTitle(meta),[meta.author,t('abTab')].filter(Boolean).join(' · ')))}" referrerpolicy="no-referrer" data-lp-fb="${esc(meta.id)}">` : lpNoteCover(meta.id);
   const lastN=last && chs.some(c=>c.n===last.n) ? last.n : 0, nextN=lastN && abProg(id,lastN).done && chs.some(c=>c.n===lastN+1) ? lastN+1 : lastN;
   const go=chs.length ? `<button class="btn dr-act primary ab-go" type="button" data-ab-go="${nextN || chs[0].n}">${ICON.play}<span>${esc(nextN ? t('abGoLast',nextN) : t('abGoStart'))}</span></button>` + (nextN ? `<button class="btn dr-act" type="button" data-ab-go="${chs[0].n}" data-ab-from="1">${esc(t('abGoStart'))}</button>` : '') : '';
   const body=!chs.length ? (e.state==='err' ? `<p class="hot-state">${esc(t('abErr'))}<br><button class="btn" type="button" data-ab-retry>${esc(t('dirRetry'))}</button></p>` : `<p class="hot-state" aria-busy="true">${esc(t('lpLoading'))}</p>`)
@@ -14163,7 +14176,7 @@ async function hotGet(kind, val){                                               
 }
 const relatedNews = async words => { try{ return (await hotGet('related',words)).items || []; }catch(e){ return null; } };          // null: could not be asked
 function richCardHTML(o, rel){                                                                     // rel: undefined (not asked), null (could not be asked), [] (nothing), [{title,url,source,date,snippet}]
-  const pic=String(o.img||'').startsWith('https://') ? `<p class="hc-img"><img ${fbImgAttr(o.img,'')} alt="" loading="lazy" referrerpolicy="no-referrer"></p>` : '';
+  const pic=String(o.img||'').startsWith('https://') ? `<p class="hc-img"><img ${fbImgAttr(o.img,'')} alt="${esc(imgAlt(o.title,[o.from,state.lang==='en'?'Hot topic image':'热点配图'].filter(Boolean).join(' · ')))}" loading="lazy" referrerpolicy="no-referrer"></p>` : '';
   const body=o.body ? `<p>${esc(o.body)}</p>` : '', note=o.note && !String(o.body||'').includes(o.note) ? `<p class="hc-note">${esc(o.note)}</p>` : '';
   let news='';
   if(rel==='loading') news=`<p class="note">${esc(t('relLoading'))}</p>`;
@@ -14186,7 +14199,7 @@ async function richPodcast(d, o){                                               
     state.tmp.set(tid,{id:tid, source:'tmp', type:'link', url:httpUrl(e.url)||o.url, title:cut(e.title,140), summary:cut(e.summary,220), image:pic, audio:feedAudio(e), keywords:[], lang, date:/^\d{4}-\d{2}-\d{2}/.test(e.date||'')?String(e.date).slice(0,10):today(), category:'notes', from:d.title});
     return `<li><a href="${esc(httpUrl(e.url)||o.url)}" data-ep="${esc(tid)}" title="${esc(t('epPlay'))}">▶ ${esc(e.title)}</a><small>${esc([String(e.date||'').slice(0,10), feedAudio(e).dur?fmtDur(feedAudio(e).dur):''].filter(Boolean).join(' · '))}</small></li>`;
   });
-  const hero=`<div class="hc-hero">${String(d.image||'').startsWith('https://')?`<img src="${esc(d.image)}" alt="" referrerpolicy="no-referrer">`:''}<div><p class="hc-note">${esc(d.meta||'')}</p></div></div>`;
+  const hero=`<div class="hc-hero">${String(d.image||'').startsWith('https://')?`<img src="${esc(d.image)}" alt="${esc(imgAlt(d.title||o.title,d.meta||(state.lang==='en'?'Podcast cover':'播客封面')))}" referrerpolicy="no-referrer">`:''}<div><p class="hc-note">${esc(d.meta||'')}</p></div></div>`;
   return {content: hero + (rows.length ? `<h2>${esc(t('epTitle'))}</h2><ul class="hc-eps">${rows.join('')}</ul>` : `<p class="note">${esc(t('epNone'))}</p>`)};
 }
 async function richDetail(it, o){                                                                  // the text behind an address (hotdetail.py): V2EX, Zhihu Daily, a README, a podcast
@@ -14195,7 +14208,7 @@ async function richDetail(it, o){                                               
   if(d.title) it.title=cut(d.title,140);
   if(d.meta) it.from=d.meta;
   if(d.kind==='md'){ it.bare=true; return {content:mdBody(d.md,d.base), content_cut:!!d.cut}; }
-  return {content:(String(d.image||'').startsWith('https://') && !/<img/i.test(d.content) ? `<p class="hc-img"><img src="${esc(d.image)}" alt="" referrerpolicy="no-referrer"></p>` : '')+d.content, content_cut:!!d.cut};
+  return {content:(String(d.image||'').startsWith('https://') && !/<img/i.test(d.content) ? `<p class="hc-img"><img src="${esc(d.image)}" alt="${esc(imgAlt(it.title,it.from||(state.lang==='en'?'Article illustration':'正文配图')))}" referrerpolicy="no-referrer"></p>` : '')+d.content, content_cut:!!d.cut};
 }
 function richItem(o, loader, content){                                                             // the transient item the reader shows (nothing is kept unless it is saved)
   const id='tmp:rich:'+hashStr(urlKey(o.url)).toString(36), it={id, source:'tmp', type:'link', url:o.url, title:cut(o.title,140), summary:cut(o.body||'',220), image:String(o.img||'').startsWith('https://')?o.img:'',
@@ -17265,15 +17278,15 @@ function accountEntries(tab){
 }
 function accountCard(x){
  let cover='';
- if(x.source==='shelf'){const src=String(x.item&&(x.item.image||x.item.cover)||'');cover=/^https?:\/\//i.test(src)?'<img src="'+esc(src)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':ICON.bookmark;}
+ const kind=accountKindLabel(accountEntryType(x)),summary=String(x.summary||'').trim(),cardAlt=esc(imgAlt(x.title,kind));
+ if(x.source==='shelf'){const src=String(x.item&&(x.item.image||x.item.cover)||'');cover=/^https?:\/\//i.test(src)?'<img src="'+esc(src)+'" alt="'+cardAlt+'" loading="lazy" referrerpolicy="no-referrer">':ICON.bookmark;}
  else if(x.source==='directory-book'){
   const src=String(x.item&&x.item.image||'');
-  cover=/^https:/i.test(src)?'<img src="'+esc(src)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14v15H5zM8 8h8M8 11h8M8 14h6"/></svg>';
+  cover=/^https:/i.test(src)?'<img src="'+esc(src)+'" alt="'+cardAlt+'" loading="lazy" referrerpolicy="no-referrer">':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h14v15H5zM8 8h8M8 11h8M8 14h6"/></svg>';
  }else if(x.source==='song'||x.source==='gallery'||x.cover){
   const src=String(x.cover||'');
-  cover=/^https:/i.test(src)?'<img src="'+esc(src)+'" alt="" loading="lazy" referrerpolicy="no-referrer">':'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9 16V7l7-2v9M9 10l7-2"/></svg>';
+  cover=/^https:/i.test(src)?'<img src="'+esc(src)+'" alt="'+cardAlt+'" loading="lazy" referrerpolicy="no-referrer">':'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M9 16V7l7-2v9M9 10l7-2"/></svg>';
  }else cover='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16v13H4zM7 15l3.2-3.4 2.4 2.3 2.2-2.1 3.2 3.2"/><circle cx="9" cy="9" r="1"/></svg>';
- const kind=accountKindLabel(accountEntryType(x)),summary=String(x.summary||'').trim();
  const progress=x.pct?'<span class="acc-progress" aria-label="'+x.pct+'%"><i style="width:'+Math.max(0,Math.min(100,x.pct))+'%"></i></span>':'';
  const action=x.source==='song'?'play':x.source==='gallery'?'gallery':x.source==='directory'?'directory':x.source==='directory-book'?'book':'open';
  const cta=x.source==='song'?accT('playItem'):x.pct?accT('readItem'):accT('openItem');
