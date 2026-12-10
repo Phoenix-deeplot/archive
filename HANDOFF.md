@@ -1,5 +1,13 @@
 # 知树阅读：跨 agent 交接
 
+## 2026-12-10 · Antigravity · 全站卡片与画廊图片补充详细 SEO alt 文本
+
+- 仓库与分支：`my-archive` 分支 `agy/img-alt`（worktree `E:\Ztree\wt\agy-img-alt`，基于 `master@be1fe48`）。已提交本地分支，未合并、未推送、未部署。
+- 改动：
+  - `index.html`：针对 Bing Webmaster 提示根页及 `/discover/`、`/hot/`、`/listen/`、`/watch/`、`/watch/gallery/`、`/picks/books/`、`/picks/articles/` 图片缺少详细 `alt` 的问题，新增 `imgAlt()` 与 `dirImgAlt()`，补齐全部 44 处静态与动态渲染 `<img>`（品牌 Logo、书架/目录/热榜卡片、听书有声书、音乐歌单榜单与播放器、图集瀑布流与预览弹窗、RSS 正文缺省图及个人中心卡片）的语境化 `alt`（含标题 + 作者/来源 + 栏目/载体说明）。
+  - `devtools/test_seo_pipeline.py`：新增 `test_index_rendered_imgs_have_descriptive_alt` 防止回归。
+- 验证：提交后执行 `devtools/gate.py`、`syntax_check`、`dup_funcs`、`devtools.test_seo_pipeline`、`devtools.test_automation` 与 `git diff --check` 全部通过。
+
 ## 2026-12-09 · Antigravity · 多 Agent 自动化流水线与发布前置脚本
 
 - 仓库与分支：`my-archive` 分支 `agy/auto-workflows`（worktree `E:\Ztree\wt\agy-auto-workflows`，基于 `master@f150b6a`）；配套服务端分支 `shelf-directory` `agy/auto-workflows`（worktree `E:\Ztree\wt\agy-auto-workflows-sd`，基于 `master@fb739f4f`）。已提交本地分支，未合并、未推送、未部署。

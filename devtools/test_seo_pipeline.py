@@ -350,6 +350,21 @@ vm.runInContext(code, ctx, { filename: 'sw.js' });
         proc = subprocess.run([node, '-e', script, str(sw_path)], capture_output=True, text=True, check=False)
         self.assertEqual(proc.returncode, 0, proc.stderr or proc.stdout)
 
+    def test_index_rendered_imgs_have_descriptive_alt(self):
+        import re
+        html = (ROOT / 'index.html').read_text(encoding='utf-8')
+        missing = []
+        for ln, line in enumerate(html.splitlines(), 1):
+            if '/<img/i.test' in line or 'img:(\\d+)' in line or '${remap.get' in line:
+                continue
+            for m in re.finditer(r'<img\b[^>]*>', line):
+                tag = m.group(0)
+                am = re.search(r'\balt\s*=\s*(?:"([^"]*)"|\'([^\']*)\')', tag)
+                av = (am.group(1) if am and am.group(1) is not None else am.group(2) if am else None)
+                if av is None or not av.strip():
+                    missing.append((ln, tag[:120]))
+        self.assertEqual(missing, [], f'Found <img> with missing/empty alt: {missing}')
+
 
 if __name__ == '__main__':
     unittest.main()
