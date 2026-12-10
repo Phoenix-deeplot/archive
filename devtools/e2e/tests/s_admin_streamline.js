@@ -72,10 +72,10 @@ const startWeb = () => new Promise(resolve => {
     const adsText = await J(`document.querySelector('#ads').textContent`);
     ok('ads tab removes dynamic Cover clutter', !adsText.includes('粒子网络预设') && !adsText.includes('动态 Cover'), adsText);
 
-    // 4. UGC tab has unified type & state filters
+    // 4. UGC tab keeps only 投稿库 (#community) visible and hides legacy #pending
     await J(`document.querySelector('[data-tab="ugc"]').click()`); await sleep(300);
-    const ugcSelects = await J(`document.querySelectorAll('#ugcToolbar select').length`);
-    ok('ugc tab has unified type and state filters', ugcSelects === 2, ugcSelects);
+    const ugcCheck = await J(`({ commVisible: !document.querySelector('#community').hidden, pendHidden: document.querySelector('#pending').hidden })`);
+    ok('ugc tab keeps only 投稿库 visible and hides pending', ugcCheck.commVisible && ugcCheck.pendHidden, ugcCheck);
 
     console.log(`${pass} passed, ${fail} failed`);
     process.exitCode = fail ? 1 : 0;
