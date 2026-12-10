@@ -1,5 +1,11 @@
 # 知树阅读：跨 agent 交接
 
+## 2026-12-10 · Codex · 后台精简续作
+
+- 前台 `E:/Ztree/wt/codex-admin-streamline`，后台 `E:/Ztree/wt/codex-admin-streamline-sd`，均为 `codex/admin-streamline`。配置约定、验证证据和未部署状态见 [任务记录](docs/work/2026-12-10-admin-streamline.md)。
+- 读者端沿用原有布局。热榜消费分类、顺序、精选启用和人工权重；事件详情按公开字段显示 AI 研判；广告按模块和配置间隔插入。
+- 页面语法、函数重名和三组 E2E 验证通过。尚待合并和发布。
+
 ## 2026-12-10 · Antigravity · 播放器关闭图标、全部平台入口与热榜深度影响展示
 
 - 仓库与分支：`my-archive` 分支 `agy/ux-readability`（worktree `E:\Ztree\wt\agy-ux-readability`，基于 `master@be1fe48`）；配套服务端分支 `shelf-directory` `agy/ux-readability`。已提交本地分支，未合并、未推送、未部署。

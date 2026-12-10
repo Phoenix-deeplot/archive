@@ -11390,7 +11390,7 @@ function applyPublicOps(d, raw){
   const ads=new Map((Array.isArray(raw.ads)?raw.ads:[]).filter(x=>x && typeof x.slug==='string').map(x=>{
     const c=x.config&&typeof x.config==='object'&&!Array.isArray(x.config)?x.config:{};
     return [x.slug,{enabled:!!x.enabled,device:String(x.device||'all'),placement:String(x.placement||''),after:Math.max(0,Math.min(30,+x.after_item||0)),
-      pages:Array.isArray(c.pages)?c.pages.map(String):[],max:Math.max(0,Math.min(20,+c.max_per_page||0)),unit:String(c.unit||'auto'),style:String(c.style||'auto')}];
+      pages:Array.isArray(c.pages)?c.pages.map(String):[],modules:Array.isArray(c.modules)?c.modules.map(String):[],max:Math.max(0,Math.min(20,+c.max_per_page||0)),unit:String(c.unit||'auto'),style:String(c.style||'auto')}];
   }));
   const subscriptions=(Array.isArray(raw.subscriptions)?raw.subscriptions:[]).filter(x=>x&&typeof x.id==='string'&&httpUrl(x.feed));
   state.dirOps={programs,items,modules,ads,subscriptions};
@@ -11450,20 +11450,22 @@ function adCurrentPage(){
   return 'discover';
 }
 function adDefaultAfter(){ return 10; }
-function adPlacementCfg(placement, fallbackSlug, defAfter){
+function adPlacementCfg(placement, fallbackSlug, defAfter, module){
   const ads=state.dirOps && state.dirOps.ads, page=adCurrentPage(), fallbackAfter=defAfter!==undefined ? defAfter : adDefaultAfter();
   if(ads && ads.size){
-    const list=[...ads.entries()].map(([slug,v])=>({slug,...v})).filter(a=>a.placement===placement && a.enabled && deviceAllowed(a.device));
-    const exactPage=list.find(a=>a.pages && a.pages.includes(page));
-    const globalMatch=list.find(a=>!a.pages || !a.pages.length);
-    const chosen=exactPage || globalMatch;
+    const eligible=a=>a.placement===placement && a.enabled && deviceAllowed(a.device) &&
+      (!module || !a.modules?.length || a.modules.includes(module));
+    const list=[...ads.values()].filter(eligible);
+    const choose=rows=>rows.find(a=>module&&a.modules?.includes(module)) || rows[0];
+    const chosen=choose(list.filter(a=>a.pages && a.pages.includes(page))) ||
+      choose(list.filter(a=>!a.pages || !a.pages.length));
     if(chosen){
-      const after=exactPage ? (chosen.after||fallbackAfter) : Math.max(chosen.after||0, fallbackAfter);
+      const after=chosen.after||fallbackAfter;
       return {on:true, after, max:chosen.max||0, unit:chosen.unit||'auto', style:chosen.style||'auto'};
     }
     const exact=ads.get(fallbackSlug);
-    if(exact && exact.enabled && deviceAllowed(exact.device) && (!exact.pages || !exact.pages.length || exact.pages.includes(page))){
-      const after=Math.max(exact.after||0, fallbackAfter);
+    if(exact && eligible(exact) && (!exact.pages || !exact.pages.length || exact.pages.includes(page))){
+      const after=exact.after||fallbackAfter;
       return {on:true, after, max:exact.max||0, unit:exact.unit||'auto', style:exact.style||'auto'};
     }
     return {on:false, after:fallbackAfter, max:0, unit:'auto', style:'auto'};
@@ -11602,7 +11604,7 @@ function infeedAdHTML(kind='card', cfg={}, seq=0){
   return `<article class="card xcard infeed-ad infeed-${kind}${sCls}" aria-label="Advertisement"><div class="infeed-ad-head"><span class="infeed-ad-label">${esc(lbl)}</span></div>${body}</article>`;
 }
 function interleaveAds(items, renderItem, kind='card', offset=0){
-  const cfg=adPlacementCfg('infeed','public-infeed-mobile');
+  const cfg=adPlacementCfg('infeed','public-infeed-mobile',undefined,kind);
   if(!cfg.on || document.body.classList.contains('gl-mature')) return items.map(renderItem).join('');
   const after=Math.max(1,cfg.after||adDefaultAfter()), max=cfg.max||0;
   let shownAds=Math.floor(offset/after);
@@ -12860,7 +12862,7 @@ function lpCardsOpen(){
 function lpPods(){                                                                                  // the episodes of the directory (newest first) and its shows (the one with the newest episode first), or null
   const d=state.dirData; if(!d || !Array.isArray(d.items)) return null;
   const key=d.items.length+'|'+Object.keys(state.vote).length+'|'+state.lang;
-  if(state.lp.podsKey===key) return state.lp.pods;
+  if(state.lp.podsKey===key&&state.lp.podsOps===state.dirOps) return state.lp.pods;
   const eps=[], by=new Map();
   for(const it of d.items){
     if(!it.audio || !httpUrl(it.audio.url) || state.vote[it.id]===-1) continue;
@@ -12869,7 +12871,8 @@ function lpPods(){                                                              
     const s=by.get(it.shelf) || {id:it.shelf, name, n:0, date:''}; s.n++; if(date>s.date) s.date=date; by.set(it.shelf,s);
   }
   eps.sort((a,b)=>b.date.localeCompare(a.date));
-  state.lp.podsKey=key; state.lp.pods=eps.length ? {eps, shows:[...by.values()].sort((a,b)=>b.date.localeCompare(a.date) || a.name.localeCompare(b.name))} : null;
+  state.lp.podsKey=key; state.lp.podsOps=state.dirOps;
+  state.lp.pods=eps.length ? {eps, shows:[...by.values()].sort((a,b)=>(opsProgram(b.id)?.weight||0)-(opsProgram(a.id)?.weight||0)||b.date.localeCompare(a.date)||a.name.localeCompare(b.name))} : null;
   return state.lp.pods;
 }
 const lpAvailable=()=>moduleOn('listen') && (!!listenApi() || !!lpPods());
@@ -14509,9 +14512,10 @@ function hotCur(){                                                              
 const HOT_MIX_EXCLUDED=new Set(['weread_rising','weread_novel','qidian','qidian_f','zongheng','tuishujun','openlibrary','gutenberg','netease','qqmusic','apple_music_us','gtrends']);
 function hotMixSources(){
   const idx=state.hot.idx; if(!idx || !Array.isArray(idx.platforms)) return [];
-  const eligible=idx.platforms.filter(p=>!HOT_MIX_EXCLUDED.has(p.id)),out=[];
+  const eligible=idx.platforms.filter(p=>!HOT_MIX_EXCLUDED.has(p.id)&&p.today!==false)
+    .sort((a,b)=>(Number(b.today_weight)||0)-(Number(a.today_weight)||0)),out=[];
   (idx.columns||[]).forEach(c=>eligible.filter(p=>p.col===c.id).slice(0,HOT_MIX_PER_COLUMN).forEach(p=>out.push(p)));
-  return (out.length?out:eligible).slice(0,12);
+  return (out.length?out:eligible).sort((a,b)=>(Number(b.today_weight)||0)-(Number(a.today_weight)||0)).slice(0,12);
 }
 function hotMixBuild(){
   const h=state.hot, sources=hotMixSources(), rows=[], seenUrl=new Set(), seenTitle=new Set(), cols=h.idx&&h.idx.columns||[];
@@ -14529,7 +14533,8 @@ function hotMixBuild(){
       const dp=currentDaypart(), readable=!!(p.read||p.kw||embedOf(url)||RICH_DETAIL.test(url)||String(r.body||'').length>=30);
       const rankScore=p.ranked===false ? .45 : Math.max(0,1-i/n), languageScore=(p.lang===state.lang ? .09 : 0)+(state.lang==='zh'&&r.title_zh ? .06 : 0);
       const qBoost=trQualityScore(p.id, p.col)+(readable ? .06 : 0)+(dp==='morning'&&(p.col==='hot'||p.col==='world'||p.col==='news') ? .04 : dp!=='morning'&&readable ? .03 : 0);
-      const priority=1-sourceIndex/Math.max(1,sources.length), score=rankScore*.62+fresh*.22+languageScore+priority*.04+qBoost;
+      const weight=Math.max(-30,Math.min(30,Number(p.today_weight)||0));
+      const priority=1-sourceIndex/Math.max(1,sources.length), score=rankScore*.62+fresh*.22+languageScore+priority*.04+qBoost+weight*.01;
       rows.push({row:r,platform:p,col:cols.find(c=>c.id===p.col)||null,rank:i+1,displayTitle,sourceAt:d.at||0,score,sourceIndex});
     });
   });
@@ -14580,7 +14585,7 @@ async function hotEventsEnsure(force){
   try{
     const r=await fetch(base+'/api/hot/events?lang='+encodeURIComponent(state.lang==='en'?'en':'zh')+'&limit=24',{credentials:'omit',cache:force?'no-cache':'default'}), d=await r.json().catch(()=>null);
     if(!d || !d.ok || !Array.isArray(d.events)) throw new Error('events');
-    if(run===h.eventsRun){ h.events=d.events; h.eventsAt=Date.now(); h.eventsUpdated=+d.updated||0; }
+    if(run===h.eventsRun){ h.events=d.events; h.analysisVisible=d.analysis_visible!==false; h.eventsAt=Date.now(); h.eventsUpdated=+d.updated||0; }
   }catch(e){ if(run===h.eventsRun) h.eventsErr=hotUi('eventErr'); }
   if(run===h.eventsRun) h.eventsBusy=false;
   if(hotShown()) paintHot();
@@ -14605,7 +14610,7 @@ function hotRowHTML(r,i,ranked,platformId){
 function hotBoardsHTML(){
   const h=state.hot, columns=hotActiveColumns(), col=columns.find(c=>c.id===h.sel.c)||columns[0];
   if(!col) return `<div class="hot-list"><p class="hot-state">${esc(h.err || t('hotLoading'))}${h.err?`<br><button class="btn" type="button" data-hot-retry>${esc(t('dirRetry'))}</button>`:''}</p></div>`;
-  const plats=(h.idx.platforms||[]).filter(p=>p.col===col.id).slice().sort((a,b)=>Number(b.lang===(state.lang==='en'?'en':'zh'))-Number(a.lang===(state.lang==='en'?'en':'zh')));
+  const plats=(h.idx.platforms||[]).filter(p=>p.col===col.id).slice().sort((a,b)=>(Number(a.sort_order??100)-Number(b.sort_order??100))||Number(b.lang===(state.lang==='en'?'en':'zh'))-Number(a.lang===(state.lang==='en'?'en':'zh')));
   if(!plats.some(p=>p.id===h.sel.p?.[col.id])){ if(!h.sel.p||typeof h.sel.p!=='object') h.sel.p={}; h.sel.p[col.id]=plats[0]?.id||''; }
   const chosen=plats.find(p=>p.id===h.sel.p?.[col.id])||plats[0]||null;
   if(h.openId===null) h.openId=chosen?.id||'';
@@ -14653,7 +14658,7 @@ function hotEventKind(value){const x=String(value||'report');if(x==='political_a
 function hotEventRelation(value){const x=String(value||'context');return x==='supports'?hotIntelCopy('relationSupport'):x==='refutes'?hotIntelCopy('relationRefute'):hotIntelCopy('relationContext');}
 function hotEventSourcesHTML(sources){return (Array.isArray(sources)?sources:[]).map(s=>{const url=httpUrl(s&&s.url),label=String((s&& (s.label||s.title))||'');if(!url||!label)return '';return `<a href="${esc(url)}" target="_blank" rel="nofollow ugc noopener noreferrer">${esc(label)}</a>`;}).filter(Boolean).join(' · ');}
 function hotEventMarketHTML(ev){const rows=Array.isArray(ev.market)?ev.market:[];if(!rows.length)return `<p class="hot-event-disclaimer">${esc(hotIntelCopy('marketMissing'))}</p>`;return `<div class="hot-event-market"><strong>${esc(hotIntelCopy('market'))}</strong><p class="hot-event-disclaimer">${esc(hotIntelCopy('marketReady'))}</p>${rows.map(m=>{if(m.status!=='available')return `<div class="hot-event-market-item">${esc(m.asset||'')} · ${esc(hotIntelCopy('notAvailable'))} (${esc(m.status||'')})</div>`;const pct=v=>v===null||v===undefined?'—':`${(Number(v)*100).toFixed(2)}%`;return `<div class="hot-event-market-item"><strong>${esc(m.asset||'')}</strong> · ${esc(m.window_start||'')} – ${esc(m.window_end||'')}<br>${esc(hotIntelCopy('observedReturn'))} ${esc(pct(m.observed_return))} · ${esc(hotIntelCopy('expectedReturn'))} ${esc(pct(m.expected_return))} · ${esc(hotIntelCopy('abnormalReturn'))} ${esc(pct(m.abnormal_return))}${m.benchmark?` · ${esc(m.benchmark)}`:''}<br><small>${esc(m.source||'')} · ${esc(m.details&&m.details.method||'')}</small></div>`;}).join('')}</div>`;}
-function hotEventDetailsHTML(ev){const timeline=Array.isArray(ev.timeline)?ev.timeline:[],evidence=ev.evidence||{},sourcesById=new Map(),sampleSize=Math.max(0,Number(evidence.sample_size)||0);timeline.forEach(p=>(Array.isArray(p.sources)?p.sources:[]).forEach(s=>{if(s&&s.source_id)sourcesById.set(Number(s.source_id),s);}));const evidenceHtml=`<div class="hot-event-evidence"><strong>${esc(hotIntelCopy('evidence'))}</strong>: ${esc(HOT_EVENT_INTEL_COPY[state.lang==='en'?'en':'zh'].sourceDomains(Number(evidence.source_domain_count)||0))} · ${esc(HOT_EVENT_INTEL_COPY[state.lang==='en'?'en':'zh'].headlineClusters(Number(evidence.headline_cluster_count)||0))}${evidence.official_source_candidates?` · ${esc(HOT_EVENT_INTEL_COPY[state.lang==='en'?'en':'zh'].officialCandidates(Number(evidence.official_source_candidates)))}`:''}<p class="hot-event-disclaimer">${esc(hotIntelCopy('sourceCaveat'))}</p></div>`;const nodes=timeline.map(p=>{const at=hotEventStamp(p.at),basis=hotEventTimeBasis(p.time_basis),links=hotEventSourcesHTML(p.sources),status=p.kind==='market_observation'?hotIntelCopy('observed'):p.kind==='analysis'?hotIntelCopy('ai'):hotIntelCopy('notVerified');return `<li>${at?`<time>${esc(at)}</time>`:''}${basis?`<small>${esc(basis)}</small>`:''}<small>${esc(hotEventKind(p.kind))} · ${esc(status)}</small>${p.actor?`<small>${esc(hotIntelCopy('actor'))}: ${esc(p.actor)}</small>`:''}<strong>${esc(p.title||'')}</strong>${p.summary?`<p>${esc(p.kind==="political_action"?hotEventActionState(p.summary):p.summary)}</p>`:''}${p.evidence_status?`<small>${esc(hotIntelCopy('claimEvidence'))}: ${esc(hotClaimEvidenceLabel(p.evidence_status))}</small>`:''}${links?`<p>${links}</p>`:''}</li>`;}).join('');const a=ev.analysis||{},findings=Array.isArray(a.findings)?a.findings:[],impacts=Array.isArray(a.impacts)?a.impacts:[],analysisCopy=HOT_EVENT_INTEL_COPY[state.lang==='en'?'en':'zh'],analysisStatus=a.status==='stale'?analysisCopy.analysisStale:a.status==='error'?analysisCopy.analysisFailed:a.status==='ready'?'':analysisCopy.noAnalysis,key=String(ev.id||ev.title||'event'),open=!!(state.hot.eventOpen&&state.hot.eventOpen[key]);const sampleHtml=sampleSize?(state.lang==="en"?` · Sample of ${sampleSize} recent reports`:` · 近期展示样本 ${sampleSize} 条`):"";const analysisHtml=`<div class="hot-event-analysis"><strong>${esc(hotIntelCopy('ai'))}</strong>${analysisStatus?`<p>${esc(analysisStatus)}</p>`:''}${findings.map(f=>{const refs=(Array.isArray(f.source_ids)?f.source_ids:[]).map(id=>sourcesById.get(Number(id))).filter(Boolean),links=hotEventSourcesHTML(refs.map(s=>({...s,url:s.url,label:s.label||s.title})));return `<p>${esc(f.text||'')}${links?`<br>${links}`:''}</p>`;}).join('')}${impacts.map(im=>{const refs=(Array.isArray(im.source_ids)?im.source_ids:[]).map(id=>sourcesById.get(Number(id))).filter(Boolean),links=hotEventSourcesHTML(refs.map(s=>({...s,url:s.url,label:s.label||s.title})));return `<p>${im.dimension?`<b>[${esc(im.dimension)}]</b> `:''}${esc(im.summary||'')}${im.mechanism?` — ${esc(im.mechanism)}`:''}${links?`<br>${links}`:''}</p>`;}).join('')}</div>`;return `<div class="hot-event-detail"><button class="hot-event-toggle" type="button" aria-expanded="${open}" data-hot-event-toggle="${esc(key)}">${esc(hotIntelCopy('details'))}</button><div class="hot-event-panel"${open?'':' hidden'}>${evidenceHtml}${sampleHtml}${nodes?`<ol class="hot-event-timeline">${nodes}</ol>`:''}${hotEventMarketHTML(ev)}${analysisHtml}</div></div>`;}
+function hotEventDetailsHTML(ev){const timeline=Array.isArray(ev.timeline)?ev.timeline:[],evidence=ev.evidence||{},sourcesById=new Map(),sampleSize=Math.max(0,Number(evidence.sample_size)||0);timeline.forEach(p=>(Array.isArray(p.sources)?p.sources:[]).forEach(s=>{if(s&&s.source_id)sourcesById.set(Number(s.source_id),s);}));const evidenceHtml=`<div class="hot-event-evidence"><strong>${esc(hotIntelCopy('evidence'))}</strong>: ${esc(HOT_EVENT_INTEL_COPY[state.lang==='en'?'en':'zh'].sourceDomains(Number(evidence.source_domain_count)||0))} · ${esc(HOT_EVENT_INTEL_COPY[state.lang==='en'?'en':'zh'].headlineClusters(Number(evidence.headline_cluster_count)||0))}${evidence.official_source_candidates?` · ${esc(HOT_EVENT_INTEL_COPY[state.lang==='en'?'en':'zh'].officialCandidates(Number(evidence.official_source_candidates)))}`:''}<p class="hot-event-disclaimer">${esc(hotIntelCopy('sourceCaveat'))}</p></div>`;const nodes=timeline.map(p=>{const at=hotEventStamp(p.at),basis=hotEventTimeBasis(p.time_basis),links=hotEventSourcesHTML(p.sources),status=p.kind==='market_observation'?hotIntelCopy('observed'):p.kind==='analysis'?hotIntelCopy('ai'):hotIntelCopy('notVerified');return `<li>${at?`<time>${esc(at)}</time>`:''}${basis?`<small>${esc(basis)}</small>`:''}<small>${esc(hotEventKind(p.kind))} · ${esc(status)}</small>${p.actor?`<small>${esc(hotIntelCopy('actor'))}: ${esc(p.actor)}</small>`:''}<strong>${esc(p.title||'')}</strong>${p.summary?`<p>${esc(p.kind==="political_action"?hotEventActionState(p.summary):p.summary)}</p>`:''}${p.evidence_status?`<small>${esc(hotIntelCopy('claimEvidence'))}: ${esc(hotClaimEvidenceLabel(p.evidence_status))}</small>`:''}${links?`<p>${links}</p>`:''}</li>`;}).join('');const a=ev.analysis||{},findings=Array.isArray(a.findings)?a.findings:[],impacts=Array.isArray(a.impacts)?a.impacts:[],analysisCopy=HOT_EVENT_INTEL_COPY[state.lang==='en'?'en':'zh'],analysisStatus=a.status==='stale'?analysisCopy.analysisStale:a.status==='error'?analysisCopy.analysisFailed:a.status==='ready'?'':analysisCopy.noAnalysis,key=String(ev.id||ev.title||'event'),open=!!(state.hot.eventOpen&&state.hot.eventOpen[key]);const sampleHtml=sampleSize?(state.lang==="en"?` · Sample of ${sampleSize} recent reports`:` · 近期展示样本 ${sampleSize} 条`):"";const analysisHtml=`<div class="hot-event-analysis"><strong>${esc(hotIntelCopy('ai'))}</strong>${analysisStatus?`<p>${esc(analysisStatus)}</p>`:''}${findings.map(f=>{const refs=(Array.isArray(f.source_ids)?f.source_ids:[]).map(id=>sourcesById.get(Number(id))).filter(Boolean),links=hotEventSourcesHTML(refs.map(s=>({...s,url:s.url,label:s.label||s.title})));return `<p>${esc(f.text||'')}${links?`<br>${links}`:''}</p>`;}).join('')}${impacts.map(im=>{const refs=(Array.isArray(im.source_ids)?im.source_ids:[]).map(id=>sourcesById.get(Number(id))).filter(Boolean),links=hotEventSourcesHTML(refs.map(s=>({...s,url:s.url,label:s.label||s.title})));return `<p>${im.dimension?`<b>[${esc(im.dimension)}]</b> `:''}${esc(im.summary||'')}${im.mechanism?` — ${esc(im.mechanism)}`:''}${links?`<br>${links}`:''}</p>`;}).join('')}</div>`;return `<div class="hot-event-detail"><button class="hot-event-toggle" type="button" aria-expanded="${open}" data-hot-event-toggle="${esc(key)}">${esc(hotIntelCopy('details'))}</button><div class="hot-event-panel"${open?'':' hidden'}>${evidenceHtml}${sampleHtml}${nodes?`<ol class="hot-event-timeline">${nodes}</ol>`:''}${hotEventMarketHTML(ev)}${state.hot.analysisVisible===false?'':analysisHtml}</div></div>`;}
 const HOT_EVENT_PAGE_COPY={
   zh:{open:'查看事件脉络',back:'返回今日焦点',timeline:'关键进展',empty:'暂无可展示的关键进展。',political:'行动进展',research:'研究进展',analysis:'AI 研判与可能走向',pending:'AI 预测尚未生成。',failed:'AI 分析暂时失败，请稍后重试。',stale:'来源有更新，现有预测需要重新分析。',forecastNote:'以下为模型情景推演，不代表事实或确定结果。',more:'较可能',plausible:'可能',less:'可能性较低',basis:'判断依据',watch:'后续观察',market:'同期市场观测',loading:'正在读取事件脉络…'},
   en:{open:'View event timeline',back:'Back to today’s focus',timeline:'Key developments',empty:'No key developments are available yet.',political:'Action update',research:'Research update',analysis:'AI outlook',pending:'No AI forecast yet.',failed:'AI analysis failed. Please try again later.',stale:'Sources changed; this forecast needs a new analysis.',forecastNote:'These are model-generated scenarios, not verified facts or certain outcomes.',more:'More likely',plausible:'Plausible',less:'Less likely',basis:'Why',watch:'Watch next',market:'Market observations',loading:'Loading event timeline…'}
@@ -14683,7 +14688,7 @@ function hotEventTimelinePageHTML(ev){
   const analysisStatus=analysis.status==='stale'?hotEventPageCopy('stale'):analysis.status==='error'?hotEventPageCopy('failed'):analysis.status==='ready'?'':hotEventPageCopy('pending');
   const availableMarket=(Array.isArray(ev.market)?ev.market:[]).some(item=>item.status==='available');
   const update=hotEventStamp(ev.last_updated);
-  return `<section class="hot-event-page">${top}<header class="hot-event-page-head"><span class="hot-event-category">${esc(hotEventCategory(ev.category))}</span><h2>${esc(ev.title||'')}</h2><div class="hot-event-page-meta">${esc(hotUi('eventSources',Math.max(0,Number(ev.source_count)||0)))}${update?' · '+esc(update):''}</div></header><h3>${esc(hotEventPageCopy('timeline'))}</h3>${nodes?`<ol class="hot-event-timeline">${nodes}</ol>`:`<p class="hot-state">${esc(hotEventPageCopy('empty'))}</p>`}<section class="hot-event-page-analysis"><h3>${esc(hotEventPageCopy('analysis'))}</h3>${analysisStatus?`<p class="hot-event-disclaimer">${esc(analysisStatus)}</p>`:''}${findings.map(item=>`<article class="hot-event-forecast"><strong>${esc(item.text||'')}</strong>${cited(item.source_ids)?`<p class="hot-event-page-sources">${cited(item.source_ids)}</p>`:''}</article>`).join('')}${impactsHtml}${forecasts?`<p class="hot-event-forecast-disclaimer">${esc(hotEventPageCopy('forecastNote'))}</p><div class="hot-event-forecast-list">${forecasts}</div>`:''}${availableMarket?`<h3>${esc(hotEventPageCopy('market'))}</h3>${hotEventMarketHTML(ev)}`:''}</section></section>`;
+  return `<section class="hot-event-page">${top}<header class="hot-event-page-head"><span class="hot-event-category">${esc(hotEventCategory(ev.category))}</span><h2>${esc(ev.title||'')}</h2><div class="hot-event-page-meta">${esc(hotUi('eventSources',Math.max(0,Number(ev.source_count)||0)))}${update?' · '+esc(update):''}</div></header><h3>${esc(hotEventPageCopy('timeline'))}</h3>${nodes?`<ol class="hot-event-timeline">${nodes}</ol>`:`<p class="hot-state">${esc(hotEventPageCopy('empty'))}</p>`}${state.hot.analysisVisible!==false?`<section class="hot-event-page-analysis"><h3>${esc(hotEventPageCopy('analysis'))}</h3>${analysisStatus?`<p class="hot-event-disclaimer">${esc(analysisStatus)}</p>`:''}${findings.map(item=>`<article class="hot-event-forecast"><strong>${esc(item.text||'')}</strong>${cited(item.source_ids)?`<p class="hot-event-page-sources">${cited(item.source_ids)}</p>`:''}</article>`).join('')}${impactsHtml}${forecasts?`<p class="hot-event-forecast-disclaimer">${esc(hotEventPageCopy('forecastNote'))}</p><div class="hot-event-forecast-list">${forecasts}</div>`:''}</section>`:''}${availableMarket?`<h3>${esc(hotEventPageCopy('market'))}</h3>${hotEventMarketHTML(ev)}`:''}</section>`;
 }
 function hotEventsHTML(){
   const h=state.hot;
