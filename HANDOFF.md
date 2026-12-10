@@ -1,5 +1,13 @@
 # 知树阅读：跨 agent 交接
 
+## 2026-12-10 · Codex · 目录资源上下架与软删除
+
+- 分支/工作树：`my-archive` `codex/admin-streamline`（`E:\Ztree\wt\codex-admin-streamline`），配套 `shelf-directory` 同名分支（`E:\Ztree\wt\codex-admin-streamline-sd`）。未合并、未推送、未部署。
+- 后台：`docs/admin/admin.js` 的「听什么」改为三个真实清单（音乐歌单与榜单 / 播客榜单 / 播客节目），「精选书籍」拆成书籍 / 书单 / 有声书；每行只有上架/下架，书籍三类另有删除/恢复；去掉了这些资源的推荐开关。节目保存会带 `group_id`，删除为软删除墓碑，恢复后先保持下架。
+- 前台：`index.html` 读取 `/api/ops?public=1` 的 `data.catalog`，按 `book`（bid）与 `booklist` 过滤公共目录，下架/删除不再展示；私人书架与播放记录不受影响。
+- 测试：后台浏览器验收 80 项通过（含新增 `admin_catalog_flows.js`：下架/上架、节目从读者组消失、书/书单删除与恢复、有声书下架、无残留推荐开关）；`syntax_check`、`dup_funcs`（1104 函数）、`node --check` 通过。后端 `tests.test_catalog_lifecycle tests.test_opsapi` 36 项通过，其余回归由后端同批完成。
+- 图表现状：四象限保留（有真实点击/完读事件才可用），增加样本不足提示（<200 次点击不建议据此停推）；未新增图表。资源生命周期不再与推荐权重混用。
+
 ## 2026-12-10 · Codex · 后台补充模拟验收
 
 - 沿用两个 `codex/admin-streamline` 工作树，接续 `bfad542` / `ff90bd60`。新增项与接口约定见本主题规划第 7 节。

@@ -11393,15 +11393,17 @@ function applyPublicOps(d, raw){
       pages:Array.isArray(c.pages)?c.pages.map(String):[],modules:Array.isArray(c.modules)?c.modules.map(String):[],max:Math.max(0,Math.min(20,+c.max_per_page||0)),unit:String(c.unit||'auto'),style:String(c.style||'auto')}];
   }));
   const subscriptions=(Array.isArray(raw.subscriptions)?raw.subscriptions:[]).filter(x=>x&&typeof x.id==='string'&&httpUrl(x.feed));
-  state.dirOps={programs,items,modules,ads,subscriptions};
+  const catalog=new Map((Array.isArray(raw.catalog)?raw.catalog:[]).filter(x=>x&&typeof x.type==='string'&&x.id!==undefined).map(x=>[x.type+':'+String(x.id),{enabled:x.enabled!==false,deleted:x.deleted===true}]));
+  state.dirOps={programs,items,modules,ads,subscriptions,catalog};
   d.items=d.items.filter(it=>{
     const program=programs.get(it.shelf), item=items.get(it.id);
-    return !(program && !program.public) && !(item && item.hidden);
+    return !(program && !program.public) && !(item && item.hidden) && (it.type!=='book'||catalogListed('book',it.bid||it.id));
   });
   const counts=new Map(); d.items.forEach(it=>counts.set(it.shelf,(counts.get(it.shelf)||0)+1));
   d.shelves.forEach(s=>{ s.n=counts.get(s.id)||0; });
   if(mergeOpsRecommendations()) { recoSync(); if(state.cat==='reco') render(); }
 }
+const catalogListed = (type,id) => { const row=state.dirOps&&state.dirOps.catalog&&state.dirOps.catalog.get(type+':'+String(id)); return !row||(!row.deleted&&row.enabled); };
 const opsProgram = id => state.dirOps && state.dirOps.programs.get(id);
 const opsItem = it => state.dirOps && state.dirOps.items.get(it.id);
 const canRecommend = it => { const p=opsProgram(it.shelf); return !p || p.recommend; };
@@ -15114,7 +15116,7 @@ function dirBuild(d,opsRaw){                                                    
   applyPublicOps(d,opsRaw);
   const bt=o => o && typeof o==='object' ? {zh:String(o.zh||o.en||'').slice(0,120), en:String(o.en||o.zh||'').slice(0,120)} : {zh:'',en:''};
   { const ids=new Set(d.items.map(i=>i.id));          // the book lists: the books they name that the directory has (a list with fewer than two is not shown)
-    d.booklists=(Array.isArray(d.booklists)?d.booklists:[]).filter(l=>l && /^[a-z0-9-]{1,41}$/.test(String(l.id||''))).slice(0,24).map(l=>({id:String(l.id), name:bt(l.name), blurb:bt(l.blurb),
+    d.booklists=(Array.isArray(d.booklists)?d.booklists:[]).filter(l=>l && /^[a-z0-9-]{1,41}$/.test(String(l.id||'')) && catalogListed('booklist',l.id)).slice(0,24).map(l=>({id:String(l.id), name:bt(l.name), blurb:bt(l.blurb),
       books:(Array.isArray(l.books)?l.books:[]).filter(b=>b && ids.has(String(b.id))).slice(0,60).map(b=>({id:String(b.id), why:bt(b.why)}))})).filter(l=>l.name.zh && l.books.length>=2); }
   d.book_sources=(Array.isArray(d.book_sources)?d.book_sources:[]).filter(s=>s && /^[a-z0-9-]{1,41}$/.test(String(s.id||'')) && ['catalog','reading-source','feed'].includes(s.kind)).slice(0,20).map(s=>({id:String(s.id),name:bt(s.name),summary:bt(s.summary),url:httpUrl(s.url),feed:httpUrl(s.feed),kind:s.kind,frequency:['weekly','periodic','ongoing'].includes(s.frequency)?s.frequency:'periodic'})).filter(s=>s.name.zh && s.url.startsWith('https://') && (s.kind!=='feed'||s.feed.startsWith('https://')));
   state.shelfMap=new Map(d.shelves.map(s=>[s.id,s]));

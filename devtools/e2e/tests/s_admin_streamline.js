@@ -120,6 +120,7 @@ const startWeb = () => new Promise(resolve => {
     ok('ugc tab keeps only 投稿库 visible and hides pending', ugcCheck.commVisible && ugcCheck.pendHidden, ugcCheck);
 
     await require('./admin_simulation_flows')(c,simulation,ok);
+    await require('./admin_catalog_flows')(c,simulation,ok);
     await c.mobile(390,844,1);
     await J(`document.querySelector('[data-tab="subscriptions"]').click()`);
     await wait(`!!document.querySelector('#subscriptions .admin-scroll')`);

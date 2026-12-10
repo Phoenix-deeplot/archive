@@ -11,7 +11,8 @@ function createSimulation(){
     const programs=[['tech','技术日报','article','tech'],['finance','财经观察','article','finance'],['pod','商业播客','podcast','audio'],['books','公共书库','book','books']]
       .map(([id,name,content_type,topic],i)=>({id:`aaaaaaaa-aaaa-aaaa-aaaa-00000000000${i}`,directory_id:id,name,kind:content_type==='book'?'book':'rss',content_type,topics:[topic],status:'fixed',public_enabled:true,recommend_enabled:true,editorial_weight:6-i,opens:80-i*13,saves:18-i*3,feed_url:`https://example.com/${i}/feed`,consecutive_failures:i===1?2:0}));
     const directory={repo:'o/r',topics:[{id:'tech',zh:'科技'},{id:'finance',zh:'财经'},{id:'audio',zh:'播客'},{id:'books',zh:'读书'}],shelves:programs.map(p=>({id:p.directory_id,name:p.name,kind:p.kind,topics:p.topics,items:[]})),items:[]};
-    state={directory,programs,
+    const catalog=[['music_playlist','featured-playlists','精选歌单'],['music_playlist','style-playlists','风格歌单'],['music_chart','music-chart','热门音乐榜'],['podcast_chart','podcast-cn','中国大陆播客榜'],['podcast_program','12345','商业播客'],['book','sample-book','示例公版书'],['booklist','sample-list','入门书单'],['audiobook','sample-audio','示例有声书']].map(([type,id,name])=>({type,id,name,enabled:true,deleted:false,source:'本地模拟',group_id:type==='podcast_program'?'podcast-cn':undefined}));
+    state={directory,programs,catalog,
       subscriptions:['技术订阅','金融订阅'].map((name,i)=>({id:subIds[i],slug:i?'finance-feed':'tech-feed',name,name_en:'',description:'公开订阅的最新报道',feed_url:`https://example.com/${i}/feed`,homepage_url:'https://example.com',source_type:'native',language:'zh',category:i?'business':'tech',topics:[i?'finance':'tech'],status:'active',recommend_enabled:!i,public_enabled:!i,public_collected:true,updated_at:'2026-12-10'})),
       hot:{columns:[{id:'news',name:'综合'},{id:'tech',name:'科技'},{id:'money',name:'财经'}],analysis_enabled:true,analysis_visible:true,
         boards:[['github','GitHub','tech',true],['zhihu','知乎热榜','news',false],['wallstreetcn','华尔街见闻','money',true],['music','音乐榜','news',false]].map(([id,name,col,today],i)=>({id,name,col,today,available:true,today_eligible:id!=='music',today_weight:i,sort_order:100+i}))},
@@ -68,6 +69,12 @@ function createSimulation(){
       case 'import_subscription_pool':{
         if(!state.subscriptions.some(s=>s.slug==='imported-weekly'))state.subscriptions.push({id:randomUUID(),slug:'imported-weekly',name:'导入的推荐周刊',feed_url:'https://example.com/import/feed',source_type:'native',category:'tech',language:'zh',topics:['tech'],status:'active',recommend_enabled:true,public_enabled:false,updated_at:new Date().toISOString()});
         return good({recommended:1,registry:0,programs:0});}
+      case 'catalog':return good({items:state.catalog.filter(x=>!b.type||x.type===b.type),types:[...new Set(state.catalog.map(x=>x.type))],warnings:[]});
+      case 'save_catalog_item':{
+        const row=state.catalog.find(x=>x.type===b.type&&x.id===b.id);if(!row)return bad('资源不存在');
+        if('deleted'in b&&!['book','booklist','audiobook'].includes(b.type))return bad('此资源不支持删除');
+        if('enabled'in b)row.enabled=!!b.enabled;if('deleted'in b)row.deleted=!!b.deleted;if(row.deleted)row.enabled=false;
+        return good(row);}
       case 'programs':return good(state.programs);
       case 'save_program':return good(update(state.programs,'id',b.id,{public_enabled:!!b.public_enabled,recommend_enabled:!!b.recommend_enabled,editorial_weight:+b.editorial_weight}));
       case 'modules':return good(state.modules);
@@ -156,7 +163,7 @@ function createSimulation(){
     if(p==='/__simulation/state')return good(state);
     if(!p.startsWith('/api/'))return null;
     if(p==='/api/admin')result=method==='GET'?direct({service:'shelf-admin',configured:true}):admin(b);
-    else if(p==='/api/ops')result=method==='GET'?good({subscriptions:recommended(),ads:state.ads.filter(Boolean),modules:state.modules}):ops(b);
+    else if(p==='/api/ops')result=method==='GET'?good({version:2,programs:state.programs,items:[],catalog:state.catalog,subscriptions:recommended(),ads:state.ads.filter(Boolean),modules:state.modules}):ops(b);
     else if(p==='/api/community')result=community(b);
     else if(p==='/api/translate')result=direct({warnings:[]});
     else if(p==='/api/hot')result=direct({updated:now(),items:[{title:'测试榜单：新技术应用的最新进展',url:'https://example.com/report'}],platforms:state.hot.boards});
@@ -166,7 +173,9 @@ function createSimulation(){
       result=direct({strategy_version:'demo-v1',items:mod?.enabled===false?[]:rows.map(p=>({id:p.id,title:p.directory_id==='tech'?'算法候选文章：开源模型的新进展':'市场与产业最新观察',source:p.name,reason:'近期更新 · 节目权重 '+p.editorial_weight}))});
     }else if(p==='/api/listen'){
       const groups=[{id:'featured-playlists',name:'精选歌单',type:'music',kind:'playlist'},{id:'style-playlists',name:'风格歌单',type:'music',kind:'scene'},{id:'music-chart',name:'热门音乐榜',type:'music',kind:'chart'},{id:'podcast-cn',name:'中国大陆播客榜',type:'podcast',kind:'chart'}];
-      result=direct(u.searchParams.has('home')?{home:{at:now(),featured:groups.slice(0,2)}}:u.searchParams.has('g')?{group:{...groups.find(g=>g.id===u.searchParams.get('g')),items:[{id:'track-1',name:'演示内容一'},{id:'track-2',name:'演示内容二'}]}}:{groups});
+      const visible=groups.filter(g=>{const row=state.catalog.find(x=>x.id===g.id);return !row||row.enabled&&!row.deleted;});
+      const group=visible.find(g=>g.id===u.searchParams.get('g'));
+      result=u.searchParams.has('g')&&!group?bad('资源已下架',404):direct(u.searchParams.has('home')?{home:{at:now(),featured:visible.filter(g=>g.kind!=='chart')}}:u.searchParams.has('g')?{group:{...group,items:group.type==='podcast'?state.catalog.filter(x=>x.type==='podcast_program'&&x.enabled&&!x.deleted).map(x=>({id:'pod-'+x.id,show:x.id,name:x.name})):[{id:'track-1',name:'演示内容一'},{id:'track-2',name:'演示内容二'}]}}:{groups:visible});
     }
     if(!result){unhandled.push({method,path:p,action:b.action});result=bad('模拟接口未实现：'+p+' '+(b.action||''));}
     return clone(result);

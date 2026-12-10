@@ -61,6 +61,16 @@
 - 接口约定：沿用 `batch_subscriptions` 单 ID/多 ID 操作；暂停只改变启用状态，保留推荐/公共空间偏好，公共节目可见性由偏好及状态共同决定。同步页只保留推荐订阅同步，不再展示同步运营库；用户推荐页删除旧申请入口。
 - 所有七个后台模块均提供可修改、可重新读取的合成数据；预览写入只在本地内存，不连接线上数据库或真实工作流。覆盖审核、添加/编辑/删除、分类权重、精选、广告、反馈、分析治理、翻译及邀请码流程；检查桌面/移动端和页面空值。端口沿用 8962–8965 / 9456。
 
+## 8. 用户补充：目录资源上下架（2026-12-10）
+
+- 后台 + 前台均在本工作树 `E:\\Ztree\\wt\\codex-admin-streamline`；配套 API 在 `E:\\Ztree\\wt\\codex-admin-streamline-sd`。不改数据库 schema，不触碰线上数据，不推送/部署。
+- 资源：音乐歌单、音乐榜单、播客榜单、播客节目可以上架/下架；精选书籍中的书、书单、有声书可以上架/下架和软删除/恢复。资源管理不设推荐开关；读者端内容筛选仅依据上架状态与删除墓碑。个人私人收藏/播放记录不随公共目录下架而删除。
+- 服务端接口约定（Codex 后端实现者 2026-12-10 确认）：`POST /api/ops` action=`catalog` 返回 `data:{items:[{type,id,name,name_en,enabled,deleted,source,...}],types:[...],warnings:[]}`；action=`save_catalog_item` 接受 `{type,id,enabled?,deleted?}`，成功返回保存后的行。type 固定 `music_playlist`、`music_chart`、`podcast_chart`、`podcast_program`、`book`、`booklist`、`audiobook`。前四类仅有 `enabled`；后三类支持 `deleted`，恢复墓碑时保留下架状态，UI 可显式传 `enabled:true`。默认 `enabled=true, deleted=false`；管理列表保留动态来源消失后的配置/墓碑。存储使用 `ops.channel_modules` slug=`catalog-settings` 的 `config.items`，无新 schema。
+- 服务端负责筛选动态听什么资源、独立有声书/图书来源，并暴露公开 catalog 状态；静态 `docs/directory.json` 的书、书单需通过前台读取 `/api/ops/public` 状态过滤。该端点在公开配置故障时采用“静态目录照常、运营下架覆盖不可用”的回退，UI需如实显示错误，不伪造成功。
+- 前端 `docs/admin/admin.js`：听什么榜单/歌单由只读测试清单改为可搜索、状态可见、上/下架切换；播客节目由“公共空间/推荐/权重”改为启用上下架；精选书籍拆书/书单/有声书清单，各支持上/下架和软删除/恢复，取消推荐操作。模拟服务和 `s_admin_streamline.js` 覆盖保存、重读持久状态、读者端过滤、已删除恢复与空清单错误。
+- 图表评估范围：删去低决策价值、与这些资源生命周期重复的推荐权重；保留基于真实读者事件且能触发明确治理动作的 CTR×完读质量四象限。若样本不足，显示样本量/不足状态而不是将模拟值当生产结论；本轮不扩充新图表。
+- 验收：后端 catalog 与各公共 API 的过滤/恢复/墓碑持久化单测；前台后台模拟浏览器验收；`node --check docs/admin/admin.js`、`python -X utf8 devtools/e2e/dup_funcs.py`、`python -X utf8 devtools/e2e/syntax_check.py`、`git diff --check`。分别更新前后台 HANDOFF，最终仍须用户单独说“合并”才合并两仓库。
+
 ### 补充验收
 
 - 已修改：广告空名称、空配置和空行兼容；反馈列表原生 `replaceChildren(null)` 会显示文字 `null`，改为过滤空节点。

@@ -96,19 +96,8 @@ module.exports=async function(c,sim,ok){
   await tab('#channels','placed');await button('#channels','查看投放条目');
   ok('manual placements have inspectable data',await wait(`document.querySelector('#channels').innerText.includes('开源模型的新进展')`));
 
-  await channel('listen');await tab('#channels','music');await button('#channels','读取可用歌单与榜单');
-  ok('music groups contain featured and genre playlists',await wait(`document.querySelector('#channels').innerText.includes('精选歌单')&&document.querySelector('#channels').innerText.includes('风格歌单')`));
-  await button('#channels','测试读取');ok('music group probe returns items',await wait(`document.querySelector('#channels').innerText.includes('2 条')`));
-  await button('#channels','检查音乐主页');ok('music home can be checked',await wait(`document.querySelector('#channels').innerText.includes('音乐主页可读取')`));
-  await tab('#channels','charts');await button('#channels','读取可用榜单');
-  ok('podcast chart includes mainland China',await wait(`document.querySelector('#channels').innerText.includes('中国大陆播客榜')`));
-  await button('#channels','测试读取');ok('podcast chart probe returns items',await wait(`document.querySelector('#channels').innerText.includes('2 条')`));
-  await tab('#channels','podcasts');await J(`document.querySelector('#channels details').open=true`);
-  // Only the visible podcast programme should receive this save.
-  await J(`[...document.querySelectorAll('#channels details')].filter(d=>d.getClientRects().length).forEach(d=>d.open=true)`);
-  await button('#channels','保存展示设置');ok('podcast programme controls save',sim.calls.some(x=>x.action==='save_program'&&x.id===sim.state.programs.find(p=>p.directory_id==='pod').id));
-  await channel('books');await J(`[...document.querySelectorAll('#channels details')].filter(d=>d.getClientRects().length).forEach(d=>d.open=true)`);
-  await button('#channels','保存展示设置');ok('book programme controls save',sim.calls.some(x=>x.action==='save_program'&&x.id===sim.state.programs.find(p=>p.directory_id==='books').id));
+  await channel('listen');
+  ok('listen keeps music, charts and podcast programme sections',await wait(`(()=>{const t=document.querySelector('#channels').innerText;return t.includes('音乐歌单与榜单')&&t.includes('播客榜单')&&t.includes('播客节目');})()`));
 
   await top('ugc');await tab('#ugc','content');await wait(`!!document.querySelector('#community article')`);
   ok('legacy application entry is gone',!(await text('#ugc')).includes('旧版申请')&&!await J(`!!document.querySelector('#ugcLegacy')`));
