@@ -1,5 +1,12 @@
 # 知树阅读：跨 agent 交接
 
+## 2026-12-10 · Antigravity · 播放器关闭图标、全部平台入口与热榜深度影响展示
+
+- 仓库与分支：`my-archive` 分支 `agy/ux-readability`（worktree `E:\Ztree\wt\agy-ux-readability`，基于 `master@be1fe48`）；配套服务端分支 `shelf-directory` `agy/ux-readability`。已提交本地分支，未合并、未推送、未部署。
+- 改动：
+  - `index.html`：底部播放器 `#player .pl-more` 新增低存在感迷你关闭按钮（`.pl-shut-mini` + `plShutWithUndo`）；`renderDirBar` 平台模式首位补齐“全部平台”入口（`dpAllPlat`）；`hotEventDetailsHTML` 与 `hotEventTimelinePageHTML` 渲染热榜 AI 深度分析 `analysis.impacts` 联动影响路径。
+- 验证：`devtools/gate.py`、`devtools.test_seo_pipeline`、`devtools.test_automation` 共 13 项通过；`syntax_check`、`dup_funcs`（1104 函数无重名）、`git diff --check` 通过。
+
 ## 2026-12-09 · Antigravity · 多 Agent 自动化流水线与发布前置脚本
 
 - 仓库与分支：`my-archive` 分支 `agy/auto-workflows`（worktree `E:\Ztree\wt\agy-auto-workflows`，基于 `master@f150b6a`）；配套服务端分支 `shelf-directory` `agy/auto-workflows`（worktree `E:\Ztree\wt\agy-auto-workflows-sd`，基于 `master@fb739f4f`）。已提交本地分支，未合并、未推送、未部署。
