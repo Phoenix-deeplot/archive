@@ -1,5 +1,11 @@
 # 知树阅读：跨 agent 交接
 
+## 2026-12-10 · Codex · 后台补充模拟验收
+
+- 沿用两个 `codex/admin-streamline` 工作树，接续 `bfad542` / `ff90bd60`。新增项与接口约定见本主题规划第 7 节。
+- 模拟接口集中在 `devtools/e2e/fixtures/admin_simulation.js`，启动说明见 `devtools/e2e/README.md`；所有写入仅在本地进程内存。`admin_simulation_flows.js` 验证七模块完整操作，和原验收共 72 项通过。
+- 后端暂停与恢复不再重置订阅去向，公共节目可见性按公共开关与暂停状态共同计算；新增回归测试，四组共 94 项通过。未合并、未推送、未部署。
+
 ## 2026-12-10 · Codex · 后台精简续作
 
 - 前台 `E:/Ztree/wt/codex-admin-streamline`，后台 `E:/Ztree/wt/codex-admin-streamline-sd`，均为 `codex/admin-streamline`。配置约定、验证证据和未部署状态见 [任务记录](docs/work/2026-12-10-admin-streamline.md)。

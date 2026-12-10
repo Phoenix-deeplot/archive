@@ -11,12 +11,8 @@ let pass = 0, fail = 0;
 const ok = (name, cond, extra) => { if (cond) { pass++; console.log('PASS', name); } else { fail++; console.log('FAIL', name, extra === undefined ? '' : JSON.stringify(extra).slice(0, 600)); } };
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8' };
-const calls=[];
-const subIds=['11111111-1111-1111-1111-111111111111','22222222-2222-2222-2222-222222222222'];
-const subscriptions=['技术订阅','金融订阅'].map((name,i)=>({id:subIds[i],name,feed_url:'https://example.com/'+i,source_type:'native',category:i?'business':'tech',status:'active',updated_at:'2026-12-10'}));
-const hot={columns:[{id:'news',name:'综合'},{id:'tech',name:'科技'}],analysis_enabled:true,analysis_visible:true,
-  boards:[{id:'github',name:'GitHub',col:'tech',available:true,today_eligible:true,today:true,today_weight:0,sort_order:100}]};
-let feedbackDone=false;
+const simulation=require('../fixtures/admin_simulation').createSimulation();
+const {calls,subIds}=simulation;
 
 const startFakeGh = () => new Promise(resolve => {
   const srv = http.createServer((req, res) => {
@@ -41,29 +37,20 @@ const startWeb = () => new Promise(resolve => {
     let body={};
     if(req.method==='POST'){
       const chunks=[];for await(const chunk of req) chunks.push(chunk);
-      body=JSON.parse(Buffer.concat(chunks).toString()||'{}');calls.push(body);
+      body=JSON.parse(Buffer.concat(chunks).toString()||'{}');
     }
-    if (p === '/api/admin') {
-      if(req.method==='GET')return json({service:'shelf-admin',configured:true});
-      if(body.action==='login')return json({ok:true,session:'local-fixture'});
-      if(body.action==='gh')return json({ok:true,status:200,data:body.path==='/repos/o/r'?{default_branch:'main',permissions:{push:true}}:
-        body.path.includes('/issues')?[]:{repo:'o/r',shelves:[],items:[],topics:[]}});
-      if(body.action==='feedback_list')return json({ok:true,total:1,items:body.state===(feedbackDone?'done':'open')?[{id:1,k:'bug',m:'测试反馈',handled:feedbackDone}]:[]});
-      if(body.action==='feedback_mark'){feedbackDone=body.handled;return json({ok:true});}
-      return json({ok:true,data:{}});
+    const result=simulation.handle(req.method,req.url,body);
+    if(result){res.statusCode=result.status;return json(result.body);}
+    if(p==='/__simulation.js'){
+      res.setHeader('Content-Type','application/javascript; charset=utf-8');
+      return res.end(`(()=>{const bar=document.createElement('aside');bar.className='simulation-bar';bar.style.cssText='padding:8px 16px;background:#e8f2ed;color:#225b45;font:13px system-ui;display:flex;align-items:center;gap:12px;flex-wrap:wrap';bar.textContent='本地模拟后台 · 修改保存在内存，重启后重置';const b=document.createElement('button');b.textContent='重置模拟数据';b.onclick=async()=>{if(confirm('重置本地模拟数据？')){await fetch('/__simulation/reset',{method:'POST'});location.reload();}};bar.append(b);document.body.prepend(bar);})();`);
     }
-    if(p==='/api/ops'){
-      return json({ok:true,data:({schema_status:{ready:true},hot_settings:hot,batch_subscriptions:{updated:1},subscriptions,modules:[],programs:[],
-        ads:[{slug:'infeed',name:'信息流广告',placement:'infeed',enabled:true,device:'all',after_item:6,config:{modules:['card']}}]})[body.action]||[]});
-    }
-    if(p==='/api/community')return json({ok:true,items:[]});
-    if(p==='/api/hot')return json({ok:true,updated:1796803200,items:[{title:'测试榜单'}]});
-    if(p==='/api/recommend')return json({ok:true,strategy_version:'fixture',items:[{title:'算法候选文章',source:'测试节目',reason:'近期更新'}]});
     const rel = p === '/' ? 'admin/index.html' : (p.endsWith('/') ? p.slice(1) + 'index.html' : p.replace(/^\//, ''));
-    const fp = path.join(DOCS, rel);
-    if (p === '/directory.json') { res.setHeader('Content-Type', 'application/json; charset=utf-8'); return res.end(JSON.stringify({ repo: 'o/r', shelves: [], items: [] })); }
+    const fp = path.resolve(DOCS, rel);
+    if (p === '/directory.json') { res.setHeader('Content-Type', 'application/json; charset=utf-8'); return res.end(JSON.stringify(simulation.state.directory)); }
     if (!fp.startsWith(DOCS) || !fs.existsSync(fp) || fs.statSync(fp).isDirectory()) { res.writeHead(404); return res.end(); }
     res.setHeader('Content-Type', MIME[path.extname(fp)] || 'application/octet-stream');
+    if(path.extname(fp)==='.html'){return res.end(fs.readFileSync(fp,'utf8').replace('</body>','<script src="/__simulation.js"></script></body>'));}
     fs.createReadStream(fp).pipe(res);
   });
   srv.listen(WEB_PORT, '127.0.0.1', () => resolve(srv));
@@ -76,6 +63,8 @@ const startWeb = () => new Promise(resolve => {
     return new Promise(()=>{});
   }
   const c = await connect(CDP_PORT);
+  const pageErrors=[];
+  c.on(m=>{if(m.method==='Runtime.exceptionThrown')pageErrors.push(m.params.exceptionDetails.exception?.description||m.params.exceptionDetails.text);});
   try {
     const J = expr => c.js(expr);
     const wait=async expr=>{for(let i=0;i<30;i++){if(await J(expr))return true;await sleep(100);}return false;};
@@ -127,15 +116,17 @@ const startWeb = () => new Promise(resolve => {
 
     // 4. UGC tab keeps only 投稿库 (#community) visible and hides legacy #pending
     await J(`document.querySelector('[data-tab="ugc"]').click()`); await sleep(300);
-    const ugcCheck = await J(`({ commVisible: !document.querySelector('#community').hidden, pendHidden: document.querySelector('#ugcLegacy').hidden })`);
+    const ugcCheck = await J(`({ commVisible: !document.querySelector('#community').hidden, pendHidden: !document.querySelector('#ugcLegacy') })`);
     ok('ugc tab keeps only 投稿库 visible and hides pending', ugcCheck.commVisible && ugcCheck.pendHidden, ugcCheck);
 
+    await require('./admin_simulation_flows')(c,simulation,ok);
     await c.mobile(390,844,1);
     await J(`document.querySelector('[data-tab="subscriptions"]').click()`);
     await wait(`!!document.querySelector('#subscriptions .admin-scroll')`);
     const mobile=await J(`(()=>{const panel=document.querySelector('#subscriptions .admin-scroll');return {page:document.documentElement.scrollWidth,view:document.documentElement.clientWidth,content:panel.scrollWidth,panel:panel.clientWidth,editRight:document.querySelector('.sub-actions-cell button').getBoundingClientRect().right};})()`);
     ok('mobile subscription table scrolls within its panel and edit stays visible',mobile.page===mobile.view&&mobile.content>mobile.panel&&mobile.editRight<=mobile.view,mobile);
     await c.desktop(1280,900,1);
+    ok('no uncaught browser errors during admin flows',pageErrors.length===0,pageErrors);
 
     console.log(`${pass} passed, ${fail} failed`);
     process.exitCode = fail ? 1 : 0;
