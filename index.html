@@ -6758,7 +6758,16 @@ function feedBody(it){
   root.querySelectorAll('img').forEach(im=>{ const s=im.getAttribute('src'); if(!picOk(s)) im.remove(); else { const r=relayImgSrc(s,true); im.setAttribute('src',r.src); if(r.raw) im.setAttribute('data-o',r.raw); im.setAttribute('loading','lazy'); im.setAttribute('referrerpolicy','no-referrer'); } });
   root.querySelectorAll('table').forEach(tb=>{ const w=doc.createElement('div'); w.className='tbl'; tb.replaceWith(w); w.appendChild(tb); });
   const u=httpUrl(it.url);
-  return `${it.bare?'':`<h1>${esc(it.h1||it.title)}</h1>`}${root.innerHTML}${it.contentCut?`<p class="note">${esc(t('contentCut'))}</p>`:''}${bookEndHTML(it)}${it.lic && licName(it.lic) && u ? `<p class="doc-lic">${esc(t('bookLicLine',licName(it.lic),hostOf(u),it.bkTier?t('bookTier',it.bkTier):''))}</p>` : ''}<p class="doc-src">${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t('readOriginal'))} · ${esc(hostOf(u))}</a>`:''}</p>`;
+  const txtLen=(root.textContent||'').replace(/\s+/g,'').length;
+  const mins=txtLen ? Math.max(1,Math.round(txtLen/(it.lang==='en'?900:400))) : 0;
+  const foreign=!!it.lang && it.lang!==state.lang && (it.lang==='zh'||it.lang==='en');
+  const guideParts=[
+    mins ? (state.lang==='zh'?`预计阅读 ${mins} 分钟`:`~${mins} min read`) : '',
+    it.from || hostOf(it.url),
+    foreign ? (state.lang==='zh'?'可点击工具栏「译」对照阅读':'Use Translate in toolbar for bilingual view') : ''
+  ].filter(Boolean);
+  const guide=guideParts.length ? `<p class="doc-meta doc-guide">${esc(guideParts.join(' · '))}</p>` : '';
+  return `${it.bare?'':`<h1>${esc(it.h1||it.title)}</h1>`}${guide}${root.innerHTML}${it.contentCut?`<p class="note">${esc(t('contentCut'))}</p>`:''}${bookEndHTML(it)}${it.lic && licName(it.lic) && u ? `<p class="doc-lic">${esc(t('bookLicLine',licName(it.lic),hostOf(u),it.bkTier?t('bookTier',it.bkTier):''))}</p>` : ''}<p class="doc-src">${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t('readOriginal'))} · ${esc(hostOf(u))}</a>`:''}</p>`;
 }
 async function rawData(it){
   if(it.source==='folder'){ const f=await it.handle.getFile(); return it.type==='pdf' ? f : await f.text(); }
@@ -14095,7 +14104,9 @@ function openEmbed(o, em){
   $('#embedTitle').textContent=o.title; $('#embedSub').textContent=[o.from||hostOf(o.url), o.heat, o.note, video?(state.lang==='en'?'Platform playback; sign-in or regional restrictions may apply.':'平台播放器可能受登录或地区限制。'):''].filter(Boolean).join(' · ');
   const box=$('#embedBox'); box.style.height=em.h ? em.h+'px' : ''; box.style.aspectRatio=em.h ? '' : '16 / 9';
   box.innerHTML=`<iframe src="${esc(em.src)}" title="${esc(o.title)}" ${EMBED_ATTR}></iframe>`;
-  const body=cut(o.body||'',600); $('#embedBody').textContent=body; $('#embedBody').hidden=!body;
+  const rawBody=cut(o.body||'',600);
+  const body=rawBody ? (video ? (state.lang==='zh'?'内容要点：'+rawBody:'Summary: '+rawBody) : rawBody) : (video ? (state.lang==='zh'?'如视频因地区或登录限制无法加载，可点击「原站」前往原平台观看。':'If playback is restricted by region or sign-in, open the original page.') : '');
+  $('#embedBody').textContent=body; $('#embedBody').hidden=!body;
   const a=$('#embedOrig'), openOriginal=t('embedOrig',hostOf(o.url)); a.href=httpUrl(o.url)||'#'; a.textContent=video&&matchMedia('(max-width:760px)').matches?(state.lang==='zh'?'原站':'Original'):openOriginal; a.title=openOriginal; a.className=video?'btn primary':'btn';
   const full=$('#embedFull'); full.hidden=!video; embedFullSync();
   const done=$('#embedDone'), x=$('#embedX'); done.textContent=t('embedDone'); done.className=video?'btn':'btn primary'; if(x){ x.setAttribute('aria-label',done.textContent); x.title=done.textContent; }
