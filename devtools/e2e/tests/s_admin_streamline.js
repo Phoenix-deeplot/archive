@@ -77,10 +77,20 @@ const startWeb = () => new Promise(resolve => {
     const tabs = await J(`[...document.querySelectorAll('#app > .tabs [data-tab]')].map(b=>b.dataset.tab)`);
     ok('7 clean top-level tabs rendered', JSON.stringify(tabs) === JSON.stringify(['ugc', 'subscriptions', 'channels', 'analytics', 'ads', 'feedback', 'settings']), tabs);
 
-    // 2. Channels tab has 5 domain-specific sub-tabs
+    // 2. Channels tab has 6 domain-specific sub-tabs
     await J(`document.querySelector('[data-tab="channels"]').click()`); await sleep(400);
     const chTabs = await J(`[...document.querySelectorAll('#channels [data-ch-tab]')].map(b=>b.dataset.chTab)`);
-    ok('channels tab has 5 sub-tabs (hot, articles, recommend, listen, books)', JSON.stringify(chTabs) === JSON.stringify(['hot', 'articles', 'recommend', 'listen', 'books']), chTabs);
+    ok('channels tab has 6 sub-tabs (hot, articles, recommend, listen, watch, books)', JSON.stringify(chTabs) === JSON.stringify(['hot', 'articles', 'recommend', 'listen', 'watch', 'books']), chTabs);
+    await J(`document.querySelector('[data-ch-tab="watch"]').click()`); await sleep(500);
+    ok('watch offers video and gallery management', await wait(`document.querySelector('#channels').textContent.includes('视频管理') && document.querySelector('#channels').textContent.includes('图集管理')`));
+    await J(`[...document.querySelectorAll('#channels button')].find(b=>b.textContent==='视频管理').click()`); await sleep(300);
+    if(await wait(`!!document.querySelector('[data-watch-row]')`)){
+      await J(`document.querySelector('[data-watch-row] button[role="switch"]').click()`); await sleep(250);
+      ok('a video source can be taken down', simulation.calls.some(x=>x.action==='save_program'&&x.public_enabled===false));
+      await J(`[...document.querySelectorAll('[data-watch-row] button')].find(b=>b.textContent==='测试更新').click()`); await sleep(250);
+      ok('a video source can be probed', await wait(`document.querySelector('#channels').textContent.includes('读到 3 条')`));
+    }
+    await J(`document.querySelector('[data-ch-tab="hot"]').click()`); await sleep(300);
     await wait(`!!document.querySelector('[data-admin-tab="analysis"]')`);
     await J(`[...document.querySelectorAll('[data-board-id="github"] button')].find(x=>x.textContent==='测试采集').click()`);
     ok('hot source probe shows actual item count',await wait(`document.querySelector('[data-board-id="github"]').textContent.includes('读到 1 条')`));

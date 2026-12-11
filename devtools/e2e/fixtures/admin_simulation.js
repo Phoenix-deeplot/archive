@@ -8,7 +8,7 @@ function createSimulation(){
   const now=()=>Math.floor(Date.now()/1000);
   function reset(){
     calls.length=0;unhandled.length=0;
-    const programs=[['tech','技术日报','article','tech'],['finance','财经观察','article','finance'],['pod','商业播客','podcast','audio'],['books','公共书库','book','books']]
+    const programs=[['tech','技术日报','article','tech'],['finance','财经观察','article','finance'],['pod','商业播客','podcast','audio'],['books','公共书库','book','books'],['vid','科技视频频道','video','tech'],['gal','城市图集','gallery','life']]
       .map(([id,name,content_type,topic],i)=>({id:`aaaaaaaa-aaaa-aaaa-aaaa-00000000000${i}`,directory_id:id,name,kind:content_type==='book'?'book':'rss',content_type,topics:[topic],status:'fixed',public_enabled:true,recommend_enabled:true,editorial_weight:6-i,opens:80-i*13,saves:18-i*3,feed_url:`https://example.com/${i}/feed`,consecutive_failures:i===1?2:0}));
     const directory={repo:'o/r',topics:[{id:'tech',zh:'科技'},{id:'finance',zh:'财经'},{id:'audio',zh:'播客'},{id:'books',zh:'读书'}],shelves:programs.map(p=>({id:p.directory_id,name:p.name,kind:p.kind,topics:p.topics,items:[]})),items:[]};
     const catalog=[['music_playlist','featured-playlists','精选歌单'],['music_playlist','style-playlists','风格歌单'],['music_chart','music-chart','热门音乐榜'],['podcast_chart','podcast-cn','中国大陆播客榜'],['podcast_program','12345','商业播客'],['book','sample-book','示例公版书'],['booklist','sample-list','入门书单'],['audiobook','sample-audio','示例有声书']].map(([type,id,name])=>({type,id,name,enabled:true,deleted:false,source:'本地模拟',group_id:type==='podcast_program'?'podcast-cn':undefined}));
@@ -75,6 +75,7 @@ function createSimulation(){
         if('deleted'in b&&!['book','booklist','audiobook'].includes(b.type))return bad('此资源不支持删除');
         if('enabled'in b)row.enabled=!!b.enabled;if('deleted'in b)row.deleted=!!b.deleted;if(row.deleted)row.enabled=false;
         return good(row);}
+      case 'probe_program':return good({count:3,newest:'演示：一条最新的视频',});
       case 'programs':return good(state.programs);
       case 'save_program':return good(update(state.programs,'id',b.id,{public_enabled:!!b.public_enabled,recommend_enabled:!!b.recommend_enabled,editorial_weight:+b.editorial_weight}));
       case 'modules':return good(state.modules);
