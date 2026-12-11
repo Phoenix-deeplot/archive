@@ -14278,7 +14278,8 @@ function richLinkClick(e){                                                      
 /* ---- the hot lists (热榜): the service (hotapi.py) says which columns and platforms it has; a platform's list is asked when it is shown, kept 3 minutes here */
 const HOT_TTL=180000;
 const HOT_EVENTS_TTL=300000;
-const HOT_MIX_PER_COLUMN=2, HOT_MIX_LIMIT=30, HOT_MIX_ITEMS=18;
+const HOT_MIX_PER_COLUMN=2, HOT_MIX_LIMIT=200, HOT_MIX_ITEMS=30;
+const HOT_MIX_FIRST=24, HOT_MIX_PHONE_MAX=50, HOT_MIX_STEP=12;     // 24 at first, then more as the page is scrolled; a phone stops at 50, a computer does not
 const hotFamily=id=>{ const s=String(id||'');                                   // one platform may arrive as many shelves (every Bilibili UP is a shelf): the mix counts the family, not the shelf
   if(/^bili/i.test(s)) return 'bilibili';
   if(/^zhihu/i.test(s)) return 'zhihu';
@@ -14614,11 +14615,24 @@ function hotMixBuild(){
   });
   return picked.concat(deferred).slice(0,HOT_MIX_LIMIT);
 }
+function hotMixMore(){
+  const h=state.hot; if(!h || h.view!=='mix' || !h.mixRows || !h.mixRows.length) return;
+  const phone=matchMedia('(max-width:760px)').matches, cap=phone?HOT_MIX_PHONE_MAX:HOT_MIX_LIMIT;
+  const shown=state.hot.mixShown||HOT_MIX_FIRST;
+  if(shown>=cap || shown>=h.mixRows.length) return;
+  state.hot.mixShown=Math.min(cap,shown+HOT_MIX_STEP);
+  if(hotShown()) paintHot();
+  if(h.mixRows.length>state.hot.mixShown){ const el=document.querySelector('[data-hot-mix-more]'); if(el && el.scrollIntoView) el.scrollIntoView({block:'nearest'}); }
+}
+addEventListener('scroll',()=>{ const h=state.hot; if(!h || h.view!=='mix') return;
+  const near=window.scrollY+window.innerHeight >= document.documentElement.scrollHeight-600;
+  if(near) hotMixMore();
+},{passive:true});
 async function hotMixEnsure(force){
   const h=state.hot; if(!h.idx || h.mixBusy || h.view!=='mix') return;
   const sources=hotMixSources(), todo=sources.filter(p=>{ const d=h.data.get(hotKey(p)); return force || !d || (d.state==='ok'&&Date.now()-d.t>HOT_TTL); });
   if(!todo.length){ h.mixRows=hotMixBuild(); if(hotShown()) paintHot(); return; }
-  h.mixBusy=true; h.mixRows=hotMixBuild(); const run=++h.mixRun; let next=0;
+  h.mixShown=HOT_MIX_FIRST; h.mixBusy=true; h.mixRows=hotMixBuild(); const run=++h.mixRun; let next=0;
   const worker=async()=>{ while(next<todo.length){ const p=todo[next++]; await hotLoad(p,false,HOT_MIX_ITEMS); } };
   await Promise.all(Array.from({length:Math.min(3,todo.length)},worker));
   if(run!==h.mixRun) return;
@@ -14800,7 +14814,13 @@ function hotMixCardHTML(x,i,featured){
 function hotMixHTML(){
   const h=state.hot,sources=hotMixSources(),settled=sources.filter(p=>{const d=h.data.get(hotKey(p));return d&&d.state!=='load';}).length,warming=h.mixBusy&&settled<Math.min(3,sources.length),rows=warming?[]:(h.mixBusy?(h.mixRows=hotMixBuild()):(h.mixRows&&h.mixRows.length?h.mixRows:(h.mixRows=hotMixBuild()))),failed=sources.some(p=>{const d=h.data.get(hotKey(p));return d&&d.state==='err'&&!(d.rows||[]).length;});
   let content='';
-  if(rows.length){const top=rows.slice(0,3),rest=rows.slice(3,24);content=`<div class="hot-mix-grid">${top.map((x,i)=>hotMixCardHTML(x,i,true)).join('')}</div>`+(rest.length?`<h3 class="hot-mix-title">${esc(hotUi('more'))}</h3><div class="hot-mix-list">${interleaveAds(rest,(x,i)=>hotMixCardHTML(x,i+3,false),'hotdiv')}</div>`:'');}
+  if(rows.length){
+    const phone=matchMedia('(max-width:760px)').matches, cap=phone?HOT_MIX_PHONE_MAX:HOT_MIX_LIMIT;
+    const shown=Math.max(3,Math.min(cap,state.hot.mixShown||HOT_MIX_FIRST));
+    const top=rows.slice(0,3),rest=rows.slice(3,shown),left=Math.min(cap,rows.length)-shown;
+    content=`<div class="hot-mix-grid">${top.map((x,i)=>hotMixCardHTML(x,i,true)).join('')}</div>`+(rest.length?`<h3 class="hot-mix-title">${esc(hotUi('more'))}</h3><div class="hot-mix-list">${interleaveAds(rest,(x,i)=>hotMixCardHTML(x,i+3,false),'hotdiv')}</div>`:'')
+      +(left>0?`<p class="hot-state" data-hot-mix-more>${esc(hotUi('loading'))}</p>`:'');
+  }
   else if(h.mixBusy||h.busy) content=`<p class="hot-state" aria-live="polite">${esc(hotUi('loading'))}</p>`;
   else if(h.err) content=`<p class="hot-state">${esc(h.err)}<br><button class="btn hot-mix-retry" type="button" data-hot-retry>${esc(t('dirRetry'))}</button></p>`;
   else content=`<p class="hot-state">${esc(failed||!sources.length?hotUi('empty'):hotUi('loading'))}${failed?`<br><button class="btn hot-mix-retry" type="button" data-hot-mix-retry>${esc(hotUi('retry'))}</button>`:''}</p>`;
