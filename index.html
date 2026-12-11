@@ -6549,6 +6549,10 @@ function syncTabbar(){
   $('#tabbar').classList.toggle('one',!state.dirCfg);
 }
 function render(){
+  const _homeNow=dirOn() && dirIsHome() && state.cat!=='reco', _viewKey=_homeNow?'home':(location.hash||'other');
+  if(state._viewKey==='home' && _viewKey!=='home') state._restoreHome=true;          // leaving the home list: the place will be wanted again
+  if(_viewKey==='home' && state._restoreHome && $('#reader').hidden){ const y=state._homeY||0; state._restoreHome=false; requestAnimationFrame(()=>{ try{ window.scrollTo(0,y); }catch(e){} }); }
+  state._viewKey=_viewKey;
   document.documentElement.lang = state.lang==='zh'?'zh-CN':'en';
   { const sl=$('#spanSlot'); if(sl && sl.firstChild) sl.textContent=''; }                  // (the time button is made again by the page that has one)
   document.querySelectorAll('[data-i]').forEach(el=>{ el.textContent=t(el.dataset.i); });
@@ -11438,6 +11442,7 @@ function moduleRule(slug){
   return {ranking,fresh,per};
 }
 function itemAgeHours(it){ const stamp=Date.parse(String(it.date||'').slice(0,10)); return isNaN(stamp)?8760:Math.max(0,(Date.now()-stamp)/3600000); }
+function smoothedRate(h){ const o=Math.max(0,Number(h&&h.o)||0), pos=Math.max(0,(Number(h&&h.l)||0)+(Number(h&&h.s)||0)); return (pos + .5*20)/(o + 20); }   // a few opens do not decide: the rate leans to .5 until there are enough
 function moduleScore(it, slug, profile){
   const h=heatRow(it)||{}, age=itemAgeHours(it), freshness=Math.pow(.5,age/72), hot=Math.log2(1+heatOf(it)), saved=Math.log2(1+(h.s||0)), liked=Math.log2(1+(h.l||0));
   const rule=moduleRule(slug); let score;
@@ -11445,7 +11450,9 @@ function moduleScore(it, slug, profile){
   else if(rule.ranking==='fresh') score=5*freshness+.6*hot;
   else if(rule.ranking==='saved') score=3.2*saved+1.4*liked+1.1*freshness+.55*hot;
   else score=dirScore(it);
-  if(rule.ranking!=='balanced') score+=opsWeight(it)*.25;
+  const conf=Math.min(1,(Number(h.o)||0)/105), q=smoothedRate(h);                 // how much the readers liked it, as far as there are readers to say
+  score+=(q-.5)*1.6*conf;
+  if(rule.ranking!=='balanced') score+=Math.max(-.12,Math.min(.12,opsWeight(it)*.004));
   if(profile && slug==='personalized') score+=3*affinity(it,profile);
   return score;
 }
@@ -14257,7 +14264,20 @@ function richLinkClick(e){                                                      
 /* ---- the hot lists (热榜): the service (hotapi.py) says which columns and platforms it has; a platform's list is asked when it is shown, kept 3 minutes here */
 const HOT_TTL=180000;
 const HOT_EVENTS_TTL=300000;
-const HOT_MIX_PER_COLUMN=1, HOT_MIX_LIMIT=30, HOT_MIX_ITEMS=18;
+const HOT_MIX_PER_COLUMN=2, HOT_MIX_LIMIT=30, HOT_MIX_ITEMS=18;
+const hotFamily=id=>{ const s=String(id||'');                                   // one platform may arrive as many shelves (every Bilibili UP is a shelf): the mix counts the family, not the shelf
+  if(/^bili/i.test(s)) return 'bilibili';
+  if(/^zhihu/i.test(s)) return 'zhihu';
+  if(/^weibo/i.test(s)) return 'weibo';
+  if(/^v2ex/i.test(s)) return 'v2ex';
+  if(/^juejin/i.test(s)) return 'juejin';
+  if(/^sspai/i.test(s)) return 'sspai';
+  if(/^github/i.test(s)) return 'github';
+  if(/^(hn|hackernews)/i.test(s)) return 'hn';
+  if(/^youtube/i.test(s)) return 'youtube';
+  if(/^netease|^qqmusic|^kugou/i.test(s)) return 'music';
+  if(/^(douyin|baidu|toutiao|wechat|xiaohongshu|xhs)/i.test(s)) return 'cn';
+  return s.split(/[-_]/)[0]||s; };
 const HOT_UI_COPY={
   zh:{todayPicks:'今日精选',platformBoards:'平台热榜',boards:n=>`平台热榜${n?` · ${n}`:''}`,day:'今日榜',week:'近 7 天',weekEmpty:'近 7 天暂时没有榜单数据。',focus:'今日焦点',focusSub:'跨平台持续追踪的重要热点',eventLoading:'正在汇总持续更新的热点事件……',eventErr:'热点追踪暂时不可用，请稍后重试。',eventEmpty:'暂时没有正在持续更新的热点事件。',eventRetry:'重试热点追踪',eventSources:n=>`${n} 个来源`,eventUpdated:m=>`最后更新 ${m}`,trendUp:'热度上升',trendDown:'热度回落',trendStable:'持续更新',boardOpen:'展开榜单',boardClose:'收起榜单',boardLoading:'正在读取榜单……',boardPreview:'',siteRead:'站内可读',openSite:'原站打开',moreRows:'再看 10 条',allRows:'已显示全部内容'},
   en:{todayPicks:'Today’s picks',platformBoards:'Platform charts',boards:n=>`Platform charts${n?` · ${n}`:''}`,day:'Today',week:'Last 7 days',weekEmpty:'No rankings are available for the last 7 days yet.',focus:'Today’s focus',focusSub:'Developing stories tracked across platforms',eventLoading:'Gathering developing stories…',eventErr:'Live topic tracking is temporarily unavailable.',eventEmpty:'No developing stories are available right now.',eventRetry:'Retry topic tracking',eventSources:n=>`${n} sources`,eventUpdated:m=>`Last updated ${m}`,trendUp:'Rising',trendDown:'Cooling',trendStable:'Developing',boardOpen:'Show chart',boardClose:'Hide chart',boardLoading:'Loading chart…',boardPreview:'',siteRead:'Read here',openSite:'Open source',moreRows:'Show 10 more',allRows:'All items shown'}
@@ -14534,7 +14554,19 @@ function hotMixSources(){
   const idx=state.hot.idx; if(!idx || !Array.isArray(idx.platforms)) return [];
   const eligible=idx.platforms.filter(p=>!HOT_MIX_EXCLUDED.has(p.id)&&p.today!==false)
     .sort((a,b)=>(Number(b.today_weight)||0)-(Number(a.today_weight)||0)),out=[];
-  (idx.columns||[]).forEach(c=>eligible.filter(p=>p.col===c.id).slice(0,HOT_MIX_PER_COLUMN).forEach(p=>out.push(p)));
+  const famSeen=new Map();
+  (idx.columns||[]).forEach(c=>{
+    const picks=[];
+    eligible.filter(p=>p.col===c.id).forEach(p=>{                                    // up to two shelves a column, and never two of one family side by side
+      if(picks.length>=HOT_MIX_PER_COLUMN) return;
+      const f=hotFamily(p.id);
+      if(picks.some(q=>hotFamily(q.id)===f)) return;
+      if((famSeen.get(f)||0)>=2) return;
+      famSeen.set(f,(famSeen.get(f)||0)+1);
+      picks.push(p);
+    });
+    picks.forEach(p=>out.push(p));
+  });
   return (out.length?out:eligible).sort((a,b)=>(Number(b.today_weight)||0)-(Number(a.today_weight)||0)).slice(0,12);
 }
 function hotMixBuild(){
@@ -14554,15 +14586,16 @@ function hotMixBuild(){
       const rankScore=p.ranked===false ? .45 : Math.max(0,1-i/n), languageScore=(p.lang===state.lang ? .09 : 0)+(state.lang==='zh'&&r.title_zh ? .06 : 0);
       const qBoost=trQualityScore(p.id, p.col)+(readable ? .06 : 0)+(dp==='morning'&&(p.col==='hot'||p.col==='world'||p.col==='news') ? .04 : dp!=='morning'&&readable ? .03 : 0);
       const weight=Math.max(-30,Math.min(30,Number(p.today_weight)||0));
-      const priority=1-sourceIndex/Math.max(1,sources.length), score=rankScore*.62+fresh*.22+languageScore+priority*.04+qBoost+weight*.01;
+      const priority=1-sourceIndex/Math.max(1,sources.length), score=rankScore*.62+fresh*.22+languageScore+priority*.04+qBoost+Math.max(-.12,Math.min(.12,weight*.004));
       rows.push({row:r,platform:p,col:cols.find(c=>c.id===p.col)||null,rank:i+1,displayTitle,sourceAt:d.at||0,score,sourceIndex});
     });
   });
   rows.sort((a,b)=>b.score-a.score || a.sourceIndex-b.sourceIndex || a.rank-b.rank);
-  const picked=[], deferred=[], sourceCounts=new Map(), colCounts=new Map();
+  const picked=[], deferred=[], sourceCounts=new Map(), colCounts=new Map(), famCounts=new Map();
   rows.forEach(x=>{
-    const sc=sourceCounts.get(x.platform.id)||0, cc=colCounts.get(x.platform.col)||0, early=picked.length<6, sourceCap=early?1:3, columnCap=early?2:7, lastCol=picked.length?picked[picked.length-1].platform.col:'';
-    if(sc<sourceCap && cc<columnCap && !(early && x.platform.col===lastCol && picked.length<4)){ picked.push(x); sourceCounts.set(x.platform.id,sc+1); colCounts.set(x.platform.col,cc+1); }
+    const fam=hotFamily(x.platform.id), fc=famCounts.get(fam)||0;
+    const sc=sourceCounts.get(x.platform.id)||0, cc=colCounts.get(x.platform.col)||0, early=picked.length<6, sourceCap=early?1:3, columnCap=early?2:7, familyCap=early?1:4, lastCol=picked.length?picked[picked.length-1].platform.col:'';
+    if(sc<sourceCap && cc<columnCap && fc<familyCap && !(early && x.platform.col===lastCol && picked.length<4)){ picked.push(x); sourceCounts.set(x.platform.id,sc+1); colCounts.set(x.platform.col,cc+1); famCounts.set(fam,fc+1); }
     else deferred.push(x);
   });
   return picked.concat(deferred).slice(0,HOT_MIX_LIMIT);
@@ -17416,6 +17449,8 @@ window.addEventListener('languagechange',()=>{if($('#accountDlg').open)accountRe
   await loadAll();
   plRestore();
   takeInbox().catch(()=>{});                                          // something shared to this app from another app, if there is
+  addEventListener('scroll',()=>{ if(state._viewKey==='home') state._homeY=window.scrollY; },{passive:true});
+  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible' && state.dirCfg && state.dirData && !state.dirBusy){ loadPublicOps(state.dirData).then(ops=>{ if(ops){ applyPublicOps(state.dirData,ops); render(); } }).catch(()=>{}); } });
   const dirReady=(state.dirCfg ? loadDirectory() : Promise.resolve()).then(()=>{ loadReco(); takeSubscribeLink(); refreshSubs(); setTimeout(introBoot,500); return syncInit().then(()=>authInit()); }).catch(()=>{});      // also in my own shelf: the directory tells which of my pages are in it, where posts are sent, and where subscriptions are read
   const m=location.hash.match(/^#read\/(.+)$/);
   if(m){
