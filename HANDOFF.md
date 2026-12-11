@@ -1,5 +1,16 @@
 # 知树阅读：跨 agent 交接
 
+## 2026-12-11 · Codex · 热榜平台族、样本平滑、首页回位、广告生效提示
+
+- 仓库/分支：`my-archive` 本地 `master`（`6f0528d`，由 `codex/ux-batch` 合入）；`shelf-directory` `master`（`38ad400d`）。未推送、未部署。
+- PC 阅读器：`d8c30be` 之后，电脑上恢复字号 A−/A+ 与点赞/不喜欢浮动条（平时半透明，悬停变实）；半屏工具面板仍只在手机显示。
+- 热榜：`index.html` 增加平台族 `hotFamily()`，每栏最多 2 个不同族，总列表前 6 每族 1、之后每族最多 4；编辑权重改为 ±0.12 的加分，不再直接乘分。
+- 推荐：`moduleScore()` 增加 `smoothedRate()`，点赞+收藏/打开率按先验 0.5、20 次打开收缩，`conf` 按打开量递增，样本少不再被单个平台带偏。
+- 首页：`render()` 记录离开时的 `scrollY`，回到首页后恢复位置；只在同一标签页有效。
+- 广告：公共配置在标签页重新可见时静默重读（`visibilitychange`）；后台广告页新增“检查读者端配置”按钮，保存后自动回读并显示“启用/停用 · 每隔 N 条”，未落库时明确报错。
+- 验证：`syntax_check`、`dup_funcs`（1105 函数无重名）、`test_seo_pipeline`+`test_automation` 14 项、后台浏览器验收 80 项、后端 `test_opsapi`+`test_catalog_lifecycle` 36 项通过；headless 打开页面无启动异常。
+- 未做：视频条数来自线上目录数据（20 条：YouTube 10 + B 站 10），改条数需在 `aggregate` 加来源/加大上限，本轮未改。
+
 ## 2026-12-10 · Codex · 目录资源上下架与软删除
 
 - 分支/工作树：`my-archive` `codex/admin-streamline`（`E:\Ztree\wt\codex-admin-streamline`），配套 `shelf-directory` 同名分支（`E:\Ztree\wt\codex-admin-streamline-sd`）。未合并、未推送、未部署。
