@@ -11403,7 +11403,7 @@ async function loadPublicOps(d){
 }
 function applyPublicOps(d, raw){
   if(!raw || !Array.isArray(raw.programs) || !Array.isArray(raw.items)){ state.dirOps=null; return; }
-  const programs=new Map(raw.programs.filter(x=>x && typeof x.id==='string').map(x=>[x.id,{public:!!x.public_enabled,recommend:!!x.recommend_enabled,weight:+x.editorial_weight||0}]));
+  const programs=new Map(raw.programs.filter(x=>x && typeof x.id==='string').map(x=>[x.id,{public:!!x.public_enabled,recommend:!!x.recommend_enabled,weight:+x.editorial_weight||0,channels:Array.isArray(x.channels)?x.channels.map(String):null}]));
   const items=new Map(raw.items.filter(x=>x && typeof x.id==='string').map(x=>[x.id,{hidden:!!x.hidden,weight:+x.editorial_weight||0,cover:['auto','source','preset','none'].includes(x.cover_mode)?x.cover_mode:'auto',placements:Array.isArray(x.placement_slugs)?x.placement_slugs.map(String):[]}]));
   const modules=new Map((Array.isArray(raw.modules)?raw.modules:[]).filter(x=>x && typeof x.slug==='string').map(x=>[x.slug,{enabled:!!x.enabled,device:String(x.device||'all'),limit:Math.max(1,Math.min(24,+x.limit_count||6)),config:x.config&&typeof x.config==='object'&&!Array.isArray(x.config)?x.config:{}}]));
   const ads=new Map((Array.isArray(raw.ads)?raw.ads:[]).filter(x=>x && typeof x.slug==='string').map(x=>{
@@ -11424,6 +11424,8 @@ function applyPublicOps(d, raw){
 }
 const catalogListed = (type,id) => { const row=state.dirOps&&state.dirOps.catalog&&state.dirOps.catalog.get(type+':'+String(id)); return !row||(!row.deleted&&row.enabled); };
 const opsProgram = id => state.dirOps && state.dirOps.programs.get(id);
+const opsChannels = it => { const p=opsProgram(it.shelf); return p && Array.isArray(p.channels) && p.channels.length ? p.channels : null; };   // which channels the source is allowed into (none set: wherever its type goes)
+const inChannel = (it,ch) => { const l=opsChannels(it); return !l || l.includes(ch); };
 const opsItem = it => state.dirOps && state.dirOps.items.get(it.id);
 const canRecommend = it => { const p=opsProgram(it.shelf); return !p || p.recommend; };
 const opsWeight = it => { const p=opsProgram(it.shelf), c=opsItem(it); return (p?p.weight:0)+(c?c.weight:0); };
@@ -15277,6 +15279,9 @@ function dirList(skip){
   const bkp=booksPage(), bkIds=bkp && state.dList ? bookListIds(state.dList) : null;          // (the picked-books page does not take part in the filters of the other pages: programs, platforms, domains; it has its own: a book list, a genre, an author)
   return state.dirData.items.filter(it=>{
     if(dirUnplayableMedia(it)) return false;
+    if(state.dLanding==='articles' && !inChannel(it,'articles')) return false;
+    if(state.dLanding==='watch' && !inChannel(it,'watch')) return false;
+    if(bkp && !inChannel(it,'books')) return false;
     if(state.dLanding==='articles' && !['article','note','pdf','web'].includes(dirCardKind(it))) return false;
     if(state.dLanding==='articles' && HOT_NOISE_SHELVES.has(it.shelf) && !hasReadableSubstance(it)) return false;
     if(state.dLanding==='watch' && state.wCat && skip!=='wcat' && !watchCatMatch(it, state.wCat)) return false;
