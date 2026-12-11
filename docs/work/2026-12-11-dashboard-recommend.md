@@ -30,7 +30,7 @@
   - `dashboard` 的模块聚合补充完读、转化；
   - 新增 `module_sources`：按 `module_slug × 来源` 聚合曝光、点击、CTR、完读率、快跳率、转化、停留时间。
 - `docs/admin/admin.js`
-  - 「为你推荐」页改为五个模块 tab + 候选节目表（选择/节目/类型/内容数/当前模块/权重/本模块/操作），支持搜索、类型、模块状态、排序；行内加入/移出模块，权重保存；批量加入/移出/设权重；规则建议（按内容形式给模块和基准权重，只应用勾选项）；回填默认模块；模块规则与已配置投放收进折叠区。
+  - 「为你推荐」页改为五个模块 tab + 候选节目表（选择/节目/类型/内容数/当前模块/本模块表现/权重/本模块/操作），支持搜索、类型、模块状态、排序；行内加入/移出模块，权重保存；批量加入/移出/设权重；规则建议（按内容形式给模块和基准权重，只应用勾选项）；按本模块数据给出移出/提权建议（点击 ≥100：快跳率 ≥35% 建议移出，CTR 高于本模块均值且完读 ≥55% 建议 +3）；回填默认模块；模块规则与已配置投放收进折叠区。候选表的「本模块表现」读取近 14 天 `module_sources`，少于 200 次点击显示样本不足。窄屏只保留选择、节目、权重、本模块、操作五列。
   - 热榜设置每行增加五个模块勾选框并随保存写入。
   - 听什么/目录资源表增加模块勾选，保存即写 `catalog-settings`。
   - 数据分析新增「模块与来源」子页：各模块表现表、来源 × 模块明细表，点击少于 200 次标记样本不足。
@@ -53,7 +53,7 @@
 
 ## 4. 验证
 
-- 后台浏览器验收（模拟服务）：`s_admin_streamline.js` **98 passed, 0 failed**，覆盖模块 tab、加入/移出、权重、规则建议、回填、热榜模块、目录模块、分析模块页。
+- 后台浏览器验收（模拟服务）：`s_admin_streamline.js` **100 passed, 0 failed**，覆盖模块 tab、加入/移出、权重、规则建议、按数据移出/提权、模块 CTR、回填、热榜模块、目录模块、分析模块页；桌面 1280 与手机 390 宽度截图检查通过。
 - 后端定向：`tests.test_opsapi tests.test_catalog_lifecycle tests.test_hot tests.test_listen tests.test_recommendation` **159 项通过**；`tests.test_analytics tests.test_recommendation tests.test_admin` **51 项通过**。
 - 前台：`devtools/e2e/syntax_check.py` OK；`dup_funcs.py` 1106 个函数无重名；`devtools/test_seo_pipeline.py` 11 项、`devtools/test_automation.py` 3 项通过；`git diff --check` 通过。
 - 未验证：真实 PostgreSQL 上的 `module_sources` 聚合与回填（本地无运营库）；未部署、未推送。

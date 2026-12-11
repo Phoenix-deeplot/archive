@@ -7,7 +7,7 @@
 - 热榜设置每个榜单、听什么目录每条资源都可配置进入哪些首页模块；`GET /api/hot` 与 `GET /api/listen` 接受 `module` 参数，未配置的条目不受影响。读者首页「今日听什么」只从声明了 `featured` 的榜单里选。
 - 数据分析新增「模块与来源」子页：各模块表现、来源 × 模块明细（曝光/点击/CTR/完读/快跳/转化/耗时，少于 200 次点击标样本不足）。`analytics_dashboard` 新增 `module_sources`。
 - 接口：`save_program.modules`、`backfill_modules`、`save_hot_settings.board.modules`、`save_catalog_item.modules`、`GET /api/hot?module`、`GET /api/listen?module`。详见 [本轮记录](docs/work/2026-12-11-dashboard-recommend.md)。
-- 验证：后台浏览器 **98 项通过**；后端 `test_opsapi/test_catalog_lifecycle/test_hot/test_listen/test_recommendation` 159 项、`test_analytics/test_recommendation/test_admin` 51 项通过；`syntax_check`、`dup_funcs`（1106 函数）、SEO 11 项、自动化 3 项、`git diff --check` 通过。
+- 验证：后台浏览器 **100 项通过**；后端 `test_opsapi/test_catalog_lifecycle/test_hot/test_listen/test_recommendation` 159 项、`test_analytics/test_recommendation/test_admin` 51 项通过；`syntax_check`、`dup_funcs`（1106 函数）、SEO 11 项、自动化 3 项、`git diff --check` 通过。
 - 未验证：真实 PostgreSQL 上的模块聚合、回填与持久化；预览服务未启动（上一会话的 8966 已不在）。
 - 未做：按模块历史表现自动调权（需要足够点击样本）；热榜单榜请求不按模块过滤（热榜页是独立栏目）。
 

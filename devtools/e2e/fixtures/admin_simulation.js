@@ -42,7 +42,7 @@ function createSimulation(){
       dayparts:['morning','afternoon','evening','night'].map((daypart,i)=>metric({daypart,hot_clicks:60-i*8,article_clicks:90-i*10,video_clicks:30,audio_clicks:42,book_clicks:18},i)),
       hot_platforms:state.hot.boards.filter(p=>p.today_eligible).map((p,i)=>metric({platform_id:p.id,flow_hops:35-i*4},i)),search_gaps:[{query:'科技创业',searches:18},{query:'古典音乐',searches:8}],
       modules:['featured','selected','trending','latest'].map((module_slug,i)=>({module_slug,uv:300-i*40,active_minutes:180-i*30,impressions:2400-i*300,clicks:420-i*60,engaged:180-i*30,conversions:36-i*5})),
-      module_sources:state.programs.slice(0,3).map((p,i)=>({module_slug:['featured','selected','trending'][i%3],source:p.directory_id,impressions:800-i*100,clicks:120-i*15,ctr:.15-i*.02,engaged:66-i*8,engaged_rate:.55,quick_bounce_rate:.1+i*.05,conversions:12-i,active_minutes:60-i*5,bounces:8+i}))};
+      module_sources:state.programs.slice(0,3).map((p,i)=>({module_slug:['featured','featured','trending'][i%3],source:p.directory_id,impressions:1800-i*100,clicks:[320,105,90][i],ctr:[.22,.08,.18][i],engaged:[220,45,70][i],engaged_rate:[.68,.43,.62][i],quick_bounce_rate:[.08,.42,.12][i],conversions:[30,6,10][i],active_minutes:160-i*20,bounces:[26,44,11][i]}))};
   }
   function ops(b){
     switch(b.action){

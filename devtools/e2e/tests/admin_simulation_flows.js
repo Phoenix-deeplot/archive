@@ -110,6 +110,8 @@ module.exports=async function(c,sim,ok){
   ok('recommendation candidates expose saved source weights',await J(`document.querySelector('${techRow} input[type=number]').value==='9'`));
   await button('#channels','AI 策略建议');
   ok('rule suggestions list modules and reasons',await wait(`document.querySelector('#channels').innerText.includes('建议模块')&&document.querySelector('#channels').innerText.includes('深度文章')`));
+  ok('module data suggests a drop and a boost',await wait(`document.querySelector('#channels').innerText.includes('按本模块数据调整')&&document.querySelector('#channels').innerText.includes('移出本模块')&&document.querySelector('#channels').innerText.includes('权重 +3')`));
+  ok('candidate table shows module CTR for enough clicks',await wait(`document.querySelector('[data-rec-program="aaaaaaaa-aaaa-aaaa-aaaa-000000000000"]').innerText.includes('CTR 22.0%')`));
   await button('#channels','应用勾选建议');
   ok('applying a suggestion writes modules',await wait(`document.querySelector('#channels').textContent.includes('已应用')`)&&sim.calls.some(x=>x.action==='save_program'&&Array.isArray(x.modules)));
   await button('#channels','回填默认模块');
