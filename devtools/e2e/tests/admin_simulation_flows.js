@@ -30,6 +30,11 @@ module.exports=async function(c,sim,ok){
   await button('[data-board-id="zhihu"]','保存');
   await top('ads');await top('channels');await wait(`!!document.querySelector('[data-board-id="zhihu"]')`);
   ok('hot category and ordering survive reopening',await J(`document.querySelector('[aria-label="知乎热榜 分类"]').value==='money'&&document.querySelector('[aria-label="知乎热榜 顺序"]').value==='20'`));
+  await J(`document.querySelector('[aria-label="知乎热榜 进热门精选"]').click()`);
+  await button('[data-board-id="zhihu"]','保存');
+  ok('hot board module membership saves',await wait(`document.querySelector('[aria-label="知乎热榜 进热门精选"]').checked`)&&sim.calls.some(x=>x.action==='save_hot_settings'&&x.board&&x.board.id==='zhihu'&&x.board.modules.includes('trending')));
+  const hotFeatured=await J(`fetch('/api/hot?module=featured').then(r=>r.json())`),hotTrending=await J(`fetch('/api/hot?module=trending').then(r=>r.json())`);
+  ok('hot index honours module membership',!hotFeatured.platforms.some(p=>p.id==='zhihu')&&hotTrending.platforms.some(p=>p.id==='zhihu'));
 
   await top('subscriptions');await wait(`!!document.querySelector('[data-sub-id] [role=switch]')`);
   const sub=sim.subIds[0],row=`[data-sub-id="${sub}"]`;
@@ -91,10 +96,28 @@ module.exports=async function(c,sim,ok){
   await button('#channels','保存');
   ok('RSS programme weight saves',sim.state.programs.some(p=>p.content_type==='article'&&p.editorial_weight===12));
   await channel('recommend');
-  ok('recommendation candidates load without a query step',await wait(`document.querySelector('#channels').textContent.includes('条候选')`));
-  ok('recommendation candidates expose saved source weights',await wait(`document.querySelector('#channels').textContent.includes('节目权重 12')`));
+  ok('recommendation page shows five module tabs',await wait(`document.querySelectorAll('[data-rec-module]').length===5`));
+  ok('recommendation candidates load without a query step',await wait(`document.querySelector('#channels').textContent.includes('个节目')&&!!document.querySelector('[data-rec-program]')`));
+  const techRow='[data-rec-program="aaaaaaaa-aaaa-aaaa-aaaa-000000000004"]';
+  const techState=()=>sim.state.programs.find(p=>p.directory_id==='vid');
+  await J(`document.querySelector('${techRow} button[aria-pressed]').click()`);
+  ok('unchecking a module keeps the other modules',await wait(`document.querySelector('${techRow} button[aria-pressed]').textContent==='未加入'`)&&Array.isArray(techState().modules)&&techState().modules.length===4&&!techState().modules.includes('featured'));
+  await J(`document.querySelector('${techRow} button[aria-pressed]').click()`);
+  ok('checking it again restores the module',await wait(`document.querySelector('${techRow} button[aria-pressed]').textContent==='已加入'`)&&techState().modules.includes('featured'));
+  await J(`(()=>{const r=document.querySelector('${techRow}');r.querySelector('input[type=number]').value='9';})()`);
+  await J(`document.querySelector('${techRow} button:not([aria-pressed])').click()`);
+  ok('recommendation weight saves on the row',await wait(`document.querySelector('#channels').textContent.includes('权重已保存')`)&&techState().editorial_weight===9);
+  ok('recommendation candidates expose saved source weights',await J(`document.querySelector('${techRow} input[type=number]').value==='9'`));
+  await button('#channels','AI 策略建议');
+  ok('rule suggestions list modules and reasons',await wait(`document.querySelector('#channels').innerText.includes('建议模块')&&document.querySelector('#channels').innerText.includes('深度文章')`));
+  await button('#channels','应用勾选建议');
+  ok('applying a suggestion writes modules',await wait(`document.querySelector('#channels').textContent.includes('已应用')`)&&sim.calls.some(x=>x.action==='save_program'&&Array.isArray(x.modules)));
+  await button('#channels','回填默认模块');
+  ok('backfill writes explicit modules for unset programmes',await wait(`document.querySelector('#channels').textContent.includes('已回填')`)&&sim.state.programs.every(p=>Array.isArray(p.modules)));
+  await J(`(()=>{const d=document.querySelector('[data-rec-rules]');if(d)d.open=true;})()`);
   await button('#channels','保存栏目');
   ok('recommendation ranking rules save',sim.calls.some(x=>x.action==='save_module'&&x.slug==='featured'));
+  await J(`(()=>{const d=document.querySelector('[data-rec-placements]');if(d)d.open=true;})()`);
   await button('#channels','读取投放条目');
   ok('manual placements have inspectable data',await wait(`document.querySelector('#channels').innerText.includes('开源模型的新进展')`));
 
@@ -123,6 +146,7 @@ module.exports=async function(c,sim,ok){
   ok('analytics governance changes programme recommendation weight',sim.state.programs.find(p=>p.directory_id===target).editorial_weight===prev.get(target)+3);
   await click('#analytics [data-an-tab=topics]');ok('topic and daypart analytics have data',(await text('#analytics')).includes('早间'));
   await click('#analytics [data-an-tab=hot_gaps]');ok('search gaps have actionable examples',(await text('#analytics')).includes('科技创业'));
+  await click('#analytics [data-an-tab=modules]');ok('module and source breakdown have data',(await text('#analytics')).includes('各模块表现')&&(await text('#analytics')).includes('来源 × 模块明细'));
 
   await top('feedback');await wait(`!!document.querySelector('[aria-label="反馈分类"]')`);
   await set('[aria-label="反馈分类"]','idea');await set('[aria-label="处理状态"]','open');

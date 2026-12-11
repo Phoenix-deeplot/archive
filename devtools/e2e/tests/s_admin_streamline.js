@@ -98,7 +98,7 @@ const startWeb = () => new Promise(resolve => {
     await wait(`document.querySelector('[aria-label="热榜设置"]').parentElement.textContent.includes('已保存')`);
     ok('AI display and generation are separate settings',calls.some(x=>x.action==='save_hot_settings'&&x.analysis_visible===false&&x.analysis_enabled===true));
     await J(`document.querySelector('[data-ch-tab="recommend"]').click()`);
-    ok('recommendation preview shows actual candidate and reason',await wait(`document.querySelector('#channels').textContent.includes('算法候选文章')&&document.querySelector('#channels').textContent.includes('近期更新')`));
+    ok('recommendation page lists programmes under five module tabs',await wait(`document.querySelectorAll('[data-rec-module]').length===5&&!!document.querySelector('[data-rec-program]')`));
     await J(`document.querySelector('[data-ch-tab="listen"]').click()`); await sleep(200);
     const listenText = await J(`document.querySelector('#channels').textContent`);
     ok('listen sub-tab separates Music API and Podcast RSS', listenText.includes('音乐') && listenText.includes('播客'), listenText.slice(0, 200));

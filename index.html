@@ -12672,7 +12672,8 @@ function lpCleanGroup(g){
   const s=v=>typeof v==='string' ? v : '';
   if(!g || typeof g!=='object' || !/^[A-Za-z0-9-]{2,40}$/.test(s(g.id)) || !LP_KINDS.includes(g.kind) || !s(g.name)) return null;
   return {id:g.id, name:cut(s(g.name),40), name_en:cut(s(g.name_en)||s(g.name),50), kind:g.kind, type:g.type==='podcast'?'podcast':'music', net:g.net==='global'?'global':'cn', n:+g.n>0?Math.floor(+g.n):0,
-          lang:s(g.lang).slice(0,4), region:['cn','jp-kr','west','global'].includes(g.region)?g.region:'', cover:s(g.cover).startsWith('https://')?s(g.cover):''};
+          lang:s(g.lang).slice(0,4), region:['cn','jp-kr','west','global'].includes(g.region)?g.region:'', cover:s(g.cover).startsWith('https://')?s(g.cover):'',
+          modules:Array.isArray(g.modules)?g.modules.filter(m=>['featured','selected','personalized','trending','latest'].includes(m)):null};
 }
 function lpIndex(){                                                                                 // -> a promise that is done when the index is here (or could not be had)
   const api=listenApi(), L=state.lp; if(!api) return Promise.resolve();
@@ -13748,7 +13749,7 @@ function lpHTML(){
   return `<div class="lp">${lpPodBar(modes,ctl,dots)}<div class="lp-dt">${lpPodSideHTML(cur, L.hist)}<div class="lp-dt-main">${L.hist ? lpPodRecordHTML() : shows+lpSongsHTML(cur, all)}</div></div></div>`;          // (the same two panes as the music side: the lists at the left (a strip on a phone), the episodes of the one that is on at the right)
 }
 function lsCur(){                                                                                    // the list of the small block on the discovery page: the daily picks and two charts of the reader's language, a podcast chart
-  const L=state.lp, gs=L.idx ? L.idx.groups : [], mus=gs.filter(g=>g.type!=='podcast' && (g.kind==='daily' || g.kind==='chart')).slice(0,3).map(g=>g.id), pc=gs.find(g=>g.type==='podcast' && g.kind==='chart');
+  const L=state.lp, gs=(L.idx ? L.idx.groups : []).filter(g=>!Array.isArray(g.modules)||g.modules.includes('featured')), mus=gs.filter(g=>g.type!=='podcast' && (g.kind==='daily' || g.kind==='chart')).slice(0,3).map(g=>g.id), pc=gs.find(g=>g.type==='podcast' && g.kind==='chart');
   const ids=mus.concat(pc ? [pc.id] : lpPods() ? ['pod'] : []);
   return {ids, cur:ids.includes(state.ls.scene) ? state.ls.scene : ids[0]};
 }
