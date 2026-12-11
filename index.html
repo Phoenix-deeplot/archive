@@ -11403,7 +11403,7 @@ async function loadPublicOps(d){
 }
 function applyPublicOps(d, raw){
   if(!raw || !Array.isArray(raw.programs) || !Array.isArray(raw.items)){ state.dirOps=null; return; }
-  const programs=new Map(raw.programs.filter(x=>x && typeof x.id==='string').map(x=>[x.id,{public:!!x.public_enabled,recommend:!!x.recommend_enabled,weight:+x.editorial_weight||0,channels:Array.isArray(x.channels)?x.channels.map(String):null}]));
+  const programs=new Map(raw.programs.filter(x=>x && typeof x.id==='string').map(x=>[x.id,{public:!!x.public_enabled,recommend:!!x.recommend_enabled,weight:+x.editorial_weight||0,channels:Array.isArray(x.channels)?x.channels.map(String):null,modules:Array.isArray(x.modules)?x.modules.map(String):null}]));
   const items=new Map(raw.items.filter(x=>x && typeof x.id==='string').map(x=>[x.id,{hidden:!!x.hidden,weight:+x.editorial_weight||0,cover:['auto','source','preset','none'].includes(x.cover_mode)?x.cover_mode:'auto',placements:Array.isArray(x.placement_slugs)?x.placement_slugs.map(String):[]}]));
   const modules=new Map((Array.isArray(raw.modules)?raw.modules:[]).filter(x=>x && typeof x.slug==='string').map(x=>[x.slug,{enabled:!!x.enabled,device:String(x.device||'all'),limit:Math.max(1,Math.min(24,+x.limit_count||6)),config:x.config&&typeof x.config==='object'&&!Array.isArray(x.config)?x.config:{}}]));
   const ads=new Map((Array.isArray(raw.ads)?raw.ads:[]).filter(x=>x && typeof x.slug==='string').map(x=>{
@@ -11426,6 +11426,8 @@ const catalogListed = (type,id) => { const row=state.dirOps&&state.dirOps.catalo
 const opsProgram = id => state.dirOps && state.dirOps.programs.get(id);
 const opsChannels = it => { const p=opsProgram(it.shelf); return p && Array.isArray(p.channels) && p.channels.length ? p.channels : null; };   // which channels the source is allowed into (none set: wherever its type goes)
 const inChannel = (it,ch) => { const l=opsChannels(it); return !l || l.includes(ch); };
+const opsModules = it => { const p=opsProgram(it.shelf); return p && Array.isArray(p.modules) && p.modules.length ? p.modules : null; };
+const inModule = (it,slug) => { const l=opsModules(it); return !l || l.includes(slug); };
 const opsItem = it => state.dirOps && state.dirOps.items.get(it.id);
 const canRecommend = it => { const p=opsProgram(it.shelf); return !p || p.recommend; };
 const opsWeight = it => { const p=opsProgram(it.shelf), c=opsItem(it); return (p?p.weight:0)+(c?c.weight:0); };
@@ -11461,7 +11463,7 @@ function moduleScore(it, slug, profile){
   return score;
 }
 function moduleCandidates(items, slug, profile){
-  const rule=moduleRule(slug), filtered=items.filter(it=>!rule.fresh || itemAgeHours(it)<=rule.fresh);
+  const rule=moduleRule(slug), filtered=items.filter(it=>(!rule.fresh || itemAgeHours(it)<=rule.fresh) && inModule(it,slug));
   return filtered.slice().sort((a,b)=>moduleScore(b,slug,profile)-moduleScore(a,slug,profile));
 }
 const moduleCap=(items,slug,max)=>diversify(items,moduleRule(slug).per,Math.max(0,max));
