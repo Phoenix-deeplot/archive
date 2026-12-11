@@ -12067,6 +12067,13 @@ function dirLangFirst(list){                                                    
 }
 function dirNewestDate(items){ let best=''; for(const it of items){ const d=String(it.date||'').slice(0,10); if(d>best && !isNaN(Date.parse(d))) best=d; } return best; }
 const HOT_NOISE_SHELVES=new Set(['weibo','douyin','toutiao','baidu','xiaohongshu','bilibili-hot','gtrends']);
+function hotAdmission(shelf){                                                                  // 不进 / 有正文才进 / 全进, as the admin set it for the picked articles
+  const m=state.dirOps && state.dirOps.modules && state.dirOps.modules.get('articles');
+  const map=m && m.config && m.config.hot_admission;
+  const v=map && typeof map==='object' ? map[shelf] : '';
+  if(v==='none'||v==='readable'||v==='all') return v;
+  return HOT_NOISE_SHELVES.has(shelf) ? 'readable' : 'all';                                     // the rule before the setting existed
+}
 function hasReadableSubstance(it){
   if(!it) return false;
   const sum=String(it.summary||'').trim();
@@ -15283,7 +15290,9 @@ function dirList(skip){
     if(state.dLanding==='watch' && !inChannel(it,'watch')) return false;
     if(bkp && !inChannel(it,'books')) return false;
     if(state.dLanding==='articles' && !['article','note','pdf','web'].includes(dirCardKind(it))) return false;
-    if(state.dLanding==='articles' && HOT_NOISE_SHELVES.has(it.shelf) && !hasReadableSubstance(it)) return false;
+    if(state.dLanding==='articles'){ const adm=hotAdmission(it.shelf);
+      if(adm==='none') return false;
+      if(adm==='readable' && !hasReadableSubstance(it)) return false; }
     if(state.dLanding==='watch' && state.wCat && skip!=='wcat' && !watchCatMatch(it, state.wCat)) return false;
     const lf=dirLf(); if(lf==='zh' && it.lang==='en') return false; if(lf==='en' && it.lang==='zh') return false;
     if(skip!=='type' && state.dType!=='all' && dirTypeOf(it)!==state.dType) return false;
