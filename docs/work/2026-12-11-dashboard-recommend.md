@@ -57,6 +57,7 @@
 - 后端定向：`tests.test_opsapi tests.test_catalog_lifecycle tests.test_hot tests.test_listen tests.test_recommendation` **159 项通过**；`tests.test_analytics tests.test_recommendation tests.test_admin` **51 项通过**。
 - 前台：`devtools/e2e/syntax_check.py` OK；`dup_funcs.py` 1106 个函数无重名；`devtools/test_seo_pipeline.py` 11 项、`devtools/test_automation.py` 3 项通过；`git diff --check` 通过。
 - 未验证：真实 PostgreSQL 上的 `module_sources` 聚合与回填（本地无运营库）；未部署、未推送。
+- 提交：后台 `98258a71`、前台 `2d215c6`（均本地 `master`）。
 
 ## 5. 剩余边界
 
