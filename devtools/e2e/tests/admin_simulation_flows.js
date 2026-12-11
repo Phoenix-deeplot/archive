@@ -69,13 +69,13 @@ module.exports=async function(c,sim,ok){
   await button('#subscriptions','导入现有推荐订阅');await tab('#subscriptions','pool');
   ok('catalog import updates the subscription pool',await wait(`document.querySelector('#subscriptions').textContent.includes('导入的推荐周刊')`));
 
-  await top('ads');await wait(`document.querySelectorAll('#ads article').length===2`);
-  ok('nullable ad rows and names render without null or undefined',await J(`!/(null|undefined)/.test(document.querySelector('#ads').innerText)&&document.querySelectorAll('#ads article').length===2`));
+  await top('ads');await wait(`document.querySelectorAll('#ads [data-ad-slug]').length===2`);await J(`document.querySelectorAll('#ads details').forEach(d=>d.open=true)`);
+  ok('nullable ad rows and names render without null or undefined',await J(`!/(null|undefined)/.test(document.querySelector('#ads').innerText)&&document.querySelectorAll('#ads [data-ad-slug]').length===2`));
   await J(`(()=>{const a=document.querySelector('[data-ad-slug=infeed]');a.querySelector('input[type=number]').value='8';const f=[...a.querySelectorAll('.ops-grid>div')].find(x=>x.firstElementChild.textContent.startsWith('信息流模块'));f.querySelector('input[value=gallery]').checked=true;})()`);
   await button('[data-ad-slug=infeed]','保存广告位');
   await top('subscriptions');await top('ads');await wait(`!!document.querySelector('[data-ad-slug=infeed]')`);
   ok('ad interval and selected card modules survive reopening',sim.state.ads[0].after_item===8&&sim.state.ads[0].config.modules.includes('gallery')&&await J(`document.querySelector('[data-ad-slug=infeed] input[type=number]').value==='8'`));
-  await J(`(()=>{const d=document.querySelector('#ads>details');d.open=true;d.querySelectorAll('input')[0].value='demo-ad';d.querySelectorAll('input')[1].value='演示广告位';})()`);
+  await J(`(()=>{const d=[...document.querySelectorAll('#ads>details')].pop();d.open=true;d.querySelectorAll('input')[0].value='demo-ad';d.querySelectorAll('input')[1].value='演示广告位';})()`);
   await button('#ads','新增广告位');
   ok('new ad placement can be created',await wait(`!!document.querySelector('[data-ad-slug=demo-ad]')`));
 
