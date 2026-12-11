@@ -98,8 +98,6 @@ const startWeb = () => new Promise(resolve => {
     await wait(`document.querySelector('[aria-label="热榜设置"]').parentElement.textContent.includes('已保存')`);
     ok('AI display and generation are separate settings',calls.some(x=>x.action==='save_hot_settings'&&x.analysis_visible===false&&x.analysis_enabled===true));
     await J(`document.querySelector('[data-ch-tab="recommend"]').click()`);
-    await wait(`!!document.querySelector('[data-admin-tab="preview"]')`);
-    await J(`[...document.querySelectorAll('#channels button')].find(x=>x.textContent==='查询候选').click()`);
     ok('recommendation preview shows actual candidate and reason',await wait(`document.querySelector('#channels').textContent.includes('算法候选文章')&&document.querySelector('#channels').textContent.includes('近期更新')`));
     await J(`document.querySelector('[data-ch-tab="listen"]').click()`); await sleep(200);
     const listenText = await J(`document.querySelector('#channels').textContent`);

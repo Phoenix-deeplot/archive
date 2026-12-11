@@ -89,11 +89,12 @@ module.exports=async function(c,sim,ok){
   await J(`(()=>{const d=[...document.querySelectorAll('#channels details')].find(x=>x.getClientRects().length);d.open=true;d.querySelector('input[type=number]').value='12';})()`);
   await button('#channels','保存展示设置');
   ok('RSS programme weight saves',sim.state.programs.some(p=>p.content_type==='article'&&p.editorial_weight===12));
-  await channel('recommend');await tab('#channels','preview');await button('#channels','查询候选');
+  await channel('recommend');
+  ok('recommendation candidates load without a query step',await wait(`document.querySelector('#channels').textContent.includes('条候选')`));
   ok('recommendation candidates expose saved source weights',await wait(`document.querySelector('#channels').textContent.includes('节目权重 12')`));
-  await tab('#channels','rules');await button('#channels','保存栏目');
+  await button('#channels','保存栏目');
   ok('recommendation ranking rules save',sim.calls.some(x=>x.action==='save_module'&&x.slug==='featured'));
-  await tab('#channels','placed');await button('#channels','查看投放条目');
+  await button('#channels','读取投放条目');
   ok('manual placements have inspectable data',await wait(`document.querySelector('#channels').innerText.includes('开源模型的新进展')`));
 
   await channel('listen');
