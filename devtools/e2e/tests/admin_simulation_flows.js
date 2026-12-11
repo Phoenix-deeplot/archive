@@ -33,20 +33,20 @@ module.exports=async function(c,sim,ok){
 
   await top('subscriptions');await wait(`!!document.querySelector('[data-sub-id] [role=switch]')`);
   const sub=sim.subIds[0],row=`[data-sub-id="${sub}"]`;
-  await click(`${row} [aria-label="技术订阅 启用"]`);
-  await wait(`document.querySelector('${row} [aria-label="技术订阅 启用"]').getAttribute('aria-checked')==='false'`);
-  ok('pause retains independent recommend and public switches',sim.state.subscriptions[0].status==='paused'&&sim.state.subscriptions[0].recommend_enabled&&sim.state.subscriptions[0].public_enabled);
-  await click(`${row} [aria-label="技术订阅 启用"]`);
-  await wait(`document.querySelector('${row} [aria-label="技术订阅 启用"]').getAttribute('aria-checked')==='true'`);
+  await click(`${row} [aria-label="技术订阅 采集"]`);
+  await wait(`document.querySelector('${row} [aria-label="技术订阅 采集"]').getAttribute('aria-checked')==='false'`);
+  ok('pause keeps the recommend and public switches',sim.state.subscriptions[0].status==='paused'&&sim.state.subscriptions[0].recommend_enabled&&sim.state.subscriptions[0].public_enabled);
+  await click(`${row} [aria-label="技术订阅 采集"]`);
+  await wait(`document.querySelector('${row} [aria-label="技术订阅 采集"]').getAttribute('aria-checked')==='true'`);
   ok('resume restores program public visibility',sim.state.programs[0].public_enabled);
-  await click(`${row} [aria-label="技术订阅 推荐给读者"]`);
-  await wait(`document.querySelector('${row} [aria-label="技术订阅 推荐给读者"]').getAttribute('aria-checked')==='false'`);
+  await click(`${row} [aria-label="技术订阅 推荐订阅"]`);
+  await wait(`document.querySelector('${row} [aria-label="技术订阅 推荐订阅"]').getAttribute('aria-checked')==='false'`);
   ok('recommend slider persists without changing public preference',!sim.state.subscriptions[0].recommend_enabled&&sim.state.subscriptions[0].public_enabled);
   await click(`${row} [aria-label="技术订阅 公共空间"]`);
   await wait(`document.querySelector('${row} [aria-label="技术订阅 公共空间"]').getAttribute('aria-checked')==='false'`);
   ok('public slider updates program visibility',!sim.state.subscriptions[0].public_enabled&&!sim.state.programs[0].public_enabled);
   await click(`${row} [aria-label="技术订阅 公共空间"]`);await sleep(150);
-  await click(`${row} [aria-label="技术订阅 推荐给读者"]`);await sleep(150);
+  await click(`${row} [aria-label="技术订阅 推荐订阅"]`);await sleep(150);
   await tab('#subscriptions','add');
   await set('#subscriptions input[placeholder="https://…/feed.xml"]','https://example.com/new','input');
   await button('#subscriptions','检测 / 自动填入');

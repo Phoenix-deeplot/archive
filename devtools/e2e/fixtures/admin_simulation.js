@@ -13,7 +13,7 @@ function createSimulation(){
     const directory={repo:'o/r',topics:[{id:'tech',zh:'科技'},{id:'finance',zh:'财经'},{id:'audio',zh:'播客'},{id:'books',zh:'读书'}],shelves:programs.map(p=>({id:p.directory_id,name:p.name,kind:p.kind,topics:p.topics,items:[]})),items:[]};
     const catalog=[['music_playlist','featured-playlists','精选歌单'],['music_playlist','style-playlists','风格歌单'],['music_chart','music-chart','热门音乐榜'],['podcast_chart','podcast-cn','中国大陆播客榜'],['podcast_program','12345','商业播客'],['book','sample-book','示例公版书'],['booklist','sample-list','入门书单'],['audiobook','sample-audio','示例有声书']].map(([type,id,name])=>({type,id,name,enabled:true,deleted:false,source:'本地模拟',group_id:type==='podcast_program'?'podcast-cn':undefined}));
     state={directory,programs,catalog,
-      subscriptions:['技术订阅','金融订阅'].map((name,i)=>({id:subIds[i],slug:i?'finance-feed':'tech-feed',name,name_en:'',description:'公开订阅的最新报道',feed_url:`https://example.com/${i}/feed`,homepage_url:'https://example.com',source_type:'native',language:'zh',category:i?'business':'tech',topics:[i?'finance':'tech'],status:'active',recommend_enabled:!i,public_enabled:!i,public_collected:true,updated_at:'2026-12-10'})),
+      subscriptions:['技术订阅','金融订阅'].map((name,i)=>({id:subIds[i],slug:i?'finance-feed':'tech-feed',name,name_en:'',description:'公开订阅的最新报道',feed_url:`https://example.com/${i}/feed`,homepage_url:'https://example.com',source_type:'native',language:'zh',category:i?'business':'tech',topics:[i?'finance':'tech'],status:'active',recommend_enabled:!i,public_enabled:!i,public_collected:true,programme_recommend:false,hot:false,updated_at:'2026-12-10'})),
       hot:{columns:[{id:'news',name:'综合'},{id:'tech',name:'科技'},{id:'money',name:'财经'}],analysis_enabled:true,analysis_visible:true,
         boards:[['github','GitHub','tech',true],['zhihu','知乎热榜','news',false],['wallstreetcn','华尔街见闻','money',true],['music','音乐榜','news',false]].map(([id,name,col,today],i)=>({id,name,col,today,available:true,today_eligible:id!=='music',today_weight:i,sort_order:100+i}))},
       modules:[['featured','今日值得看'],['selected','精选文章'],['personalized','为你推荐'],['trending','热门精选'],['latest','更多文章']].map(([slug,name])=>({slug,name,enabled:true,device:'all',limit_count:12,config:{ranking:'balanced',fresh_hours:72,max_per_program:2}})),
@@ -52,11 +52,13 @@ function createSimulation(){
       case 'subscriptions':return good(state.subscriptions);
       case 'batch_subscriptions':{
         const affected=state.subscriptions.filter(s=>b.ids.includes(s.id));
-        if(!['enable','disable','sync_on','sync_off','public_on','public_off','delete'].includes(b.op))return bad('未知订阅操作');
+        if(!['enable','disable','sync_on','sync_off','public_on','public_off','delete','hot_on','hot_off','recommend_on','recommend_off'].includes(b.op))return bad('未知订阅操作');
         for(const s of affected){
           if(b.op==='enable'||b.op==='disable')s.status=b.op==='enable'?'active':'paused';
           if(b.op.startsWith('sync_'))s.recommend_enabled=b.op==='sync_on';
           if(b.op.startsWith('public_'))s.public_enabled=b.op==='public_on';
+          if(b.op.startsWith('hot_'))s.hot=b.op==='hot_on';
+          if(b.op.startsWith('recommend_'))s.programme_recommend=b.op==='recommend_on';
           const program=state.programs.find(p=>p.feed_url===s.feed_url);if(program&&b.op!=='delete')program.public_enabled=s.public_enabled&&s.status!=='paused';
         }
         if(b.op==='delete')state.subscriptions=state.subscriptions.filter(s=>!b.ids.includes(s.id));
