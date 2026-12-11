@@ -76,6 +76,8 @@ function createSimulation(){
         if('enabled'in b)row.enabled=!!b.enabled;if('deleted'in b)row.deleted=!!b.deleted;if(row.deleted)row.enabled=false;
         return good(row);}
       case 'probe_program':return good({count:3,newest:'演示：一条最新的视频',});
+      case 'pool_default':return good(state.poolDefault||{channels:[],weight:0,topic:''});
+      case 'save_pool_default':state.poolDefault={channels:Array.isArray(b.channels)?b.channels:[],weight:+b.weight||0,topic:b.topic||''};return good(state.poolDefault);
       case 'programs':return good(state.programs);
       case 'save_program':return good(update(state.programs,'id',b.id,{public_enabled:!!b.public_enabled,recommend_enabled:!!b.recommend_enabled,editorial_weight:+b.editorial_weight}));
       case 'modules':return good(state.modules);
