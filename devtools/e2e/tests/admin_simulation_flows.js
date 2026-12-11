@@ -86,8 +86,9 @@ module.exports=async function(c,sim,ok){
   await tab('#channels','more');await button('#channels','保存栏目');
   ok('more-articles module is configured independently',sim.calls.some(x=>x.action==='save_module'&&x.slug==='latest'));
   await tab('#channels','sources');
-  await J(`(()=>{const d=[...document.querySelectorAll('#channels details')].find(x=>x.getClientRects().length);d.open=true;d.querySelector('input[type=number]').value='12';})()`);
-  await button('#channels','保存展示设置');
+  await wait(`document.querySelectorAll('[data-article-src]').length>0`);
+  await J(`(()=>{const r=[...document.querySelectorAll('[data-article-src]')].find(x=>x.getClientRects().length);r.querySelector('input[type=number]').value='12';})()`);
+  await button('#channels','保存');
   ok('RSS programme weight saves',sim.state.programs.some(p=>p.content_type==='article'&&p.editorial_weight===12));
   await channel('recommend');
   ok('recommendation candidates load without a query step',await wait(`document.querySelector('#channels').textContent.includes('条候选')`));
