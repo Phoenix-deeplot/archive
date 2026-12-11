@@ -1,5 +1,12 @@
 # 知树阅读：跨 agent 交接
 
+## 2026-12-11 · Codex · 池默认策略
+
+- 订阅管理「订阅池」顶部新增「池默认策略」：默认进入哪些栏目、默认权重、默认分类；存 channel_modules slug pool-default（不进入公开配置）。
+- 新增订阅源时自动套用：_save_subscription 后对同 feed_url 的节目补齐未设置的 channels/topic；已配置的不覆盖。新增 action pool_default / save_pool_default。
+- 提交：后台 c60a9b0、前台测试 43e233c。后台验收 86 项通过；	est_opsapi 22 项通过。未推送、未部署。
+- 仍未做：AI 建议（需要「来源×模块」维度的事件，现有分析只有来源×页面）。
+
 ## 2026-12-11 · Codex · 热榜准入三档
 
 - 精选文章子页新增「热榜内容进精选文章的规则」：每个热榜可选 不进 / 有正文才进 / 全部进入，存 channel_modules.articles.config.hot_admission，后台保存即生效。
