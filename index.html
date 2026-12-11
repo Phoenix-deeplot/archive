@@ -2795,8 +2795,13 @@ button.pos.is-flow::after{content:"\2191";font-size:12px;color:var(--accent);fon
   body.m-nav-hide #reader:not(.r-touch-on) .r-wake:not([hidden]){display:inline-flex}
   .r-wake{position:absolute;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:5;align-items:center;gap:4px;height:38px;padding:0 12px;border:1px solid var(--rule);border-radius:999px;background:color-mix(in srgb,var(--surface) 90%,transparent);color:var(--ink);font:600 13px/1 var(--sans);box-shadow:0 4px 12px rgba(0,0,0,.16);cursor:pointer;backdrop-filter:blur(6px)}
 }
-#reader:not(.r-touch-on) .reader-mobile-tools,#reader:not(.r-touch-on) .rbook,#reader:not(.r-touch-on) .rvote,#reader:not(.r-touch-on) .tr-fab{opacity:0!important;pointer-events:none!important;visibility:hidden!important}
-#reader:not(.r-half-on) .rvote{display:none!important}
+#reader:not(.r-touch-on) .reader-mobile-tools,#reader:not(.r-touch-on) .tr-fab{opacity:0!important;pointer-events:none!important;visibility:hidden!important}
+/* a mouse: the text size and the vote stay at hand, but only as a quiet bar (the half-way panel with everything is for a phone) */
+#reader:not(.r-touch-on) .rbook:not([hidden]){opacity:.55;transition:opacity .15s ease}
+#reader:not(.r-touch-on) .rbook:not([hidden]):hover,#reader:not(.r-touch-on) .rbook:not([hidden]):focus-within{opacity:1}
+#reader:not(.r-touch-on) .rvote:not([hidden]){display:flex!important;opacity:.55;transition:opacity .15s ease}
+#reader:not(.r-touch-on) .rvote:not([hidden]):hover,#reader:not(.r-touch-on) .rvote:not([hidden]):focus-within{opacity:1}
+@media (max-width:760px){ #reader:not(.r-half-on) .rvote{display:none!important} }
 .r-wake{display:none}.r-wake .icon{width:16px;height:16px}
 .reader-mobile-nav{display:none;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--rule);background:var(--bg)}
 .reader-mobile-nav .pos{flex:1;min-width:0}
