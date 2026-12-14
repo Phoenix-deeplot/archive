@@ -4329,7 +4329,7 @@ const I18N = {
     srcDir:(h,d)=>`公共目录数据来自 <b>${h}</b>${d?`，更新于 ${d}`:''}。只记标题、摘要和链接；点开文章在这里读，读不了的页面、视频和仓库去原站`,
     saveToShelf:'收藏到我的书架', savedTip:'已收藏，点击取消', savedToast:t=>`已把《${t}》收藏到“我的书架”（只保存在这个浏览器里）`, savedFirstToast:t=>`已把《${t}》离线存到「我的书架」，断网也能读；在个人空间登录后可跨设备同步`, unsavedToast:t=>`已取消收藏《${t}》`,
     shareBtn:'分享', shareList:'分享书单', shareCopied:'链接已复制，可直接转发给朋友', rTools:'工具', rWakeBar:'底栏',
-    watchCatAll:'全部', watchCatAi:'AI 与科技', watchCatDoc:'纪录片', watchCatAnime:'动画', watchCatSci:'科普人文', watchCatSaved:'高收藏',
+    watchCatAll:'全部', watchCatTech:'科技', watchCatAi:'AI 与科技', watchCatDoc:'纪录片', watchCatAnime:'动画', watchCatSci:'科普人文', watchCatLife:'生活', watchCatFilm:'影视', watchCatOther:'其他', watchCatSaved:'高收藏',
     badgeLink:'收藏的链接', openOriginal:'打开原文', showMore:'显示更多', clearTag:'取消筛选', moreTags:n=>`展开其余 ${n} 个`, visitSite:'访问原站',
     submit:'收录', submitTitle:'收录一个网址', submitHint:'贴一个网址就够了：博客或网站首页、RSS / Atom 订阅源、文章、视频、GitHub 仓库、Gist 都行。提交后会先自动检查，审核通过才会收录（订阅源收录后，它的新文章会每天自动进目录）。目录只记标题、摘要和链接，不保存正文；读者点开文章时，页面会临时去读原文来显示，读不了的才跳到原站。',
     submitUrl:'网址', submitRights:'我有权发布这些内容（我是作者或所有者，或已获授权）', submitGo:'在 GitHub 上提交', submitNoRepo:'这个目录还没有设置收录入口，暂时不能在线提交。',
@@ -4531,7 +4531,7 @@ const I18N = {
     srcDir:(h,d)=>`Directory data from <b>${h}</b>${d?`, updated ${d}`:''}. Only titles, summaries and links are kept; an article opens here to read, and pages that cannot be read, videos and repositories go to the original site`,
     saveToShelf:'Save to my shelf', savedTip:'Saved; click to remove', savedToast:t=>`Saved “${t}” to My shelf (kept in this browser only)`, savedFirstToast:t=>`Saved “${t}” offline to My shelf (works offline too; sign in from Personal space to sync across devices)`, unsavedToast:t=>`Removed “${t}” from your saved links`,
     shareBtn:'Share', shareList:'Share list', shareCopied:'Link copied to clipboard', rTools:'Tools', rWakeBar:'Bar',
-    watchCatAll:'All', watchCatAi:'AI & Tech', watchCatDoc:'Documentary', watchCatAnime:'Animation', watchCatSci:'Science', watchCatSaved:'Top Saved',
+    watchCatAll:'All', watchCatTech:'Tech', watchCatAi:'AI & Tech', watchCatDoc:'Documentary', watchCatAnime:'Animation', watchCatSci:'Science', watchCatLife:'Life', watchCatFilm:'Film', watchCatOther:'Other', watchCatSaved:'Top Saved',
     badgeLink:'Saved link', openOriginal:'Open the original', showMore:'Show more', clearTag:'Clear this filter', moreTags:n=>`Show ${n} more`, visitSite:'Visit the site',
     submit:'Submit', submitTitle:'Submit an address', submitHint:'One address is enough: a blog or site home page, an RSS / Atom feed, an article, a video, a GitHub repository or a gist. It is checked automatically and listed only after it has been reviewed (for a feed, its new articles then join the directory every day). The directory keeps only titles, summaries and links, never the text; when a reader opens an article the page reads the original for the moment to show it, and only what cannot be read opens the original site.',
     submitUrl:'Address', submitRights:'I have the right to publish this content (I am the author or owner, or I have permission)', submitGo:'Submit on GitHub', submitNoRepo:'This directory has no submission address set up yet.',
@@ -8781,7 +8781,7 @@ function glTile(x, i){
   const alt=imgAlt(rawTtl||(sty?glName(sty):x.st), state.lang==='en'?'Gallery artwork':'图集精选作品');
   return `<div class="gl-tile" role="button" tabindex="0" data-gl-open="${i}" style="--r:${ratio.toFixed(3)};--hue:${hue}" aria-label="${esc(alt)}"><img src="${esc(glImg(x.src))}" data-o="${esc(x.src)}" alt="${esc(alt)}" draggable="false" loading="lazy" decoding="async" referrerpolicy="no-referrer"><button class="gl-heart${liked?' on':''}" type="button" data-gl-like="${i}" aria-pressed="${liked}" aria-label="${esc(t(liked?'glLiked':'glLike'))}">${liked?'♥':'♡'}</button></div>`;
 }
-const WATCH_CATS=[['','watchCatAll'],['ai','watchCatAi'],['doc','watchCatDoc'],['anime','watchCatAnime'],['science','watchCatSci'],['saved','watchCatSaved']];
+const WATCH_CATS=[['','watchCatAll'],['tech','watchCatTech'],['ai','watchCatAi'],['doc','watchCatDoc'],['anime','watchCatAnime'],['science','watchCatSci'],['life','watchCatLife'],['film','watchCatFilm'],['other','watchCatOther'],['saved','watchCatSaved']];
 function glSegHTML(on){
   if(!state.gl.idx) return '';
   const vTab=`<a href="${PUBLIC_ROUTES.watch}" data-dlanding="watch" role="tab" aria-selected="${on==='watch'}">${esc(state.lang==='en'?'Videos':'视频')}</a>`;
@@ -11718,7 +11718,7 @@ function applyPublicParams(){
   const ev=p.get('event')||'';
   if(state.dHot && ev && state.hot) state.hot.openEventId=ev;
   const wc=p.get('wcat')||'';
-  state.wCat = (state.dLanding==='watch' && ['ai','doc','anime','science','saved'].includes(wc)) ? wc : '';
+  state.wCat = (['watch','gallery'].includes(state.dLanding) && ['tech','ai','doc','anime','science','life','film','other','saved'].includes(wc)) ? wc : '';
   const itemDeep=p.get('item')||'';
   if(itemDeep) state.pendingDeepItem=itemDeep;
 }
@@ -15293,14 +15293,18 @@ function watchSaveScore(it){
 function watchCatMatch(it, cat){
   if(!cat) return true;
   if(cat==='saved') return likesOf(it)>0 || heatOf(it)>0 || state.items.some(x=>x.id==='local:link:'+it.id) || !!WATCH_SHELF_MAP[it.shelf] || !!((state.shelfMap.get(it.shelf)||{}).featured);
+  const op=opsProgram(it.shelf), pt=op && op.topic;
+  if(pt){ if(pt===cat) return true; if(cat==='ai' && pt==='tech') return true; return false; }
   if(WATCH_SHELF_MAP[it.shelf]===cat) return true;
   if(cat==='science' && ['hot-bilibili-know','yt-3blue1brown','yt-kurzgesagt','yt-teded','bili-up-limu'].includes(it.shelf)) return true;
-  if(cat==='ai' && ['hot-bilibili-know','yt-mit-ocw'].includes(it.shelf)) return true;
+  if((cat==='ai'||cat==='tech') && ['hot-bilibili-know','yt-mit-ocw','hot-bilibili-tech'].includes(it.shelf)) return true;
   const tp=Array.isArray(it.topics)?it.topics:[];
-  if(cat==='ai' && (tp.includes('ai') || tp.includes('tech') || tp.includes('dev'))) return true;
+  if((cat==='ai'||cat==='tech') && (tp.includes('ai') || tp.includes('tech') || tp.includes('dev'))) return true;
   if(cat==='doc' && (tp.includes('documentary') || tp.includes('world'))) return watchCatOf(it)==='doc' || tp.includes('documentary');
   if(cat==='anime' && tp.includes('anime')) return true;
   if(cat==='science' && (tp.includes('science') || tp.includes('education') || tp.includes('culture'))) return true;
+  if(cat==='life' && (tp.includes('life') || tp.includes('health'))) return true;
+  if(cat==='film' && (tp.includes('entertainment') || tp.includes('film'))) return true;
   return watchCatOf(it)===cat;
 }
 function watchSegCenter(){
@@ -15322,7 +15326,7 @@ function dirList(skip){
     if(state.dLanding==='articles'){ const adm=hotAdmission(it.shelf);
       if(adm==='none') return false;
       if(adm==='readable' && !hasReadableSubstance(it)) return false; }
-    if(state.dLanding==='watch' && state.wCat && skip!=='wcat' && !watchCatMatch(it, state.wCat)) return false;
+    if(['watch','gallery'].includes(state.dLanding) && state.wCat && skip!=='wcat' && !watchCatMatch(it, state.wCat)) return false;
     const lf=dirLf(); if(lf==='zh' && it.lang==='en') return false; if(lf==='en' && it.lang==='zh') return false;
     if(skip!=='type' && state.dType!=='all' && dirTypeOf(it)!==state.dType) return false;
     if(bkp && skip!=='type'){                                                                          // (the numbers beside the sidebar's types do not change with a book list, a genre or an author)
@@ -15380,7 +15384,7 @@ function watchSegSync(){                                                        
   if(el.hidden!==!show) el.hidden=!show;
   if(el.dataset.h!==html){ const box=$('#ctlBox'); if(box && el.contains(box)) $('#vhCtl').appendChild(box); el.dataset.h=html; el.innerHTML=html; }          // (the same row is not drawn again: it does not blink; the box of the controls that lives in it is taken out first, or it would go with the old html)
   if(tabs){
-    const showTabs=on==='watch';
+    const showTabs=on==='watch' || on==='gallery';
     tabs.hidden=!showTabs;
     if(showTabs){
       const wc=state.wCat||'';

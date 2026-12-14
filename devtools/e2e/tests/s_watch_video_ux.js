@@ -102,7 +102,7 @@ function seedWatchDirectory() {
     };
   })()`);
   ok('desktop /watch/: original dot-seg switcher + single-row #watchTabs below (>=40px), #dirBar hidden',
-    !dWatch.hidden && !dWatch.tabsHidden && dWatch.hasDotSeg && dWatch.dirBarHidden && dWatch.cats.join(',') === ',ai,doc,anime,science,saved' && dWatch.minH >= 40 && dWatch.rowCount === 1 && dWatch.hasGalleryLink && dWatch.cards >= 8,
+    !dWatch.hidden && !dWatch.tabsHidden && dWatch.hasDotSeg && dWatch.dirBarHidden && dWatch.cats.join(',') === ',tech,ai,doc,anime,science,life,film,other,saved' && dWatch.minH >= 40 && dWatch.rowCount === 1 && dWatch.hasGalleryLink && dWatch.cards >= 8,
     dWatch);
 
   await J(`document.querySelector('#watchTabs .cg-tab[data-wcat="ai"]').click()`); await sleep(400);
