@@ -88,6 +88,14 @@ const startWeb = () => new Promise(resolve => {
     const watchText = await J(`document.querySelector('#channels').textContent`);
     ok('watch panel shows read-only module badge and item_count', watchText.includes('最近 15 条') && watchText.includes('今日值得看'), watchText.slice(0, 300));
 
+    // 3b. Channels -> Recommend has 5 tabs (no 精选文章, has 候选节目) & AI global strategy
+    await J(`document.querySelector('[data-ch-tab="recommend"]').click()`); await sleep(400);
+    const recTabs = await J(`[...document.querySelectorAll('[data-rec-module]')].map(b=>b.dataset.recModule)`);
+    ok('recommend has 5 tabs (featured, personalized, trending, latest, candidates)', JSON.stringify(recTabs) === JSON.stringify(['featured', 'personalized', 'trending', 'latest', 'candidates']), recTabs);
+    await J(`document.querySelector('[data-rec-module="candidates"]').click()`); await sleep(300);
+    const candText = await J(`document.querySelector('#channels').textContent`);
+    ok('candidates tab renders AI global strategy and batch controls', candText.includes('生成 AI 全局策略') && candText.includes('一键全局应用') && !candText.includes('已配置投放'), candText.slice(0, 300));
+
     // 4. Analytics -> 本周建议 renders suggestions + insufficient sample hint
     await J(`document.querySelector('[data-tab="analytics"]').click()`);
     for (let i = 0; i < 25; i++) { if (await J(`!!document.querySelector('[data-an-tab="weekly"]')`)) break; await sleep(200); }
