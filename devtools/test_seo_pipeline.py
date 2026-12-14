@@ -75,13 +75,14 @@ class TestSeoPipeline(unittest.TestCase):
             self.assertIn('name="robots" content="noindex, follow"', hot_html)
             self.assertIn('<link rel="canonical" href="https://books.zhitree.cn/c/hot9999">', hot_html)
 
-            # Enriched item page carries FAQPage JSON-LD, editorial box, cluster comparison, and ?item= deep link.
+            # The article opens inline without going through the latest feed.
             art_html = (Path(tmp) / 'c' / 'art1234.html').read_text(encoding='utf-8')
             self.assertIn('name="robots" content="index, follow', art_html)
             self.assertIn('FAQPage', art_html)
             self.assertIn('编辑导读', art_html)
             self.assertIn('同话题跨源对照', art_html)
-            self.assertIn('/picks/articles/?item=art1234', art_html)
+            self.assertNotIn('/picks/articles/?item=', art_html)
+            self.assertIn('id="reader" data-item-id="art1234" data-source="https://blog.example.com/memory"', art_html)
             self.assertIn('https://cdn.zhitree.cn/seo/covers/art1234.webp', art_html)
 
             # Sharded sitemap collector picks up indexable URLs cleanly.
@@ -268,7 +269,38 @@ class TestSeoPipeline(unittest.TestCase):
             self.assertIn('FAQPage', home_html)
             llms = (dist / 'llms.txt').read_text(encoding='utf-8')
             self.assertIn('GEO 核心问答', llms)
-            self.assertEqual(res['verify'], [])
+            self.assertEqual(res['verify'], ['Cannot verify article links without a public directory'])
+
+    def test_article_reader_and_sitemap_guard(self):
+        base = 'https://books.zhitree.cn'
+        item = dict(id='art1234', type='article', title='检索架构实践指南',
+                    url='https://example.org/a?b=1&c=2', summary='输出完整句。被截断的部分…')
+        directory = {'items': [item]}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'article-reader.js').write_text('/* fixture */')
+            rows, _ = seo_directory.write(tmp, base, '测试', directory, {'art1234': {'is_indexable': True}})
+            (root / 'sitemap.xml').write_text('<sitemapindex><sitemap><loc>' + base + '/sitemap-articles.xml</loc></sitemap></sitemapindex>')
+            shard = root / 'sitemap-articles.xml'
+            shard.write_text('<urlset><url><loc>' + base + '/c/art1234</loc></url></urlset>')
+            check = lambda: seo_directory.verify_article_links(tmp, base, directory, rows)
+            self.assertEqual(check(), [])
+            page = root / 'c/art1234.html'
+            html = page.read_text(encoding='utf-8')
+            self.assertNotIn('被截断', html)
+            for good, bad in [('data-item-id="art1234"', 'data-item-id="wrong"'), ('data-source="https:', 'data-source="http:')]:
+                page.write_text(html.replace(good, bad), encoding='utf-8')
+                self.assertTrue(check())
+            page.write_text(html, encoding='utf-8')
+            shard.write_text(shard.read_text().replace('art1234', 'wrong'))
+            self.assertTrue(check())
+            with self.assertRaises(ValueError):
+                seo_directory.write(tmp, base, '测试', {'items': [item, item]})
+        for bad in ('bad/id', 'wrong'):
+            self.assertEqual(ssr_c.render_ssr_response(bad, cfg={'directory':base}, fetcher=lambda _: item)[0], 404)
+        status, body, _ = ssr_c.render_ssr_response('art1234', cfg={'directory':base}, fetcher=lambda _: item)
+        self.assertEqual(status, 200)
+        self.assertIn(b'data-item-id="art1234"', body)
 
     def test_sw_avoids_redirected_responses_and_index_precache(self):
         import shutil

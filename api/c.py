@@ -29,13 +29,13 @@ def _load_site_cfg():
 def render_ssr_response(item_id, env=None, cfg=None, fetcher=None):
     env = env or {}
     cfg = cfg if cfg is not None else _load_site_cfg()
-    sid = re.sub(r'[^a-zA-Z0-9_-]', '', str(item_id or '').removesuffix('.html'))[:32]
+    sid = str(item_id or '').removesuffix('.html')
     brand = str(cfg.get('name') or '知树阅读').strip()
-    base = str(env.get('SITE_URL') or env.get('VERCEL_PROJECT_PRODUCTION_URL') or 'https://books.zhitree.cn').strip().rstrip('/')
+    base = str(env.get('SITE_URL') or 'https://books.zhitree.cn').strip().rstrip('/')
     if base and not re.match(r'^https?://', base):
         base = 'https://' + base
     dir_api = str(env.get('DIRECTORY_API_URL') or cfg.get('directory') or '').strip().rstrip('/')
-    if not sid or not dir_api:
+    if not seo_directory.VALID_ID.fullmatch(sid) or not dir_api:
         return 404, b'<!doctype html><meta name="robots" content="noindex"><h1>Not found</h1>', 'no-store'
 
     endpoint = '%s/api/seo/item?id=%s' % (dir_api, urllib.parse.quote(sid))
@@ -53,8 +53,10 @@ def render_ssr_response(item_id, env=None, cfg=None, fetcher=None):
     except Exception:
         return 502, b'<!doctype html><meta name="robots" content="noindex"><h1>Upstream unavailable</h1>', 'no-store'
 
-    if not isinstance(data, dict) or not data.get('id'):
+    if not isinstance(data, dict) or data.get('id') != sid:
         return 404, b'<!doctype html><meta name="robots" content="noindex"><h1>404 Not Found</h1>', 'public, s-maxage=300'
+    if (data.get('type') or 'article') == 'article' and not seo_directory._host(data.get('url')):
+        return 502, b'<!doctype html><meta name="robots" content="noindex"><h1>Invalid source</h1>', 'no-store'
 
     shelf = data.get('shelf') if isinstance(data.get('shelf'), dict) else {}
     related = [
@@ -65,7 +67,7 @@ def render_ssr_response(item_id, env=None, cfg=None, fetcher=None):
         'id': data['id'],
         'type': data.get('type') or 'article',
         'title': data.get('title') or sid,
-        'summary': data.get('quote') or data.get('intro') or '',
+        'summary': data.get('summary') or data.get('quote') or '',
         'url': data.get('url') or '',
         'lang': data.get('lang') or 'zh',
         'date': data.get('date') or '',
@@ -73,7 +75,7 @@ def render_ssr_response(item_id, env=None, cfg=None, fetcher=None):
         'tags': data.get('tags') or [],
         'image': data.get('cover_webp') or '',
     }
-    html = seo_directory.render_item_page(it, base, brand, shelf=shelf, related=related, enriched=data)
+    html = seo_directory.render_item_page(it, base, brand, shelf=shelf, related=related, enriched=data, directory_api=dir_api)
     return 200, html.encode('utf-8'), 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400'
 
 
@@ -82,7 +84,7 @@ class handler(BaseHTTPRequestHandler):
         parsed = urllib.parse.urlsplit(self.path)
         params = urllib.parse.parse_qs(parsed.query)
         sid = (params.get('id') or [''])[0]
-        if not sid and parsed.path.startswith('/c/'):
+        if parsed.path.startswith('/c/'):
             sid = parsed.path[3:]
         status, body, cache = render_ssr_response(sid, env=os.environ)
         self.send_response(status)

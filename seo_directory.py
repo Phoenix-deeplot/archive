@@ -11,12 +11,18 @@ Key features:
 - Deep-links back to /<section>/?item=<id> so readers/listeners jump straight into content.
 """
 import gzip
+import hashlib
 import json
 import os
 import re
 import urllib.parse
 import urllib.request
+import xml.etree.ElementTree as ET
+from pathlib import Path
 from html import escape as esc
+
+VALID_ID = re.compile(r'[a-zA-Z0-9_-]{4,32}')
+DEFAULT_DIRECTORY = 'https://adminbook.zhitree.cn'
 
 UA = 'ZhiTreeBooks-SEO/2.0 (+https://books.zhitree.cn/)'
 TYPES = {
@@ -124,12 +130,28 @@ def _program_url(base, shelf):
 
 def _host(url):
     try:
-        return urllib.parse.urlsplit(str(url)).netloc.replace('www.', '')
+        parsed = urllib.parse.urlsplit(str(url))
+        return (parsed.hostname or '').removeprefix('www.') if parsed.scheme in ('http', 'https') else ''
     except Exception:
         return ''
 
 
+def _prose(text, limit):
+    """Keep whole sentences when the source or our own length budget cuts off."""
+    value = re.sub(r'\s+', ' ', str(text or '')).strip()
+    if len(value) > limit or value.endswith(('…', '...', '…]', '[…]')):
+        value = value.rstrip('….[] ')[:limit]
+        ends = list(re.finditer(r'[。！？!?]|\.(?=\s|$)', value))
+        value = value[:ends[-1].end()] if ends else ''
+    return value
+
+
 def _is_indexable(it, enriched=None, shelf=None):
+    if it.get('type') == 'article':
+        if not _host(it.get('url')):
+            return False
+        if not (_prose((enriched or {}).get('intro'), 360) or _prose(it.get('summary'), 900)):
+            return False
     if isinstance(enriched, dict) and 'is_indexable' in enriched:
         return bool(enriched['is_indexable'])
     kind = str(it.get('type') or 'article').lower()
@@ -138,7 +160,7 @@ def _is_indexable(it, enriched=None, shelf=None):
     title = _clean(it.get('title'), 200)
     if len(title) < 4 or SKIP.search(title):
         return False
-    summary = _clean(it.get('summary'), 1200)
+    summary = _prose(it.get('summary'), 900) if kind == 'article' else _clean(it.get('summary'), 1200)
     if STUB.match(summary) or HEAT_ONLY.match(summary):
         summary = ''
     shelf_id = str(it.get('shelf') or '')
@@ -211,7 +233,7 @@ def _ld(it, url, base, brand, desc, cover, shelf, enriched):
     return ld
 
 
-def render_item_page(it, base, brand, shelf=None, related=(), enriched=None):
+def render_item_page(it, base, brand, shelf=None, related=(), enriched=None, directory_api=DEFAULT_DIRECTORY):
     """Render one canonical /c/<id> page (used by both static build and Vercel SSR)."""
     en = enriched if isinstance(enriched, dict) else {}
     sid = _sid(it)
@@ -219,13 +241,23 @@ def render_item_page(it, base, brand, shelf=None, related=(), enriched=None):
     zh, _, rel = TYPES.get(kind, ('内容', 'Item', 'discover'))
     raw_title = _clean(it.get('title'), 120) or sid
     page_title = _clean(en.get('seo_title'), 120) or raw_title
-    summary = _clean(it.get('summary'), 900)
+    summary = _prose(it.get('summary'), 900) if kind == 'article' else _clean(it.get('summary'), 900)
     if STUB.match(summary) or HEAT_ONLY.match(summary):
         summary = ''
-    intro = _clean(en.get('intro'), 360)
-    takeaways = [x for x in (en.get('takeaways') or []) if isinstance(x, str) and x.strip()][:5]
+    intro = _prose(en.get('intro'), 400)
+    if summary == raw_title:
+        summary = ''
+    if intro == raw_title:
+        intro = ''
+    takeaways = []
+    for text in en.get('takeaways') or []:
+        point = _prose(text, 120)
+        if point and point not in intro and point not in takeaways and len(takeaways) < 5:
+            takeaways.append(point)
     faq = [f for f in (en.get('faq') or []) if isinstance(f, dict) and f.get('q') and f.get('a')][:3]
-    quote = _clean(en.get('quote') or summary, 110)
+    quote = _prose(en.get('quote'), 110)
+    if quote in (intro or summary) or quote in takeaways or (len(quote) == 110 and quote[-1] not in '。！？.!?'):
+        quote = ''
     entities = [e for e in (en.get('entities') or []) if isinstance(e, str) and e.strip()][:8]
     cluster_items = [c for c in (en.get('cluster_items') or []) if isinstance(c, dict) and c.get('href')][:5]
 
@@ -276,6 +308,9 @@ def render_item_page(it, base, brand, shelf=None, related=(), enriched=None):
             {'@type': 'ListItem', 'position': 3, 'name': page_title, 'item': url}]}
         head.append('<script type="application/ld+json">%s</script>' % json.dumps(crumbs, ensure_ascii=False).replace('</', '<\\/'))
     head.append('<style>%s</style>' % CSS)
+    if kind == 'article':
+        head.append('<style>#reader{font-size:1.1rem;line-height:1.9;overflow-wrap:anywhere}#reader img{max-width:100%;height:auto}#reader pre{overflow:auto}#reader button{font:inherit;color:inherit;background:none;border:1px solid;border-radius:1em;padding:0 1em;cursor:pointer}</style>')
+        head.append('<script defer src="/article-reader.js"></script>')
 
     byline = ['<span>%s</span>' % zh]
     author = _clean(en.get('author') or it.get('author'), 80)
@@ -311,7 +346,7 @@ def render_item_page(it, base, brand, shelf=None, related=(), enriched=None):
         body.append('</section>')
     elif summary:
         body.append('<p class="card-box">%s</p>' % esc(summary, quote=False))
-    else:
+    elif kind != 'article':
         body.append('<p class="meta">《%s》%s%s，可在%s「%s」打开。</p>' % (
             esc(raw_title, quote=False), ('来自「%s」的' % esc(where)) if where else '是', zh, esc(brand, quote=False), esc(sec_name, quote=False)))
 
@@ -323,6 +358,12 @@ def render_item_page(it, base, brand, shelf=None, related=(), enriched=None):
         body.append('<section class="card-box"><h2>核心问答</h2><dl class="faq">%s</dl></section>' % ''.join(
             '<dt>%s</dt><dd>%s</dd>' % (esc(f['q'], quote=False), esc(f['a'], quote=False)) for f in faq))
 
+    if kind == 'article' and h:
+        body.append('<article id="reader" data-item-id="%s" data-source="%s" data-api="%s">'
+                    '<p class="meta" role="status"></p><div id="article-content"></div>'
+                    '<button type="button" hidden>重试</button> '
+                    '<a class="open" href="%s" rel="noopener nofollow" target="_blank">阅读原文 ↗</a></article>'
+                    % (esc(sid), esc(it['url']), esc(directory_api.rstrip('/')), esc(it['url'])))
     if where and shelf and shelf.get('id'):
         body.append('<p class="meta">所属节目/订阅源：<a href="%s">%s</a></p>' % (esc(_program_url(base, shelf)), esc(where)))
     about = _clean((shelf or {}).get('description') or (en.get('shelf') or {}).get('description'), 500)
@@ -355,7 +396,7 @@ def render_item_page(it, base, brand, shelf=None, related=(), enriched=None):
         body.append('<h2>目录（%d 章）</h2><ol class="chapters">%s</ol>' % (len(ch['n']), ''.join(
             '<li>%s</li>' % esc((titles[i] if titles else '') or names[i], quote=False) for i in range(len(names)))))
 
-    if rel:
+    if rel and kind != 'article':
         deep_href = '/%s/?item=%s' % (rel, urllib.parse.quote(sid))
         btn_lbl = '在知树阅读立即播放' if kind in ('audio', 'music', 'video') else '在知树阅读打开全文'
         body.append('<p><a class="open" href="%s">%s</a></p>' % (esc(deep_href), btn_lbl))
@@ -462,19 +503,25 @@ def _write_if_changed(path, text):
         f.write(text)
 
 
-def write(out, base, brand, directory, enrichments=None):
+def write(out, base, brand, directory, enrichments=None, directory_api=DEFAULT_DIRECTORY):
     """Write c/<id>.html (for clean URL /c/<id>), c/p-<programme>.html, c/index.html; return (indexable_rows, sections)."""
     shelves = {str(s.get('id')): s for s in (directory.get('shelves') or []) if isinstance(s, dict) and s.get('id')}
     en_map = enrichments if isinstance(enrichments, dict) else {}
     picked = []
+    seen = set()
     for it in directory.get('items') or []:
         if not isinstance(it, dict) or str(it.get('type') or '').lower() not in TYPES or not _clean(it.get('title'), 10):
             continue
         if SKIP.search(_clean(it.get('title'), 200)):
             continue
         sid = _sid(it)
+        if it.get('type') == 'article' and (not VALID_ID.fullmatch(str(it.get('id') or '')) or not _host(it.get('url'))):
+            raise ValueError('Invalid article ID or source: ' + sid)
         if len(sid) < 4:
             continue
+        if sid.casefold() in seen:
+            raise ValueError('Duplicate directory ID: ' + sid)
+        seen.add(sid.casefold())
         picked.append(it)
 
     folder = os.path.join(out, 'c')
@@ -506,10 +553,12 @@ def write(out, base, brand, directory, enrichments=None):
         rel = TYPES[kind][2]
         shelf = shelves.get(str(it.get('shelf') or ''))
         enriched = en_map.get(sid)
+        if enriched and any(enriched.get(k) and enriched[k] != it.get(k) for k in ('id', 'url', 'type')):
+            raise ValueError('Mismatched enrichment: ' + sid)
         url = _item_url(base, sid)
         others = [x for x in by_shelf.get(str(it.get('shelf') or ''), []) if _sid(x) != sid][:5]
         related = [(_clean(x.get('title'), 120), _item_url(base, _sid(x))) for x in others]
-        html = render_item_page(it, base, brand, shelf=shelf, related=related, enriched=enriched)
+        html = render_item_page(it, base, brand, shelf=shelf, related=related, enriched=enriched, directory_api=directory_api)
         _write_if_changed(os.path.join(folder, sid + '.html'), html)
 
         if _is_indexable(it, enriched=enriched, shelf=shelf):
@@ -522,3 +571,42 @@ def write(out, base, brand, directory, enrichments=None):
     for rel in sections:
         sections[rel].sort(key=lambda x: x['title'])
     return rows, sections
+
+
+def verify_article_links(out, base, directory, rows, directory_api=DEFAULT_DIRECTORY):
+    """Read the actual XML and HTML artifacts before a sitemap can be published."""
+    root = Path(out)
+    articles = {it['id']: it for it in directory['items']
+                if it.get('type') == 'article' and it.get('title') and not SKIP.search(_clean(it['title'], 200))}
+    expected = {r['url'] for r in rows if r.get('kind') == 'article'}
+    errors = []
+    if articles and not (root / 'article-reader.js').is_file():
+        errors.append('Missing article-reader.js')
+    try:
+        index = ET.parse(root / 'sitemap.xml')
+        shards = [n.text for n in index.findall('{*}sitemap/{*}loc')]
+        name = 'sitemap-articles.xml'
+        if shards.count(base + '/' + name) != int(bool(expected)):
+            errors.append('Invalid article shard in sitemap.xml')
+        if expected:
+            urls = [n.text for n in ET.parse(root / name).findall('{*}url/{*}loc')]
+            if len(urls) != len(expected) or set(urls) != expected:
+                errors.append('Article sitemap URLs differ from indexable IDs: ' + str(sorted(set(urls) ^ expected, key=str)[:4]))
+    except (ET.ParseError, OSError) as exc:
+        errors.append('Unreadable article sitemap: ' + str(exc))
+    for sid, it in articles.items():
+        url = _item_url(base, sid)
+        if re.fullmatch('[0-9a-f]{10}', sid) and hashlib.sha1(it['url'].encode()).hexdigest()[:10] != sid:
+            errors.append('Article ID does not match source URL: ' + sid)
+        path = root / 'c' / (sid + '.html')
+        source = esc(it['url'])
+        checks = ['<link rel="canonical" href="%s">' % esc(url),
+                  '<article id="reader" data-item-id="%s" data-source="%s" data-api="%s">' % (sid, source, esc(directory_api.rstrip('/'))),
+                  '<a class="open" href="%s"' % source, '<script defer src="/article-reader.js"></script>',
+                  'name="robots" content="%s,' % ('index' if url in expected else 'noindex')]
+        html = path.read_text(encoding='utf-8') if path.is_file() else ''
+        if any(html.count(marker) != 1 for marker in checks):
+            errors.append('Invalid article page or reader: ' + url)
+    if expected - {_item_url(base, sid) for sid in articles}:
+        errors.append('Unknown article ID in sitemap')
+    return errors

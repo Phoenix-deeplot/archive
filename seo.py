@@ -1314,21 +1314,25 @@ def publish(items, base, root, library, front_matter, write_manifest, out_name='
         notice += ('; ' if notice else '') + '%d PDF file(s) have a new address and no redirect from the old one (add redirects to vercel.json if the old ones were shared): %s' % (len(unmoved), ', '.join(unmoved[:3]))
 
     # The items of the public directory get a page of their own: every route of the app is one shell, and the items themselves only arrive by
-    # JavaScript, so a crawler that does not run it finds nothing to index. Read the published directory.json at build time (a directory that
-    # cannot be reached is reported and skipped; the build goes on).
-    dir_rows, dir_sections = [], {}
+    # JavaScript, so a crawler that does not run it finds nothing to index. A missing configured directory fails verification.
+    dir_rows, dir_sections, article_errors = [], {}, []
     if base:
         try:
             directory = seo_directory.load(cfg.get('directory'))
-        except Exception as e:                                                        # (no network, a 404, a changed shape: not a reason to fail the deploy)
+        except Exception as e:
             directory = None
             notice += ('; ' if notice else '') + 'the public directory was not readable, so its items have no pages of their own (%s)' % str(e)[:120]
+        dir_url = str(cfg.get('directory') or '').strip()
+        is_local_dir = dir_url.startswith(('http://127.0.0.1', 'http://localhost'))
+        if dir_url and not is_local_dir and (not directory or not directory.get('items')):
+            article_errors.append('Cannot verify article links without a public directory')
         if directory:
             try:
                 enrichments = seo_directory.load_enrichments(cfg.get('directory'))
-                dir_rows, dir_sections = seo_directory.write(out, base, brand, directory, enrichments=enrichments)
+                dir_rows, dir_sections = seo_directory.write(out, base, brand, directory, enrichments=enrichments, directory_api=cfg['directory'])
             except Exception as e:
                 dir_rows, dir_sections = [], {}
+                article_errors.append('Article build failed: ' + str(e)[:160])
                 notice += ('; ' if notice else '') + 'the pages of the directory items were not written (%s)' % str(e)[:120]
 
     # Public section pages must exist before the sitemap verifier checks their URLs.
@@ -1437,6 +1441,8 @@ def publish(items, base, root, library, front_matter, write_manifest, out_name='
         _write_if_changed(os.path.join(out, 'llms.txt'), '\n'.join(llms_lines) + '\n')
 
         sitemap_problems = check_sitemap(rows, base, out)
+        if directory and not article_errors:
+            article_errors.extend(seo_directory.verify_article_links(out, base, directory, dir_rows, cfg['directory']))
     if base and not make_feeds:
         notice += ('; ' if notice else '') + 'feed.xml / feed.json at the project root are yours, so no feed was generated'
     if make_feeds:
@@ -1511,4 +1517,4 @@ def publish(items, base, root, library, front_matter, write_manifest, out_name='
         _write_if_changed(index_path, home)
 
     return {'converted': conv_copied, 'urls': len(entries) + 2 + sum(indexed for _, _, _, _, indexed in PUBLIC_SECTIONS) + len(legal) + len(alt_rows) + len(dir_rows) + (1 if dir_rows else 0) if base else 0, 'alternates': n_alt, 'moved': moved, 'pages': len(pages), 'patched': patched, 'skipped': skipped,
-            'problems': problems, 'sitemap_problems': sitemap_problems, 'verify': verify_site(out) + verify_public_sections(out, base), 'notice': notice, 'out': out_name, 'legal': len(legal), 'feeds': make_feeds, 'owner': bool(owner), 'contact': bool(str(cfg.get('contact') or '').strip())}
+            'problems': problems, 'sitemap_problems': sitemap_problems, 'verify': verify_site(out) + verify_public_sections(out, base) + article_errors, 'notice': notice, 'out': out_name, 'legal': len(legal), 'feeds': make_feeds, 'owner': bool(owner), 'contact': bool(str(cfg.get('contact') or '').strip())}
