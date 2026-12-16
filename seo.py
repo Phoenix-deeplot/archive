@@ -1285,7 +1285,7 @@ def publish(items, base, root, library, front_matter, write_manifest, out_name='
     _write_if_changed(os.path.join(out, 'all.html'), _all_page(entries, public, base, site_title, brand, site_desc, newest))
     if base:
         _write_if_changed(os.path.join(out, 'urls.txt'), '\n'.join([base + '/', base + '/all.html'] + [base + '/' + p + '/' for p, _, _, _, indexed in PUBLIC_SECTIONS if indexed] + [base + '/' + _quote(public(i)) for i in entries] + [u for u, d in alt_rows] + [base + '/' + n for n, d in legal]) + '\n')
-    key = str(cfg.get('indexnow_key') or '').strip()                   # IndexNow (Bing, Yandex ...): the key file that proves the site is yours; indexnow.py sends the addresses
+    key = str(cfg.get('indexnow_key') or os.environ.get('INDEXNOW_KEY') or '').strip()                   # IndexNow (Bing, Yandex ...): the key file that proves the site is yours; indexnow.py sends the addresses
     if re.fullmatch(r'[A-Za-z0-9-]{8,128}', key):
         _write_if_changed(os.path.join(out, key + '.txt'), key)
 
