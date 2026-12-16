@@ -7319,6 +7319,55 @@ function flowSync(){
     if(sp){ sp.textContent=idx>=0?`${idx+1} / ${n}`:''; sp.classList.toggle('is-flow',flowOn); sp.disabled=!flowOn; }
   }
 }
+function dirIdOf(it){
+  if(!it) return '';
+  if(it._dir && it._dir.id) return String(it._dir.id);
+  const s=String(it.id||'');
+  if(s.startsWith('tmp:')) return s.slice(4).replace(/~\d+$/,'');
+  if(s.startsWith('local:link:')) return s.slice(11);
+  return /^[a-zA-Z0-9_-]{4,32}$/.test(s) ? s : '';
+}
+function mountSpaComments(host, sid, docRef){
+  const fa=feedApi(); if(!host || !fa || !/^[a-zA-Z0-9_-]{4,32}$/.test(sid||'')) return;
+  const api=fa.replace(/\/feed\/?$/,'/seo/interact'), d=docRef||document;
+  if(host.querySelector('#spaInteract')) return;
+  const box=d.createElement('section'); box.id='spaInteract'; box.className='spa-interact';
+  box.style.cssText='margin:18px 0 6px;padding:12px 14px;border:1px solid rgba(128,128,128,.22);border-radius:12px;font-size:14px;line-height:1.6';
+  const h=d.createElement('div'); h.textContent='微评'; h.style.cssText='font-weight:700;margin-bottom:6px';
+  const chips=d.createElement('div'); chips.style.cssText='display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px';
+  const presets=[['💡 有启发','💡 有启发，视角很独到'],['🔥 值得收藏','🔥 干货满满，已收藏'],['📌 留个标记','📌 留个标记，回头细看'],['🤔 有疑问','🤔 有个地方想继续讨论']];
+  const form=d.createElement('form'); form.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
+  const inp=d.createElement('input'); inp.type='text'; inp.maxLength=200; inp.placeholder='留下一句你的想法，或点上方标签一键表达…';
+  inp.style.cssText='flex:1 1 180px;min-width:0;padding:6px 10px;border:1px solid rgba(128,128,128,.3);border-radius:8px;font:inherit;background:transparent;color:inherit';
+  const btn=d.createElement('button'); btn.type='submit'; btn.textContent='发送微评';
+  btn.style.cssText='padding:6px 14px;border:0;border-radius:999px;background:#1F6F5C;color:#fff;font:inherit;cursor:pointer';
+  const msg=d.createElement('div'); msg.style.cssText='font-size:12px;opacity:.75;margin-top:4px';
+  const list=d.createElement('ul'); list.style.cssText='list-style:none;padding:0;margin:8px 0 0';
+  const draw=items=>{
+    if(!Array.isArray(items)||!items.length){ list.innerHTML='<li style="opacity:.7">还没有微评，点一下标签或写一句话开头吧。</li>'; return; }
+    list.innerHTML=items.slice(0,15).map(c=>`<li style="padding:6px 0;border-top:1px solid rgba(128,128,128,.16)"><strong>${esc(c.author||'知树读者')}</strong>${c.created_at?` <span style="opacity:.65;font-size:12px">· ${esc(c.created_at)}</span>`:''}<div style="margin-top:2px">${esc(c.text||'')}</div></li>`).join('');
+  };
+  const send=async text=>{
+    if(!text) return;
+    btn.disabled=true; msg.textContent='发送中…';
+    try{
+      const r=await fetch(api,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'comment',id:sid,text,anon_id:hotAnonId()})});
+      const j=await r.json();
+      if(!r.ok||!j||!j.ok) throw new Error((j&&j.error)||'提交失败');
+      draw(j.comments||[]); inp.value=''; msg.textContent='微评已发布。';
+    }catch(e){ msg.textContent='提交失败：'+(e.message||'稍后再试'); }
+    finally{ btn.disabled=false; }
+  };
+  presets.forEach(([lbl,val])=>{
+    const b=d.createElement('button'); b.type='button'; b.textContent=lbl;
+    b.style.cssText='padding:3px 10px;border-radius:999px;border:1px solid rgba(128,128,128,.3);background:transparent;color:inherit;font-size:12px;cursor:pointer';
+    b.onclick=()=>{ if(inp.value.trim()){ inp.value=(inp.value.trim()+' '+val).slice(0,200); inp.focus(); } else send(val); };
+    chips.append(b);
+  });
+  form.append(inp,btn); form.onsubmit=e=>{ e.preventDefault(); const v=inp.value.trim(); if(v) send(v); };
+  box.append(h,chips,form,msg,list); host.append(box);
+  fetch(api+'?id='+encodeURIComponent(sid),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{ if(j&&j.ok) draw(j.comments||[]); }).catch(()=>{});
+}
 function showCardStage(it, push){
   rememberReaderReturn();
   state.readingId=it.id; state.flowId=it.id; state.rkind='card'; state.rpdf=false; state.toc=[]; state.tocCur='';
@@ -7335,6 +7384,7 @@ function showCardStage(it, push){
   const stage=$('#rCardStage');
   stage.innerHTML=`<article class="rcard-sheet">${hero}${thumbs}<div class="rcard-body"><div class="rcard-meta"><span class="rcard-kind">${esc(kindLabel)}</span>${source?`<span>${esc(source)}</span>`:''}${it.date?`<span>${esc(it.date)}</span>`:''}${dur?`<span>${esc(dur)}</span>`:''}</div><h1 class="rcard-title">${esc(it.title||'')}</h1>${sumText?`<p class="rcard-sum">${esc(sumText)}</p>`:''}${(it.keywords&&it.keywords.length)?`<div class="rcard-tags">${kwChips(it.keywords,6)}</div>`:''}<div class="rcard-acts">${au?`<button class="btn primary" type="button" data-flow-play>${ICON.play} <span>${esc(t('flowPlay'))}</span></button>`:''}${imgs.length>1?`<button class="btn" type="button" data-flow-gallery>${esc(t('flowGallery'))}</button>`:''}${canTryRead?`<button class="btn" type="button" data-flow-read>${esc(t('flowTryFull'))}</button>`:''}${u?`<a class="btn${au?'':' primary'}" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(t('openOriginal'))}</a>`:''}</div></div></article>`;
   stage.hidden=false; stage.scrollTop=0;
+  mountSpaComments(stage.querySelector('.rcard-body'), dirIdOf(it), document);
   $('#reader').hidden=false; document.body.classList.add('reading');
   syncReader();
   flowSyncHistory(it.id, push);
@@ -7706,6 +7756,7 @@ $('#frame').addEventListener('load',()=>{
     const reveal = state.ftOpen && state.ftOpen.id===id ? state.ftOpen : null; state.ftOpen=null;
     if(reveal) setTimeout(()=>ftReveal(fd,reveal),80);
     const it0=itemById(id), bk=it0 && it0.bookOf && it0.bk ? it0 : null;                                  // a chapter of a book: its own place, its own ways on
+    if(state.rkind==='doc' && it0 && d.body) mountSpaComments(d.body, dirIdOf(it0), d);
     watchSwipe(d,bk || ep00 ? ()=>{} : readerSwipe); d.documentElement.style.overscrollBehaviorX='none'; d.documentElement.style.touchAction='pan-y pinch-zoom'; if(!d.__rich){ d.__rich=1; d.addEventListener('click',richLinkClick); d.addEventListener('error',e=>{ const im=e.target; if(im&&im.tagName==='IMG'&&im.dataset.o){ const o=im.dataset.o; im.dataset.o=''; im.src=o; } },true); }
     if(bk){
       d.addEventListener('click',e=>{ const a=e.target.closest && e.target.closest('a[data-bk]'); if(a){ e.preventDefault(); e.stopPropagation(); step(a.dataset.bk==='next'?1:-1); } },true);          // the buttons at the end of a chapter

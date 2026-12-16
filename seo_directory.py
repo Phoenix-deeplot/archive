@@ -68,8 +68,11 @@ CSS = (
     '#md-lightbox .lb-close{top:16px;right:16px}#md-lightbox .lb-prev{left:14px;top:50%}#md-lightbox .lb-next{right:14px;top:50%}'
     '#md-lightbox .lb-info{position:fixed;bottom:16px;color:#fff;font-size:14px;background:rgba(0,0,0,.5);padding:2px 12px;border-radius:999px}'
     '.md-comments{list-style:none;padding:0;margin:.75rem 0}.md-comments li{padding:.55rem 0;border-bottom:1px solid #ECE7DD}.md-comments li p{margin:.2rem 0 0}'
-    '.md-comment-form{display:flex;flex-wrap:wrap;gap:8px;margin-top:.65rem}.md-comment-form input{flex:1 1 120px;min-width:0;padding:6px 10px;border:1px solid #DDD8CE;border-radius:8px;font:inherit}'
-    '.md-comment-form button,.md-like-btn,.md-play-video{background:#1F6F5C;color:#fff;border:0;border-radius:999px;padding:6px 14px;cursor:pointer;font:inherit}'
+    '.md-quick-chips{display:flex;flex-wrap:wrap;gap:6px;margin:.45rem 0 .65rem}'
+    '.md-chip{background:#F4F1EA;color:#1F262C;border:1px solid #DDD8CE;border-radius:999px;padding:3px 10px;font-size:13px;cursor:pointer}'
+    '.md-chip:hover{border-color:#1F6F5C;color:#1F6F5C}'
+    '.md-comment-form{display:flex;flex-wrap:wrap;gap:8px;margin-top:.5rem}.md-comment-form input{flex:1 1 180px;min-width:0;padding:6px 10px;border:1px solid #DDD8CE;border-radius:8px;font:inherit}'
+    '.md-comment-form button,.md-play-video{background:#1F6F5C;color:#fff;border:0;border-radius:999px;padding:6px 14px;cursor:pointer;font:inherit}'
     '.tags span{display:inline-block;border:1px solid #DDD8CE;border-radius:999px;padding:0 .65em;margin:.2em .35em .2em 0}'
     'ol.chapters{padding-left:1.4em;columns:2;column-gap:2rem}'
     '@media (max-width:560px){ol.chapters{columns:1}}'
@@ -418,26 +421,29 @@ def render_item_page(it, base, brand, shelf=None, related=(), enriched=None, dir
             '<li><a href="%s">%s</a></li>' % (esc(u), esc(t, quote=False)) for t, u in related))
 
     interact = en.get('interact') if isinstance(en.get('interact'), dict) else {}
-    likes_n = int(interact.get('likes') or 0)
     comments = interact.get('comments') if isinstance(interact.get('comments'), list) else []
     comment_html = ''.join(
         '<li><strong>%s</strong>%s<p>%s</p></li>' % (
-            esc(c.get('author') or '读者', quote=False),
+            esc(c.get('author') or '知树读者', quote=False),
             (' <span class="meta">· %s</span>' % esc(c['created_at'], quote=False)) if c.get('created_at') else '',
             esc(c.get('text') or '', quote=False),
         ) for c in comments[:20] if c.get('text')
-    ) or '<p class="meta">暂无短评，欢迎留下第一条阅读感受。</p>'
+    ) or '<p class="meta">还没有微评，点一下标签或写一句话开头吧。</p>'
     body.append(
         '<section id="md-interact" class="card-box" data-item-id="%s" data-api="%s">'
-        '<h2>读者微互动</h2>'
-        '<p><button type="button" class="md-like-btn">有用 · <span class="md-like-count">%d</span></button></p>'
-        '<ul class="md-comments">%s</ul>'
+        '<h2>微评</h2>'
+        '<div class="md-quick-chips">'
+        '<button type="button" class="md-chip" data-text="💡 有启发，视角很独到">💡 有启发</button>'
+        '<button type="button" class="md-chip" data-text="🔥 干货满满，已收藏">🔥 值得收藏</button>'
+        '<button type="button" class="md-chip" data-text="📌 留个标记，回头细看">📌 留个标记</button>'
+        '<button type="button" class="md-chip" data-text="🤔 有个地方想继续讨论">🤔 有疑问</button>'
+        '</div>'
         '<form class="md-comment-form">'
-        '<input type="text" name="author" maxlength="24" placeholder="昵称（选填）">'
-        '<input type="text" name="text" maxlength="200" required placeholder="写一句阅读/收听感受（200字内）">'
-        '<button type="submit">发布短评</button>'
-        '</form><p class="meta md-interact-msg" role="status"></p></section>'
-        % (esc(sid), esc(directory_api.rstrip('/')), likes_n, comment_html)
+        '<input type="text" name="text" maxlength="200" required placeholder="留下一句你的想法，或点击上方标签一键表达（200字内）">'
+        '<button type="submit">发送微评</button>'
+        '</form><p class="meta md-interact-msg" role="status"></p>'
+        '<ul class="md-comments">%s</ul></section>'
+        % (esc(sid), esc(directory_api.rstrip('/')), comment_html)
     )
 
     all_tags = []

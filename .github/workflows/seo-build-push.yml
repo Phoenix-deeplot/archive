@@ -53,7 +53,17 @@ jobs:
             exit 0
           fi
           python -X utf8 baidu_push.py --dist dist
-      - name: Ping IndexNow (optional)
+      - name: Trigger Vercel redeploy for fresh sitemap & /c/{id} (optional)
+        env:
+          VERCEL_DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$VERCEL_DEPLOY_HOOK" ]; then
+            echo "::notice::VERCEL_DEPLOY_HOOK not set; skipping deploy trigger."
+            exit 0
+          fi
+          curl -fsS -X POST "$VERCEL_DEPLOY_HOOK" >/dev/null
+          sleep 45
+      - name: Ping IndexNow (Bing / Yandex)
         env:
           INDEXNOW_KEY: ${{ secrets.INDEXNOW_KEY }}
         run: |
@@ -63,7 +73,14 @@ jobs:
           fi
           python - <<'PY'
           import json, os
-          json.dump({'site_url': 'https://books.zhitree.cn', 'indexnow_key': os.environ['INDEXNOW_KEY']}, open('site.json', 'w', encoding='utf-8'))
+          cfg = {}
+          if os.path.exists('site.json'):
+              try:
+                  cfg = json.load(open('site.json', encoding='utf-8-sig'))
+              except Exception:
+                  cfg = {}
+          cfg['site_url'] = 'https://books.zhitree.cn'
+          cfg['indexnow_key'] = os.environ['INDEXNOW_KEY']
+          json.dump(cfg, open('site.json', 'w', encoding='utf-8'), ensure_ascii=False)
           PY
           python -X utf8 indexnow.py || true
-          rm -f site.json

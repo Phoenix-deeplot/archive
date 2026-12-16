@@ -82,16 +82,15 @@ const server = http.createServer(async (req, res) => {
     assert.equal(await c.js('document.getElementById("md-lightbox").hidden'), true);
     assert.match(await c.js('document.querySelector(".series-list").textContent'), /城市夜色合集/);
 
-    // 2. Audio native player + series + micro-interactions
+    // 2. Audio native player + series + micro-comments (微评, no like button, 1-tap chips)
     await c.goto(ORIGIN + '/c/aud901');
     await sleep(150);
     assert.ok(await c.js('!!document.getElementById("md-audio")'));
     assert.match(await c.js('document.querySelector(".series-list").textContent'), /Agent 落地/);
-    assert.equal(await c.js('document.querySelector(".md-like-count").textContent'), '2');
-    await c.js('document.querySelector(".md-like-btn").click()');
+    assert.equal(await c.js('!!document.querySelector(".md-like-btn")'), false);
+    await c.js('document.querySelector(".md-chip").click()');
     await sleep(150);
-    assert.equal(await c.js('document.querySelector(".md-like-count").textContent'), '3');
-    await c.js('document.querySelector(".md-comment-form [name=author]").value = "测试同学"');
+    assert.match(await c.js('document.querySelector(".md-comments").textContent'), /有启发/);
     await c.js('document.querySelector(".md-comment-form [name=text]").value = "这期播客很实用"');
     await c.js('document.querySelector(".md-comment-form button").click()');
     await sleep(150);

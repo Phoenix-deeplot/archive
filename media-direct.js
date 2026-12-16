@@ -89,26 +89,25 @@
     });
   }
 
-  // 4. Micro-interactions (likes + short comments).
+  // 4. Micro-comments (微评).
   const inter = document.getElementById('md-interact');
   if (inter) {
     const { itemId, api } = inter.dataset;
-    const likeBtn = inter.querySelector('.md-like-btn');
-    const likeCount = inter.querySelector('.md-like-count');
     const list = inter.querySelector('.md-comments');
     const form = inter.querySelector('.md-comment-form');
+    const input = form && form.querySelector('[name=text]');
     const msg = inter.querySelector('.md-interact-msg');
 
     const renderComments = items => {
       if (!list || !Array.isArray(items)) return;
       if (!items.length) {
-        list.replaceChildren(Object.assign(document.createElement('p'), { className: 'meta', textContent: '暂无短评，欢迎留下第一条阅读感受。' }));
+        list.replaceChildren(Object.assign(document.createElement('p'), { className: 'meta', textContent: '还没有微评，点一下标签或写一句话开头吧。' }));
         return;
       }
       list.replaceChildren(...items.map(c => {
         const li = document.createElement('li');
         const head = document.createElement('strong');
-        head.textContent = escText(c.author || '读者');
+        head.textContent = escText(c.author || '知树读者');
         const date = document.createElement('span');
         date.className = 'meta';
         date.textContent = c.created_at ? ' · ' + escText(c.created_at) : '';
@@ -119,62 +118,56 @@
       }));
     };
 
+    const submitText = async text => {
+      if (!text || !api || !itemId) return;
+      const btn = form && form.querySelector('button[type=submit]');
+      if (btn) btn.disabled = true;
+      if (msg) msg.textContent = '发送中…';
+      try {
+        const r = await fetch(api + '/api/seo/interact', {
+          method: 'POST', credentials: 'omit',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'comment', id: itemId, text, anon_id: getAnon() }),
+        });
+        const d = await r.json();
+        if (!r.ok || !d || !d.ok) throw new Error((d && d.error) || '提交失败');
+        renderComments(d.comments || []);
+        if (form) form.reset();
+        if (msg) msg.textContent = '微评已发布。';
+      } catch (err) {
+        if (msg) msg.textContent = '提交失败：' + (err.message || '请稍后再试');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    };
+
     if (api && itemId) {
       fetch(api + '/api/seo/interact?id=' + encodeURIComponent(itemId), { credentials: 'omit' })
         .then(r => r.ok ? r.json() : null)
         .then(d => {
-          if (!d || !d.ok) return;
-          if (likeCount && typeof d.likes === 'number') likeCount.textContent = String(d.likes);
-          if (Array.isArray(d.comments) && d.comments.length) renderComments(d.comments);
+          if (d && d.ok && Array.isArray(d.comments) && d.comments.length) renderComments(d.comments);
         })
         .catch(() => {});
     }
 
-    if (likeBtn) {
-      likeBtn.onclick = async () => {
-        if (!api || !itemId) return;
-        likeBtn.disabled = true;
-        try {
-          const r = await fetch(api + '/api/seo/interact', {
-            method: 'POST', credentials: 'omit',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'like', id: itemId, anon_id: getAnon() }),
-          });
-          const d = await r.json();
-          if (d && d.ok && likeCount) likeCount.textContent = String(d.likes);
-        } catch (_) {
-          if (msg) msg.textContent = '暂时无法点赞，请稍后再试。';
-        } finally {
-          likeBtn.disabled = false;
+    inter.querySelectorAll('.md-chip').forEach(chip => {
+      chip.onclick = () => {
+        const preset = chip.dataset.text || chip.textContent.trim();
+        if (input && input.value.trim()) {
+          input.value = (input.value.trim() + ' ' + preset).slice(0, 200);
+          input.focus();
+        } else {
+          submitText(preset);
         }
       };
-    }
+    });
 
     if (form) {
-      form.onsubmit = async e => {
+      form.onsubmit = e => {
         e.preventDefault();
-        const author = (form.querySelector('[name=author]')?.value || '').trim();
-        const text = (form.querySelector('[name=text]')?.value || '').trim();
-        if (!text) { if (msg) msg.textContent = '请先输入短评内容。'; return; }
-        const btn = form.querySelector('button[type=submit]');
-        if (btn) btn.disabled = true;
-        if (msg) msg.textContent = '提交中…';
-        try {
-          const r = await fetch(api + '/api/seo/interact', {
-            method: 'POST', credentials: 'omit',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'comment', id: itemId, author, text, anon_id: getAnon() }),
-          });
-          const d = await r.json();
-          if (!r.ok || !d || !d.ok) throw new Error((d && d.error) || '提交失败');
-          renderComments(d.comments || []);
-          form.reset();
-          if (msg) msg.textContent = '已发布短评。';
-        } catch (err) {
-          if (msg) msg.textContent = '提交失败：' + (err.message || '请稍后再试');
-        } finally {
-          if (btn) btn.disabled = false;
-        }
+        const text = (input?.value || '').trim();
+        if (!text) { if (msg) msg.textContent = '请先输入微评内容。'; return; }
+        submitText(text);
       };
     }
   }

@@ -71,9 +71,9 @@ const startWeb = () => new Promise(resolve => {
     await J(`(()=>{ document.querySelector('#pw').value='test-pw-12345'; document.querySelector('#pwForm').requestSubmit(); })()`);
     for (let i = 0; i < 25; i++) { if (await J(`!document.querySelector('#app').hidden`)) break; await sleep(200); }
 
-    // 1. 7 clean top-level tabs
+    // 1. Clean top-level tabs including distribution
     const tabs = await J(`[...document.querySelectorAll('#app > .tabs [data-tab]')].map(b=>b.dataset.tab)`);
-    ok('7 clean top-level tabs rendered', JSON.stringify(tabs) === JSON.stringify(['ugc', 'subscriptions', 'channels', 'analytics', 'ads', 'feedback', 'settings']), tabs);
+    ok('clean top-level tabs rendered', JSON.stringify(tabs) === JSON.stringify(['ugc', 'subscriptions', 'channels', 'analytics', 'ads', 'feedback', 'distribution', 'settings']), tabs);
 
     // 2. Subscriptions precondition: uncollected source disables recommend/hot switches & offers 立即采集
     await J(`document.querySelector('[data-tab="subscriptions"]').click()`); await sleep(500);
