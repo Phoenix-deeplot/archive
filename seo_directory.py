@@ -60,7 +60,16 @@ CSS = (
     'blockquote.quote{margin:1rem 0;padding:.75rem 1rem;border-left:3px solid #1F6F5C;background:#F4F1EA;color:#2E3940;border-radius:0 8px 8px 0}'
     '.faq dt{font-weight:700;margin-top:.7rem}.faq dd{margin:.2rem 0 0 0;color:#45525B}'
     '.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;margin:1rem 0}'
-    '.gal img{display:block;width:100%;height:130px;object-fit:cover;border-radius:8px;border:1px solid #E5E0D6}'
+    '.gal img{display:block;width:100%;height:130px;object-fit:cover;border-radius:8px;border:1px solid #E5E0D6;cursor:zoom-in}'
+    '.media-box audio{width:100%;margin:.4rem 0}.md-video-frame{width:100%;aspect-ratio:16/9;border:0;border-radius:10px;background:#000}'
+    '#md-lightbox{position:fixed;inset:0;z-index:99;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;padding:1rem}'
+    '#md-lightbox[hidden]{display:none}#md-lightbox img{max-width:92vw;max-height:84vh;border-radius:8px;object-fit:contain}'
+    '#md-lightbox button{position:fixed;background:rgba(255,255,255,.15);color:#fff;border:0;border-radius:999px;width:40px;height:40px;font-size:24px;cursor:pointer}'
+    '#md-lightbox .lb-close{top:16px;right:16px}#md-lightbox .lb-prev{left:14px;top:50%}#md-lightbox .lb-next{right:14px;top:50%}'
+    '#md-lightbox .lb-info{position:fixed;bottom:16px;color:#fff;font-size:14px;background:rgba(0,0,0,.5);padding:2px 12px;border-radius:999px}'
+    '.md-comments{list-style:none;padding:0;margin:.75rem 0}.md-comments li{padding:.55rem 0;border-bottom:1px solid #ECE7DD}.md-comments li p{margin:.2rem 0 0}'
+    '.md-comment-form{display:flex;flex-wrap:wrap;gap:8px;margin-top:.65rem}.md-comment-form input{flex:1 1 120px;min-width:0;padding:6px 10px;border:1px solid #DDD8CE;border-radius:8px;font:inherit}'
+    '.md-comment-form button,.md-like-btn,.md-play-video{background:#1F6F5C;color:#fff;border:0;border-radius:999px;padding:6px 14px;cursor:pointer;font:inherit}'
     '.tags span{display:inline-block;border:1px solid #DDD8CE;border-radius:999px;padding:0 .65em;margin:.2em .35em .2em 0}'
     'ol.chapters{padding-left:1.4em;columns:2;column-gap:2rem}'
     '@media (max-width:560px){ol.chapters{columns:1}}'
@@ -308,6 +317,7 @@ def render_item_page(it, base, brand, shelf=None, related=(), enriched=None, dir
             {'@type': 'ListItem', 'position': 3, 'name': page_title, 'item': url}]}
         head.append('<script type="application/ld+json">%s</script>' % json.dumps(crumbs, ensure_ascii=False).replace('</', '<\\/'))
     head.append('<style>%s</style>' % CSS)
+    head.append('<script defer src="/media-direct.js"></script>')
     if kind == 'article':
         head.append('<style>#reader{font-size:1.1rem;line-height:1.9;overflow-wrap:anywhere}#reader img{max-width:100%;height:auto}#reader pre{overflow:auto}#reader button{font:inherit;color:inherit;background:none;border:1px solid;border-radius:1em;padding:0 1em;cursor:pointer}</style>')
         head.append('<script defer src="/article-reader.js"></script>')
@@ -332,12 +342,29 @@ def render_item_page(it, base, brand, shelf=None, related=(), enriched=None, dir
     if cover and kind != 'gallery':
         body.append('<figure class="hero-img"><img src="%s" alt="%s" loading="eager" referrerpolicy="no-referrer"></figure>' % (esc(cover), esc(page_title)))
 
-    gal_imgs = ((en.get('media') or {}).get('gallery_images') or it.get('gallery_images') or [])[:9]
+    gal_imgs = ((en.get('media') or {}).get('gallery_images') or it.get('gallery_images') or [])[:24]
     if kind == 'gallery' and gal_imgs:
+        body.append('<p class="meta">共 %d 张图片 · 点击任意图片打开大图与左右切换</p>' % len(gal_imgs))
         body.append('<div class="gal">%s</div>' % ''.join(
             '<img src="%s" alt="%s · 配图 %d" loading="lazy" referrerpolicy="no-referrer">' % (esc(u), esc(page_title), idx + 1)
             for idx, u in enumerate(gal_imgs) if u
         ))
+
+    media_info = en.get('media') if isinstance(en.get('media'), dict) else {}
+    audio_url = str(media_info.get('audio_url') or (it.get('audio') or {}).get('url') if isinstance(it.get('audio'), dict) else media_info.get('audio_url') or '').strip()
+    if kind in ('audio', 'music') and audio_url:
+        body.append('<section class="card-box media-box"><h2>站内收听</h2>'
+                    '<audio id="md-audio" controls preload="metadata" src="%s"></audio>'
+                    '<p id="md-audio-status" class="meta"></p></section>' % esc(audio_url))
+
+    bvid = str(media_info.get('bvid') or it.get('bvid') or '').strip()
+    yt_id = str(media_info.get('youtube_id') or it.get('youtube_id') or '').strip()
+    video_url = str(media_info.get('video_url') or it.get('video') or '').strip()
+    if kind == 'video' and (bvid or yt_id or video_url):
+        body.append('<section id="md-video" class="card-box media-box" data-bvid="%s" data-yt="%s" data-video="%s">'
+                    '<h2>站内播放</h2><div class="md-video-slot"></div>'
+                    '<p><button type="button" class="md-play-video">站内播放视频 ▶</button></p></section>'
+                    % (esc(bvid), esc(yt_id), esc(video_url)))
 
     if intro:
         body.append('<section class="card-box"><h2>编辑导读</h2><p>%s</p>' % esc(intro, quote=False))
@@ -377,9 +404,41 @@ def render_item_page(it, base, brand, shelf=None, related=(), enriched=None, dir
                 (' <span class="meta">· %s</span>' % esc(c['source'], quote=False)) if c.get('source') else '')
             for c in cluster_items))
 
+    series_items = en.get('series') if isinstance(en.get('series'), list) else []
+    if series_items:
+        body.append('<h2>所属合集 · 更多内容</h2><ul class="series-list">%s</ul>' % ''.join(
+            '<li><a href="%s">%s</a>%s</li>' % (
+                esc(s.get('href') or ('/c/' + str(s.get('id') or ''))),
+                esc(s.get('title') or '', quote=False),
+                (' <span class="meta">· %s</span>' % esc(s['date'], quote=False)) if s.get('date') else '')
+            for s in series_items[:8] if s.get('title')))
+
     if related:
         body.append('<h2>同系列推荐</h2><ul>%s</ul>' % ''.join(
             '<li><a href="%s">%s</a></li>' % (esc(u), esc(t, quote=False)) for t, u in related))
+
+    interact = en.get('interact') if isinstance(en.get('interact'), dict) else {}
+    likes_n = int(interact.get('likes') or 0)
+    comments = interact.get('comments') if isinstance(interact.get('comments'), list) else []
+    comment_html = ''.join(
+        '<li><strong>%s</strong>%s<p>%s</p></li>' % (
+            esc(c.get('author') or '读者', quote=False),
+            (' <span class="meta">· %s</span>' % esc(c['created_at'], quote=False)) if c.get('created_at') else '',
+            esc(c.get('text') or '', quote=False),
+        ) for c in comments[:20] if c.get('text')
+    ) or '<p class="meta">暂无短评，欢迎留下第一条阅读感受。</p>'
+    body.append(
+        '<section id="md-interact" class="card-box" data-item-id="%s" data-api="%s">'
+        '<h2>读者微互动</h2>'
+        '<p><button type="button" class="md-like-btn">有用 · <span class="md-like-count">%d</span></button></p>'
+        '<ul class="md-comments">%s</ul>'
+        '<form class="md-comment-form">'
+        '<input type="text" name="author" maxlength="24" placeholder="昵称（选填）">'
+        '<input type="text" name="text" maxlength="200" required placeholder="写一句阅读/收听感受（200字内）">'
+        '<button type="submit">发布短评</button>'
+        '</form><p class="meta md-interact-msg" role="status"></p></section>'
+        % (esc(sid), esc(directory_api.rstrip('/')), likes_n, comment_html)
+    )
 
     all_tags = []
     for t in list(it.get('tags') or []) + entities:

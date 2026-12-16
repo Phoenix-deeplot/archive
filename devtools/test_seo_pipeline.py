@@ -397,6 +397,35 @@ vm.runInContext(code, ctx, { filename: 'sw.js' });
                     missing.append((ln, tag[:120]))
         self.assertEqual(missing, [], f'Found <img> with missing/empty alt: {missing}')
 
+    def test_media_direct_pages_and_indexnow_push(self):
+        from devtools import distribute_push
+        base = 'https://books.zhitree.cn'
+        aud = seo_directory.render_item_page(
+            {'id': 'aud201', 'type': 'audio', 'title': '播客单集', 'url': 'https://pod.example/1', 'audio': {'url': 'https://cdn.example/1.mp3'}},
+            base, '知树', enriched={'series': [{'id': 'aud202', 'title': '下一集', 'href': '/c/aud202'}], 'interact': {'likes': 3, 'comments': [{'author': '甲', 'text': '不错', 'created_at': '2026-12-16'}]}},
+        )
+        self.assertIn('id="md-audio"', aud)
+        self.assertIn('下一集', aud)
+        self.assertIn('id="md-interact"', aud)
+        self.assertIn('不错', aud)
+        vid = seo_directory.render_item_page(
+            {'id': 'vid201', 'type': 'video', 'title': '科普视频', 'url': 'https://www.bilibili.com/video/BV1xx411c7mD', 'bvid': 'BV1xx411c7mD'},
+            base, '知树',
+        )
+        self.assertIn('data-bvid="BV1xx411c7mD"', vid)
+        seen = {}
+        class FakeResp:
+            status = 200
+            def __enter__(self): return self
+            def __exit__(self, *a): pass
+        def fake_open(req, timeout=20):
+            seen['url'] = req.full_url
+            seen['body'] = json.loads(req.data.decode('utf-8'))
+            return FakeResp()
+        res = distribute_push.push_indexnow('books.zhitree.cn', 'key123', [base + '/c/aud201'], opener=fake_open)
+        self.assertEqual(res['pushed'], 1)
+        self.assertEqual(seen['body']['urlList'], [base + '/c/aud201'])
+
 
 if __name__ == '__main__':
     unittest.main()

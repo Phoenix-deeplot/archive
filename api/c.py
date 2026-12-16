@@ -63,6 +63,7 @@ def render_ssr_response(item_id, env=None, cfg=None, fetcher=None):
         (str(r.get('title') or ''), str(r.get('href') or ''))
         for r in (data.get('related') or []) if isinstance(r, dict) and r.get('href')
     ]
+    media = data.get('media') if isinstance(data.get('media'), dict) else {}
     it = {
         'id': data['id'],
         'type': data.get('type') or 'article',
@@ -74,6 +75,12 @@ def render_ssr_response(item_id, env=None, cfg=None, fetcher=None):
         'author': data.get('author') or '',
         'tags': data.get('tags') or [],
         'image': data.get('cover_webp') or '',
+        'gallery_images': media.get('gallery_images') or data.get('gallery_images') or [],
+        'audio': {'url': media.get('audio_url') or '', 'dur': media.get('dur') or 0} if media.get('audio_url') else None,
+        'bvid': media.get('bvid') or '',
+        'youtube_id': media.get('youtube_id') or '',
+        'video': media.get('video_url') or '',
+        'ch': data.get('ch'),
     }
     html = seo_directory.render_item_page(it, base, brand, shelf=shelf, related=related, enriched=data, directory_api=dir_api)
     return 200, html.encode('utf-8'), 'public, max-age=300, s-maxage=3600, stale-while-revalidate=86400'
