@@ -1,7 +1,35 @@
-# 协作规则（Claude 和 Codex 共用）
+# 协作规则（Codex / Gemini / Claude / DeepSeek 共用）
 
-用户给任务，两个 agent 同时做，各用各的分支和文件夹，做完统一合并。目的：互不覆盖，随时能退回。
-`CLAUDE.md` 引用本文件；Codex 读本文件。规则只写一份，改规则要用户同意。
+用户给任务，多个 agent 协作时，各用各的分支和文件夹，做完统一合并。目的：互不覆盖，随时能退回。
+`CLAUDE.md`、`GEMINI.md` 引用本文件；Codex 和 DeepSeek Harness 直接读本文件。规则只写一份，改规则要用户同意。
+
+# Resource Efficiency
+
+## Discussion Mode
+- Answer questions directly.
+- Do not scan the repository unless necessary.
+- Do not invoke subagents or MCP tools by default.
+- Do not modify files.
+- Keep responses concise.
+
+## Execution Mode
+- Inspect only relevant files.
+- Avoid repeated repository-wide searches.
+- Use existing components and architecture.
+- Run targeted tests before full regression tests.
+
+## Context Management
+- Avoid reading unrelated documentation.
+- Load skills only when relevant.
+- Avoid redundant planning and repeated analysis.
+
+## 分工与执行约束（Harness 刹车线）
+
+- **分工**：**Codex** 主力编码、重构与单测；**Gemini（Antigravity）** 负责 UI/交互、浏览器实测与 `app/` 移动端构建调试；**DeepSeek Harness** 负责低成本批处理（脚本清洗、批量补测）与只读 Diff 审查；**Claude** 按需参与设计或接续既有分支。
+- **小改直接干，不写方案**：局部修改、修小 Bug 直接改代码并跑测试；只有跨仓库改接口、改数据库结构、或用户明确要求时，才写 `docs/work/` 规划。
+- **禁止空泛输出**：禁止主动生成方法论、理论框架、KPI、多余抽象层或未要求的说明文档；只改当前任务必需的文件。
+- **汇报只讲事实**：只写改了什么文件、跑了什么命令、实际结果是什么；没实际跑过的测试不许说通过，没读过的代码不许猜测。
+- **审查只列问题**：做代码/架构审查时，只输出 `文件:行号 + 具体故障场景 + 最小改法`，不许顺手重写代码风格或借机扩需求。
 
 ## 流程（每个主题走一遍）
 
