@@ -1,5 +1,15 @@
 # 知树阅读：跨 agent 交接
 
+## 2026-12-21 · Gemini (Antigravity) · `/en/` 英文展示页改版 + 中英文双端宣传图集
+
+- 仓库/分支：`my-archive`，worktree `E:\Ztree\wt\agy-en-showcase`，分支 `agy/en-showcase`（基于 `master@83f5c94`）。未合并、未推送、未部署。
+- `/en/` 页面与素材（`en/index.html`、`en/home.webp`、`en/reader.webp`、`en/podcasts.webp`、`en/galleries.webp`、`en/mobile.webp`）：
+  - 基于线上站点实拍的 PC（`1440×900 @2x`）与移动端（`390×844 @2x`）真实截图重制 5 张 WebP 展示图，替换旧版 `en/home.webp` 并新增 4 场景卡片组（阅读器 / 播客 / 艺术画廊 / 移动端套件），更新 OG/Twitter 元信息与功能卡片文案，每张 `<img>` 均配有完整 `alt` 与宽高属性。
+- 配套中/英文宣传图集产出（存于本次会话 Artifact 目录，未提交进代码仓库）：
+  - 英文版 5 张 `1920×1080` 横幅 + 12 张高清原图（`promo_showcase.md`）。
+  - 中文版 5 张 `1920×1080` 横幅 + 14 张高清原图（`promo_showcase_zh.md`）。
+- 校验与待办：在提交后统一运行 `devtools/gate.py`、`devtools.test_seo_pipeline`、`devtools.test_automation` 与临时 `--seo --out dist_check` 验证；确认合并时由用户下达「合并」再合入 `master`。
+
 ## 2026-12-11 · DeepSeek Harness · 看板/推荐改造
 
 - 仓库/分支：`my-archive` 本地 `master`（`2d215c6`）；`shelf-directory` 本地 `master`（`98258a71`）。未推送、未部署。

@@ -8,11 +8,11 @@
 <meta name="keywords" content="ZhiTree Books, zhitreebooks, online reader, read PDF online, Markdown reader, ebook reader, personal digital library, reading notes, RSS reader, bookshelf">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta property="og:type" content="website">
-<meta property="og:title" content="ZhiTree Books — Read and Organize Your Books, Articles &amp; Notes">
-<meta property="og:description" content="ZhiTree Books is a personal digital library in your browser: read PDF, Markdown and HTML online, keep notes and ebooks in collections, follow blogs by RSS. No account needed.">
-<meta property="og:image" content="https://books.zhitree.cn/icons/icon-512.png">
-<meta property="og:image:alt" content="ZhiTree Books">
-<meta name="twitter:image" content="https://books.zhitree.cn/icons/icon-512.png">
+<meta property="og:title" content="ZhiTree Books — Your Calm Hub to Read, Listen &amp; Explore">
+<meta property="og:description" content="ZhiTree Books is a personal digital library and open reader: read PDF, EPUB, Markdown &amp; HTML, follow blogs by RSS, listen to global podcasts, and browse curated galleries. No account needed.">
+<meta property="og:image" content="https://books.zhitree.cn/en/home.webp">
+<meta property="og:image:alt" content="ZhiTree Books desktop and mobile English workspace">
+<meta name="twitter:image" content="https://books.zhitree.cn/en/home.webp">
 <meta property="og:locale" content="en_US">
 <meta property="og:locale:alternate" content="zh_CN">
 <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg">
@@ -42,6 +42,12 @@ h2{font:700 1.55rem/1.3 Georgia,"Times New Roman",serif;margin:2.4em 0 .6em}
 .card{background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:16px 18px}
 .card h3{margin:0 0 .35em;font-size:1.05rem}
 .card p{margin:0;color:var(--muted);font-size:.97rem;line-height:1.65}
+.showcase{display:grid;grid-template-columns:repeat(auto-fit,minmax(19rem,1fr));gap:18px;margin-top:12px}
+.sc-card{background:var(--surface);border:1px solid var(--rule);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.sc-card img{display:block;width:100%;height:auto;border-bottom:1px solid var(--rule)}
+.sc-card .sc-body{padding:14px 16px}
+.sc-card h3{margin:0 0 .3em;font-size:1.05rem}
+.sc-card p{margin:0;color:var(--muted);font-size:.95rem;line-height:1.55}
 ol.steps{padding-left:1.3em}ol.steps li{margin:.5em 0}
 details{border-top:1px solid var(--rule);padding:.7em 0}details:last-of-type{border-bottom:1px solid var(--rule)}
 summary{cursor:pointer;font-weight:600}
@@ -60,23 +66,44 @@ footer a{margin-right:.9em}
 
 <section class="hero">
   <h1>ZhiTree Books</h1>
-  <p class="lead">A personal digital library in your browser. Read PDF, Markdown, HTML and text online, keep your own books and notes on a shelf that lives on your device, and follow the blogs you like by RSS. No account, no sign-up.</p>
+  <p class="lead">Your calm digital library and open reader in the browser. Read PDF, EPUB, Markdown and HTML online, organize local books and notes, listen to global podcasts, follow RSS feeds, and browse curated galleries — all with zero sign-up.</p>
   <div class="cta">
     <a class="btn primary" href="/?lang=en">Open ZhiTree Books</a>
-    <a class="btn" href="/notes/guide/en/">Read the illustrated guide</a>
+    <a class="btn" href="/discover/?lang=en">Explore Public Feed</a>
+    <a class="btn" href="/notes/guide/en/">Read the guide</a>
   </div>
-  <div class="shot"><img src="/en/home.webp" width="1400" height="875" alt="The ZhiTree Books home page: categories and tags on the left, cards for books, notes and tools on the right" loading="lazy"></div>
-  <p>The home page in English (the screenshot shows a demo library).</p>
+  <div class="shot"><img src="/en/home.webp" width="1600" height="900" alt="ZhiTree Books desktop and mobile English interface: curated AI and Tech article picks across desktop browser and iOS PWA" loading="eager"></div>
+  <p>Available on desktop and mobile web — install as an offline-ready PWA on Android, iOS, macOS, or Windows.</p>
 </section>
 
 <h2>What you can do</h2>
 <div class="grid">
-  <div class="card"><h3>Read online</h3><p>Open PDF, Markdown, HTML and TXT in a clean reader. It remembers where you stopped, adds bookmarks and a table of contents, and offers light, dark, sepia and green reading colours.</p></div>
-  <div class="card"><h3>Keep your own books and notes</h3><p>Bring in files, many at a time, and sort them into collections. They stay in your browser: nothing is uploaded, nobody else sees them. On Chrome or Edge you can also connect a folder on your computer.</p></div>
-  <div class="card"><h3>Follow blogs by RSS</h3><p>Subscribe to a blog or feed (RSS, Atom, JSON Feed) and its new articles appear in your shelf as a collection. Only titles, summaries and links are kept; a click goes to the original site.</p></div>
-  <div class="card"><h3>Use it on your phone</h3><p>Add it to your home screen and it opens like an app. Pages you have opened can be read again without a network, and on Android you can share files and links to it.</p></div>
-  <div class="card"><h3>Browse a public directory</h3><p>A shared list of blogs, articles and reading lists from many people. It keeps only titles, summaries and links back to the original sites. You can submit your own, without an account.</p></div>
-  <div class="card"><h3>Private by design</h3><p>No accounts and no cookies of its own. Your files, reading progress, bookmarks and subscriptions are stored in your browser. Sync between devices is optional and end-to-end encrypted: you hold the key.</p></div>
+  <div class="card"><h3>Read books, PDF &amp; Markdown</h3><p>Open EPUB, PDF, Markdown, HTML and TXT in a clean reader. Keeps your place, builds a table of contents, offers eye-care themes, and translates passages inline.</p></div>
+  <div class="card"><h3>Keep your own personal shelf</h3><p>Bring in files, many at a time, and sort them into collections. They stay in your browser: nothing is uploaded, nobody else sees them. On Chrome or Edge you can connect a local folder.</p></div>
+  <div class="card"><h3>Follow blogs &amp; news by RSS</h3><p>Subscribe to any blog or feed (RSS, Atom, JSON Feed), or browse curated AI, Tech &amp; Science sources across Hacker News, GitHub, WIRED, NPR and The Economist.</p></div>
+  <div class="card"><h3>Listen to global podcasts</h3><p>Stream top US, UK &amp; global podcast charts, follow podcast RSS feeds, and play audiobooks or music playlists from a persistent audio bar.</p></div>
+  <div class="card"><h3>Browse galleries &amp; creator picks</h3><p>Unwind with curated photography and concept art galleries in a high-resolution lightbox, alongside hand-picked documentary and science creator channels.</p></div>
+  <div class="card"><h3>Private by design</h3><p>No forced accounts and no tracking cookies. Your files, progress, bookmarks and subscriptions stay on your device; optional sync between devices is end-to-end encrypted.</p></div>
+</div>
+
+<h2>Explore every workspace (Desktop &amp; Mobile)</h2>
+<div class="showcase">
+  <article class="sc-card">
+    <a href="/picks/books/?lang=en"><img src="/en/reader.webp" width="1440" height="810" alt="ZhiTree Books distraction-free ebook reader showing Alice's Adventures in Wonderland on desktop alongside the mobile reading picks library" loading="lazy"></a>
+    <div class="sc-body"><h3><a href="/picks/books/?lang=en">Distraction-Free Book &amp; PDF Reader</a></h3><p>Classic public-domain books, personal EPUBs, and PDFs with instant chapter navigation, focus mode, and eye-care themes.</p></div>
+  </article>
+  <article class="sc-card">
+    <a href="/listen/?lang=en"><img src="/en/podcasts.webp" width="1440" height="810" alt="ZhiTree Books Listen workspace displaying US podcast charts including The Daily, NPR, and TED Radio Hour on desktop and mobile" loading="lazy"></a>
+    <div class="sc-body"><h3><a href="/listen/?lang=en">Global Podcasts &amp; Audio Bar</a></h3><p>Stream top US &amp; international shows, subscribe by RSS, and keep listening seamlessly across pages on PC and mobile.</p></div>
+  </article>
+  <article class="sc-card">
+    <a href="/watch/gallery/?lang=en"><img src="/en/galleries.webp" width="1440" height="810" alt="ZhiTree Books curated visual galleries masonry wall on desktop and mobile touch viewer" loading="lazy"></a>
+    <div class="sc-body"><h3><a href="/watch/gallery/?lang=en">Curated Art &amp; Photo Galleries</a></h3><p>Topic-filtered photography, concept art, and illustration collections with keyboard &amp; swipe lightbox browsing.</p></div>
+  </article>
+  <article class="sc-card">
+    <a href="/?lang=en"><img src="/en/mobile.webp" width="1440" height="810" alt="ZhiTree Books mobile PWA interface showing AI and tech feeds, chapter reader, and US podcast charts across three iPhone screens" loading="lazy"></a>
+    <div class="sc-body"><h3><a href="/?lang=en">Offline-Ready Mobile PWA</a></h3><p>One-handed bottom navigation, offline caching of opened reads, and native share-sheet support on Android &amp; iOS.</p></div>
+  </article>
 </div>
 
 <h2>Start in three steps</h2>
