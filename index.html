@@ -2153,6 +2153,12 @@ dialog::backdrop{background:rgba(10,14,18,.45)}
 #fbDlg .fb-group b{color:var(--ink);user-select:all}#fbDlg .fb-group .link-btn{min-height:36px;padding:0 6px}
 #fbDlg input[type=text]{margin-bottom:8px}
 .fb-hp{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none}
+#fbDlg .fb-faq{margin-top:6px}#fbDlg .fb-faq .link-btn{padding:0 4px;min-height:32px}
+#faqDlg .faq-list{margin-top:8px}
+#faqDlg details{border-top:1px solid var(--rule);padding:10px 0}
+#faqDlg details:last-child{border-bottom:1px solid var(--rule)}
+#faqDlg summary{cursor:pointer;font-weight:700;font-size:14.5px;line-height:1.5;list-style-position:outside;margin-left:1em}
+#faqDlg details p{margin:6px 0 2px 1em;font-size:14px;line-height:1.65;color:var(--muted)}
 @media (max-width:620px){#fbDlg .fb-kinds{display:flex}#fbDlg .fb-kinds button{flex:1;min-height:44px;padding:5px 4px}}
 @media (max-width:620px){#addDlg .dlg-foot{flex-wrap:wrap;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}#addDlg .dlg-foot .btn{flex:1 1 40%;min-width:0;min-height:42px;padding-inline:8px}}
 .pending{border:1px solid var(--rule);border-radius:8px;padding:10px 12px 12px;margin-top:12px}
@@ -3411,7 +3417,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
           <div class="foot-row"><button class="btn" type="button" id="installBtn" hidden data-i="installApp">安装到主屏幕</button></div>
           <div class="foot-row"><button class="btn" type="button" id="bkBtn" data-i="bkBtn">备份与恢复</button><button class="btn" type="button" id="syncBtn" hidden data-i="syncBtn">同步</button></div>
           <p class="sync-stat" id="syncStat" hidden></p>
-          <p class="legal-links"><a href="about.html" data-i="legalAbout">关于本站</a> · <a href="privacy.html" data-i="legalPrivacy">隐私政策</a> · <a href="terms.html" data-i="legalTerms">使用条款</a> · <button class="link-btn" type="button" id="introLink" data-i="introLink">这是什么</button><span id="fbSpan" hidden> · <button class="link-btn" type="button" id="fbLink" data-i="fbLink">反馈</button></span></p>
+          <p class="legal-links"><a href="about.html" data-i="legalAbout">关于本站</a> · <a href="privacy.html" data-i="legalPrivacy">隐私政策</a> · <a href="terms.html" data-i="legalTerms">使用条款</a> · <button class="link-btn" type="button" id="introLink" data-i="introLink">这是什么</button> · <button class="link-btn" type="button" id="faqLink" data-i="faqLink">常见问题</button><span id="fbSpan" hidden> · <button class="link-btn" type="button" id="fbLink" data-i="fbLink">反馈</button></span></p>
         </div>
       </details>
       <div class="foot-row">
@@ -3860,9 +3866,21 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
       <input type="text" id="fbWebsite" class="fb-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
       <p class="sub-hint" data-i="fbNote"></p>
       <p class="sub-hint fb-group"><span data-i="fbGroup"></span> <b>869727153</b> <button type="button" class="link-btn" id="fbCopy" data-i="fbGroupCopy"></button></p>
+      <p class="sub-hint fb-faq"><span data-i="fbFaqHint"></span> <button type="button" class="link-btn" id="fbFaqBtn" data-i="faqLink">常见问题</button></p>
       <p class="sub-hint" id="fbStatus" role="status" aria-live="polite"></p>
     </div>
     <div class="dlg-foot"><button class="btn primary" type="button" id="fbSend" data-i="fbSend">发送</button><button class="btn" type="button" id="fbClose" data-i="close">取消</button></div>
+  </div>
+</dialog>
+
+<dialog id="faqDlg" aria-labelledby="faqTitle">
+  <div class="dlg">
+    <div class="dlg-head"><h2 id="faqTitle" data-i="faqTitle">常见问题</h2></div>
+    <div class="dlg-body">
+      <p class="sub-hint" data-i="faqHint"></p>
+      <div class="faq-list" id="faqList"></div>
+    </div>
+    <div class="dlg-foot"><button class="btn" type="button" id="faqToFb" hidden data-i="faqToFb">去反馈</button><a class="btn" id="faqFullLink" href="faq.html" target="_blank" rel="noopener" data-i="faqFull">完整帮助页</a><button class="btn primary" type="button" id="faqClose" data-i="close">关闭</button></div>
   </div>
 </dialog>
 
@@ -4713,9 +4731,11 @@ Object.assign(I18N.en,{bkSub:'Hand-picked books and journals that are free to re
     Object.assign(I18N.zh,{fbGroup:'也可以加共读群（QQ 群号）：', fbGroupCopy:'复制群号', fbGroupCopied:'已复制群号'});
     Object.assign(I18N.en,{fbGroup:'Or join the reading group (QQ group number):', fbGroupCopy:'Copy the number', fbGroupCopied:'Number copied'});
 Object.assign(I18N.zh,{fbLink:'反馈', fbTitle:'反馈', fbHint:'哪里不顺手、想要什么、哪里写错了，都可以写在这里。不用登录，也不记你的网络地址。', fbKindL:'类型', fbKind_bug:'出问题了', fbKind_idea:'有想法', fbKind_content:'内容', fbKind_other:'其他',
-  fbPh:'写点什么…（最多 1000 字）', fbContactPh:'想要回复的话，留个邮箱或微信（可以不填）', fbNote:'只有站长看得到，保存 180 天；联系方式只有你填了才会有。', fbSend:'发送', fbSending:'发送中…', fbThanks:'谢谢，收到了', fbEmpty:'先写点什么', fbRate:'今天写得够多了，明天再来', fbFail:'没发出去，稍后再试', fbNudge:'用得顺手吗？有想法可以告诉我', fbNudgeGo:'写反馈'});
+  fbPh:'写点什么…（最多 1000 字）', fbContactPh:'想要回复的话，留个邮箱或微信（可以不填）', fbNote:'只有站长看得到，保存 180 天；联系方式只有你填了才会有。', fbSend:'发送', fbSending:'发送中…', fbThanks:'谢谢，收到了', fbEmpty:'先写点什么', fbRate:'今天写得够多了，明天再来', fbFail:'没发出去，稍后再试', fbNudge:'用得顺手吗？有想法可以告诉我', fbNudgeGo:'写反馈',
+  faqLink:'常见问题', faqTitle:'常见问题（FAQ）', faqHint:'关于免登录阅读、本地隐私存储、多端同步、支持格式与离线使用的常见问题解答。', fbFaqHint:'常见使用问题可先查看：', faqFull:'完整帮助页', faqToFb:'仍有疑问？去反馈'});
 Object.assign(I18N.en,{fbLink:'Feedback', fbTitle:'Feedback', fbHint:'What is awkward, what you would like, what is wrong: write it here. No sign-in, and your network address is not kept.', fbKindL:'Kind', fbKind_bug:'Something is wrong', fbKind_idea:'An idea', fbKind_content:'Content', fbKind_other:'Other',
-  fbPh:'Write something… (at most 1000 characters)', fbContactPh:'If you want an answer, leave an e-mail or a handle (optional)', fbNote:'Only the maintainer can read it; it is kept for 180 days; a contact is there only if you wrote one.', fbSend:'Send', fbSending:'Sending…', fbThanks:'Thank you, it arrived', fbEmpty:'Write something first', fbRate:'That is enough for today; come back tomorrow', fbFail:'It did not go; try again later', fbNudge:'Is it working well for you? Tell me what you think', fbNudgeGo:'Write feedback'});
+  fbPh:'Write something… (at most 1000 characters)', fbContactPh:'If you want an answer, leave an e-mail or a handle (optional)', fbNote:'Only the maintainer can read it; it is kept for 180 days; a contact is there only if you wrote one.', fbSend:'Send', fbSending:'Sending…', fbThanks:'Thank you, it arrived', fbEmpty:'Write something first', fbRate:'That is enough for today; come back tomorrow', fbFail:'It did not go; try again later', fbNudge:'Is it working well for you? Tell me what you think', fbNudgeGo:'Write feedback',
+  faqLink:'FAQ', faqTitle:'Frequently Asked Questions', faqHint:'Quick answers about zero-signup access, local privacy, sync, supported formats, and offline reading.', fbFaqHint:'Need quick answers first?', faqFull:'Full FAQ page', faqToFb:'Still need help? Feedback'});
 Object.assign(I18N.zh,{sortBy:v=>`排序：${v}`, sortBooks:'推荐'});
 Object.assign(I18N.en,{sortBy:v=>`Sort: ${v}`, sortBooks:'Picks'});
     Object.assign(I18N.zh,{lpPK_scene:'场景', lpPK_style:'风格', lpPK_list:'歌单'});
@@ -10723,6 +10743,45 @@ function fbNudgeSoon(){                                                         
     LS.set('fbNudge',1); toast(t('fbNudge'),t('fbNudgeGo'),()=>fbOpen());
   },2800);
 }
+const FAQ_ITEMS={
+  zh:[
+    ['知树阅读需要注册登录吗？','不需要。打开即可使用全部核心功能，包括 RSS 订阅、电子书与文章阅读、播客收听、艺术画廊与全网热榜；仅在需要跨设备同步等高级功能时可选择登录。'],
+    ['订阅、书架和阅读进度会同步到其他设备吗？','默认全部数据保存在你自己的浏览器本地，彼此独立；你可以通过导出或导入 OPML 迁移订阅清单，或按需开启可选的端到端加密云同步来在电脑与手机间续读。'],
+    ['支持导入哪些文件格式？','支持 PDF、EPUB、Markdown、TXT、HTML 文档，以及包含 index.html 的网页工具文件夹。本地文件仅保存在你的设备浏览器中，不会上传到服务器。'],
+    ['如何备份和恢复我的数据？','在「设置与数据」中提供「导出完整备份（含本地文件）」和「仅导出书单与设置」两种方式，换设备或清理浏览器前随时导出，之后一键即可恢复。'],
+    ['正文翻译功能是如何工作的，隐私安全吗？','阅读外文内容时可一键开启对照翻译（支持多引擎智能翻译路由）。系统仅发送需要翻译的文本片段，不附带用户身份信息，译文仅缓存在本地浏览器中。'],
+    ['手机上可以使用吗？支持离线阅读吗？','支持。知树阅读针对手机浏览器做了单手底部导航优化，并支持安装为 PWA 离线应用（iOS、Android 与桌面端均可添加到主屏幕），已打开过的书籍与文章在断网时也能继续阅读。'],
+    ['站内的公版名著、播客榜单和艺术画廊收费吗？','全部免费开放。站内精选了免费可读的公版经典图书、国内外热门播客榜单、摄影与概念艺术图集，以及结合 AI 梳理的全网热点脉络，无需付费会员或看广告解锁。'],
+    ['网页工具文件夹（index.html）或个人书房能用来做什么？','你可以把本地整理的读书笔记、PDF 论文、Markdown 手册或静态网页小工具直接拖入个人书架，自动生成目录、记录阅读位置、切换护眼主题，打造属于自己的离线数字图书馆。'],
+    ['知树阅读适合自己部署或私有化使用吗？','适合。项目提供轻量本地服务与静态构建脚本，个人或团队可在自己电脑运行，也可直接部署到 Vercel 等平台搭建专属数字图书馆。']
+  ],
+  en:[
+    ['Do I need an account to use ZhiTree Books?','No account is required. Open the site and start reading, following RSS feeds, listening to podcasts, browsing galleries, and exploring hot topics right away. Signing in is completely optional and only needed for features like cross-device sync.'],
+    ['Do my subscriptions, bookshelf, and reading progress sync across devices?','By default, all data stays locally and independently in each browser. You can migrate feeds via OPML export/import, or enable optional end-to-end encrypted cloud sync to keep reading seamlessly between desktop and mobile.'],
+    ['Which file formats are supported?','ZhiTree Books supports PDF, EPUB, Markdown, TXT, HTML files, and local web-tool folders containing an index.html. Files you import stay in your browser and are never uploaded to a server.'],
+    ['How can I back up and restore my data?','You can export either a full backup (including your local files) or a lightweight backup of your shelf and subscription settings, and restore from that backup file at any time.'],
+    ['How does inline translation work, and is it private?','Inline translation routes only the selected article or passage text through our translation engines without any personal identifiers. Translated text is cached locally in your browser.'],
+    ['Does it work on mobile and support offline reading?','Yes. ZhiTree Books features a thumb-friendly mobile layout and can be installed as an offline-ready PWA on iOS, Android, and desktop. Previously opened books and articles remain accessible without an internet connection.'],
+    ['Are the built-in ebooks, podcast charts, and art galleries free?','Yes, completely free. ZhiTree Books includes curated public-domain ebooks, global podcast charts, high-resolution art and photography galleries, and AI-summarized trending topic timelines with no paywalls.'],
+    ['What can I do with the personal bookshelf and web-tool folders?','Drag in reading notes, PDF papers, Markdown handbooks, or self-contained HTML tool folders to organize them into collections with automatic tables of contents, progress memory, and eye-care themes.'],
+    ['Can I run or deploy my own copy?','Yes. You can run ZhiTree Books locally with a lightweight Python server or build and deploy your own static instance to Vercel or any static host.']
+  ]
+};
+function faqOpen(){
+  if(location.hash==='#faq') history.replaceState(null,'',location.pathname+location.search);
+  document.body.classList.remove('drawer');
+  const lang=state.lang==='en'?'en':'zh';
+  const rows=FAQ_ITEMS[lang]||FAQ_ITEMS.zh;
+  $('#faqList').innerHTML=rows.map(([q,a],i)=>'<details'+(i<2?' open':'')+'><summary>'+esc(q)+'</summary><p>'+esc(a)+'</p></details>').join('');
+  $('#faqToFb').hidden=!fbSt.ready;
+  $('#faqFullLink').setAttribute('href',lang==='en'?'/en/#faq':'/faq.html');
+  if(!$('#faqDlg').open) $('#faqDlg').showModal();
+}
+$('#faqLink').addEventListener('click',faqOpen);
+$('#fbFaqBtn').addEventListener('click',()=>{ $('#fbDlg').close(); faqOpen(); });
+$('#faqToFb').addEventListener('click',()=>{ $('#faqDlg').close(); fbOpen('idea','faq'); });
+$('#faqClose').addEventListener('click',()=>$('#faqDlg').close());
+$('#faqDlg').addEventListener('click',e=>{ if(e.target===$('#faqDlg')) $('#faqDlg').close(); });
 $('#fbLink').addEventListener('click',()=>fbOpen());
 $('#fbClose').addEventListener('click',()=>$('#fbDlg').close());
 $('#fbCopy').addEventListener('click',async()=>{ try{ await navigator.clipboard.writeText('869727153'); toast(t('fbGroupCopied')); }catch(e){ const r=document.createRange(); r.selectNodeContents($('#fbDlg .fb-group b')); const sel=getSelection(); sel.removeAllRanges(); sel.addRange(r); } });          // (the number of the QQ group: one tap copies it; where the browser will not copy, it is selected for the reader to copy)
@@ -10730,7 +10789,7 @@ $('#fbSend').addEventListener('click',fbSend);
 $('#fbMsg').addEventListener('input',fbCount);
 $('#fbKinds').addEventListener('click',e=>{ const b=e.target.closest('[data-k]'); if(b) fbKind(b.dataset.k); });
 $('#fbDlg').addEventListener('click',e=>{ if(e.target===$('#fbDlg')) $('#fbDlg').close(); });
-window.addEventListener('hashchange',()=>{ if(location.hash==='#feedback') fbOpen(); });
+window.addEventListener('hashchange',()=>{ if(location.hash==='#feedback') fbOpen(); else if(location.hash==='#faq') faqOpen(); });
 async function syncInit(){
   fbProbe();
   await syncProbe();
@@ -17365,8 +17424,8 @@ async function authSaveNickname(){if(accountAuth.busy)return;const nickname=$('#
 async function authLogout(){if(accountAuth.busy)return;if(accountAuth.preview){authPreviewSet('guest');$('#authDlg').close();accountRender();return;}accountAuth.busy=true;accountAuth.status='';authDialogRender();try{if(syncSt.accountStarting){const deadline=Date.now()+35000;while(syncSt.accountStarting&&Date.now()<deadline)await new Promise(r=>setTimeout(r,100));if(syncSt.accountStarting)throw new Error(t('syncBusyMsg'));}if(syncOn()&&syncSt.accountPrepared){accountAuth.status=state.lang==='zh'?'正在同步最新更改…':'Syncing the latest changes…';authDialogRender();try{await syncFlush();}catch(e){accountAuth.status=(state.lang==='zh'?'退出前同步失败，仍保持登录：':'Sync before sign-out failed; you are still signed in: ')+e.message;toast(accountAuth.status);return;}}await authFetch({action:'logout'});syncSt.accountPrepared=false;syncSt.accountLinked=false;accountAuth.user=null;accountAuth.referralLink='';$('#authDlg').close();accountRender();syncUI();toast(authT('loggedOut'));}catch(e){accountAuth.status=e.message;toast(accountAuth.status);}finally{accountAuth.busy=false;if($('#authDlg').open)authDialogRender();}}
 
 const ACC_I18N={
- zh:{open:'个人空间',title:'用户资料',profileTitle:'用户资料',subtitle:'',profileHint:'点击昵称编辑',nicknameSaved:'昵称已保存',nicknamePlaceholder:'输入昵称',profileGuest:'本机访客',profileMember:'会员状态',profileEmail:'邮箱',profileSync:'同步状态',profileGuestTier:'访客',profileNoEmail:'未登录',profileEdit:'编辑昵称',profileSave:'保存',profileCancel:'取消',profileAuthOff:'邮箱登录与会员服务尚未接入。',profileLocal:'本机资料',subscriptions:'已订阅',subscriptionsCount:n=>n+' 个节目',subItems:(n,u)=>n+' 篇'+(u?' · '+u+' 条未读':''),subscriptionsEmpty:'还没有订阅节目。',subscriptionsRemove:'取消订阅',discoverSubscriptions:'发现订阅',local:'本机资料',saved:'收藏',liked:'喜欢',continue:'继续阅读',unread:'未读更新',allTypes:'全部类型',emptySaved:'还没有收藏内容。在公共空间的卡片上点书签，可保存到我的书架。',emptyLiked:'喜欢的内容会显示在这里。',emptyContinue:'有阅读进度的书籍和文章会显示在这里。',all:'全部',book:'书籍 / PDF',article:'文章 / 笔记',audio:'音频',video:'视频',web:'网页',image:'图集',remove:'取消收藏',openItem:'打开',readItem:'继续阅读',playItem:'播放',noticeTitle:'订阅更新',noneUnread:'目前没有未读订阅。',tools:'设置与数据',sync:'同步设置',syncOn:'已开启',syncOff:'未开启',theme:'主题',lang:'界面语言',feedback:'意见反馈',feedbackOff:'暂不可用',feedbackReady:'告诉我们你的想法',backup:'备份与恢复',backupHint:'导出或恢复本机数据',folder:'连接文件夹',folderConnected:'文件夹已连接',folderHint:'连接本机文件夹以管理资料',folderUnavailable:'当前浏览器不支持',deviceOnly:'资料默认保存在本机；登录后会自动同步支持的书架数据。',syncStatusOn:'自动同步已开启；新设备登录同一账号即可继续使用。',langAuto:'跟随系统',zhLang:'中文',enLang:'English',light:'浅色',dark:'深色',cloud:'云红',autoTheme:'自动',noticeFrom:'订阅',progress:'已读',feedbackUnavailable:'反馈服务暂不可用。',syncUnavailable:'同步服务暂不可用。'},
- en:{open:'My space',title:'User profile',profileTitle:'User profile',subtitle:'',profileHint:'Tap your name to edit',nicknameSaved:'Nickname saved',nicknamePlaceholder:'Enter a nickname',profileGuest:'Guest on this device',profileMember:'Membership',profileEmail:'Email',profileSync:'Sync status',profileGuestTier:'Guest',profileNoEmail:'Not signed in',profileEdit:'Edit nickname',profileSave:'Save',profileCancel:'Cancel',profileAuthOff:'Email sign-in and membership service are not connected.',profileLocal:'On this device',subscriptions:'Following',subscriptionsCount:n=>n+' subscriptions',subItems:(n,u)=>n+' items'+(u?' · '+u+' new':''),subscriptionsEmpty:'No subscriptions yet.',subscriptionsRemove:'Unsubscribe',discoverSubscriptions:'Discover subscriptions',local:'On this device',saved:'Saved',liked:'Liked',continue:'Continue reading',unread:'Unread updates',allTypes:'All types',emptySaved:'Nothing saved yet. Tap the bookmark on a public-space card to save it to My shelf.',emptyLiked:'Items you like will appear here.',emptyContinue:'Books and articles with reading progress will appear here.',all:'All',book:'Books / PDF',article:'Articles / Notes',audio:'Audio',video:'Video',web:'Web pages',image:'Galleries',remove:'Remove save',openItem:'Open',readItem:'Continue',playItem:'Play',noticeTitle:'Subscription updates',noneUnread:'No unread subscription items.',tools:'Settings & data',sync:'Sync settings',syncOn:'On',syncOff:'Off',theme:'Theme',lang:'Interface language',feedback:'Feedback',feedbackOff:'Unavailable',feedbackReady:'Share an idea',backup:'Back up & restore',backupHint:'Export or restore this device',folder:'Connect a folder',folderConnected:'Folder connected',folderHint:'Use a folder on this device',folderUnavailable:'Not supported in this browser',deviceOnly:'Data stays on this device by default; supported shelf data syncs after you sign in.',syncStatusOn:'Automatic sync is on. Sign in with the same account on another device to continue.',langAuto:'Follow system',zhLang:'中文',enLang:'English',light:'Light',dark:'Dark',cloud:'Cloud red',autoTheme:'Auto',noticeFrom:'Subscription',progress:'Read',feedbackUnavailable:'Feedback is temporarily unavailable.',syncUnavailable:'Sync is temporarily unavailable.'}
+ zh:{open:'个人空间',title:'用户资料',profileTitle:'用户资料',subtitle:'',profileHint:'点击昵称编辑',nicknameSaved:'昵称已保存',nicknamePlaceholder:'输入昵称',profileGuest:'本机访客',profileMember:'会员状态',profileEmail:'邮箱',profileSync:'同步状态',profileGuestTier:'访客',profileNoEmail:'未登录',profileEdit:'编辑昵称',profileSave:'保存',profileCancel:'取消',profileAuthOff:'邮箱登录与会员服务尚未接入。',profileLocal:'本机资料',subscriptions:'已订阅',subscriptionsCount:n=>n+' 个节目',subItems:(n,u)=>n+' 篇'+(u?' · '+u+' 条未读':''),subscriptionsEmpty:'还没有订阅节目。',subscriptionsRemove:'取消订阅',discoverSubscriptions:'发现订阅',local:'本机资料',saved:'收藏',liked:'喜欢',continue:'继续阅读',unread:'未读更新',allTypes:'全部类型',emptySaved:'还没有收藏内容。在公共空间的卡片上点书签，可保存到我的书架。',emptyLiked:'喜欢的内容会显示在这里。',emptyContinue:'有阅读进度的书籍和文章会显示在这里。',all:'全部',book:'书籍 / PDF',article:'文章 / 笔记',audio:'音频',video:'视频',web:'网页',image:'图集',remove:'取消收藏',openItem:'打开',readItem:'继续阅读',playItem:'播放',noticeTitle:'订阅更新',noneUnread:'目前没有未读订阅。',tools:'设置与数据',sync:'同步设置',syncOn:'已开启',syncOff:'未开启',theme:'主题',lang:'界面语言',faq:'常见问题（FAQ）',faqHint:'同步、格式、备份与隐私说明',feedback:'意见反馈',feedbackOff:'暂不可用',feedbackReady:'告诉我们你的想法',backup:'备份与恢复',backupHint:'导出或恢复本机数据',folder:'连接文件夹',folderConnected:'文件夹已连接',folderHint:'连接本机文件夹以管理资料',folderUnavailable:'当前浏览器不支持',deviceOnly:'资料默认保存在本机；登录后会自动同步支持的书架数据。',syncStatusOn:'自动同步已开启；新设备登录同一账号即可继续使用。',langAuto:'跟随系统',zhLang:'中文',enLang:'English',light:'浅色',dark:'深色',cloud:'云红',autoTheme:'自动',noticeFrom:'订阅',progress:'已读',feedbackUnavailable:'反馈服务暂不可用。',syncUnavailable:'同步服务暂不可用。'},
+ en:{open:'My space',title:'User profile',profileTitle:'User profile',subtitle:'',profileHint:'Tap your name to edit',nicknameSaved:'Nickname saved',nicknamePlaceholder:'Enter a nickname',profileGuest:'Guest on this device',profileMember:'Membership',profileEmail:'Email',profileSync:'Sync status',profileGuestTier:'Guest',profileNoEmail:'Not signed in',profileEdit:'Edit nickname',profileSave:'Save',profileCancel:'Cancel',profileAuthOff:'Email sign-in and membership service are not connected.',profileLocal:'On this device',subscriptions:'Following',subscriptionsCount:n=>n+' subscriptions',subItems:(n,u)=>n+' items'+(u?' · '+u+' new':''),subscriptionsEmpty:'No subscriptions yet.',subscriptionsRemove:'Unsubscribe',discoverSubscriptions:'Discover subscriptions',local:'On this device',saved:'Saved',liked:'Liked',continue:'Continue reading',unread:'Unread updates',allTypes:'All types',emptySaved:'Nothing saved yet. Tap the bookmark on a public-space card to save it to My shelf.',emptyLiked:'Items you like will appear here.',emptyContinue:'Books and articles with reading progress will appear here.',all:'All',book:'Books / PDF',article:'Articles / Notes',audio:'Audio',video:'Video',web:'Web pages',image:'Galleries',remove:'Remove save',openItem:'Open',readItem:'Continue',playItem:'Play',noticeTitle:'Subscription updates',noneUnread:'No unread subscription items.',tools:'Settings & data',sync:'Sync settings',syncOn:'On',syncOff:'Off',theme:'Theme',lang:'Interface language',faq:'FAQ',faqHint:'Sync, formats, backup & privacy',feedback:'Feedback',feedbackOff:'Unavailable',feedbackReady:'Share an idea',backup:'Back up & restore',backupHint:'Export or restore this device',folder:'Connect a folder',folderConnected:'Folder connected',folderHint:'Use a folder on this device',folderUnavailable:'Not supported in this browser',deviceOnly:'Data stays on this device by default; supported shelf data syncs after you sign in.',syncStatusOn:'Automatic sync is on. Sign in with the same account on another device to continue.',langAuto:'Follow system',zhLang:'中文',enLang:'English',light:'Light',dark:'Dark',cloud:'Cloud red',autoTheme:'Auto',noticeFrom:'Subscription',progress:'Read',feedbackUnavailable:'Feedback is temporarily unavailable.',syncUnavailable:'Sync is temporarily unavailable.'}
 };
 const accT=k=>(ACC_I18N[state.lang]||ACC_I18N.zh)[k]||ACC_I18N.zh[k]||k;
 let accountTab='saved', accountType='all', accountNameEditing=false;
@@ -17476,6 +17535,7 @@ function accountRender(){
   '<button class="btn" type="button" data-acc-setting="folder"'+(folderAvailable?'':' disabled')+'><b>'+esc(folderLabel)+'</b><span>'+esc(folderAvailable?(state.dir?accT('folderConnected'):accT('folderHint')):accT('folderUnavailable'))+'</span></button>'+
   '<button class="btn" type="button" data-acc-setting="theme"><b>'+esc(accT('theme'))+'</b><span>'+esc(themeLabel)+'</span></button>'+
   '<button class="btn" type="button" data-acc-setting="lang"><b>'+esc(accT('lang'))+'</b><span>'+esc(langLabel)+'</span></button>'+
+  '<button class="btn" type="button" data-acc-setting="faq"><b>'+esc(accT('faq'))+'</b><span>'+esc(accT('faqHint'))+'</span></button>'+
   '<button class="btn" type="button" data-acc-setting="feedback"'+(fbSt.ready?'':' disabled')+'><b>'+esc(accT('feedback'))+'</b><span>'+esc(fbSt.ready?accT('feedbackReady'):accT('feedbackOff'))+'</span></button>';
  $('#accountServiceNote').textContent=syncNote;
 }
@@ -17533,6 +17593,7 @@ function accountSettingClick(e){
   else if(k==='backup'||k==='folder'){const target=$(k==='backup'?'#bkBtn':'#connectBtn');if(!target||target.hidden)return;$('#accountDlg').close();setTimeout(()=>target.click(),0);}
  else if(k==='theme'){cycleTheme();accountRender();}
  else if(k==='lang'){if(state.langAuto)setLang(state.lang==='zh'?'en':'zh');else $('#langBtn').click();accountRender();}
+ else if(k==='faq'){$('#accountDlg').close();faqOpen();}
  else if(k==='feedback'){if(fbSt.ready)fbOpen('idea','account');else toast(accT('feedbackUnavailable'));}
 }
 $('#accountProfileCard').addEventListener('click',accountSettingClick);
@@ -17544,6 +17605,7 @@ window.addEventListener('languagechange',()=>{if($('#accountDlg').open)accountRe
   if(publicRouteFromPath()){ publicRouteApply(publicRouteFromPath()); applyPublicParams(); }
   else if(location.hash==='#directory'){ state.space='dir'; applyPublicParams(); }                   // a shareable address for the public directory
   else if(location.hash.startsWith('#hot-event/')){ publicRouteApply('hot'); state.hot.openEventId=decodeURIComponent(location.hash.slice(11)); }
+  else if(location.hash==='#faq'){ setTimeout(faqOpen,60); }
   applyTheme(); render(); syncSubscribe();
   try{ const h=await idb.get('dir'); if(h && h.queryPermission){ const p=await h.queryPermission({mode:'readwrite'}); if(p==='granted') state.dir=h; else state.dirPending=h; } }catch(e){}
   await loadAll();

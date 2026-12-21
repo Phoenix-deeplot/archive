@@ -21,7 +21,7 @@ import posixpath
 import re
 import shutil
 import urllib.parse
-from html import escape as esc
+from html import escape as esc, unescape
 from xml.sax.saxutils import escape as xml_escape
 
 import seo_directory
@@ -338,9 +338,9 @@ def check_sitemap(rows, base, out):
     return problems
 
 
-LEGAL_PAGES = ('about.html', 'privacy.html', 'privacy-en.html', 'terms.html')      # hand-written files in the project root
-LEGAL_KIND = {'about.html': 'about', 'privacy.html': 'page', 'privacy-en.html': 'page', 'terms.html': 'page'}
-LEGAL_LINKS = '<a href="/all.html">全部内容</a> · <a href="/about.html">关于本站</a> · <a href="/privacy.html">隐私政策</a> · <a href="/privacy-en.html">Privacy Policy (English)</a> · <a href="/terms.html">使用条款</a>'
+LEGAL_PAGES = ('faq.html', 'about.html', 'privacy.html', 'privacy-en.html', 'terms.html')      # hand-written files in the project root
+LEGAL_KIND = {'faq.html': 'page', 'about.html': 'about', 'privacy.html': 'page', 'privacy-en.html': 'page', 'terms.html': 'page'}
+LEGAL_LINKS = '<a href="/all.html">全部内容</a> · <a href="/faq.html">常见问题</a> · <a href="/about.html">关于本站</a> · <a href="/privacy.html">隐私政策</a> · <a href="/privacy-en.html">Privacy Policy (English)</a> · <a href="/terms.html">使用条款</a>'
 
 
 def _dupes(items, library):
@@ -899,6 +899,19 @@ def _meta_has(head, pattern):
     return re.search(pattern, head, re.I) is not None
 
 
+def _extract_details_faq(html_text):
+    """Extract visible <details><summary>Q</summary><p>A</p></details> pairs as Schema.org Question objects."""
+    def _clean(raw):
+        return unescape(re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', ' ', raw))).strip()
+
+    items = []
+    for q_raw, a_raw in re.findall(r'<details\b[^>]*>\s*<summary[^>]*>(.*?)</summary>\s*<p[^>]*>(.*?)</p>\s*</details>', html_text, re.S | re.I):
+        q, a = _clean(q_raw), _clean(a_raw)
+        if q and a:
+            items.append({'@type': 'Question', 'name': q, 'acceptedAnswer': {'@type': 'Answer', 'text': a}})
+    return items
+
+
 def patch_page(text, it, base, site_title, path, kind='article', owner='', site_kw=None):
     """Add the search-engine tags a page lacks (never changes or duplicates what it already has).
 
@@ -934,6 +947,13 @@ def patch_page(text, it, base, site_title, path, kind='article', owner='', site_
         add.append('<meta name="twitter:card" content="summary">')
     if url and not _meta_has(head, r'application/ld\+json'):
         add.append(_ld(kind, title, desc, url, lang, base, site_title, it.get('date') or '', owner, ex))
+    if url and not _meta_has(head, r'"FAQPage"') and '<details' in text:
+        faq_items = _extract_details_faq(text)
+        if faq_items:
+            add.append('<script type="application/ld+json">%s</script>' % json.dumps(
+                {'@context': 'https://schema.org', '@type': 'FAQPage', 'mainEntity': faq_items},
+                ensure_ascii=False,
+            ).replace('</', '<\\/'))
     if not _meta_has(head, r'<meta[^>]+name=["\']viewport["\']'):
         problems.append('no <meta name="viewport"> (Google ranks pages that are not mobile friendly lower)')
     if add:
@@ -1508,7 +1528,13 @@ def publish(items, base, root, library, front_matter, write_manifest, out_name='
         body.append('<h2>核心栏目与功能</h2><ul>')
         for rel, _, title, desc, _ in PUBLIC_SECTIONS:
             body.append('<li><a href="/%s/">%s</a> — %s</li>' % (rel, esc(title, quote=False), esc(desc, quote=False)))
-        body.append('</ul><h2>公开目录与文章索引</h2><ul>')
+        if base:
+            body.append('</ul><h2>常见问题</h2><dl>')
+            for qa in faq['mainEntity']:
+                body.append('<dt>%s</dt><dd>%s</dd>' % (esc(qa['name'], quote=False), esc(qa['acceptedAnswer']['text'], quote=False)))
+            body.append('</dl><p><a href="/faq.html">查看全部常见问题 ›</a></p><h2>公开目录与文章索引</h2><ul>')
+        else:
+            body.append('</ul><h2>公开目录与文章索引</h2><ul>')
         for it in listed:
             body.append('<li><a href="%s">%s</a>%s</li>' % (esc(_quote(public(it))), esc(it['title'], quote=False),
                                                            ' — ' + esc(it['summary'], quote=False) if it.get('summary') else ''))

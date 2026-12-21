@@ -1,5 +1,16 @@
 # 知树阅读：跨 agent 交接
 
+## 2026-12-21 · Gemini (Antigravity) · 中英文 FAQ 补全 + 反馈入口旁联动
+
+- 仓库/分支：`my-archive`，worktree `E:\Ztree\wt\agy-faq-seo`，分支 `agy/faq-seo`（基于 `master@6f8ec49`）。未合并、未推送、未部署。
+- 应用内（`index.html`）：
+  - 侧栏「设置与数据」底部 `.legal-links` 紧邻「反馈」新增「常见问题 / FAQ」按钮（`#faqLink`）；反馈弹窗（`#fbDlg`）内新增快捷入口 `#fbFaqBtn`；个人空间「设置与数据」紧邻「意见反馈」新增 `data-acc-setting="faq"` 入口。
+  - 新增原生弹窗 `#faqDlg` 与 `faqOpen()`，支持中/英双语 9 条常见问题，支持 `/#faq` 锚点直达并与反馈窗口双向跳转。
+- 静态页面与 SEO（`faq.html`、`en/index.html`、`seo.py`、`devtools/test_seo_pipeline.py`）：
+  - 新增中文独立 `faq.html` 并接入 `LEGAL_PAGES`、`LEGAL_LINKS` 与 `sitemap.xml`；更新 `en/index.html` `#faq` 为最新 9 条英文问答。
+  - `seo.py` 新增 `_extract_details_faq()` 自动为含可见 `<details>` 问答的页面生成匹配的 `FAQPage` JSON-LD，并在首页 `<noscript>` 中同步输出 `<h2>常见问题</h2>` 与 `/faq.html` 链接。
+- 配套中英文推广文案（会话 scratch 目录）：`faq_zh_en.txt`、`keyfeature_zh_en.txt`。
+
 ## 2026-12-21 · Gemini (Antigravity) · `/en/` 英文展示页改版 + 中英文双端宣传图集
 
 - 仓库/分支：`my-archive`，worktree `E:\Ztree\wt\agy-en-showcase`，分支 `agy/en-showcase`（基于 `master@83f5c94`）。未合并、未推送、未部署。

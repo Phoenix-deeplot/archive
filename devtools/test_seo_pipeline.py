@@ -214,11 +214,37 @@ class TestSeoPipeline(unittest.TestCase):
         for rel, _, _, desc, indexed in seo.PUBLIC_SECTIONS:
             if indexed:
                 self.assertGreaterEqual(len(desc), 55, f'section {rel} description too short')
-        for fn in ('index.html', 'en/index.html', 'privacy.html', 'library/tools/supplychain/index.html'):
+        for fn in ('index.html', 'en/index.html', 'faq.html', 'privacy.html', 'library/tools/supplychain/index.html'):
             raw = (ROOT / fn).read_text(encoding='utf-8')
             m = re.search(r'<meta\s+name=["\']description["\']\s+content=["\']([^"\']*)["\']', raw, re.I)
             self.assertIsNotNone(m, f'{fn} missing meta description')
             self.assertGreaterEqual(len(m.group(1)), 55, f'{fn} meta description too short')
+
+    def test_faq_pages_emit_matching_faqpage_jsonld(self):
+        import shutil
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / 'site'
+            root.mkdir()
+            (root / 'en').mkdir()
+            for fn in ('index.html', 'faq.html', 'en/index.html', 'manifest.json', 'manifest.js', 'sw.js'):
+                shutil.copy2(ROOT / fn, root / fn)
+            (root / 'library' / 'notes').mkdir(parents=True)
+            (root / 'library' / 'notes' / 'intro.md').write_text('# 测试\n\n简介文本。\n', encoding='utf-8')
+            (root / 'site.json').write_text(json.dumps({'name': '知树阅读', 'name_en': 'ZhiTree Books'}), encoding='utf-8')
+            items = [{'id': 'notes/intro.md', 'path': 'library/notes/intro.md', 'category': 'notes', 'title': '测试', 'summary': '简介', 'lang': 'zh', 'type': 'md', 'date': '2026-12-21'}]
+            def fake_write_manifest(pub_items, target_dir):
+                (Path(target_dir) / 'manifest.json').write_text(json.dumps({'items': pub_items}), encoding='utf-8')
+            with mock.patch.object(seo.seo_directory, 'load', side_effect=RuntimeError('offline')):
+                seo.publish(items, 'https://books.zhitree.cn', str(root), str(root / 'library'), lambda *a: ({}, ''), fake_write_manifest, 'dist')
+            dist = root / 'dist'
+            for rel, expected_q in (('faq.html', '知树阅读需要注册登录吗？'), ('en/index.html', 'Do I need an account to use ZhiTree Books?')):
+                out_html = (dist / rel).read_text(encoding='utf-8')
+                self.assertIn('"@type": "FAQPage"', out_html)
+                self.assertIn(expected_q, out_html)
+            home_html = (dist / 'index.html').read_text(encoding='utf-8')
+            self.assertIn('<h2>常见问题</h2>', home_html)
+            self.assertIn('href="/faq.html"', home_html)
 
     def test_vercel_redirects_normalize_directory_trailing_slashes(self):
         cfg = json.loads((ROOT / 'vercel.json').read_text(encoding='utf-8'))
