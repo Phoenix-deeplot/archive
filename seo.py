@@ -25,6 +25,7 @@ from html import escape as esc, unescape
 from xml.sax.saxutils import escape as xml_escape
 
 import seo_directory
+import reader_pages
 
 DAY = re.compile(r'^\d{4}-\d{2}-\d{2}$')
 MARKER = '.generated-by-build_index'     # only a folder carrying this file may be emptied and rewritten
@@ -392,6 +393,7 @@ def _all_page(entries, public, base, site_title, brand, site_desc, newest=''):
                                                                                 ensure_ascii=False).replace('</', '<\\/')]
     head.append('<style>%s</style>' % CSS + '<style>li{margin:.5em 0}.s{color:#5A6670;font-size:15px}</style>')
     body = ['<article class="doc">', '<p class="meta"><a href="/">%s</a></p>' % esc(site_title, quote=False), '<h1>全部内容</h1>', '<p>%s</p>' % esc(desc, quote=False),
+            '<h2>阅读工具与专题</h2><p>'+reader_pages.links()+'</p>',
             '<h2>公共目录</h2><p>%s</p>' % (' · '.join('<a href="/%s/">%s</a>' % (rel, esc(name, quote=False)) for rel, _, name, _, indexed in PUBLIC_SECTIONS if indexed) + ' · <a href="/c/">全部条目</a>')]
     for c in order:
         body.append('<h2>%s（%d）</h2>\n<ul>' % (esc(CATEGORY_LABEL.get(c, c), quote=False), len(groups[c])))
@@ -928,7 +930,7 @@ def _fill_site(text, cfg):
 
 
 # ======================================================================= the published copy
-SKIP_ROOT_FILES = {'serve.py', 'build_index.py', 'seo.py', 'convert.py', 'indexnow.py', 'export_guide.py', 'README.md', 'PROMO.md', 'vercel.json', 'manifest.json', 'manifest.js', 'site.json', 'AGENTS.md', 'CLAUDE.md'}          # (AGENTS.md / CLAUDE.md: the working rules of the project, not a page of the site)
+SKIP_ROOT_FILES = {'reader_pages.py', 'serve.py', 'build_index.py', 'seo.py', 'convert.py', 'indexnow.py', 'export_guide.py', 'README.md', 'PROMO.md', 'vercel.json', 'manifest.json', 'manifest.js', 'site.json', 'AGENTS.md', 'CLAUDE.md'}          # (AGENTS.md / CLAUDE.md: the working rules of the project, not a page of the site)
 SKIP_DIRS = {'__pycache__', 'node_modules'}
 # Local development utilities can contain key-entry forms and rely on serve.py-only routes.
 # Do not turn them into inert, publicly reachable files in a static site build.
@@ -1343,8 +1345,6 @@ def publish(items, base, root, library, front_matter, write_manifest, out_name='
     dates =[i['date'] for i in entries if DAY.match(i.get('date') or '')]
     newest = max(dates) if dates else ''
     _write_if_changed(os.path.join(out, 'all.html'), _all_page(entries, public, base, site_title, brand, site_desc, newest))
-    if base:
-        _write_if_changed(os.path.join(out, 'urls.txt'), '\n'.join([base + '/', base + '/all.html'] + [base + '/' + p + '/' for p, _, _, _, indexed in PUBLIC_SECTIONS if indexed] + [base + '/' + _quote(public(i)) for i in entries] + [u for u, d in alt_rows] + [base + '/' + n for n, d in legal]) + '\n')
     key = str(cfg.get('indexnow_key') or os.environ.get('INDEXNOW_KEY') or '').strip()                   # IndexNow (Bing, Yandex ...): the key file that proves the site is yours; indexnow.py sends the addresses
     if re.fullmatch(r'[A-Za-z0-9-]{8,128}', key):
         _write_if_changed(os.path.join(out, key + '.txt'), key)
@@ -1395,6 +1395,7 @@ def publish(items, base, root, library, front_matter, write_manifest, out_name='
                 article_errors.append('Article build failed: ' + str(e)[:160])
                 notice += ('; ' if notice else '') + 'the pages of the directory items were not written (%s)' % str(e)[:120]
 
+    entry_pages = reader_pages.build(out, base, brand, index, directory if base else None) if index else []
     # Public section pages must exist before the sitemap verifier checks their URLs.
     if index:
         hot_digest = _hot_digest_items(directory, cfg.get('directory'))
@@ -1406,6 +1407,8 @@ def publish(items, base, root, library, front_matter, write_manifest, out_name='
     # --- sharded sitemap.xml + robots.txt + llms.txt
     if base:
         page_rows = [(base + '/', newest), (base + '/all.html', newest)] + [(base + '/' + p + '/', '') for p, _, _, _, indexed in PUBLIC_SECTIONS if indexed] + [(base + '/' + _quote(public(i)), i.get('date') or '') for i in entries]
+        page_rows += [(base + '/' + p + '/', '') for p in entry_pages]
+        _write_if_changed(os.path.join(out, 'urls.txt'), '\n'.join([base + '/', base + '/all.html'] + [base + '/' + p + '/' for p in entry_pages] + [base + '/' + p + '/' for p, _, _, _, indexed in PUBLIC_SECTIONS if indexed] + [base + '/' + _quote(public(i)) for i in entries] + [u for u, d in alt_rows] + [base + '/' + n for n, d in legal]) + '\n')
         page_rows += alt_rows
         page_rows += [(base + '/' + n, d) for n, d in legal]
         if dir_rows:
@@ -1485,6 +1488,12 @@ def publish(items, base, root, library, front_matter, write_manifest, out_name='
         for rel, _, sec_t, sec_d, indexed in PUBLIC_SECTIONS:
             if indexed:
                 llms_lines.append('- [%s](%s/%s/): %s' % (sec_t, base, rel, sec_d))
+        if entry_pages:
+            llms_lines += ['', '## 阅读工具与专题入口']
+            for rel in entry_pages:
+                info = reader_pages.PAGES.get(rel)
+                if info:
+                    llms_lines.append('- [%s](%s/%s/): %s' % (info[0], base, rel, info[2]))
         llms_lines += [
             '',
             '## 网站能做什么（GEO 核心问答）',
@@ -1566,6 +1575,7 @@ def publish(items, base, root, library, front_matter, write_manifest, out_name='
         body = ['<noscript>', '<h1>%s</h1>' % esc(site_title, quote=False), '<p>%s</p>' % esc(site_desc, quote=False)]
         if home_alt:
             body.append('<p lang="en"><a href="en/" hreflang="en">%s</a>: English introduction</p>' % esc(brand_en, quote=False))
+        body.append('<h2>阅读工具与专题</h2><p>' + reader_pages.links() + '</p>')
         body.append('<h2>核心栏目与功能</h2><ul>')
         for rel, _, title, desc, _ in PUBLIC_SECTIONS:
             body.append('<li><a href="/%s/">%s</a> — %s</li>' % (rel, esc(title, quote=False), esc(desc, quote=False)))
@@ -1583,5 +1593,5 @@ def publish(items, base, root, library, front_matter, write_manifest, out_name='
         home = _prefill_cats_nav(_inject(_inject(index, 'head', '\n'.join(head)), 'body', '\n'.join(body)), active_rel='', dir_sections=dir_sections)
         _write_if_changed(index_path, home)
 
-    return {'converted': conv_copied, 'urls': len(entries) + 2 + sum(indexed for _, _, _, _, indexed in PUBLIC_SECTIONS) + len(legal) + len(alt_rows) + len(dir_rows) + (1 if dir_rows else 0) if base else 0, 'alternates': n_alt, 'moved': moved, 'pages': len(pages), 'patched': patched, 'skipped': skipped,
+    return {'converted': conv_copied, 'urls': len(entries) + len(entry_pages) + 2 + sum(indexed for _, _, _, _, indexed in PUBLIC_SECTIONS) + len(legal) + len(alt_rows) + len(dir_rows) + (1 if dir_rows else 0) if base else 0, 'alternates': n_alt, 'moved': moved, 'pages': len(pages), 'patched': patched, 'skipped': skipped,
             'problems': problems, 'sitemap_problems': sitemap_problems, 'verify': verify_site(out) + verify_public_sections(out, base) + article_errors, 'notice': notice, 'out': out_name, 'legal': len(legal), 'feeds': make_feeds, 'owner': bool(owner), 'contact': bool(str(cfg.get('contact') or '').strip())}

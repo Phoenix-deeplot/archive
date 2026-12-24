@@ -240,6 +240,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         if route == '/llms.txt' and os.path.isfile(os.path.join(ROOT, 'dist', 'llms.txt')):
             self.path = '/dist/llms.txt'
             return super().do_GET()
+        import reader_pages
+        if route.strip('/') in reader_pages.PAGES:
+            self.path = '/dist/' + route.strip('/') + '/index.html'
+            return super().do_GET()
         if route in ('/discover/', '/hot/', '/listen/', '/picks/books/', '/picks/articles/', '/watch/', '/watch/gallery/'):
             self.path = '/index.html'
         return super().do_GET()

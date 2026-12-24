@@ -5446,7 +5446,7 @@ async function loadAll(){
   state.items = (primary||[]).concat(folder, local, shelfDemoItems()); applyItemLang(); state.loaded=true; render(); if($('#accountDlg')&&$('#accountDlg').open) accountRender();
 }
 /* Where "Add" writes: the site's own library when running serve.py; otherwise the visitor's connected folder, or else this browser. Never a deployed server. */
-const addMode = () => state.mode==='server' ? 'server' : state.dir ? 'folder' : 'local';
+const addMode = () => readingEntry?.isConnected ? 'local' : state.mode==='server' ? 'server' : state.dir ? 'folder' : 'local';
 
 /* ================= collections: the files added in this browser, kept in named groups (one import = one group), and switched between ================= */
 const colById = id => state.cols.find(c=>c.id===id);
@@ -11099,10 +11099,10 @@ $('#fsGo').addEventListener('click',async ()=>{
       if(subCols().some(c=>urlKey(c.feed.url)===urlKey(d.feed))){ fsMsg(t('fsDup')); return; }
       const name=uniqueColName(($('#fsName')&&$('#fsName').value.trim())||d.title||hostOf(d.feed)), id=addCollection(name);
       colById(id).feed={url:d.feed,home:d.home||'',etag:'',modified:'',checked:0,error:'',fails:0}; saveCols();
-      state.col=id; LS.set('col',id); dlg.close(); render(); toast(t('fsSubscribed',name));
+      state.col=id; LS.set('col',id); dlg.close(); leaveReadingEntry(); render(); toast(t('fsSubscribed',name));
       refreshSubs({ids:[id],force:true});                                              // the first reading: up to 50 articles
     }else{
-      await saveSharedLink({url:d.url,title:d.title,summary:d.summary,content:d.content,contentCut:d.content_cut}); dlg.close(); toast(t('fsLinkSaved',cut(d.title||hostOf(d.url),24)));
+      await saveSharedLink({url:d.url,title:d.title,summary:d.summary,content:d.content,contentCut:d.content_cut}); dlg.close(); leaveReadingEntry(); toast(t('fsLinkSaved',cut(d.title||hostOf(d.url),24)));
     }
   }catch(e){ fsMsg(t('saveFail')+e.message); }
 });
@@ -11345,6 +11345,7 @@ async function fileHash(file){                                           // SHA-
 }
 $('#addSave').addEventListener('click',async ()=>{
   const cat=$('#addCat').value||'notes', feat=$('#addFeat').checked; let ok=0, skipped=0, colId='';
+  let entryId='';
   $('#addSave').disabled=true;
   try{
     if(addMode()==='local' && !state.pending.every(p=>p.kind==='project')){          // the collection of this import (made now, if it is a new one)
@@ -11391,11 +11392,13 @@ $('#addSave').addEventListener('click',async ()=>{
           note('');
         }
         await idb.put(rec);
+        if(readingEntry?.isConnected) entryId=rec.id;
       }
       ok++;
     }
     if(ok && colId){ state.col=colId; LS.set('col',colId); LS.set('addCol',colId); }                // after an import the new collection is what is shown
     dlg.close(); toast(ok ? t('added',ok) : t('skippedDup')); await loadAll();
+    if(entryId){ leaveReadingEntry(); openReader(entryId); }
   }catch(e){ note(t('saveFail')+e.message); $('#addSave').disabled=false; if(ok) loadAll(); }
 });
 
@@ -17600,20 +17603,64 @@ $('#accountProfileCard').addEventListener('click',accountSettingClick);
 $('#accountShortcuts').addEventListener('click',accountSettingClick);
 window.addEventListener('languagechange',()=>{if($('#accountDlg').open)accountRender();});
 
-/* ================= boot ================= */
+// Search entry pages use the existing import dialog and the same browser library.
+const readingEntry=document.getElementById('entry');
+function leaveReadingEntry(){
+  if(!readingEntry?.isConnected) return;
+  readingEntry.remove();
+  history.replaceState(null,'','/');
+  setSpace('mine');
+}
+function bindReadingEntry(){
+  const form=readingEntry.querySelector('form'), kind=readingEntry.dataset.tool;
+  const field=form.querySelector('input,textarea'), status=form.querySelector('[role=status]');
+  const pick=async file=>{
+    if(!file || dlg.open) return;
+    if(!file.name.toLowerCase().endsWith('.'+(kind==='bilingual'?'txt':kind))){
+      status.textContent='请选择对应格式的文件'; return;
+    }
+    openAdd();
+    $('#addCol').value=''; $('#addCol').dispatchEvent(new Event('change'));
+    $('#addCat').value=kind==='bilingual'?'notes':'books';
+    await takeFiles([file]);
+  };
+  if(field.type==='file'){
+    field.onchange=()=>{pick(field.files[0]);field.value='';};
+    form.ondragover=e=>{e.preventDefault();e.stopPropagation();form.classList.add('over');};
+    form.ondragleave=()=>form.classList.remove('over');
+    form.ondrop=e=>{e.preventDefault();e.stopPropagation();form.classList.remove('over');pick(e.dataTransfer.files[0]);};
+  }
+  form.onsubmit=e=>{
+    e.preventDefault();
+    if(field.type==='file') return field.click();
+    const text=field.value.trim();
+    if(!text) return field.focus();
+    if(kind==='rss'){
+      openAdd(null,'sub');
+      $('#fsUrl').value=text;
+      fsFind();
+    }else pick(new File([text],'双语阅读.txt',{type:'text/plain'}));
+  };
+  status.textContent='';
+  form.querySelector('button').disabled=false;
+}
+
+ /* ================= boot ================= */
 (async function boot(){
-  if(publicRouteFromPath()){ publicRouteApply(publicRouteFromPath()); applyPublicParams(); }
+  if(readingEntry) state.space='mine';
+  else if(publicRouteFromPath()){ publicRouteApply(publicRouteFromPath()); applyPublicParams(); }
   else if(location.hash==='#directory'){ state.space='dir'; applyPublicParams(); }                   // a shareable address for the public directory
   else if(location.hash.startsWith('#hot-event/')){ publicRouteApply('hot'); state.hot.openEventId=decodeURIComponent(location.hash.slice(11)); }
   else if(location.hash==='#faq'){ setTimeout(faqOpen,60); }
   applyTheme(); render(); syncSubscribe();
   try{ const h=await idb.get('dir'); if(h && h.queryPermission){ const p=await h.queryPermission({mode:'readwrite'}); if(p==='granted') state.dir=h; else state.dirPending=h; } }catch(e){}
   await loadAll();
-  plRestore();
+  if(readingEntry) bindReadingEntry();
+  else plRestore();
   takeInbox().catch(()=>{});                                          // something shared to this app from another app, if there is
   addEventListener('scroll',()=>{ if(state._viewKey==='home') state._homeY=window.scrollY; },{passive:true});
   document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible' && state.dirCfg && state.dirData && !state.dirBusy){ loadPublicOps(state.dirData).then(ops=>{ if(ops){ applyPublicOps(state.dirData,ops); render(); } }).catch(()=>{}); } });
-  const dirReady=(state.dirCfg ? loadDirectory() : Promise.resolve()).then(()=>{ loadReco(); takeSubscribeLink(); refreshSubs(); setTimeout(introBoot,500); return syncInit().then(()=>authInit()); }).catch(()=>{});      // also in my own shelf: the directory tells which of my pages are in it, where posts are sent, and where subscriptions are read
+  const dirReady=(state.dirCfg ? loadDirectory() : Promise.resolve()).then(()=>{ loadReco(); takeSubscribeLink(); refreshSubs(); if(!readingEntry) setTimeout(introBoot,500); return syncInit().then(()=>authInit()); }).catch(()=>{});      // also in my own shelf: the directory tells which of my pages are in it, where posts are sent, and where subscriptions are read
   const m=location.hash.match(/^#read\/(.+)$/);
   if(m){
     const id=decodeURIComponent(m[1]);

@@ -470,6 +470,47 @@ vm.runInContext(code, ctx, { filename: 'sw.js' });
         self.assertIn('FAQPage', hot_html)
         self.assertIn('AI Agent 工程化热议', hot_html)
 
+    def test_reader_pages_empty_and_populated_seo(self):
+        import reader_pages
+        base = 'https://books.zhitree.cn'
+        tpl = '<!doctype html><html><head><title>x</title></head><body><div class="app"></div></body></html>'
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            # 1. Empty directory: only the 4 tool pages are indexable; topic pages stay noindex.
+            inc_empty = reader_pages.build(tmp, base, '知树阅读', tpl, {})
+            self.assertEqual(len(inc_empty), 4)
+            self.assertTrue(all(p.startswith('tools/') for p in inc_empty))
+            self.assertIn('noindex, follow', (out / 'hot/tech/index.html').read_text(encoding='utf-8'))
+            self.assertIn('FAQPage', (out / 'tools/epub-reader/index.html').read_text(encoding='utf-8'))
+            self.assertIn('WebApplication', (out / 'tools/epub-reader/index.html').read_text(encoding='utf-8'))
+
+            # 2. Populated directory: matching topic pages become indexable.
+            (out / 'c').mkdir(parents=True, exist_ok=True)
+            for sid in ('aud601', 'bk_en1', 'bk_zh1'):
+                (out / 'c' / f'{sid}.html').write_text('<!doctype html><title>x</title>', encoding='utf-8')
+            directory = {
+                'shelves': [
+                    {'id': 'hot-github', 'name': 'GitHub Trending'},
+                    {'id': 'podcasts-files-bbci-co-uk', 'name': '6 Minute English'},
+                    {'id': 'books', 'name': '精选图书'},
+                ],
+                'items': [
+                    {'id': 'ht0001', 'shelf': 'hot-github', 'type': 'article', 'title': 'AI Agent Repo', 'url': 'https://github.com/org/repo'},
+                    {'id': 'aud601', 'shelf': 'podcasts-files-bbci-co-uk', 'type': 'audio', 'lang': 'en', 'title': '6 Minute English Ep1', 'date': '2026-12-20', 'audio': {'url': 'https://cdn.example/1.mp3'}},
+                    {'id': 'bk_en1', 'shelf': 'books', 'type': 'book', 'lang': 'en', 'title': 'Alice in Wonderland', 'ch': {'n': ['1', '2']}},
+                    {'id': 'bk_zh1', 'shelf': 'books', 'type': 'book', 'lang': 'zh', 'title': '呐喊', 'ch': {'n': ['1', '2', '3']}},
+                ],
+            }
+            inc_full = reader_pages.build(tmp, base, '知树阅读', tpl, directory)
+            self.assertEqual(len(inc_full), 8)
+            for rel in inc_full:
+                html = (out / rel / 'index.html').read_text(encoding='utf-8')
+                self.assertIn(f'<link rel="canonical" href="{base}/{rel}/">', html)
+                self.assertIn('name="robots" content="index, follow"', html)
+                self.assertIn('FAQPage', html)
+            self.assertIn('AI Agent Repo', (out / 'hot/tech/index.html').read_text(encoding='utf-8'))
+            self.assertIn('6 Minute English Ep1', (out / 'listen/english/index.html').read_text(encoding='utf-8'))
+
 
 if __name__ == '__main__':
     unittest.main()
