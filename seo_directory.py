@@ -183,15 +183,15 @@ def _is_indexable(it, enriched=None, shelf=None):
     if shelf_id.startswith('hot-') and not has_ai:
         return False
     if kind == 'book':
-        return has_chapters or has_ai or _weighted_len(summary) >= 80
+        return has_chapters or has_ai or _weighted_len(summary) >= 140
     if kind == 'music':
-        return bool(it.get('is_collection') and (has_ai or _weighted_len(summary) >= 80))
+        return bool(it.get('is_collection') and (has_ai or _weighted_len(summary) >= 140))
     if kind == 'gallery':
         imgs = [u for u in (it.get('gallery_images') or []) if u]
         return (len(imgs) >= 2 or (imgs and it.get('image'))) and (has_ai or _weighted_len(summary) >= 30)
     if kind in ('audio', 'video'):
-        return has_ai or _weighted_len(summary) >= 80
-    return has_ai or _weighted_len(summary) >= 120
+        return has_ai or _weighted_len(summary) >= 240
+    return has_ai or _weighted_len(summary) >= 240
 
 
 def _ld(it, url, base, brand, desc, cover, shelf, enriched):

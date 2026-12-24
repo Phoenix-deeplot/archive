@@ -1,6 +1,10 @@
-# 知树阅读 · ZhiTree Books（个人数字图书馆）
+# 知树阅读 · ZhiTree Books（在线订阅、阅读、收听与跨源内容发现）
 
-一个放笔记、书、PDF 和小工具的网页书架：自动读取 `library/` 里的 HTML、Markdown、TXT 和 PDF，生成带封面的卡片；站内阅读（目录、书签、阅读颜色、记住进度）、搜索、星标 / 置顶 / 隐藏、订阅；访客可以把自己的文件（包括 EPUB 电子书）放进浏览器里分成“合集”，手机上能装到主屏幕离线读；还有一个不用注册的“公共目录”。
+一个免注册、开箱即用的跨平台知识聚合与阅读空间：聚合 **RSS 订阅、精选长文、播客、有声书、公版电子书、科普视频与各平台热榜**，支持站内无广告直读、中英双语对照翻译、EPUB/PDF 本地书架、跨设备同步与读者微评。
+
+- **官网首页**：[https://books.zhitree.cn/](https://books.zhitree.cn/)
+- **核心栏目**：[为你推荐](https://books.zhitree.cn/discover/) · [今日精选与平台热榜](https://books.zhitree.cn/hot/) · [精选文章](https://books.zhitree.cn/picks/articles/) · [听什么（播客与音乐）](https://books.zhitree.cn/listen/) · [看什么（视频与图集）](https://books.zhitree.cn/watch/) · [精选读物](https://books.zhitree.cn/picks/books/)
+- **索引与说明**：[全站精选条目索引](https://books.zhitree.cn/c/) · [常见问题 FAQ](https://books.zhitree.cn/faq.html) · [LLMs 索引](https://books.zhitree.cn/llms.txt)
 
 <p align="center"><b><a href="#使用说明">使用说明</a></b> 　|　 <b><a href="#安装部署">安装部署</a></b></p>
 

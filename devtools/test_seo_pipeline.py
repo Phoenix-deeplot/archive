@@ -457,11 +457,11 @@ vm.runInContext(code, ctx, { filename: 'sw.js' });
         thin_audio = {'id': 'aud-thin', 'type': 'audio', 'shelf': 'pod-rich', 'title': '第101期访谈', 'summary': '本期闲聊。', 'url': 'https://pod.example/101'}
         thin_video = {'id': 'vid-thin', 'type': 'video', 'shelf': 'yt-1', 'title': '这是一条只有缩略图的视频标题', 'summary': '', 'image': 'https://img.example/v.jpg', 'url': 'https://youtu.be/abc'}
         short_art = {'id': 'art-short', 'type': 'article', 'shelf': 'blog-1', 'title': '简短更新通知文章标题', 'summary': '今天发布了一个小更新，欢迎大家点击原文查看详细更新日志。', 'url': 'https://blog.example/s'}
-        rich_audio = {'id': 'aud-rich', 'type': 'audio', 'shelf': 'pod-rich', 'title': '深入拆解大模型推理优化与 KV Cache', 'summary': '本期节目详细拆解了长上下文推理中的显存瓶颈、PagedAttention 原理、量化取舍以及生产环境部署的实测延迟数据对比。', 'url': 'https://pod.example/102'}
+        rich_audio = {'id': 'aud-rich', 'type': 'audio', 'shelf': 'pod-rich', 'title': '深入拆解大模型推理优化与 KV Cache', 'summary': '本期节目详细拆解了长上下文推理中的显存瓶颈、PagedAttention 原理、量化取舍以及生产环境部署的实测延迟数据对比，并结合开源推理引擎实操案例给出不同显存规格下的批处理配置建议与完整压测参考数据。', 'url': 'https://pod.example/102'}
         self.assertFalse(seo_directory._is_indexable(thin_audio, shelf=shelf))
         self.assertFalse(seo_directory._is_indexable(thin_video, shelf=shelf))
         self.assertFalse(seo_directory._is_indexable(short_art, shelf=shelf))
-        self.assertTrue(seo_directory._is_indexable(rich_audio, shelf=shelf))
+        self.assertTrue(seo_directory._is_indexable(rich_audio, shelf=shelf, enriched={'intro': '深度拆解长上下文大模型推理优化方案与工程实操对比。'}))
         hot_html = seo._public_section_page(
             '<!doctype html><html><head><!-- seo:head --><!-- /seo:head --></head><body><!-- seo:body --><!-- /seo:body --><h1 id="viewTitle">全部</h1><p id="viewSub"></p></body></html>',
             'hot', '今日精选与平台热榜', '热榜导览', True, 'https://books.zhitree.cn', '知树阅读',
