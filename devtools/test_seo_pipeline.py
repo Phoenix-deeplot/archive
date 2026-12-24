@@ -452,6 +452,17 @@ vm.runInContext(code, ctx, { filename: 'sw.js' });
         self.assertEqual(res['pushed'], 1)
         self.assertEqual(seen['body']['urlList'], [base + '/c/aud201'])
 
+    def test_thin_media_and_short_articles_stay_noindex(self):
+        shelf = {'id': 'pod-rich', 'name': '极客播客', 'description': '这是一档每周更新的深度科技与工程访谈播客节目，已经持续更新超过一百期。'}
+        thin_audio = {'id': 'aud-thin', 'type': 'audio', 'shelf': 'pod-rich', 'title': '第101期访谈', 'summary': '本期闲聊。', 'url': 'https://pod.example/101'}
+        thin_video = {'id': 'vid-thin', 'type': 'video', 'shelf': 'yt-1', 'title': '这是一条只有缩略图的视频标题', 'summary': '', 'image': 'https://img.example/v.jpg', 'url': 'https://youtu.be/abc'}
+        short_art = {'id': 'art-short', 'type': 'article', 'shelf': 'blog-1', 'title': '简短更新通知文章标题', 'summary': '今天发布了一个小更新，欢迎大家点击原文查看详细更新日志。', 'url': 'https://blog.example/s'}
+        rich_audio = {'id': 'aud-rich', 'type': 'audio', 'shelf': 'pod-rich', 'title': '深入拆解大模型推理优化与 KV Cache', 'summary': '本期节目详细拆解了长上下文推理中的显存瓶颈、PagedAttention 原理、量化取舍以及生产环境部署的实测延迟数据对比。', 'url': 'https://pod.example/102'}
+        self.assertFalse(seo_directory._is_indexable(thin_audio, shelf=shelf))
+        self.assertFalse(seo_directory._is_indexable(thin_video, shelf=shelf))
+        self.assertFalse(seo_directory._is_indexable(short_art, shelf=shelf))
+        self.assertTrue(seo_directory._is_indexable(rich_audio, shelf=shelf))
+
 
 if __name__ == '__main__':
     unittest.main()

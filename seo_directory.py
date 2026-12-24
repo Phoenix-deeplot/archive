@@ -159,13 +159,15 @@ def _prose(text, limit):
 
 
 def _is_indexable(it, enriched=None, shelf=None):
+    en = enriched if isinstance(enriched, dict) else {}
+    has_ai = bool(_prose(en.get('intro'), 360) or en.get('takeaways') or en.get('faq'))
     if it.get('type') == 'article':
         if not _host(it.get('url')):
             return False
-        if not (_prose((enriched or {}).get('intro'), 360) or _prose(it.get('summary'), 900)):
+        if not (has_ai or _prose(it.get('summary'), 900)):
             return False
-    if isinstance(enriched, dict) and 'is_indexable' in enriched:
-        return bool(enriched['is_indexable'])
+    if 'is_indexable' in en:
+        return bool(en['is_indexable'])
     kind = str(it.get('type') or 'article').lower()
     if kind not in TYPES:
         return False
@@ -176,22 +178,20 @@ def _is_indexable(it, enriched=None, shelf=None):
     if STUB.match(summary) or HEAT_ONLY.match(summary):
         summary = ''
     shelf_id = str(it.get('shelf') or '')
-    shelf_desc = _clean((shelf or {}).get('description'), 400)
     ch = it.get('ch') if isinstance(it.get('ch'), dict) else None
     has_chapters = bool(ch and isinstance(ch.get('n'), list) and ch['n'])
-    if kind == 'book' and (has_chapters or _weighted_len(summary) >= 60):
-        return True
-    if shelf_id.startswith('hot-') and _weighted_len(summary) < 90:
+    if shelf_id.startswith('hot-') and not has_ai:
         return False
-    if kind == 'music' and not it.get('is_collection') and _weighted_len(summary) < 80:
-        return False
-    if kind == 'gallery' and (it.get('gallery_images') or it.get('image')) and _weighted_len(summary) >= 30:
-        return True
-    if kind == 'audio' and (_weighted_len(summary) >= 55 or _weighted_len(shelf_desc) >= 60):
-        return True
-    if kind == 'video' and (_weighted_len(summary) >= 50 or (it.get('image') and len(title) >= 10)):
-        return True
-    return _weighted_len(summary) >= 75
+    if kind == 'book':
+        return has_chapters or has_ai or _weighted_len(summary) >= 80
+    if kind == 'music':
+        return bool(it.get('is_collection') and (has_ai or _weighted_len(summary) >= 80))
+    if kind == 'gallery':
+        imgs = [u for u in (it.get('gallery_images') or []) if u]
+        return (len(imgs) >= 2 or (imgs and it.get('image'))) and (has_ai or _weighted_len(summary) >= 30)
+    if kind in ('audio', 'video'):
+        return has_ai or _weighted_len(summary) >= 80
+    return has_ai or _weighted_len(summary) >= 120
 
 
 def _ld(it, url, base, brand, desc, cover, shelf, enriched):
