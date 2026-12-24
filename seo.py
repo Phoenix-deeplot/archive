@@ -393,7 +393,8 @@ def _all_page(entries, public, base, site_title, brand, site_desc, newest=''):
                                                                                 ensure_ascii=False).replace('</', '<\\/')]
     head.append('<style>%s</style>' % CSS + '<style>li{margin:.5em 0}.s{color:#5A6670;font-size:15px}</style>')
     body = ['<article class="doc">', '<p class="meta"><a href="/">%s</a></p>' % esc(site_title, quote=False), '<h1>全部内容</h1>', '<p>%s</p>' % esc(desc, quote=False),
-            '<h2>阅读工具与专题</h2><p>'+reader_pages.links()+'</p>',
+            '<h2>阅读工具与专题</h2><p>'+reader_pages.links('zh')+'</p>',
+            '<p lang="en">Tools &amp; Topics: '+reader_pages.links('en')+'</p>',
             '<h2>公共目录</h2><p>%s</p>' % (' · '.join('<a href="/%s/">%s</a>' % (rel, esc(name, quote=False)) for rel, _, name, _, indexed in PUBLIC_SECTIONS if indexed) + ' · <a href="/c/">全部条目</a>')]
     for c in order:
         body.append('<h2>%s（%d）</h2>\n<ul>' % (esc(CATEGORY_LABEL.get(c, c), quote=False), len(groups[c])))
@@ -1395,7 +1396,7 @@ def publish(items, base, root, library, front_matter, write_manifest, out_name='
                 article_errors.append('Article build failed: ' + str(e)[:160])
                 notice += ('; ' if notice else '') + 'the pages of the directory items were not written (%s)' % str(e)[:120]
 
-    entry_pages = reader_pages.build(out, base, brand, index, directory if base else None) if index else []
+    entry_pages = reader_pages.build(out, base, brand, index, directory if base else None, brand_en=brand_en, alt_links=alt_links) if index else []
     # Public section pages must exist before the sitemap verifier checks their URLs.
     if index:
         hot_digest = _hot_digest_items(directory, cfg.get('directory'))
@@ -1491,9 +1492,9 @@ def publish(items, base, root, library, front_matter, write_manifest, out_name='
         if entry_pages:
             llms_lines += ['', '## 阅读工具与专题入口']
             for rel in entry_pages:
-                info = reader_pages.PAGES.get(rel)
+                info = reader_pages.info_for(rel)
                 if info:
-                    llms_lines.append('- [%s](%s/%s/): %s' % (info[0], base, rel, info[2]))
+                    llms_lines.append('- [%s](%s/%s/): %s' % (info[0], base, rel, info[1]))
         llms_lines += [
             '',
             '## 网站能做什么（GEO 核心问答）',
@@ -1575,7 +1576,8 @@ def publish(items, base, root, library, front_matter, write_manifest, out_name='
         body = ['<noscript>', '<h1>%s</h1>' % esc(site_title, quote=False), '<p>%s</p>' % esc(site_desc, quote=False)]
         if home_alt:
             body.append('<p lang="en"><a href="en/" hreflang="en">%s</a>: English introduction</p>' % esc(brand_en, quote=False))
-        body.append('<h2>阅读工具与专题</h2><p>' + reader_pages.links() + '</p>')
+        body.append('<h2>阅读工具与专题</h2><p>' + reader_pages.links('zh') + '</p>')
+        body.append('<p lang="en">Tools &amp; Topics: ' + reader_pages.links('en') + '</p>')
         body.append('<h2>核心栏目与功能</h2><ul>')
         for rel, _, title, desc, _ in PUBLIC_SECTIONS:
             body.append('<li><a href="/%s/">%s</a> — %s</li>' % (rel, esc(title, quote=False), esc(desc, quote=False)))

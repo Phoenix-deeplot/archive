@@ -473,18 +473,27 @@ vm.runInContext(code, ctx, { filename: 'sw.js' });
     def test_reader_pages_empty_and_populated_seo(self):
         import reader_pages
         base = 'https://books.zhitree.cn'
-        tpl = '<!doctype html><html><head><title>x</title></head><body><div class="app"></div></body></html>'
+        tpl = '<!doctype html><html lang="zh-CN"><head><title>x</title></head><body><div class="app"></div></body></html>'
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
-            # 1. Empty directory: only the 4 tool pages are indexable; topic pages stay noindex.
-            inc_empty = reader_pages.build(tmp, base, '知树阅读', tpl, {})
-            self.assertEqual(len(inc_empty), 4)
-            self.assertTrue(all(p.startswith('tools/') for p in inc_empty))
+            alt_empty = {}
+            # 1. Empty directory: only the 4 zh + 4 en tool pages (8 total) are indexable; topic pages stay noindex.
+            inc_empty = reader_pages.build(tmp, base, '知树阅读', tpl, {}, brand_en='ZhiTree Books', alt_links=alt_empty)
+            self.assertEqual(len(inc_empty), 8)
+            self.assertTrue(all(p.startswith(('tools/', 'en/tools/')) for p in inc_empty))
             self.assertIn('noindex, follow', (out / 'hot/tech/index.html').read_text(encoding='utf-8'))
-            self.assertIn('FAQPage', (out / 'tools/epub-reader/index.html').read_text(encoding='utf-8'))
-            self.assertIn('WebApplication', (out / 'tools/epub-reader/index.html').read_text(encoding='utf-8'))
+            self.assertIn('noindex, follow', (out / 'en/hot/tech/index.html').read_text(encoding='utf-8'))
+            tr_html = (out / 'tools/translate/index.html').read_text(encoding='utf-8')
+            self.assertIn('FAQPage', tr_html)
+            self.assertIn('WebApplication', tr_html)
+            self.assertIn('hreflang="en"', tr_html)
+            self.assertIn('data-tr-sample', tr_html)
+            en_tr_html = (out / 'en/tools/translate/index.html').read_text(encoding='utf-8')
+            self.assertIn('<html lang="en">', en_tr_html)
+            self.assertIn('hreflang="zh-CN"', en_tr_html)
+            self.assertEqual(len(alt_empty), 8)
 
-            # 2. Populated directory: matching topic pages become indexable.
+            # 2. Populated directory: all 16 zh + en pages become indexable with direct playback/read/tab hooks.
             (out / 'c').mkdir(parents=True, exist_ok=True)
             for sid in ('aud601', 'bk_en1', 'bk_zh1'):
                 (out / 'c' / f'{sid}.html').write_text('<!doctype html><title>x</title>', encoding='utf-8')
@@ -501,15 +510,23 @@ vm.runInContext(code, ctx, { filename: 'sw.js' });
                     {'id': 'bk_zh1', 'shelf': 'books', 'type': 'book', 'lang': 'zh', 'title': '呐喊', 'ch': {'n': ['1', '2', '3']}},
                 ],
             }
-            inc_full = reader_pages.build(tmp, base, '知树阅读', tpl, directory)
-            self.assertEqual(len(inc_full), 8)
+            alt_full = {}
+            inc_full = reader_pages.build(tmp, base, '知树阅读', tpl, directory, brand_en='ZhiTree Books', alt_links=alt_full)
+            self.assertEqual(len(inc_full), 16)
+            self.assertEqual(len(alt_full), 16)
             for rel in inc_full:
                 html = (out / rel / 'index.html').read_text(encoding='utf-8')
                 self.assertIn(f'<link rel="canonical" href="{base}/{rel}/">', html)
                 self.assertIn('name="robots" content="index, follow"', html)
                 self.assertIn('FAQPage', html)
-            self.assertIn('AI Agent Repo', (out / 'hot/tech/index.html').read_text(encoding='utf-8'))
-            self.assertIn('6 Minute English Ep1', (out / 'listen/english/index.html').read_text(encoding='utf-8'))
+            hot_html = (out / 'hot/tech/index.html').read_text(encoding='utf-8')
+            self.assertIn('AI Agent Repo', hot_html)
+            self.assertIn('data-hot-tab="hot-github"', hot_html)
+            listen_html = (out / 'listen/english/index.html').read_text(encoding='utf-8')
+            self.assertIn('data-entry-play="aud601"', listen_html)
+            books_html = (out / 'picks/books/english/index.html').read_text(encoding='utf-8')
+            self.assertIn('data-entry-book="bk_en1"', books_html)
+            self.assertIn('href="/c/bk_en1"', books_html)
 
 
 if __name__ == '__main__':

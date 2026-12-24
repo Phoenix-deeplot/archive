@@ -241,8 +241,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.path = '/dist/llms.txt'
             return super().do_GET()
         import reader_pages
-        if route.strip('/') in reader_pages.PAGES:
-            self.path = '/dist/' + route.strip('/') + '/index.html'
+        clean_route = route.strip('/')
+        for old_r, new_r in reader_pages.REDIRECTS:
+            if clean_route == old_r:
+                self.send_response(301); self.send_header('Location', '/' + new_r + '/'); self.end_headers(); return
+        if clean_route in reader_pages.ALL_PATHS:
+            self.path = '/dist/' + clean_route + '/index.html'
             return super().do_GET()
         if route in ('/discover/', '/hot/', '/listen/', '/picks/books/', '/picks/articles/', '/watch/', '/watch/gallery/'):
             self.path = '/index.html'

@@ -1,15 +1,15 @@
 # 搜索直达工具与专题页二期：一步直达体验 + AI 对照翻译 + 双语 SEO（2026-12-24）
 
-状态：开发中（用户已确认方案 A，全部一起改造）
+状态：待合并（`claude/reader-tools-v2` 已完成开发并通过验收，待用户指令“合并”）
 
 ## 1. 任务清单（用户）
 
-- [ ] **EPUB / PDF 一步进阅读**：`/tools/epub-reader/`、`/tools/pdf-reader/` 选文件或拖拽后跳过“添加”确认弹窗，直接转换并静默写入本机书架、立即全屏进入阅读器 `#reader`（同文件哈希直接续读旧副本）。
-- [ ] **「双语阅读」重构为「在线翻译与双语对照」（方案 A）**：改路径为 `/tools/translate/`（`/tools/bilingual-reader/` 301 跳转），接入现有 `/api/translate`（`trLines` + 本地段落缓存），内置英文样本可一键试译，页内直接输出「双语对照 / 仅译文 / 仅原文」，支持一键进入阅读器精读对照并关联英文原著。
-- [ ] **「英语听力」原地在线收听**：`/listen/english/` 挂载主站播放器，保留静态 SEO 节目清单，点击单期直接调用底部 `#plBar` 原地播放（倍速、连播、进度保存），保留次级 `/c/<id>` 详情入口。
-- [ ] **「英文原著」「公版名著」直达阅读**：`/picks/books/english/`、`/picks/books/classics/` 点书名直接打开章节/第 1 章正文（或续读上次位置），只在右侧保留小「简介」链到 `/c/<id>`。
-- [ ] **「科技热榜」接入实时切榜**：`/hot/tech/` 保留静态 SEO 列表，加载后启用平台标签切换（离线切换静态分组；在线切入 `/hot/` 科技板块实时榜单 `state.hot.sel.c = 'tech'`、`view = 'boards'` 并提供进入全部热榜入口）。
-- [ ] **中英双语适配与可见内链**：新增 `/en/tools/...`、`/en/listen/english/`、`/en/picks/books/...`、`/en/hot/tech/` 共 8 个英文静态页，互配 `hreflang` 并写入 `sitemap` / `llms.txt`；页内交互提示与语言切换接入 `zh`/`en`；在主站空书架/公开入口区补全可见链接（不破坏现有布局），提升内链权重。
+- [x] **EPUB / PDF 一步进阅读**：`/tools/epub-reader/`、`/tools/pdf-reader/` 选文件或拖拽后跳过“添加”确认弹窗，直接转换并静默写入本机书架、立即全屏进入阅读器 `#reader`（同文件哈希直接续读旧副本）。
+- [x] **「双语阅读」重构为「在线翻译与双语对照」（方案 A）**：改路径为 `/tools/translate/`（`/tools/bilingual-reader/` 301 跳转），接入现有 `/api/translate`（`trLines` + 本地段落缓存），内置英文样本可一键试译，页内直接输出「双语对照 / 仅译文 / 仅原文」，支持一键进入阅读器精读对照并关联英文原著。
+- [x] **「英语听力」原地在线收听**：`/listen/english/` 挂载主站播放器，保留静态 SEO 节目清单，点击单期直接调用底部 `#plBar` 原地播放（倍速、连播、进度保存），保留次级 `/c/<id>` 详情入口。
+- [x] **「英文原著」「公版名著」直达阅读**：`/picks/books/english/`、`/picks/books/classics/` 点书名直接打开章节/第 1 章正文（或续读上次位置），只在右侧保留小「简介」链到 `/c/<id>`。
+- [x] **「科技热榜」接入实时切榜**：`/hot/tech/` 保留静态 SEO 列表，加载后启用平台标签切换（离线切换静态分组；在线切入 `/hot/` 科技板块实时榜单 `state.hot.sel.c = 'tech'`、`view = 'boards'` 并提供进入全部热榜入口）。
+- [x] **中英双语适配与可见内链**：新增 `/en/tools/...`、`/en/listen/english/`、`/en/picks/books/...`、`/en/hot/tech/` 共 8 个英文静态页，互配 `hreflang` 并写入 `sitemap` / `llms.txt`；页内交互提示与语言切换接入 `zh`/`en`；在主站空书架/公开入口区补全可见链接（不破坏现有布局），提升内链权重。
 
 ## 2. 规划（Claude）
 
@@ -51,7 +51,7 @@
 
 ### claude
 
-- 待开始
+- 已完成并提交至 `claude/reader-tools-v2`（`syntax_check.py` / `dup_funcs.py` / `test_seo_pipeline.py` 16/16 / `s_reader_tools.js` / `s_search_direct.js` 均通过）。
 
 ## 4. 合并记录
 

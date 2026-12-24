@@ -3418,6 +3418,7 @@ try{ var _v=localStorage.getItem('archive.shell'), _on=_v!==null ? String(_v).re
           <div class="foot-row"><button class="btn" type="button" id="bkBtn" data-i="bkBtn">备份与恢复</button><button class="btn" type="button" id="syncBtn" hidden data-i="syncBtn">同步</button></div>
           <p class="sync-stat" id="syncStat" hidden></p>
           <p class="legal-links"><a href="about.html" data-i="legalAbout">关于本站</a> · <a href="privacy.html" data-i="legalPrivacy">隐私政策</a> · <a href="terms.html" data-i="legalTerms">使用条款</a> · <button class="link-btn" type="button" id="introLink" data-i="introLink">这是什么</button> · <button class="link-btn" type="button" id="faqLink" data-i="faqLink">常见问题</button><span id="fbSpan" hidden> · <button class="link-btn" type="button" id="fbLink" data-i="fbLink">反馈</button></span></p>
+          <p class="legal-links" id="toolLinks"><a href="/tools/epub-reader/" data-i="toolEpub">EPUB 阅读</a> · <a href="/tools/pdf-reader/" data-i="toolPdf">PDF 阅读</a> · <a href="/tools/rss-reader/" data-i="toolRss">RSS 阅读</a> · <a href="/tools/translate/" data-i="toolTranslate">在线翻译</a> · <a href="/listen/english/" data-i="toolListenEn">英语听力</a> · <a href="/picks/books/english/" data-i="toolBooksEn">英文原著</a> · <a href="/picks/books/classics/" data-i="toolBooksZh">公版名著</a> · <a href="/hot/tech/" data-i="toolHotTech">科技热榜</a></p>
         </div>
       </details>
       <div class="foot-row">
@@ -4396,7 +4397,7 @@ const I18N = {
     connect:'连接文件夹', reconnect:'重新连接文件夹',
     themeAuto:'主题：跟随系统', themeLight:'主题：浅色', themeDark:'主题：深色',
     emptyAllTitle:'收藏库还是空的',
-    emptyAllBody:`<p>运行 <code>python serve.py</code>，把 HTML、Markdown、TXT 或 PDF 放进 <code>library/books/</code>、<code>library/tools/</code>、<code>library/notes/</code> 或 <code>library/featured/</code>，刷新页面即可；也可以点右上角 <b>添加</b>。</p>`,
+    emptyAllBody:`<p>运行 <code>python serve.py</code>，把 HTML、Markdown、TXT 或 PDF 放进 <code>library/books/</code>、<code>library/tools/</code>、<code>library/notes/</code> 或 <code>library/featured/</code>，刷新页面即可；也可以点右上角 <b>添加</b>。</p><p>免安装直达工具：<a href="/tools/epub-reader/">EPUB 阅读器</a> · <a href="/tools/pdf-reader/">PDF 阅读器</a> · <a href="/tools/rss-reader/">RSS 阅读器</a> · <a href="/tools/translate/">在线对照翻译</a></p>`,
     emptyCat:c=>`<h2>这里还没有内容</h2><p>把文件放进 <code>library/${c}/</code>，或点击右上角 <b>添加</b>。</p>`,
     emptyHidden:'<h2>没有隐藏的内容</h2><p>在卡片上点“隐藏”后，内容会出现在这里，可随时恢复。</p>',
     emptySearch:q=>`<h2>没有找到与 “${q}” 匹配的卡片</h2><p>试试更短的关键词，或者<button class="btn" type="button" data-clear style="margin-left:6px">清除筛选</button></p>`,
@@ -4588,7 +4589,7 @@ const I18N = {
     connect:'Connect folder', reconnect:'Reconnect folder',
     themeAuto:'Theme: system', themeLight:'Theme: light', themeDark:'Theme: dark',
     emptyAllTitle:'Your archive is empty',
-    emptyAllBody:`<p>Run <code>python serve.py</code>, drop HTML, Markdown, TXT or PDF files into <code>library/books/</code>, <code>library/tools/</code>, <code>library/notes/</code> or <code>library/featured/</code> and refresh; or click <b>Add</b> at the top right.</p>`,
+    emptyAllBody:`<p>Run <code>python serve.py</code>, drop HTML, Markdown, TXT or PDF files into <code>library/books/</code>, <code>library/tools/</code>, <code>library/notes/</code> or <code>library/featured/</code> and refresh; or click <b>Add</b> at the top right.</p><p>Direct tools: <a href="/en/tools/epub-reader/">EPUB Reader</a> · <a href="/en/tools/pdf-reader/">PDF Reader</a> · <a href="/en/tools/rss-reader/">RSS Reader</a> · <a href="/en/tools/translate/">Bilingual Translate</a></p>`,
     emptyCat:c=>`<h2>Nothing here yet</h2><p>Drop files into <code>library/${c}/</code>, or click <b>Add</b>.</p>`,
     emptyHidden:'<h2>Nothing hidden</h2><p>Items you hide appear here, ready to be restored.</p>',
     emptySearch:q=>`<h2>No cards match “${q}”</h2><p>Try a shorter keyword, or <button class="btn" type="button" data-clear style="margin-left:6px">clear filters</button></p>`,
@@ -4664,8 +4665,9 @@ const LINK_LANG = (function(){
     return v;
   }catch(e){ return ''; }
 })();
+const ENTRY_LANG = document.getElementById('entry')?.dataset?.lang || '';
 const state = {
-  lang: LINK_LANG || (['zh','en'].includes(LS.get('lang','')) ? LS.get('lang','') : sysLang()), langAuto: !LINK_LANG && !['zh','en'].includes(LS.get('lang','')),                // (no choice made: the system's language, and it follows the system)
+  lang: LINK_LANG || (ENTRY_LANG==='en'||ENTRY_LANG==='zh' ? ENTRY_LANG : '') || (['zh','en'].includes(LS.get('lang','')) ? LS.get('lang','') : sysLang()), langAuto: !LINK_LANG && !ENTRY_LANG && !['zh','en'].includes(LS.get('lang','')),                // (no choice made: the system's language, and it follows the system)
   theme: LS.get('theme','auto'), view: LS.get('view','grid'), sort: LS.get('sort','recent'), dsort: LS.get('dsort','mix'), dSpans: (v=>v && typeof v==='object' && !Array.isArray(v) ? v : {})(LS.get('dirSpan',{})),
   rs: Object.assign({fs:100, th:'follow'}, LS.get('reader',{})),        // reader settings: the size of the letters (a %) and the colour (follow | sepia | green | dark; the eye-care button goes round them); what older versions kept (line height, width, font ...) is not read
   marks: LS.get('marks',{}),                                                           // bookmarks (a place in a document): {id:[{pct,label,at}]}
@@ -4679,8 +4681,8 @@ const state = {
   space:LS.get('space','mine'), dirCfg:'', dirData:null, dirState:'idle', dirErr:'', dirBusy:false, dirSrc:null, dirAt:0, dirRefreshing:false, shelfMap:new Map(), dirKeys:null, dirOps:null,   // 'mine' | 'dir' (the public directory, read-only)
   dType:'all', dShelf:'', dLimit:60, wCat:''
 };
-Object.assign(I18N.zh,{shelfMediaHeading:'内容筛选',shelfMediaAll:'全部',shelfMediaSubscribed:'已订阅',shelfMediaArticle:'图文',shelfMediaBook:'书籍',shelfMediaNote:'笔记',shelfMediaPdf:'PDF／资料',shelfMediaAudio:'音频',shelfMediaVideo:'视频',shelfMediaGallery:'图集',shelfMediaWeb:'网页',shelfMediaEmpty:'当前筛选下没有内容。',sideDataSettings:'设置与数据',accountOpen:'个人空间'});
-Object.assign(I18N.en,{shelfMediaHeading:'Browse',shelfMediaAll:'All',shelfMediaSubscribed:'Subscribed',shelfMediaArticle:'Photo & text',shelfMediaBook:'Books',shelfMediaNote:'Notes',shelfMediaPdf:'PDF & files',shelfMediaAudio:'Audio',shelfMediaVideo:'Video',shelfMediaGallery:'Galleries',shelfMediaWeb:'Web pages',shelfMediaEmpty:'No items match this filter.',sideDataSettings:'Settings & data',accountOpen:'My space'});
+Object.assign(I18N.zh,{shelfMediaHeading:'内容筛选',shelfMediaAll:'全部',shelfMediaSubscribed:'已订阅',shelfMediaArticle:'图文',shelfMediaBook:'书籍',shelfMediaNote:'笔记',shelfMediaPdf:'PDF／资料',shelfMediaAudio:'音频',shelfMediaVideo:'视频',shelfMediaGallery:'图集',shelfMediaWeb:'网页',shelfMediaEmpty:'当前筛选下没有内容。',sideDataSettings:'设置与数据',accountOpen:'个人空间',toolEpub:'EPUB 阅读',toolPdf:'PDF 阅读',toolRss:'RSS 阅读',toolTranslate:'在线翻译',toolListenEn:'英语听力',toolBooksEn:'英文原著',toolBooksZh:'公版名著',toolHotTech:'科技热榜'});
+Object.assign(I18N.en,{shelfMediaHeading:'Browse',shelfMediaAll:'All',shelfMediaSubscribed:'Subscribed',shelfMediaArticle:'Photo & text',shelfMediaBook:'Books',shelfMediaNote:'Notes',shelfMediaPdf:'PDF & files',shelfMediaAudio:'Audio',shelfMediaVideo:'Video',shelfMediaGallery:'Galleries',shelfMediaWeb:'Web pages',shelfMediaEmpty:'No items match this filter.',sideDataSettings:'Settings & data',accountOpen:'My space',toolEpub:'EPUB Reader',toolPdf:'PDF Reader',toolRss:'RSS Reader',toolTranslate:'Translate',toolListenEn:'English Listening',toolBooksEn:'English Classics',toolBooksZh:'Chinese Classics',toolHotTech:'Tech Trending'});
 const $ = s => document.querySelector(s);
 Object.assign(I18N.zh,{themeTop:'主题', thLabel:'主题', thClassic:'经典', thCloud:'云红', setTitle:'设置', viewIsCards:'卡片', viewIsList:'列表'});
 Object.assign(I18N.en,{themeTop:'Theme', thLabel:'Theme', thClassic:'Classic', thCloud:'Cloud red', setTitle:'Settings', viewIsCards:'Cards', viewIsList:'List'});
@@ -6595,7 +6597,8 @@ function render(){
   const vl=state.view==='grid'?t('viewGrid'):t('viewList'); $('#viewBtn').innerHTML=state.view==='grid'?ICON.list:ICON.grid; $('#viewBtn').title=vl; $('#viewBtn').setAttribute('aria-label',vl);
   { const lab=dirSortLabel(sel.value), sb=$('#sortBtn'), tip=t('sortBy',lab); sb.innerHTML=ICON.sort+`<span class="sb-l">${esc(lab)}</span>`; sb.title=tip; sb.setAttribute('aria-label',tip); document.body.classList.toggle('in-dir',dm); }          // (the public space sorts with one button that goes round the ways, no drop-down)
   $('#themeBtn').textContent=t(themeNow()==='light'?'themeLight':themeNow()==='dark'?'themeDark':'themeAuto');
-  document.title=dirOn() && publicRouteFromPath() ? publicLabel(publicRouteFromPath())+'｜'+t('brand') : t('siteTitle');
+  if(!readingEntry?.isConnected) document.title=dirOn() && publicRouteFromPath() ? publicLabel(publicRouteFromPath())+'｜'+t('brand') : t('siteTitle');
+  document.querySelectorAll('#toolLinks a').forEach(a=>{ const p=a.getAttribute('href').replace(/^\/en(?=\/)/,''); a.setAttribute('href',(state.lang==='en'?'/en':'')+p); });
 
   const dirMode = dirOn();
   if(!dirMode){ $('#watchSeg').hidden=true; if($('#watchTabs')) $('#watchTabs').hidden=true; }
@@ -7860,8 +7863,8 @@ async function trCall(api,to,texts){
 /* Short lines (the titles of the contents, the name and summary of a book): asked for together, kept in memory for this visit (language + text -> translation), in this browser's paragraph cache and by the service. */
 const trMem=new Map();
 const trIsTarget = (to,text) => { const sample=String(text).slice(0,2000), cjk=(sample.match(/[一-鿿]/g)||[]).length, lat=(sample.match(/[A-Za-z]/g)||[]).length; return (to==='zh' && cjk>lat) || (to==='en' && lat>cjk*3); };
-async function trLines(texts){                                                                      // -> a translation for each ('' for a line that is in the language already)
-  const to=trTarget(), api=transApi(), out=texts.map(()=>''), need=[];
+async function trLines(texts, toOverride){                                                                      // -> a translation for each ('' for a line that is in the language already)
+  const to=toOverride||trTarget(), api=transApi(), out=texts.map(()=>''), need=[];
   texts.forEach((x,i)=>{ const k=to+'\n'+x, m=trMem.get(k); if(m!==undefined) out[i]=m; else if(!x || trIsTarget(to,x)) trMem.set(k,''); else need.push(i); });
   if(!need.length) return out;
   const shas=await Promise.all(need.map(i=>trSha(to+'\n'+texts[i]))), hit=await trCacheGetMany(to,shas), missBySha=new Map(), miss=[];
@@ -11343,6 +11346,27 @@ async function uploadProject(p, cat, feat){
 async function fileHash(file){                                           // SHA-1 of the content, to notice the same file added twice (needs a secure page; else no check)
   try{ const h=await crypto.subtle.digest('SHA-1',await file.arrayBuffer()); return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join(''); }catch(e){ return ''; }
 }
+async function saveLocalEntryFile(p, colId, cat, feat, opts={}){
+  const data = p.type==='pdf' ? new Blob([await p.file.arrayBuffer()],{type:'application/pdf'}) : p.type==='epub' ? new Blob([await p.file.arrayBuffer()],{type:'application/epub+zip'}) : await p.file.text();
+  const hash=await fileHash(p.file), other=hash && state.items.find(x=>x.source==='local' && x.hash===hash);
+  if(other){
+    if(opts.openDup) return {rec:other, dup:true};
+    if(!confirm(t('dupAsk',other.title))) return {skipped:true};
+  }
+  const now=Date.now(), rec={id:'local:'+now.toString(36)+Math.random().toString(36).slice(2,7), path:'', type:p.type, category:cat, filename:p.file.name, data, hash,
+    title:p.title, summary:p.summary, keywords:p.keywords, lang:p.lang, minutes:p.minutes, pages:p.pages||null, size:p.file.size,
+    date:p.date||today(now), added:Math.floor(now/1000), featured:feat, hidden:false, cover:'', ...(colId?{collection:colId}:{})};
+  if(p.type==='epub') Object.assign(rec, epFields(p.ep, rec));
+  if(p.type==='pdf'){
+    const prog=opts.onProgress || ((i,n)=>note(t('pcPage',i,n)));
+    if(!opts.quiet) note(t('pcWorking'));
+    const cv=await pcConvert(data,{onProgress:prog}).catch(()=>false);
+    if(cv!==null) Object.assign(rec, pcFields(cv||null, rec));
+    if(!opts.quiet) note('');
+  }
+  await idb.put(rec);
+  return {rec};
+}
 $('#addSave').addEventListener('click',async ()=>{
   const cat=$('#addCat').value||'notes', feat=$('#addFeat').checked; let ok=0, skipped=0, colId='';
   let entryId='';
@@ -11378,21 +11402,9 @@ $('#addSave').addEventListener('click',async ()=>{
         if(p.title) entry.title=p.title; if(p.summary) entry.summary=p.summary; if(feat) entry.featured=true;
         m[rel]={...(m[rel]||{}),...entry}; await writeFolderMeta(state.dir,m);
       } else {
-        // only in this browser (IndexedDB); nothing is sent to any server
-        const now=Date.now(), data = p.type==='pdf' ? new Blob([await p.file.arrayBuffer()],{type:'application/pdf'}) : p.type==='epub' ? new Blob([await p.file.arrayBuffer()],{type:'application/epub+zip'}) : await p.file.text();
-        const hash=await fileHash(p.file), other=hash && state.items.find(x=>x.source==='local' && x.hash===hash);
-        if(other && !confirm(t('dupAsk',other.title))){ skipped++; continue; }
-        const rec={id:'local:'+now.toString(36)+Math.random().toString(36).slice(2,7), path:'', type:p.type, category:cat, filename:p.file.name, data, hash,
-          title:p.title, summary:p.summary, keywords:p.keywords, lang:p.lang, minutes:p.minutes, pages:p.pages||null, size:p.file.size,
-          date:p.date||today(now), added:Math.floor(now/1000), featured:feat, hidden:false, cover:'', ...(colId?{collection:colId}:{})};
-        if(p.type==='epub') Object.assign(rec, epFields(p.ep, rec));                                          // (made when the file was taken: the readable page, the text of each chapter, the contents, the cover)
-        if(p.type==='pdf'){                                                                                  // the readable page, the text of every page, the contents: made here, kept with the file
-          note(t('pcWorking')); const cv=await pcConvert(data,{onProgress:(i,n)=>note(t('pcPage',i,n))}).catch(()=>false);
-          if(cv!==null) Object.assign(rec, pcFields(cv||null, rec));                                          // (null: pdf.js could not be loaded: tried again when the file is opened)
-          note('');
-        }
-        await idb.put(rec);
-        if(readingEntry?.isConnected) entryId=rec.id;
+        const res=await saveLocalEntryFile(p, colId, cat, feat);
+        if(res.skipped){ skipped++; continue; }
+        if(readingEntry?.isConnected) entryId=res.rec.id;
       }
       ok++;
     }
@@ -17603,46 +17615,188 @@ $('#accountProfileCard').addEventListener('click',accountSettingClick);
 $('#accountShortcuts').addEventListener('click',accountSettingClick);
 window.addEventListener('languagechange',()=>{if($('#accountDlg').open)accountRender();});
 
-// Search entry pages use the existing import dialog and the same browser library.
+const ENTRY_SAMPLES=[
+  'Good reading tools stay out of the way. Instead of forcing readers through account walls or complicated import dialogs, a browser-first reader lets you open a book, follow a thoughtful writer via RSS, and check an unfamiliar English paragraph side by side without losing your place.',
+  'Alice was beginning to get very tired of sitting by her sister on the bank, and of having nothing to do: once or twice she had peeped into the book her sister was reading, but it had no pictures or conversations in it, and what is the use of a book, thought Alice, without pictures or conversation?'
+];
+let entryDirReady=Promise.resolve();
 const readingEntry=document.getElementById('entry');
-function leaveReadingEntry(){
+function leaveReadingEntry(keepDir){
   if(!readingEntry?.isConnected) return;
   readingEntry.remove();
-  history.replaceState(null,'','/');
-  setSpace('mine');
+  if(!keepDir) history.replaceState(null,'','/');
+  setSpace(keepDir?'dir':'mine');
 }
 function bindReadingEntry(){
-  const form=readingEntry.querySelector('form'), kind=readingEntry.dataset.tool;
-  const field=form.querySelector('input,textarea'), status=form.querySelector('[role=status]');
-  const pick=async file=>{
-    if(!file || dlg.open) return;
-    if(!file.name.toLowerCase().endsWith('.'+(kind==='bilingual'?'txt':kind))){
-      status.textContent='请选择对应格式的文件'; return;
+  if(!readingEntry) return;
+  const kind=readingEntry.dataset.tool, en=state.lang==='en', status=readingEntry.querySelector('[role=status]');
+  const setStatus=m=>{ if(status) status.textContent=m||''; };
+  const form=readingEntry.querySelector('form');
+  if(form){
+    const field=kind==='translate'?form.querySelector('textarea'):kind==='rss'?form.querySelector('input[type=text]'):form.querySelector('input[type=file]'), submitBtn=form.querySelector('button[type=submit]');
+    const directOpenFile=async file=>{
+      if(!file) return;
+      const ext='.'+(kind==='pdf'?'pdf':'epub');
+      if(!file.name.toLowerCase().endsWith(ext)){ setStatus(en?`Please choose a ${ext} file`:'请选择对应格式的文件'); return; }
+      if(submitBtn) submitBtn.disabled=true;
+      try{
+        let p;
+        if(kind==='epub'){
+          if(file.size>EP_MAX_FILE_MB*1048576){ setStatus(t('tooBig',file.name,EP_MAX_FILE_MB)); return; }
+          setStatus(t('epWorking',file.name));
+          const cv=await epConvert(file,{onProgress:(i,n)=>setStatus(t('epPage',file.name,i,n))});
+          if(!cv.ok){ setStatus(t(epErrorKey(cv.error),file.name,Math.round((cv.chars||0)/10000))); return; }
+          p={file, type:'epub', title:cv.title||file.name.replace(/\.epub$/i,''), summary:cv.summary, keywords:cv.keywords, lang:cv.lang, minutes:cv.minutes, pages:null, date:'', cover:cv.cover, ep:cv};
+        }else{
+          if(file.size>LIMIT_LOCAL_MB*1048576){ setStatus(t('tooBig',file.name,LIMIT_LOCAL_MB)); return; }
+          setStatus(t('pcWorking'));
+          p={file, ...(await metaFile(file))};
+        }
+        const res=await saveLocalEntryFile(p,'','books',false,{openDup:true,quiet:true,onProgress:(i,n)=>setStatus(t(kind==='epub'?'epPage':'pcPage',file.name,i,n))});
+        await loadAll();
+        leaveReadingEntry();
+        await openReader(res.rec.id);
+      }catch(err){ setStatus(t('saveFail')+(err&&err.message||err)); }
+      finally{ if(submitBtn && readingEntry.isConnected) submitBtn.disabled=false; }
+    };
+    if(field && field.type==='file'){
+      field.onchange=()=>{ directOpenFile(field.files[0]); field.value=''; };
+      form.ondragover=e=>{ e.preventDefault(); e.stopPropagation(); form.classList.add('over'); };
+      form.ondragleave=()=>form.classList.remove('over');
+      form.ondrop=e=>{ e.preventDefault(); e.stopPropagation(); form.classList.remove('over'); directOpenFile(e.dataTransfer.files[0]); };
+      form.onclick=e=>{ if(e.target===form || e.target.tagName==='P') field.click(); };
     }
-    openAdd();
-    $('#addCol').value=''; $('#addCol').dispatchEvent(new Event('change'));
-    $('#addCat').value=kind==='bilingual'?'notes':'books';
-    await takeFiles([file]);
-  };
-  if(field.type==='file'){
-    field.onchange=()=>{pick(field.files[0]);field.value='';};
-    form.ondragover=e=>{e.preventDefault();e.stopPropagation();form.classList.add('over');};
-    form.ondragleave=()=>form.classList.remove('over');
-    form.ondrop=e=>{e.preventDefault();e.stopPropagation();form.classList.remove('over');pick(e.dataTransfer.files[0]);};
+    if(kind==='translate'){
+      const outBox=$('#entryTrOut'), outBody=$('#entryTrBody'), txtPick=$('#entryTxtPick'), txtFile=$('#entryTxtFile'), readerGo=$('#entryReaderGo');
+      form.querySelectorAll('[data-tr-sample]').forEach(btn=>btn.addEventListener('click',()=>{
+        const i=+btn.dataset.trSample;
+        if(ENTRY_SAMPLES[i]){ field.value=ENTRY_SAMPLES[i]; if(outBox) outBox.hidden=true; setStatus(''); field.focus(); }
+      }));
+      if(txtPick && txtFile){
+        txtPick.addEventListener('click',()=>txtFile.click());
+        txtFile.addEventListener('change',async()=>{
+          const f=txtFile.files[0]; txtFile.value=''; if(!f) return;
+          if(f.size>2*1048576){ setStatus(t('tooBig',f.name,2)); return; }
+          field.value=(await f.text()).slice(0,30000); if(outBox) outBox.hidden=true; setStatus('');
+        });
+      }
+      if(outBox){
+        outBox.querySelectorAll('[data-tr-mode]').forEach(b=>b.addEventListener('click',()=>{
+          const m=b.dataset.trMode; outBox.dataset.mode=m;
+          outBox.querySelectorAll('[data-tr-mode]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+        }));
+      }
+      if(readerGo){
+        readerGo.disabled=false;
+        readerGo.addEventListener('click',async()=>{
+          const text=field.value.trim(); if(!text){ field.focus(); return; }
+          readerGo.disabled=true;
+          try{
+            const f=new File([text], en?'Bilingual-Article.txt':'双语文章.txt', {type:'text/plain'});
+            const p={file:f, ...(await metaFile(f))};
+            const res=await saveLocalEntryFile(p,'','notes',false,{openDup:true,quiet:true});
+            await loadAll(); leaveReadingEntry();
+            const onFirst=()=>{ $('#frame').removeEventListener('load',onFirst); entryDirReady.then(()=>trAvailable()).then(ok=>{ if(ok && frameDoc() && state.rkind==='doc' && !state.rpdf && LS.get('trOk',0)) trRun(frameDoc(),'all'); }).catch(()=>{}); };
+            $('#frame').addEventListener('load',onFirst);
+            await openReader(res.rec.id);
+          }catch(err){ setStatus(t('saveFail')+(err&&err.message||err)); }
+          finally{ if(readingEntry.isConnected) readerGo.disabled=false; }
+        });
+      }
+    }
+    form.onsubmit=async e=>{
+      e.preventDefault();
+      if(field && field.type==='file'){ field.click(); return; }
+      const text=field.value.trim();
+      if(!text){ field.focus(); return; }
+      if(kind==='rss'){
+        openAdd(null,'sub'); $('#fsUrl').value=text; fsFind();
+      }else if(kind==='translate'){
+        const outBox=$('#entryTrOut'), outBody=$('#entryTrBody');
+        const paras=text.split(/\r?\n+/).map(s=>s.trim()).filter(Boolean).slice(0,30);
+        if(!paras.length) return;
+        submitBtn.disabled=true;
+        setStatus(en?'Translating…':'正在对照翻译…');
+        try{
+          LS.set('trOk',1);
+          await entryDirReady;
+          if(!await trAvailable()){ setStatus(en?'Translation service is unavailable right now; you can still click “Open in Reader”.':'翻译服务暂未开启或连接失败，可先点「在阅读器中精读」浏览原文。'); return; }
+          const sample=paras.join(' ').slice(0,1500), cjk=(sample.match(/[\u4e00-\u9fff]/g)||[]).length, lat=(sample.match(/[A-Za-z]/g)||[]).length;
+          const toLang=lat>=cjk?'zh':'en';
+          const got=await trLines(paras, toLang);
+          outBody.innerHTML=paras.map((src,i)=>`<div class="tr-pair"><p class="tr-src">${esc(src)}</p><p class="tr-zh">${esc(got[i]||src)}</p></div>`).join('');
+          outBox.hidden=false; setStatus('');
+        }catch(err){ setStatus(t('trFailed',(err&&err.message)||String(err))); }
+        finally{ if(readingEntry.isConnected) submitBtn.disabled=false; }
+      }
+    };
+    setStatus('');
+    if(submitBtn) submitBtn.disabled=false;
+    return;
   }
-  form.onsubmit=e=>{
-    e.preventDefault();
-    if(field.type==='file') return field.click();
-    const text=field.value.trim();
-    if(!text) return field.focus();
-    if(kind==='rss'){
-      openAdd(null,'sub');
-      $('#fsUrl').value=text;
-      fsFind();
-    }else pick(new File([text],'双语阅读.txt',{type:'text/plain'}));
-  };
-  status.textContent='';
-  form.querySelector('button').disabled=false;
+  if(kind==='listen'){
+    const rows=[...readingEntry.querySelectorAll('[data-pod-sid]')];
+    const playSid=sid=>{
+      const ids=rows.map(r=>{
+        const id='tmp:ls:pod:'+r.dataset.podSid;
+        if(!state.tmp.get(id)) state.tmp.set(id,{id, source:'tmp', type:'link', url:'', title:r.dataset.title||'', summary:r.dataset.from||'', image:'',
+          audio:{url:r.dataset.audio||'', type:'audio/mpeg', dur:0}, cands:[], need:false, rsExp:0, pod:true, preview:false, keywords:[], lang:'en', date:r.dataset.date||'', category:'notes', from:r.dataset.from||''});
+        return id;
+      });
+      const target='tmp:ls:pod:'+sid, k=ids.indexOf(target); if(k<0) return;
+      pl.q=ids.slice(); pl.closed=false; plLoadUser(k,true);
+      const cur=rows[k]?.dataset.title||'';
+      setStatus(cur ? (en?`Playing: ${cur}`:`正在播放：${cur}`) : '');
+      rows.forEach(r=>r.classList.toggle('is-playing', r.dataset.podSid===sid));
+    };
+    readingEntry.querySelectorAll('[data-entry-play]').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); playSid(a.dataset.entryPlay); }));
+    const playAll=$('#entryPlayAll'); if(playAll) playAll.addEventListener('click',()=>{ if(rows[0]) playSid(rows[0].dataset.podSid); });
+  }else if(kind==='books-en' || kind==='books-zh'){
+    readingEntry.querySelectorAll('[data-entry-book]').forEach(a=>a.addEventListener('click',async e=>{
+      e.preventDefault(); const sid=a.dataset.entryBook;
+      setStatus(en?'Opening book…':'正在打开书籍…');
+      await entryDirReady;
+      const d=state.dirData&&state.dirData.items.find(x=>x.id===sid);
+      if(d && bookChs(d) && feedApi()){
+        leaveReadingEntry(true); const ch=bookChs(d), p=bookPlace(d.id);
+        openBookChapter(d.id, bookStarted(p)?Math.min(p.i,ch.n.length-1):0);
+      }else if(d){
+        leaveReadingEntry(true); openDirReader(d.id);
+      }else location.href=a.href;
+    }));
+  }else if(kind==='hot'){
+    const groups=[...readingEntry.querySelectorAll('[data-hot-group]')], liveBox=$('#entryHotLive'), ssrBox=readingEntry.querySelector('.entry-ssr-groups');
+    let liveActive=false, activeKey='all';
+    const applyTab=key=>{
+      activeKey=key;
+      readingEntry.querySelectorAll('[data-hot-tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.hotTab===key)));
+      if(liveActive && liveBox && state.hot.idx){
+        const plats=(state.hot.idx.platforms||[]).filter(p=>p.col==='tech');
+        const chosen=key==='all' ? plats : plats.filter(p=>('hot-'+p.id)===key || p.id===key);
+        liveBox.innerHTML=chosen.map(p=>{
+          const d=state.hot.data.get(hotKey(p)), rows=d&&Array.isArray(d.rows)?d.rows:[];
+          const inner=!d||d.state==='load'?`<p>${esc(t('hotLoading'))}</p>`:rows.length?`<ol class="hot-rows">${rows.slice(0,12).map((r,i)=>hotRowHTML(r,i,p.ranked!==false,p.id)).join('')}</ol>`:`<p>${esc(d.msg||t('hotEmpty'))}</p>`;
+          return `<section><h2>${esc(hotName(p))}</h2>${inner}</section>`;
+        }).join('');
+        chosen.forEach(p=>{ const d=state.hot.data.get(hotKey(p)); if(!d) hotLoad(p).then(()=>applyTab(activeKey)); });
+      }else groups.forEach(g=>{ g.hidden = key!=='all' && g.dataset.hotGroup!==key; });
+    };
+    const wireTabs=()=>readingEntry.querySelectorAll('[data-hot-tab]').forEach(b=>{ b.onclick=()=>applyTab(b.dataset.hotTab); });
+    wireTabs();
+    entryDirReady.then(async()=>{
+      if(!hotBase() || !readingEntry.isConnected) return;
+      await hotIndex();
+      const plats=(state.hot.idx&&state.hot.idx.platforms||[]).filter(p=>p.col==='tech');
+      if(!plats.length || !liveBox) return;
+      const barTabs=readingEntry.querySelector('.entry-tabs');
+      if(barTabs){
+        barTabs.innerHTML=`<button type="button" role="tab" aria-selected="true" data-hot-tab="all">${esc(en?'All':'全部')}</button>`+plats.map(p=>`<button type="button" role="tab" aria-selected="false" data-hot-tab="${esc(p.id)}">${esc(hotName(p))}</button>`).join('');
+        wireTabs();
+      }
+      liveActive=true; liveBox.hidden=false; if(ssrBox) ssrBox.hidden=true;
+      applyTab('all');
+    }).catch(()=>{});
+  }
 }
 
  /* ================= boot ================= */
@@ -17655,12 +17809,13 @@ function bindReadingEntry(){
   applyTheme(); render(); syncSubscribe();
   try{ const h=await idb.get('dir'); if(h && h.queryPermission){ const p=await h.queryPermission({mode:'readwrite'}); if(p==='granted') state.dir=h; else state.dirPending=h; } }catch(e){}
   await loadAll();
+  const dirReady=(state.dirCfg ? loadDirectory() : Promise.resolve()).then(()=>{ loadReco(); takeSubscribeLink(); refreshSubs(); if(!readingEntry) setTimeout(introBoot,500); return syncInit().then(()=>authInit()); }).catch(()=>{});      // also in my own shelf: the directory tells which of my pages are in it, where posts are sent, and where subscriptions are read
+  entryDirReady=dirReady;
   if(readingEntry) bindReadingEntry();
   else plRestore();
   takeInbox().catch(()=>{});                                          // something shared to this app from another app, if there is
   addEventListener('scroll',()=>{ if(state._viewKey==='home') state._homeY=window.scrollY; },{passive:true});
   document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible' && state.dirCfg && state.dirData && !state.dirBusy){ loadPublicOps(state.dirData).then(ops=>{ if(ops){ applyPublicOps(state.dirData,ops); render(); } }).catch(()=>{}); } });
-  const dirReady=(state.dirCfg ? loadDirectory() : Promise.resolve()).then(()=>{ loadReco(); takeSubscribeLink(); refreshSubs(); if(!readingEntry) setTimeout(introBoot,500); return syncInit().then(()=>authInit()); }).catch(()=>{});      // also in my own shelf: the directory tells which of my pages are in it, where posts are sent, and where subscriptions are read
   const m=location.hash.match(/^#read\/(.+)$/);
   if(m){
     const id=decodeURIComponent(m[1]);
