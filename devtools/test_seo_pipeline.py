@@ -462,6 +462,13 @@ vm.runInContext(code, ctx, { filename: 'sw.js' });
         self.assertFalse(seo_directory._is_indexable(thin_video, shelf=shelf))
         self.assertFalse(seo_directory._is_indexable(short_art, shelf=shelf))
         self.assertTrue(seo_directory._is_indexable(rich_audio, shelf=shelf))
+        hot_html = seo._public_section_page(
+            '<!doctype html><html><head><!-- seo:head --><!-- /seo:head --></head><body><!-- seo:body --><!-- /seo:body --><h1 id="viewTitle">全部</h1><p id="viewSub"></p></body></html>',
+            'hot', '今日精选与平台热榜', '热榜导览', True, 'https://books.zhitree.cn', '知树阅读',
+            hot_digest=[{'title': 'AI Agent 工程化热议', 'url': '/c/h1', 'source': '知乎热榜', 'summary': '多平台聚焦落地实战。'}],
+        )
+        self.assertIn('FAQPage', hot_html)
+        self.assertIn('AI Agent 工程化热议', hot_html)
 
 
 if __name__ == '__main__':

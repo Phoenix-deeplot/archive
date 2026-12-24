@@ -818,7 +818,28 @@ def _prefill_cats_nav(html, active_rel='', dir_sections=None):
                         '<nav class="cats" id="cats" aria-label="Categories">%s</nav>' % ''.join(links), 1)
 
 
-def _public_section_page(home, rel, title, desc, indexable, base, brand, items=None, dir_sections=None):
+def _hot_digest_items(directory, dir_url=''):
+    """Collect curated hot items for /hot/ static SEO/GEO fallback."""
+    out = []
+    if isinstance(directory, dict):
+        shelves = {str(s.get('id')): s.get('name') or s.get('id') for s in (directory.get('shelves') or []) if isinstance(s, dict)}
+        for it in (directory.get('items') or []):
+            if not isinstance(it, dict):
+                continue
+            sid, sh = str(it.get('id') or ''), str(it.get('shelf') or '')
+            if not (sh.startswith('hot-') or '热榜' in str(shelves.get(sh, ''))):
+                continue
+            title = re.sub(r'\s+', ' ', str(it.get('title') or '')).strip()[:120]
+            if not title:
+                continue
+            summary = re.sub(r'\s+', ' ', str(it.get('summary') or '')).strip()[:140]
+            out.append({'title': title, 'url': '/c/' + sid if sid else str(it.get('url') or '/hot/'), 'source': str(shelves.get(sh) or ''), 'summary': summary})
+            if len(out) >= 12:
+                break
+    return out
+
+
+def _public_section_page(home, rel, title, desc, indexable, base, brand, items=None, dir_sections=None, hot_digest=None):
     """Use the existing app shell while giving each public route its own search metadata."""
     url = base + '/' + rel + '/' if base else '/' + rel + '/'
     page = re.sub(r'<title>.*?</title>', '<title>%s｜%s</title>' % (esc(title, quote=False), esc(brand, quote=False)), home, count=1, flags=re.S)
@@ -845,6 +866,16 @@ def _public_section_page(home, rel, title, desc, indexable, base, brand, items=N
             {'@type': 'ListItem', 'position': 1, 'name': brand, 'item': base + '/'},
             {'@type': 'ListItem', 'position': 2, 'name': title, 'item': url}]}
         head.append('<script type="application/ld+json">%s</script>' % json.dumps(crumbs, ensure_ascii=False).replace('</', '<\\/'))
+        if rel == 'hot':
+            hot_faq = {
+                '@context': 'https://schema.org',
+                '@type': 'FAQPage',
+                'mainEntity': [
+                    {'@type': 'Question', 'name': '今日精选与平台热榜包含哪些来源？', 'acceptedAnswer': {'@type': 'Answer', 'text': '汇集知乎、微博、GitHub Trending、Hacker News、B站、V2EX、掘金、小红书/抖音及海外科技财经热榜，并按主题聚合筛选。'}},
+                    {'@type': 'Question', 'name': '热榜与 AI 研判多久更新一次？', 'acceptedAnswer': {'@type': 'Answer', 'text': '榜单与今日精选每日自动刷新，重要事件附带 AI 影响分析、背景脉络与跨平台来源直达。'}},
+                ],
+            }
+            head.append('<script type="application/ld+json">%s</script>' % json.dumps(hot_faq, ensure_ascii=False).replace('</', '<\\/'))
     page = _inject(page, 'head', '\n'.join(head))
 
     links = ''.join('<li><a href="/%s/">%s</a> — %s</li>' % (p, esc(n, quote=False), esc(d, quote=False)) for p, _, n, d, indexed in PUBLIC_SECTIONS if indexed)
@@ -852,6 +883,15 @@ def _public_section_page(home, rel, title, desc, indexable, base, brand, items=N
     if items:                                                                                  # the items of this section, each with a page of its own
         more = '<h2>%s（%d）</h2><ul>%s</ul><p><a href="/c/">查看全部条目</a></p>' % (
             esc(title, quote=False), len(items), ''.join('<li><a href="%s">%s</a></li>' % (esc(x['url']), esc(x['title'], quote=False)) for x in items[:200]))
+    elif rel == 'hot' and hot_digest:
+        more = '<h2>今日热榜精选（%d）</h2><ul>%s</ul>' % (
+            len(hot_digest),
+            ''.join('<li><a href="%s">%s</a>%s%s</li>' % (
+                esc(h['url']), esc(h['title'], quote=False),
+                (' <span class="meta">· %s</span>' % esc(h['source'], quote=False)) if h.get('source') else '',
+                (' — ' + esc(h['summary'], quote=False)) if h.get('summary') else '',
+            ) for h in hot_digest),
+        )
     fallback = '<noscript><main><h1>%s</h1><p>%s</p>%s<nav aria-label="公共栏目"><h2>全站栏目导览</h2><ul>%s</ul></nav><p><a href="/all.html">浏览全部公开内容</a> · <a href="/">%s</a></p></main></noscript>' % (esc(title, quote=False), esc(desc, quote=False), more, links, esc(brand, quote=False))
     page = _inject(page, 'body', fallback)
     page = _prefill_cats_nav(page, active_rel=rel, dir_sections=dir_sections)
@@ -1357,10 +1397,11 @@ def publish(items, base, root, library, front_matter, write_manifest, out_name='
 
     # Public section pages must exist before the sitemap verifier checks their URLs.
     if index:
+        hot_digest = _hot_digest_items(directory, cfg.get('directory'))
         for rel, _, title, desc, indexed in PUBLIC_SECTIONS:
             n = len(dir_sections.get(rel) or [])
             sec_desc = desc.rstrip('。') + '（已收录 %d 条）' % n if n else desc             # (each section says how much is in it: no two pages share one description)
-            _write_if_changed(os.path.join(out, *rel.split('/'), 'index.html'), _public_section_page(index, rel, title, sec_desc, indexed, base, brand, dir_sections.get(rel), dir_sections))
+            _write_if_changed(os.path.join(out, *rel.split('/'), 'index.html'), _public_section_page(index, rel, title, sec_desc, indexed, base, brand, dir_sections.get(rel), dir_sections, hot_digest=hot_digest if rel == 'hot' else None))
 
     # --- sharded sitemap.xml + robots.txt + llms.txt
     if base:
